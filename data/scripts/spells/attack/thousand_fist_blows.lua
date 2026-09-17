@@ -73,7 +73,7 @@ spell:castSound(SOUND_EFFECT_TYPE_SPELL_FLURRY_OF_BLOWS)
 spell:level(120)
 spell:mana(145)
 spell:basePower(62)
-spell:isPremium(true)
+spell:isPremium(false)
 spell:isAggressive(true)
 spell:range(7)
 spell:needPosition(true) -- cast at the clicked tile (cursor/crosshair); var is VARIANT_POSITION

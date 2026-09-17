@@ -102,7 +102,7 @@ spell:words("exevo tempo mas san")
 spell:level(300)
 spell:mana(160)
 spell:basePower(190)
-spell:isPremium(true)
+spell:isPremium(false)
 spell:range(7)
 spell:needPosition(true) -- cast at the clicked tile (cursor/crosshair); var is VARIANT_POSITION
 spell:blockWalls(true)

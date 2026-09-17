@@ -38,7 +38,7 @@ spell:name("Avatar of Light")
 spell:words("uteta res sac")
 spell:level(300)
 spell:mana(1500)
-spell:isPremium(true)
+spell:isPremium(false)
 spell:cooldown(2 * 60 * 60 * 1000) -- Default cooldown = 2 hours
 spell:groupCooldown(2 * 1000)
 spell:vocation("paladin;true", "royal paladin;true")

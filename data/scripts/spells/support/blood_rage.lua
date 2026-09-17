@@ -40,6 +40,6 @@ spell:mana(290)
 spell:needLearn(false)
 spell:isSelfTarget(true)
 spell:isAggressive(false)
-spell:isPremium(true)
+spell:isPremium(false)
 
 spell:register()

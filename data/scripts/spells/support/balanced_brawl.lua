@@ -61,7 +61,7 @@ spell:level(175)
 spell:mana(80)
 spell:needDirection(true)
 spell:isAggressive(false)
-spell:isPremium(true)
+spell:isPremium(false)
 
 spell:groupCooldown(2000)
 spell:cooldown(10000)

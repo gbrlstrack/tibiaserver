@@ -106,7 +106,7 @@ spell:words("exevo mort ora")
 spell:level(120)
 spell:mana(155)
 spell:basePower(85)
-spell:isPremium(true)
+spell:isPremium(false)
 spell:range(7)
 spell:needPosition(true) -- cast at the clicked tile (cursor/crosshair); var is VARIANT_POSITION
 spell:blockWalls(true)
