@@ -12081,13 +12081,8 @@ void Player::sendLootMessage(const std::string &message) const {
 }
 
 std::shared_ptr<Container> Player::getLootPouch() {
-	// Allow players with CM access or higher have the loot pouch anywhere
-	const auto &parentItem = getParent() ? getParent()->getItem() : nullptr;
-	if (isPlayerGroup() && parentItem && parentItem->getID() != ITEM_STORE_INBOX) {
-		return nullptr;
-	}
-
-	const auto &inventoryItems = getInventoryItemsFromId(ITEM_GOLD_POUCH);
+	// Search equipped slots as well as carried containers, including the store inbox.
+	const auto &inventoryItems = getInventoryItemsFromId(ITEM_GOLD_POUCH, false);
 	if (inventoryItems.empty()) {
 		return nullptr;
 	}

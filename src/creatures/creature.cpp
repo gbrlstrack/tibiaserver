@@ -719,30 +719,23 @@ bool Creature::dropCorpse(const std::shared_ptr<Creature> &lastHitCreature, cons
 			g_game().internalAddItem(tile, corpse, INDEX_WHEREEVER, FLAG_NOLIMIT);
 			dropLoot(corpse->getContainer(), lastHitCreature);
 			corpse->startDecaying();
-			const bool disallowedCorpses = corpse->isRewardCorpse() || (corpse->getID() == ITEM_MALE_CORPSE || corpse->getID() == ITEM_FEMALE_CORPSE);
-			const auto &player = mostDamageCreature ? mostDamageCreature->getPlayer() : nullptr;
+			const auto &monster = getMonster();
+			const bool disallowedCorpses = !monster || monster->isRewardBoss() || corpse->isRewardCorpse();
+			const auto &player = g_game().getPlayerByID(corpse->getCorpseOwner());
 			const auto &corpseContainer = corpse->getContainer();
 			if (corpseContainer && player && !disallowedCorpses) {
-				const auto &monster = getMonster();
-				if (monster && !monster->isRewardBoss()) {
-					auto collorMessage = player->getProtocolVersion() > 1200;
-					auto suffix = corpseContainer->getAttribute<std::string>(ItemAttribute_t::LOOTMESSAGE_SUFFIX);
-					std::string lootMessage = fmt::format("Loot of {}: {}", getNameDescription(), corpseContainer->getContentDescription(collorMessage));
-					if (!suffix.empty()) {
-						lootMessage = fmt::format("{} ({})", lootMessage, suffix);
-					}
-					player->sendLootMessage(fmt::format("{}.", lootMessage));
+				auto collorMessage = player->getProtocolVersion() > 1200;
+				auto suffix = corpseContainer->getAttribute<std::string>(ItemAttribute_t::LOOTMESSAGE_SUFFIX);
+				std::string lootMessage = fmt::format("Loot of {}: {}", getNameDescription(), corpseContainer->getContentDescription(collorMessage));
+				if (!suffix.empty()) {
+					lootMessage = fmt::format("{} ({})", lootMessage, suffix);
 				}
+				player->sendLootMessage(fmt::format("{}.", lootMessage));
 
 				// Pouch autoloot is awarded on the kill; it does not require walking to the corpse.
-				if (monster && player->checkAutoLoot(monster->isRewardBoss())) {
-					g_dispatcher().addEvent([player, corpseContainer, corpsePosition = corpse->getPosition()] {
-						if (!player->isRemoved() && !corpseContainer->isRemoved() && player->checkAutoLoot(false)
-						    && player->canOpenCorpse(corpseContainer->getCorpseOwner())) {
-							g_game().playerQuickLootCorpse(player, corpseContainer, corpsePosition);
-						}
-					},
-					                        "Game::playerQuickLootCorpse");
+				if (player->checkAutoLoot(false)) {
+					Player::PlayerLock lock(player);
+					g_game().playerQuickLootCorpse(player, corpseContainer, corpse->getPosition());
 				}
 
 				corpse->sendUpdateToClient(player);
