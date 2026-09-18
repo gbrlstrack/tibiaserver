@@ -7416,7 +7416,9 @@ uint16_t Player::getSkillLevel(skills_t skill) const {
 	} else if (skill == SKILL_CRITICAL_HIT_CHANCE) {
 		skillLevel += 500; // Vocation Adjustment - Flag Bonus
 		skillLevel += equippedWeaponProficiency.critHitChance; // Vocation Adjustment - Proficiency Perk: critHitChance
-
+		if (isVip()) {
+			skillLevel += 500; // VIP: +5 pontos percentuais de chance de critico
+		}
 		const int32_t avatarCritChance = m_wheelPlayer->checkAvatarSkill(WheelAvatarSkill_t::CRITICAL_CHANCE);
 		if (avatarCritChance > 0) {
 			skillLevel += avatarCritChance; // 100%
