@@ -5585,18 +5585,7 @@ bool Player::checkAutoLoot(bool isBoss) const {
 		return false;
 	}
 
-	if (g_configManager().getBoolean(VIP_SYSTEM_ENABLED) && g_configManager().getBoolean(VIP_AUTOLOOT_VIP_ONLY) && !isVip()) {
-		return false;
-	}
-
-	auto featureKV = kv()->scoped("features")->get("autoloot");
-	auto value = featureKV.has_value() ? featureKV->getNumber() : 0;
-	if (value == 2) {
-		return true;
-	} else if (value == 1) {
-		return !isBoss;
-	}
-	return false;
+	return !isBoss && getLootPouch() != nullptr;
 }
 
 bool Player::checkChainSystem() const {
@@ -12091,7 +12080,7 @@ void Player::sendLootMessage(const std::string &message) const {
 	}
 }
 
-std::shared_ptr<Container> Player::getLootPouch() {
+std::shared_ptr<Container> Player::getLootPouch() const {
 	// Allow players with CM access or higher have the loot pouch anywhere
 	const auto &parentItem = getParent() ? getParent()->getItem() : nullptr;
 	if (isPlayerGroup() && parentItem && parentItem->getID() != ITEM_STORE_INBOX) {

@@ -6585,11 +6585,11 @@ GameStore.Categories = {
 			},
 			{
 				icons = { "Gold_Pouch.png" },
-				name = "Gold Pouch",
+				name = "Loot Pouch",
 				price = 900,
 				itemtype = 23721,
 				count = 1,
-				description = "<i>Carries as many gold, platinum or crystal coins as your capacity allows, however, no other items.</i>\n\n{character}\n{storeinbox}\n{once}\n{useicon} use it to open it\n{info} always placed on the first position of your Store inbox",
+				description = "<i>Automatically collects all types of regular monster loot into this pouch, following your Quick Loot accepted or skipped items filter.</i>\n\n{character}\n{storeinbox}\n{once}\n{useicon} use it to open it\n{info} automatic looting is active while you carry this pouch; no hotkey or command needed\n{info} respects your carrying capacity and available pouch space\n{info} reward boss chests are not collected automatically",
 				type = GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE,
 			},
 			{

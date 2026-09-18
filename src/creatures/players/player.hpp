@@ -1645,7 +1645,7 @@ public:
 
 	void sendLootMessage(const std::string &message) const;
 
-	std::shared_ptr<Container> getLootPouch();
+	std::shared_ptr<Container> getLootPouch() const;
 
 	bool hasPermittedConditionInPZ() const;
 

@@ -746,7 +746,9 @@ bool Creature::dropCorpse(const std::shared_ptr<Creature> &lastHitCreature, cons
 
 				if (player->checkAutoLoot(monster->isRewardBoss()) && isReachable) {
 					g_dispatcher().addEvent([player, corpseContainer, corpsePosition = corpse->getPosition()] {
-						g_game().playerQuickLootCorpse(player, corpseContainer, corpsePosition);
+						if (player->checkAutoLoot(false)) {
+							g_game().playerQuickLootCorpse(player, corpseContainer, corpsePosition);
+						}
 					},
 					                        "Game::playerQuickLootCorpse");
 				}

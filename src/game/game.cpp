@@ -3372,6 +3372,12 @@ void Game::playerQuickLootCorpse(const std::shared_ptr<Player> &player, const st
 }
 
 std::shared_ptr<Container> Game::findManagedContainer(const std::shared_ptr<Player> &player, bool &fallbackConsumed, ObjectCategory_t category, bool isLootContainer) {
+	if (isLootContainer) {
+		if (const auto pouch = player->getLootPouch()) {
+			fallbackConsumed = true;
+			return pouch;
+		}
+	}
 	auto lootContainer = player->getManagedContainer(category, isLootContainer);
 	if (!lootContainer && player->quickLootFallbackToMainContainer && !fallbackConsumed) {
 		auto fallbackItem = player->getInventoryItem(CONST_SLOT_BACKPACK);
@@ -3469,8 +3475,8 @@ ReturnValue Game::internalCollectManagedItems(const std::shared_ptr<Player> &pla
 		return RETURNVALUE_NOTPOSSIBLE;
 	}
 
-	// Send money to the bank
-	if (g_configManager().getBoolean(AUTOBANK)) {
+	// Pouch owners collect coins with the rest of their loot, even when auto-bank is enabled.
+	if (g_configManager().getBoolean(AUTOBANK) && !(isLootContainer && player->getLootPouch())) {
 		if (item->getID() == ITEM_GOLD_COIN || item->getID() == ITEM_PLATINUM_COIN || item->getID() == ITEM_CRYSTAL_COIN) {
 			uint64_t money = 0;
 			if (item->getID() == ITEM_PLATINUM_COIN) {
