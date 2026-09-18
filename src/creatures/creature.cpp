@@ -723,6 +723,16 @@ bool Creature::dropCorpse(const std::shared_ptr<Creature> &lastHitCreature, cons
 			const bool disallowedCorpses = !monster || monster->isRewardBoss() || corpse->isRewardCorpse();
 			const auto &player = g_game().getPlayerByID(corpse->getCorpseOwner());
 			const auto &corpseContainer = corpse->getContainer();
+			// Temporary diagnostics, limited globally to one kill every 30 seconds.
+			static uint64_t nextAutoLootReport = 0;
+			const auto now = OTSYS_TIME();
+			const bool reportAutoLoot = monster && now >= nextAutoLootReport;
+			if (reportAutoLoot) {
+				nextAutoLootReport = now + 30000;
+				g_logger().info("[AutoLoot death v1] monster={} owner={} playerFound={} containerFound={} excluded={} config={} pouch={} enabled={}",
+				                getName(), corpse->getCorpseOwner(), player != nullptr, corpseContainer != nullptr, disallowedCorpses,
+				                g_configManager().getBoolean(AUTOLOOT), player && player->getLootPouch() != nullptr, player && player->checkAutoLoot(false));
+			}
 			if (corpseContainer && player && !disallowedCorpses) {
 				auto collorMessage = player->getProtocolVersion() > 1200;
 				auto suffix = corpseContainer->getAttribute<std::string>(ItemAttribute_t::LOOTMESSAGE_SUFFIX);
@@ -735,7 +745,12 @@ bool Creature::dropCorpse(const std::shared_ptr<Creature> &lastHitCreature, cons
 				// Pouch autoloot is awarded on the kill; it does not require walking to the corpse.
 				if (player->checkAutoLoot(false)) {
 					Player::PlayerLock lock(player);
+					const auto itemsBefore = reportAutoLoot ? corpseContainer->getItemHoldingCount() : 0;
 					g_game().playerQuickLootCorpse(player, corpseContainer, corpse->getPosition());
+					if (reportAutoLoot) {
+						g_logger().info("[AutoLoot death v1] collection executed: player={} corpseItemsBefore={} corpseItemsAfter={}",
+						                player->getName(), itemsBefore, corpseContainer->getItemHoldingCount());
+					}
 				}
 
 				corpse->sendUpdateToClient(player);
