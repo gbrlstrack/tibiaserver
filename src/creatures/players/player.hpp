@@ -1568,7 +1568,7 @@ public:
 	std::map<uint16_t, uint16_t> getActiveConcoctions() const;
 	bool isConcoctionActive(Concoction_t concotion) const;
 
-	bool checkAutoLoot(bool isBoss) const;
+	bool checkAutoLoot(bool isBoss);
 	bool checkChainSystem() const;
 	bool checkMute() const;
 
@@ -1645,7 +1645,7 @@ public:
 
 	void sendLootMessage(const std::string &message) const;
 
-	std::shared_ptr<Container> getLootPouch() const;
+	std::shared_ptr<Container> getLootPouch();
 
 	bool hasPermittedConditionInPZ() const;
 

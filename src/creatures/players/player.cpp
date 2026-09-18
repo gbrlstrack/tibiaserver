@@ -5580,7 +5580,7 @@ bool Player::isConcoctionActive(Concoction_t concotion) const {
 	return timeLeft > 0;
 }
 
-bool Player::checkAutoLoot(bool isBoss) const {
+bool Player::checkAutoLoot(bool isBoss) {
 	if (!g_configManager().getBoolean(AUTOLOOT)) {
 		return false;
 	}
@@ -12080,7 +12080,7 @@ void Player::sendLootMessage(const std::string &message) const {
 	}
 }
 
-std::shared_ptr<Container> Player::getLootPouch() const {
+std::shared_ptr<Container> Player::getLootPouch() {
 	// Allow players with CM access or higher have the loot pouch anywhere
 	const auto &parentItem = getParent() ? getParent()->getItem() : nullptr;
 	if (isPlayerGroup() && parentItem && parentItem->getID() != ITEM_STORE_INBOX) {
