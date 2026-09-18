@@ -734,19 +734,11 @@ bool Creature::dropCorpse(const std::shared_ptr<Creature> &lastHitCreature, cons
 					player->sendLootMessage(fmt::format("{}.", lootMessage));
 				}
 
-				FindPathParams fpp;
-				fpp.minTargetDist = 0;
-				fpp.maxTargetDist = 1;
-				fpp.fullPathSearch = true;
-				fpp.clearSight = true;
-				fpp.maxSearchDist = 0;
-
-				std::vector<Direction> dirList;
-				auto isReachable = g_game().map.getPathMatching(player->getPosition(), dirList, FrozenPathingConditionCall(corpse->getPosition()), fpp);
-
-				if (player->checkAutoLoot(monster->isRewardBoss()) && isReachable) {
+				// Pouch autoloot is awarded on the kill; it does not require walking to the corpse.
+				if (monster && player->checkAutoLoot(monster->isRewardBoss())) {
 					g_dispatcher().addEvent([player, corpseContainer, corpsePosition = corpse->getPosition()] {
-						if (player->checkAutoLoot(false)) {
+						if (!player->isRemoved() && !corpseContainer->isRemoved() && player->checkAutoLoot(false)
+						    && player->canOpenCorpse(corpseContainer->getCorpseOwner())) {
 							g_game().playerQuickLootCorpse(player, corpseContainer, corpsePosition);
 						}
 					},
