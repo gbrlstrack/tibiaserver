@@ -445,6 +445,7 @@ class PlayerFunctions {
 
 	static int luaPlayerKV(lua_State* L);
 	static int luaPlayerGetStoreInbox(lua_State* L);
+	static int luaPlayerGetAutoLootStatus(lua_State* L);
 	static int luaPlayerIsNearDepotBox(lua_State* L);
 
 	static int luaPlayerHasAchievement(lua_State* L);

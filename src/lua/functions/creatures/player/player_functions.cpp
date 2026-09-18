@@ -461,6 +461,7 @@ void PlayerFunctions::init(lua_State* L) {
 
 	Lua::registerMethod(L, "Player", "kv", PlayerFunctions::luaPlayerKV);
 	Lua::registerMethod(L, "Player", "getStoreInbox", PlayerFunctions::luaPlayerGetStoreInbox);
+	Lua::registerMethod(L, "Player", "getAutoLootStatus", PlayerFunctions::luaPlayerGetAutoLootStatus);
 	Lua::registerMethod(L, "Player", "isNearDepotBox", PlayerFunctions::luaPlayerIsNearDepotBox);
 
 	Lua::registerMethod(L, "Player", "hasAchievement", PlayerFunctions::luaPlayerHasAchievement);
@@ -5381,6 +5382,28 @@ int PlayerFunctions::luaPlayerKV(lua_State* L) {
 
 	Lua::pushUserdata<KV>(L, player->kv());
 	Lua::setMetatable(L, -1, "KV");
+	return 1;
+}
+
+int PlayerFunctions::luaPlayerGetAutoLootStatus(lua_State* L) {
+	// player:getAutoLootStatus() -- Query the same checks used when a monster dies.
+	const auto &player = Lua::getUserdataShared<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+
+	lua_createtable(L, 0, 5);
+	Lua::pushBoolean(L, g_configManager().getBoolean(AUTOLOOT));
+	lua_setfield(L, -2, "configured");
+	Lua::pushBoolean(L, player->getLootPouch() != nullptr);
+	lua_setfield(L, -2, "hasPouch");
+	Lua::pushBoolean(L, player->checkAutoLoot(false));
+	lua_setfield(L, -2, "enabled");
+	Lua::pushBoolean(L, player->getQuickLootFilter() == QUICKLOOTFILTER_ACCEPTEDLOOT);
+	lua_setfield(L, -2, "acceptedOnly");
+	lua_pushinteger(L, static_cast<lua_Integer>(player->quickLootListItemIds.size()));
+	lua_setfield(L, -2, "filterCount");
 	return 1;
 }
 
