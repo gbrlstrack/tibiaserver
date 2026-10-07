@@ -231,6 +231,12 @@ bool Database::beginTransaction() {
 		return false;
 	}
 
+	// Reconnect, if necessary, before the transaction starts. Disabling reconnect
+	// first would leave a pool of stale connections unusable after a DB restart.
+	if (!conn->handle || mysql_ping(conn->handle) != 0) {
+		putConnection(conn);
+		return false;
+	}
 	bool reconnect = false;
 	mysql_options(conn->handle, MYSQL_OPT_RECONNECT, &reconnect);
 	if (mysql_query(conn->handle, "BEGIN") != 0) {
