@@ -137,18 +137,9 @@ function playerLoginGlobal.onLogin(player)
 
 	-- Updates the player's VIP status and executes corresponding actions if applicable.
 	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
-		local isCurrentlyVip = player:isVip()
-		local hadVipStatus = player:kv():scoped("account"):get("vip-system") or false
-
-		if hadVipStatus ~= isCurrentlyVip then
-			if hadVipStatus then
-				player:onRemoveVip()
-			else
-				player:onAddVip(player:getVipDays())
-			end
-		end
-
-		if isCurrentlyVip then
+		PaymentVipState[player:getId()] = nil
+		player:syncVipStatus(true)
+		if player:isVip() then
 			player:sendVipStatus()
 		end
 	end

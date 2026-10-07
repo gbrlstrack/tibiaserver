@@ -602,6 +602,28 @@ suite<"account"> accountTest = [] {
 		expect(eq(repo.coinsTransactions_[2].size(), 1));
 	};
 
+	test("Store premium commits debit and time together and rejects ledger failure") = [&injectionFixture] {
+		auto [repo] = injectionFixture.get<AccountRepository>();
+		const auto expiry = getTimeNow() + 86400 + 42;
+		repo.addAccount("buyer", AccountInfo { 1, 1, expiry, ACCOUNT_TYPE_NORMAL });
+		const auto transferable = enumToValue(CoinType::Transferable);
+		const auto normal = enumToValue(CoinType::Normal);
+		repo.setCoins(1, transferable, 80);
+		repo.setCoins(1, normal, 100);
+		Account buyer { 1 };
+		expect(eqEnum(buyer.load(), AccountErrors_t::Ok));
+		repo.failTransactions = true;
+		expect(!buyer.purchasePremium(30, 130, transferable, normal, "VIP purchase"));
+		expect(eq(buyer.getPremiumLastDay(), expiry));
+		expect(eq(repo.coins_[1][transferable], 80));
+		expect(eq(repo.coins_[1][normal], 100));
+		repo.failTransactions = false;
+		expect(buyer.purchasePremium(30, 130, transferable, normal, "VIP purchase"));
+		expect(eq(buyer.getPremiumLastDay(), expiry + 30 * 86400));
+		expect(eq(repo.coins_[1][transferable], 0));
+		expect(eq(repo.coins_[1][normal], 50));
+	};
+
 	test("Account::addPremiumDays sets premium remaining days") = [] {
 		Account acc { 1 };
 		acc.addPremiumDays(100);

@@ -1379,6 +1379,7 @@ public:
 	uint8_t getAccountType() const;
 	uint32_t getAccountId() const;
 	std::shared_ptr<Account> getAccount() const;
+	bool refreshAccount();
 
 	// Prey system
 	void initializePrey();

@@ -46,8 +46,11 @@ function vipGod.onSay(player, words, param)
 			return true
 		end
 
-		target:addPremiumDays(amount)
-		target:onAddVip(amount)
+		if not target:addPremiumDays(amount) then
+			player:sendCancelMessage("VIP time could not be updated.")
+			return true
+		end
+		target:syncVipStatus(true)
 		target:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
 		player:sendTextMessage(MESSAGE_STATUS, string.format('"%s" received %d VIP day(s) and now has %d VIP day(s)', targetName, amount, target:getVipDays()))
 	elseif action == "removedays" then
@@ -57,17 +60,27 @@ function vipGod.onSay(player, words, param)
 			return true
 		end
 		if amount > targetVipDays then
-			target:removePremiumDays(targetVipDays)
-			target:onRemoveVip()
+			if not target:removePremiumDays(targetVipDays + 1) then
+				player:sendCancelMessage("VIP time could not be updated.")
+				return true
+			end
+			target:syncVipStatus(true)
 			target:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 			player:sendTextMessage(MESSAGE_STATUS, string.format("You removed all VIP days from %s.", targetName))
 		else
-			target:removePremiumDays(amount)
+			if amount <= 0 or not target:removePremiumDays(amount) then
+				player:sendCancelMessage("VIP time could not be updated.")
+				return true
+			end
+			target:syncVipStatus(true)
 			player:sendTextMessage(MESSAGE_STATUS, string.format("%s lost %s VIP day(s) and now has %s VIP day(s).", targetName, amount, target:getVipDays()))
 		end
 	elseif action == "remove" then
-		target:removePremiumDays(targetVipDays)
-		target:onRemoveVip()
+		if targetVipDays == 0xFFFF or not target:removePremiumDays(targetVipDays + 1) then
+			player:sendCancelMessage("VIP time could not be updated.")
+			return true
+		end
+		target:syncVipStatus(true)
 		target:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 		player:sendTextMessage(MESSAGE_STATUS, string.format("You removed all VIP days from %s.", targetName))
 	else

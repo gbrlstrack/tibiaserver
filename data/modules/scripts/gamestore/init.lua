@@ -297,17 +297,15 @@ function parseTransferableCoins(playerId, msg)
 	end
 
 	local accountId = Result.getNumber(resultId, "account_id")
+	Result.free(resultId)
 	if accountId == player:getAccountId() then
 		return addPlayerEvent(sendStoreError, 350, playerId, GameStore.StoreErrors.STORE_ERROR_TRANSFER, "You cannot transfer coin to a character in the same account.")
 	end
 
-	db.query("UPDATE `accounts` SET `coins_transferable` = `coins_transferable` + " .. amount .. " WHERE `id` = " .. accountId)
-	player:removeTransferableCoinsBalance(amount)
-	addPlayerEvent(sendStorePurchaseSuccessful, 550, playerId, "You have transfered " .. amount .. " coins to " .. reciver .. " successfully")
-
-	-- Adding history for both receiver/sender
-	GameStore.insertHistory(accountId, GameStore.HistoryTypes.HISTORY_TYPE_NONE, player:getName() .. " transferred you this amount.", amount, GameStore.CoinType.Transferable)
-	GameStore.insertHistory(player:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, "You transferred this amount to " .. reciver, -1 * amount, GameStore.CoinType.Transferable)
+	if not player:transferStoreCoins(accountId, amount, reciver) then
+		return addPlayerEvent(sendStoreError, 350, playerId, GameStore.StoreErrors.STORE_ERROR_TRANSFER, "The transfer could not be completed. No coins were transferred.")
+	end
+	addPlayerEvent(sendStorePurchaseSuccessful, 550, playerId, "You have transferred " .. amount .. " coins to " .. reciver .. " successfully")
 	openStore(playerId)
 	local exhausted = configManager.getNumber(configKeys.UI_ACTIONS_DELAY_INTERVAL)
 	player:setNextExAction(exhausted)
@@ -483,7 +481,7 @@ function parseBuyStoreOffer(playerId, msg)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS then
 			GameStore.processAllBlessingsPurchase(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_PREMIUM then
-			GameStore.processPremiumPurchase(player, offer.id)
+			GameStore.processPremiumPurchase(player, offer)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_STACKABLE then
 			GameStore.processStackablePurchase(player, offer.itemtype, offer.count, offer.name, offer.movable, offer.setOwner)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HOUSE or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_BED then
@@ -546,7 +544,7 @@ function parseBuyStoreOffer(playerId, msg)
 	end
 	local configure = useOfferConfigure(offer.type)
 	if configure ~= GameStore.ConfigureOffers.SHOW_CONFIGURE then
-		if not player:makeCoinTransaction(offer) then
+		if offer.type ~= GameStore.OfferTypes.OFFER_TYPE_PREMIUM and not player:makeCoinTransaction(offer) then
 			return player:showInfoModal("Error", "Purchase transaction error")
 		end
 
@@ -1639,10 +1637,13 @@ function GameStore.processCharmsPurchase(player)
 	player:charmExpansion(true)
 end
 
-function GameStore.processPremiumPurchase(player, offerId)
-	player:addPremiumDays(offerId - 3000)
+function GameStore.processPremiumPurchase(player, offer)
+	local days = offer.id - 3000
+	if not player:purchaseStorePremium(days, offer.price, offer.coinType == GameStore.CoinType.Transferable) then
+		error({ code = 1, message = "The VIP purchase could not be completed. Your balance and VIP time were not changed." })
+	end
 	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
-		player:onAddVip(offerId - 3000)
+		player:syncVipStatus(true)
 	end
 end
 
@@ -2058,7 +2059,9 @@ function Player.removeCoinsBalance(self, coins)
 end
 
 function Player.addCoinsBalance(self, coins, update)
-	self:addTibiaCoins(coins)
+	if not self:addTibiaCoins(coins) then
+		return false
+	end
 	if update then
 		sendStoreBalanceUpdating(self:getId(), true)
 	end
@@ -2080,7 +2083,9 @@ function Player.removeTransferableCoinsBalance(self, coins)
 end
 
 function Player.addTransferableCoinsBalance(self, coins, update)
-	self:addTransferableCoins(coins)
+	if not self:addTransferableCoins(coins) then
+		return false
+	end
 	if update then
 		sendStoreBalanceUpdating(self:getId(), true)
 	end

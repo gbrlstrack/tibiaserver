@@ -294,6 +294,9 @@ class PlayerFunctions {
 
 	static int luaPlayerGetPremiumDays(lua_State* L);
 	static int luaPlayerAddPremiumDays(lua_State* L);
+	static int luaPlayerPurchaseStorePremium(lua_State* L);
+	static int luaPlayerTransferStoreCoins(lua_State* L);
+	static int luaPlayerRefreshAccount(lua_State* L);
 	static int luaPlayerRemovePremiumDays(lua_State* L);
 
 	static int luaPlayerGetTibiaCoins(lua_State* L);

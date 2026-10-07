@@ -311,6 +311,9 @@ void PlayerFunctions::init(lua_State* L) {
 
 	Lua::registerMethod(L, "Player", "getPremiumDays", PlayerFunctions::luaPlayerGetPremiumDays);
 	Lua::registerMethod(L, "Player", "addPremiumDays", PlayerFunctions::luaPlayerAddPremiumDays);
+	Lua::registerMethod(L, "Player", "purchaseStorePremium", PlayerFunctions::luaPlayerPurchaseStorePremium);
+	Lua::registerMethod(L, "Player", "transferStoreCoins", PlayerFunctions::luaPlayerTransferStoreCoins);
+	Lua::registerMethod(L, "Player", "refreshAccount", PlayerFunctions::luaPlayerRefreshAccount);
 	Lua::registerMethod(L, "Player", "removePremiumDays", PlayerFunctions::luaPlayerRemovePremiumDays);
 
 	Lua::registerMethod(L, "Player", "getTibiaCoins", PlayerFunctions::luaPlayerGetTibiaCoins);
@@ -3505,60 +3508,47 @@ int PlayerFunctions::luaPlayerGetPremiumDays(lua_State* L) {
 }
 
 int PlayerFunctions::luaPlayerAddPremiumDays(lua_State* L) {
-	// player:addPremiumDays(days)
 	const auto &player = Lua::getUserdataShared<Player>(L, 1);
-	if (!player || !player->getAccount()) {
-		lua_pushnil(L);
-		return 1;
-	}
-
-	const auto premiumDays = player->getAccount()->getPremiumRemainingDays();
-
-	if (premiumDays == std::numeric_limits<uint16_t>::max()) {
-		return 1;
-	}
-
-	const int32_t addDays = std::min<int32_t>(0xFFFE - premiumDays, Lua::getNumber<uint16_t>(L, 2));
-	if (addDays <= 0) {
-		return 1;
-	}
-
-	player->getAccount()->addPremiumDays(addDays);
-
-	if (player->getAccount()->save() != enumToValue(AccountErrors_t::Ok)) {
-		return 1;
-	}
-
-	Lua::pushBoolean(L, true);
+	const int32_t days = Lua::getNumber<uint16_t>(L, 2);
+	Lua::pushBoolean(L, player && player->getAccount() && days > 0
+		&& player->getAccount()->addPremiumDays(days) == enumToValue(AccountErrors_t::Ok));
 	return 1;
 }
 
 int PlayerFunctions::luaPlayerRemovePremiumDays(lua_State* L) {
-	// player:removePremiumDays(days)
 	const auto &player = Lua::getUserdataShared<Player>(L, 1);
-	if (!player || !player->getAccount()) {
-		lua_pushnil(L);
-		return 1;
-	}
+	const int32_t days = Lua::getNumber<uint16_t>(L, 2);
+	Lua::pushBoolean(L, player && player->getAccount() && days > 0
+		&& player->getAccount()->addPremiumDays(-days) == enumToValue(AccountErrors_t::Ok));
+	return 1;
+}
 
-	const auto premiumDays = player->getAccount()->getPremiumRemainingDays();
+int PlayerFunctions::luaPlayerPurchaseStorePremium(lua_State* L) {
+	const auto &player = Lua::getUserdataShared<Player>(L, 1);
+	const int32_t days = Lua::getNumber<uint16_t>(L, 2);
+	const uint32_t price = Lua::getNumber<uint32_t>(L, 3);
+	const bool transferableOnly = Lua::getBoolean(L, 4, false);
+	const bool combined = !transferableOnly && g_configManager().getBoolean(STORE_COMBINED_COINS);
+	const auto primary = enumToValue(transferableOnly || combined || g_configManager().getNumber(STORE_COIN_TYPE) == 1 ? CoinType::Transferable : CoinType::Normal);
+	const auto secondary = combined ? enumToValue(CoinType::Normal) : primary;
+	Lua::pushBoolean(L, player && player->getAccount() && days > 0
+		&& player->getAccount()->purchasePremium(days, price, primary, secondary, fmt::format("Purchased {} days of VIP in Store", days)));
+	return 1;
+}
 
-	if (premiumDays == std::numeric_limits<uint16_t>::max()) {
-		return 1;
-	}
+int PlayerFunctions::luaPlayerTransferStoreCoins(lua_State* L) {
+	const auto &player = Lua::getUserdataShared<Player>(L, 1);
+	const uint32_t recipient = Lua::getNumber<uint32_t>(L, 2);
+	const uint32_t amount = Lua::getNumber<uint32_t>(L, 3);
+	const auto receiver = Lua::getString(L, 4);
+	Lua::pushBoolean(L, player && player->getAccount()
+		&& player->getAccount()->transferCoins(recipient, amount, player->getName(), receiver) == enumToValue(AccountErrors_t::Ok));
+	return 1;
+}
 
-	const int32_t removeDays = std::min<int32_t>(0xFFFE - premiumDays, Lua::getNumber<uint16_t>(L, 2));
-	if (removeDays <= 0) {
-		return 1;
-	}
-
-	player->getAccount()->addPremiumDays(-removeDays);
-
-	if (player->getAccount()->save() != enumToValue(AccountErrors_t::Ok)) {
-		return 1;
-	}
-
-	Lua::pushBoolean(L, true);
+int PlayerFunctions::luaPlayerRefreshAccount(lua_State* L) {
+	const auto &player = Lua::getUserdataShared<Player>(L, 1);
+	Lua::pushBoolean(L, player && player->refreshAccount());
 	return 1;
 }
 
@@ -3595,11 +3585,6 @@ int PlayerFunctions::luaPlayerAddTibiaCoins(lua_State* L) {
 		return 1;
 	}
 
-	if (player->getAccount()->save() != enumToValue(AccountErrors_t::Ok)) {
-		Lua::reportErrorFunc("Failed to save account");
-		lua_pushnil(L);
-		return 1;
-	}
 
 	Lua::pushBoolean(L, true);
 
@@ -3617,14 +3602,10 @@ int PlayerFunctions::luaPlayerRemoveTibiaCoins(lua_State* L) {
 
 	if (player->account->removeCoins(enumToValue(CoinType::Normal), Lua::getNumber<uint32_t>(L, 2)) != enumToValue(AccountErrors_t::Ok)) {
 		Lua::reportErrorFunc("Failed to remove coins");
+		Lua::pushBoolean(L, false);
 		return 1;
 	}
 
-	if (player->getAccount()->save() != enumToValue(AccountErrors_t::Ok)) {
-		Lua::reportErrorFunc("Failed to save account");
-		lua_pushnil(L);
-		return 1;
-	}
 
 	Lua::pushBoolean(L, true);
 
@@ -3664,11 +3645,6 @@ int PlayerFunctions::luaPlayerAddTransferableCoins(lua_State* L) {
 		return 1;
 	}
 
-	if (player->getAccount()->save() != enumToValue(AccountErrors_t::Ok)) {
-		Lua::reportErrorFunc("failed to save account");
-		lua_pushnil(L);
-		return 1;
-	}
 
 	Lua::pushBoolean(L, true);
 
@@ -3690,11 +3666,6 @@ int PlayerFunctions::luaPlayerRemoveTransferableCoins(lua_State* L) {
 		return 1;
 	}
 
-	if (player->getAccount()->save() != enumToValue(AccountErrors_t::Ok)) {
-		Lua::reportErrorFunc("failed to save account");
-		lua_pushnil(L);
-		return 1;
-	}
 
 	Lua::pushBoolean(L, true);
 
@@ -3722,11 +3693,6 @@ int PlayerFunctions::luaPlayerRemoveTransferableAndTibiaCoins(lua_State* L) {
 		return 1;
 	}
 
-	if (player->getAccount()->save() != enumToValue(AccountErrors_t::Ok)) {
-		Lua::reportErrorFunc("failed to save account");
-		lua_pushnil(L);
-		return 1;
-	}
 
 	Lua::pushBoolean(L, true);
 

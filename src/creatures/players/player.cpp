@@ -11863,6 +11863,32 @@ bool Player::setAccount(uint32_t accountId) {
 	return AccountErrors_t::Ok == enumFromValue<AccountErrors_t>(account->load());
 }
 
+bool Player::refreshAccount() {
+	if (!account) {
+		return false;
+	}
+	const auto previousExpiry = account->getPremiumLastDay();
+	const auto previousDays = account->getPremiumRemainingDays();
+	if (!account->refreshPremium()) {
+		return false;
+	}
+	const auto [coins, normalError] = account->getCoins(enumToValue(CoinType::Normal));
+	const auto [transferable, transferError] = account->getCoins(enumToValue(CoinType::Transferable));
+	if (normalError != enumToValue(AccountErrors_t::Ok) || transferError != enumToValue(AccountErrors_t::Ok)) {
+		return false;
+	}
+	if (previousExpiry != account->getPremiumLastDay() || previousDays != account->getPremiumRemainingDays()) {
+		sendBasicData();
+	}
+	const uint32_t total = static_cast<uint32_t>(std::min<uint64_t>(static_cast<uint64_t>(coins) + transferable, std::numeric_limits<uint32_t>::max()));
+	if (coinBalance != total || coinTransferableBalance != transferable) {
+		coinBalance = total;
+		coinTransferableBalance = transferable;
+		sendCoinBalance();
+	}
+	return true;
+}
+
 uint8_t Player::getAccountType() const {
 	return account ? account->getAccountType() : static_cast<uint8_t>(AccountType::ACCOUNT_TYPE_NORMAL);
 }

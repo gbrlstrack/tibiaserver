@@ -18,6 +18,7 @@
 #include "server/network/protocol/protocolgame.hpp"
 
 #include "account/account.hpp"
+#include "enums/account_errors.hpp"
 #include "config/configmanager.hpp"
 #include "core.hpp"
 #include "creatures/appearance/mounts/mounts.hpp"
@@ -6447,7 +6448,10 @@ void ProtocolGame::updateCoinBalance() {
 				const auto [coins, errCoin] = threadPlayer->getAccount()->getCoins(enumToValue(CoinType::Normal));
 				const auto [transferCoins, errTCoin] = threadPlayer->getAccount()->getCoins(enumToValue(CoinType::Transferable));
 
-				threadPlayer->coinBalance = coins + transferCoins;
+				if (errCoin != enumToValue(AccountErrors_t::Ok) || errTCoin != enumToValue(AccountErrors_t::Ok)) {
+					return;
+				}
+				threadPlayer->coinBalance = static_cast<uint32_t>(std::min<uint64_t>(static_cast<uint64_t>(coins) + transferCoins, std::numeric_limits<uint32_t>::max()));
 				threadPlayer->coinTransferableBalance = transferCoins;
 				threadPlayer->sendCoinBalance();
 			}
