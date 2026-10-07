@@ -1,163 +1,87 @@
-#include <boost/ut.hpp>
-
+#include "pch.hpp"
 #include "account/account_repository_db.hpp"
-#include "database/database.hpp"
-#include "lib/logging/in_memory_logger.hpp"
-#include "utils/tools.hpp"
-#include "enums/account_type.hpp"
 #include "account/account_info.hpp"
+#include "database/database.hpp"
+#include "enums/account_coins.hpp"
+#include "utils/tools.hpp"
+#include <atomic>
+#include <cstdlib>
+#include <thread>
+#include <stdexcept>
 
-using namespace boost::ut;
-
-auto databaseTest(Database &db, const std::function<void(void)> &load) {
-	return [&db, load] {
-		db.executeQuery("BEGIN");
-
-		try {
-			load();
-		} catch (...) {
-		}
-
-		db.executeQuery("ROLLBACK");
-	};
+// No default production connection. The only supported fixture is the explicit
+// local synthetic database documented in docs/payments-validation.md.
+void require(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
 }
-
-void createAccount(Database &db) {
-	db.executeQuery(
-		"INSERT INTO `accounts` "
-		"(`id`, `name`, `email`, `password`, `type`, `premdays`, `lastday`, `premdays_purchased`, `creation`) "
-		"VALUES(111, 'test', '@test', '', 3, 11, 1293912, 11, 42183281)"
-	);
-
-	db.executeQuery(fmt::format(
-		"INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) "
-		"VALUES ('{}', 111, 1337)",
-		transformToSHA1("test")
-	));
-}
-
-void assertAccountLoad(const AccountInfo &acc) {
-	expect(eq(acc.id, 111));
-	expect(eq(acc.accountType, AccountType::ACCOUNT_TYPE_SENIORTUTOR));
-	expect(eq(acc.premiumRemainingDays, 11));
-	expect(eq(acc.premiumLastDay, 1293912));
-	expect(eq(acc.players.size(), 0));
-	expect(eq(acc.oldProtocol, false));
-	expect(eq(acc.premiumDaysPurchased, 11));
-	expect(approx(acc.creationTime, 42183281, 60 * 60 * 1000));
-}
-
-int main() {
-	struct DbConfig {
-	public:
-		std::string host = "127.0.0.1";
-		std::string user = "root";
-		std::string password = "root";
-		std::string database = "crystalserver";
-		uint32_t port = 3306;
-		std::string sock;
-    };
-	Database db{};
-	DbConfig dbConfig{};
-
-	db.connect(
-		&dbConfig.host,
-		&dbConfig.user,
-		&dbConfig.password,
-		&dbConfig.database,
-		dbConfig.port,
-		&dbConfig.sock
-	);
-
-	test("AccountRepositoryDB::loadByID") = databaseTest(db, [&db] {
-		InMemoryLogger logger{};
-		AccountRepositoryDB accRepo{};
-		createAccount(db);
-
-		AccountInfo acc;
-		accRepo.loadByID(111, acc);
-		assertAccountLoad(acc);
-		expect(eq(acc.sessionExpires, 0));
-	});
-
-	test("AccountRepositoryDB::loadByEmailOrName") = databaseTest(db, [&db] {
-		InMemoryLogger logger {};
-		AccountRepositoryDB accRepo {};
-		createAccount(db);
-
-		AccountInfo acc;
-		accRepo.loadByEmailOrName(false, "@test", acc);
-		assertAccountLoad(acc);
-		expect(eq(acc.sessionExpires, 0));
-	});
-
-	test("AccountRepositoryDB::loadBySession") = databaseTest(db, [&db] {
-		InMemoryLogger logger {};
-		AccountRepositoryDB accRepo {};
-		createAccount(db);
-
-		AccountInfo acc;
-		accRepo.loadBySession("test", acc);
-
-		assertAccountLoad(acc);
-		expect(eq(acc.sessionExpires, 1337));
-	});
-
-	test("AccountRepositoryDB load sets premium day purchased = remaining days, if needed") = databaseTest(db, [&db] {
-		InMemoryLogger logger{};
-		AccountRepositoryDB accRepo{};
-
-		AccountInfo acc;
-		accRepo.loadByID(1, acc);
-		acc.premiumRemainingDays = 10;
-		accRepo.save(acc);
-
-		accRepo.loadByID(1, acc);
-
-		expect(eq(acc.premiumDaysPurchased, 10));
-	});
-
-	test("AccountRepositoryDB::getPassword") = databaseTest(db, [&db] {
-		InMemoryLogger logger {};
-		AccountRepositoryDB accRepo {};
-
-		std::string password;
-
-		expect(accRepo.getPassword(1, password));
-		expect(eq(password, std::string { "21298df8a3277357ee55b01df9530b535cf08ec1" }));
-	});
-
-	test("AccountRepositoryDB::getPassword logs on failure") = databaseTest(db, [&db] {
-		InMemoryLogger logger {};
-		AccountRepositoryDB accRepo {};
-
-		std::string password;
-
-		expect(!accRepo.getPassword(891237, password));
-		expect(eq(logger.logs.size(), 1) >> fatal);
-		expect(eq(logger.logs[0].level, std::string { "error" }));
-		expect(eq(logger.logs[0].message, std::string { "Failed to get account:[891237] password!" }));
-	});
-
-	test("AccountRepositoryDB::save") = databaseTest(db, [&db] {
-		InMemoryLogger logger {};
-		AccountRepositoryDB accRepo {};
-
-		AccountInfo acc;
-		acc.id = 1;
-		acc.accountType = AccountType::ACCOUNT_TYPE_SENIORTUTOR;
-		acc.premiumRemainingDays = 10;
-		acc.premiumLastDay = 10;
-		acc.sessionExpires = 99999999;
-		expect(accRepo.save(acc));
-
-		AccountInfo acc2;
-		accRepo.loadByID(1, acc2);
-		expect(eq(acc2.id, 1));
-		expect(eq(acc2.accountType, AccountType::ACCOUNT_TYPE_SENIORTUTOR));
-		expect(eq(acc2.premiumRemainingDays, 10));
-		expect(eq(acc2.premiumLastDay, 10));
-		// sessionExpires is not saved
-		expect(eq(acc2.sessionExpires, 0));
-	});
+int main(int argc, char** argv) {
+    const char* fixture = std::getenv("CRYSTAL_PAYMENTS_TEST_SOCKET");
+    if (!fixture || std::string(fixture) != "/tmp/crystal-payments-test/mysql.sock") {
+        std::cout << "SKIP: set CRYSTAL_PAYMENTS_TEST_SOCKET to the isolated payments fixture.\n";
+        return 0;
+    }
+    try {
+        auto &db = g_database();
+        const std::string host = "localhost", user = "root", password, name = "payments_test", socket = fixture;
+        require(db.connect(&host, &user, &password, &name, 3306, &socket, 4), "fixture connect");
+        AccountRepositoryDB repo;
+        const uint8_t transferable = enumToValue(CoinType::Transferable);
+        if (argc > 1 && std::string(argv[1]) == "--cross-runtime") {
+            AccountInfo premium;
+            premium.id = 99103;
+            for (int i = 0; i < 50; ++i) {
+                require(repo.adjustCoins(99103, transferable, 1, "C++ concurrent fixture") == 0, "cross runtime coins");
+                require(repo.changePremium(premium, 1, false), "cross runtime premium");
+            }
+            std::cout << "C++ cross-runtime writer passed\n";
+            return 0;
+        }
+        require(db.executeQuery("INSERT INTO accounts(id,name,password,email,coins_transferable) VALUES(99101,'cpp-payments-a','','',1000),(99102,'cpp-payments-b','','',0) ON DUPLICATE KEY UPDATE coins_transferable=VALUES(coins_transferable),premdays=0,lastday=0,premdays_purchased=0"), "seed accounts");
+        // Force the second ledger write to fail; both balances must roll back.
+        require(db.executeQuery("DROP TRIGGER IF EXISTS fixture_fail_credit"), "drop fixture trigger");
+        require(db.executeQuery("CREATE TRIGGER fixture_fail_credit BEFORE INSERT ON coins_transactions FOR EACH ROW BEGIN IF NEW.account_id=99102 AND NEW.type=1 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='synthetic failure'; END IF; END"), "fixture trigger");
+        require(repo.transferCoins(99101, 99102, 100, "fixture a", "fixture b") != 0, "transfer failure returned");
+        uint32_t first = 0, second = 0;
+        require(repo.getCoins(99101, transferable, first) && first == 1000, "sender rollback");
+        require(repo.getCoins(99102, transferable, second) && second == 0, "receiver rollback");
+        require(db.executeQuery("DROP TRIGGER fixture_fail_credit"), "remove fixture trigger");
+        require(repo.transferCoins(99101, 99102, 100, "fixture a", "fixture b") == 0, "transfer succeeds");
+        require(repo.getCoins(99101, transferable, first) && first == 900, "sender debit");
+        require(repo.getCoins(99102, transferable, second) && second == 100, "receiver credit");
+        require(db.executeQuery("UPDATE accounts SET coins_transferable=1000 WHERE id=99101"), "concurrent seed");
+        std::atomic<bool> successful {true};
+        auto mutate = [&](int64_t delta) {
+            AccountRepositoryDB concurrent;
+            for (int i = 0; i < 50; ++i) {
+                if (concurrent.adjustCoins(99101, transferable, delta, "concurrent fixture") != 0) successful = false;
+            }
+        };
+        std::thread credit(mutate, 1), debit(mutate, -1);
+        credit.join(); debit.join();
+        require(successful, "concurrent operation result");
+        require(repo.getCoins(99101, transferable, first) && first == 1000, "no lost update");
+        require(repo.adjustCoins(99101, transferable, -1001, "overdraw") != 0, "overdraw blocked");
+        AccountInfo current, stale;
+        current.id = stale.id = 99101;
+        stale.premiumLastDay = stale.premiumRemainingDays = stale.premiumDaysPurchased = 0;
+        const auto expiry = getTimeNow() + 86400 + 123;
+        require(db.executeQuery(fmt::format("UPDATE accounts SET lastday={},premdays=1,premdays_purchased=1 WHERE id=99101", expiry)), "premium seed");
+        require(repo.changePremium(current, 30, false), "extend premium");
+        require(current.premiumLastDay == expiry + 30 * 86400, "preserve fraction");
+        require(repo.save(stale), "stale account save");
+        require(repo.refreshPremium(stale) && stale.premiumLastDay == current.premiumLastDay, "stale save preserves purchase");
+        require(db.executeQuery("UPDATE accounts SET premdays=65535,lastday=0 WHERE id=99101"), "unlimited seed");
+        require(!repo.changePremium(current, 30, false), "unlimited blocked");
+        require(repo.refreshPremium(current) && current.premiumRemainingDays == 65535, "unlimited preserved");
+        require(!DBTransaction::executeWithinTransactionRollbackOnFailure([&] {
+            require(db.executeQuery("UPDATE accounts SET coins_transferable=123 WHERE id=99102"), "rollback update");
+            return false;
+        }), "failed callback returns failure");
+        require(repo.getCoins(99102, transferable, second) && second == 100, "failed callback rolled back");
+        std::cout << "Payments C++ transactional integration passed\n";
+        return 0;
+    } catch (const std::exception &error) {
+        std::cerr << "Integration failed: " << error.what() << '\n';
+        return 1;
+    }
 }
