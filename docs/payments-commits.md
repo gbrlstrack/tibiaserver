@@ -16,26 +16,31 @@ Operações Git foram serializadas pelo coordenador; nenhum agente incluiu arqui
 | `bff11044` | fix(account): preserve unlimited premium in login response |
 | `7ee92eab` | test(payments): isolate SQL integration and verify transactional accounts |
 
-## Site — cópia Git isolada em build/payments-site
+## Site — integrado ao repositório principal
 
-Base: `e364fcb`. Estes commits ainda precisam ser aplicados no site original,
-resolvendo as permissões de escrita. Bundle verificado em
-`build/payments-artifacts/site-payments.bundle`; patch em
-`build/payments-artifacts/site-payments.patch`.
+O MyAAC foi importado em `crystalserver-myacc/` a partir da base `e364fcb`.
+Os commits de pagamentos abaixo agora fazem parte do histórico principal e
+serão enviados para `origin/main` em `gbrlstrack/tibiaserver`. A cópia Git
+isolada em `build/payments-site` apontava para `zimbadev/crystalserver-myacc`;
+ela foi usada apenas como fonte e não é o destino de publicação. O checkout
+antigo foi preservado localmente em `crystalserver-myacc-original/`.
+
+O patch consolidado do prefixo está em
+`build/payments-artifacts/site-payments-monorepo.patch`.
 
 | Commit | Unidade |
 | --- | --- |
-| `b96461e` | feat(payments): add explicit versioned InnoDB migration |
-| `380df11` | feat(payments): add transactional orders and benefit delivery |
-| `53391bc` | feat(payments): add Preferences checkout and durable provider recovery |
-| `edc9d46` | fix(payments): accept sandbox Checkout Pro redirects |
-| `38d4c85` | fix(accounts): preserve payment balances and VIP in PHP writers |
-| `3f02d13` | fix(bazaar): serialize coin mutations and auction settlement |
-| `ed55e07` | feat(payments): persist order environment and reconciliation progress |
-| `5174eed` | fix(payments): bind orders and idempotency to provider environment |
-| `ce6effa` | fix(payments): resume reconciliation and preserve financial reviews |
-| `52e4eee` | feat(payments): add authenticated coins and VIP purchase pages |
-| `034a292` | fix(payments): handle expiry and late approval consistently |
-| `981e2f1` | fix(payments): restrict migration and test entry points to CLI |
-| `e988c6f` | test(payments): verify migration replay and partial DDL recovery |
-| `11d9544` | test(payments): verify simultaneous PHP and C++ account grants |
+| `0fde2b49` | feat(payments): add explicit versioned InnoDB migration |
+| `171493a8` | feat(payments): add transactional orders and benefit delivery |
+| `fb15f450` | feat(payments): add Preferences checkout and durable provider recovery |
+| `c08e2329` | fix(payments): accept sandbox Checkout Pro redirects |
+| `f4017214` | fix(accounts): preserve payment balances and VIP in PHP writers |
+| `b96ec27f` | fix(bazaar): serialize coin mutations and auction settlement |
+| `42375f42` | feat(payments): persist order environment and reconciliation progress |
+| `a7737a82` | fix(payments): bind orders and idempotency to provider environment |
+| `5139619a` | fix(payments): resume reconciliation and preserve financial reviews |
+| `bc5bb2be` | feat(payments): add authenticated coins and VIP purchase pages |
+| `e6ab9ca8` | fix(payments): handle expiry and late approval consistently |
+| `1a605d64` | fix(payments): restrict migration and test entry points to CLI |
+| `6b06ae8d` | test(payments): verify migration replay and partial DDL recovery |
+| `1fd134a1` | test(payments): verify simultaneous PHP and C++ account grants |

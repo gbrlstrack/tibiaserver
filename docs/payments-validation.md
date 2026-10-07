@@ -7,7 +7,7 @@ Nenhum teste carrega configuração MyAAC de produção.
 
 ## Site
 
-Na cópia Git `build/payments-site`, comandos PHP passam o arquivo externo
+No diretório integrado `crystalserver-myacc/`, comandos PHP passam o arquivo externo
 `/tmp/crystal-payments-test/config.php` como argumento. Ele aponta exclusivamente
 para `payments_test` no socket isolado e usa um recebedor sintético.
 
@@ -68,11 +68,11 @@ da fixture, sem substituir um backup/restore representativo de produção.
 
 ## Commits e artefatos
 
-Commits atômicos por repositório estão listados em `docs/payments-commits.md`.
-O bundle do site foi verificado pelo Git, requer a base `e364fcb` e contém
-14 commits, terminando em `11d9544`. Patch correspondente disponível para revisão
-em `build/payments-artifacts/site-payments.patch`. O site original e o executável
-ativo não foram substituídos.
+Os 14 commits atômicos do site foram integrados ao histórico do repositório
+principal em `crystalserver-myacc/`; a lista está em `docs/payments-commits.md`.
+O patch consolidado do prefixo está em
+`build/payments-artifacts/site-payments-monorepo.patch`. O checkout antigo foi
+preservado localmente; nenhuma implantação ou troca do site em produção ocorreu.
 
 ## Limites dos checkpoints
 

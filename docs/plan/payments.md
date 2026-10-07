@@ -43,7 +43,7 @@ A confirmação e a entrega seguem as mesmas validações dos pagamentos de coin
 
 Planejamento aprofundado em 2026-10-06 e implementação local executada em 2026-10-07 com agentes, revisão independente e commits atômicos. O contrato implementado está em `docs/payments-contract.md`; evidências em `docs/payments-validation.md`, revisão em `docs/payments-review.md` e operação em `docs/payments-operations.md`.
 
-Código do servidor está neste repositório; código do site está na cópia Git isolada `build/payments-site`, pois a pasta `payments` e o `.git` do site original não permitem escrita. Migrações e benefícios foram exercitados exclusivamente em bancos sintéticos. Nenhuma cobrança, migração de produção, implantação ou reinicialização do servidor ativo foi executada. Checkpoints externos e operacionais permanecem abertos.
+Código do servidor e do site estão neste repositório; o MyAAC está em `crystalserver-myacc/`. A cópia de trabalho separada apontava para o upstream `zimbadev/crystalserver-myacc`, mas seus 14 commits foram reaplicados atomicamente no histórico principal, cujo `origin` é `gbrlstrack/tibiaserver`. Migrações e benefícios foram exercitados exclusivamente em bancos sintéticos. Nenhuma cobrança, migração de produção, implantação ou reinicialização do servidor ativo foi executada. Checkpoints externos e operacionais permanecem abertos.
 
 ### Decisões ainda necessárias
 

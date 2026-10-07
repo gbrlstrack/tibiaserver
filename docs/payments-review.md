@@ -1,8 +1,9 @@
 # Revisão independente do sistema de pagamentos
 
 Data: 2026-10-07. Revisão do backend PHP, adapter Mercado Pago, workers,
-schema e interface da cópia isolada `build/payments-site`. As regras de
-produto são as confirmadas por Strack em `payments-contract.md`.
+schema e interface do MyAAC, então mantido na cópia isolada
+`build/payments-site`. O código foi integrado depois em `crystalserver-myacc/`.
+As regras de produto são as confirmadas por Strack em `payments-contract.md`.
 
 ## Escopo e método
 
@@ -57,9 +58,9 @@ migração (`981e2f1`); testes não devem ser executáveis pelo navegador.
 - Workers supervisionados, alertas, recuperação operacional e ensaio de
   implantação/restauração devem seguir o roteiro de operação. Registro de
   falha em revisão não representa resolução financeira automática.
-- Esta revisão não autoriza habilitar vendas ou aplicar migrações no site
-  original. A cópia isolada e seus commits precisam ser integrados pelo
-  responsável pelo ambiente.
+- Esta revisão não autoriza habilitar vendas ou aplicar migrações no site de
+  produção. O código está integrado no repositório principal, mas a ativação
+  depende de homologação e implantação controlada.
 
 CP3 completo e os checkpoints externos/de produção permanecem abertos.
 Os testes locais e as correções acima não demonstram homologação externa.

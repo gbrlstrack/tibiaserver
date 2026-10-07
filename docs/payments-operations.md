@@ -7,16 +7,17 @@ confirmou premium como VIP, bloqueio de compra para ilimitados, aprovação
 tardia válida e tratamento manual de estornos/contestações/excedentes.
 A aplicação Mercado Pago e o domínio HTTPS ainda não estão disponíveis.
 
-Código do servidor está no repositório principal. Código do site está na cópia
-Git `build/payments-site`, baseada no commit `e364fcb`. O site original pertence
-a `nobody`; faltam permissões para gravar em `payments` e `.git`. Não substituir
-o site inteiro pela cópia: ela não contém os arquivos locais de configuração e
-as exclusões anteriores de `install/`. Aplicar somente os commits novos,
-preservando configurações, permissões e alterações existentes.
+Código do servidor e do site estão no repositório principal; o MyAAC está em
+`crystalserver-myacc/`. A integração preservou a árvore antiga local em
+`crystalserver-myacc-original/`. O clone de trabalho `build/payments-site`
+continua apontando para `zimbadev/crystalserver-myacc` e não deve ser usado
+para publicar. O destino correto do repositório principal é
+`git@github.com:gbrlstrack/tibiaserver.git` (`origin`).
 
-O coordenador gera `build/payments-artifacts/site-payments.bundle` e
-`site-payments.patch` ao final. O bundle preserva os commits atômicos; o patch
-permite revisão. Ambos representam somente o intervalo após `e364fcb`.
+O patch consolidado do site integrado está em
+`build/payments-artifacts/site-payments-monorepo.patch` para revisão. O bundle
+antigo foi criado para o clone independente e não representa a integração no
+repositório principal.
 
 ## Preparação de homologação
 

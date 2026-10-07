@@ -73,9 +73,9 @@ fora webroot/Git. Novas vendas desligadas não param entregas já iniciadas.
 
 ## Checkout de desenvolvimento
 
-Site original contém alterações de modo e exclusões anteriores em install/.
-Pasta payments e .git pertencem a nobody, sem escrita e sem sudo disponível.
-Cópia Git isolada em `build/payments-site` preserva original; commits do site
-são produzidos nessa cópia e exportados em bundle para integração posterior.
-Todas operações Git serializadas pelo coordenador. Agentes reportam evidências;
-checkpoints externos/de produção permanecem abertos até homologação real.
+O site MyAAC foi integrado como `crystalserver-myacc/` no repositório
+`gbrlstrack/tibiaserver`. O clone original de site apontava para o repositório
+de upstream `zimbadev/crystalserver-myacc`; commits novos foram reaplicados no
+histórico principal e o destino de push fica em `origin`.
+Todas operações Git foram serializadas pelo coordenador. Checkpoints
+externos/de produção permanecem abertos até homologação real.
