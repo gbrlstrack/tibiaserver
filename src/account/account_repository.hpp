@@ -41,6 +41,10 @@ public:
 
 	virtual bool getCoins(const uint32_t &id, const uint8_t &type, uint32_t &coins) = 0;
 	virtual bool setCoins(const uint32_t &id, const uint8_t &type, const uint32_t &amount) = 0;
+	virtual uint8_t adjustCoins(uint32_t id, uint8_t type, int64_t delta, const std::string &detail) = 0;
+	virtual uint8_t transferCoins(uint32_t from, uint32_t to, uint32_t amount, const std::string &sender, const std::string &receiver) = 0;
+	virtual bool refreshPremium(AccountInfo &acc) = 0;
+	virtual bool changePremium(AccountInfo &acc, int32_t days, bool replace, uint32_t price = 0, uint8_t primaryType = 0, uint8_t secondaryType = 0, const std::string &detail = "") = 0;
 	virtual uint8_t removeCoins(
 		const uint32_t &id,
 		const uint8_t &primaryType,

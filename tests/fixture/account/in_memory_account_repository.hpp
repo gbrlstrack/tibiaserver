@@ -20,6 +20,7 @@
 #include <vector>
 #include <string>
 #include <utility>
+#include <limits>
 
 #include "test_injection.hpp"
 #include "lib/di/container.hpp"
@@ -90,7 +91,17 @@ namespace tests {
 		}
 
 		bool save(const AccountInfo &accInfo) final {
-			return !failSave;
+			if (failSave) {
+				return false;
+			}
+			for (auto &[descriptor, stored] : accounts) {
+				if (stored.id == accInfo.id) {
+					stored.accountType = accInfo.accountType;
+					stored.houseBidId = accInfo.houseBidId;
+					return true;
+				}
+			}
+			return false;
 		}
 
 		bool getPassword(const uint32_t &id, std::string &password) final {
@@ -126,6 +137,110 @@ namespace tests {
 			return !failAddCoins;
 		}
 
+		uint8_t adjustCoins(uint32_t id, uint8_t type, int64_t delta, const std::string &detail) final {
+			uint32_t before = 0;
+			if (failAddCoins || !getCoins(id, type, before)) {
+				return enumToValue(AccountErrors_t::Storage);
+			}
+			if (delta < -static_cast<int64_t>(before)) {
+				return enumToValue(AccountErrors_t::RemoveCoins);
+			}
+			if (delta > static_cast<int64_t>(std::numeric_limits<uint32_t>::max()) - before || (!detail.empty() && failTransactions)) {
+				return enumToValue(AccountErrors_t::Storage);
+			}
+			coins_[id][type] = before + delta;
+			if (!detail.empty() && delta != 0) {
+				registerCoinsTransaction(id, enumToValue(delta > 0 ? CoinTransactionType::Add : CoinTransactionType::Remove),
+					static_cast<uint32_t>(delta > 0 ? delta : -delta), type, detail);
+			}
+			return enumToValue(AccountErrors_t::Ok);
+		}
+
+		uint8_t transferCoins(uint32_t from, uint32_t to, uint32_t amount, const std::string &sender, const std::string &receiver) final {
+			const auto type = enumToValue(CoinType::Transferable);
+			uint32_t beforeFrom = 0, beforeTo = 0;
+			if (from == to || amount == 0) {
+				return enumToValue(AccountErrors_t::RemoveCoins);
+			}
+			if (failAddCoins || failTransactions || !getCoins(from, type, beforeFrom) || !getCoins(to, type, beforeTo)) {
+				return enumToValue(AccountErrors_t::Storage);
+			}
+			if (beforeFrom < amount) {
+				return enumToValue(AccountErrors_t::RemoveCoins);
+			}
+			if (amount > std::numeric_limits<uint32_t>::max() - beforeTo) {
+				return enumToValue(AccountErrors_t::Storage);
+			}
+			coins_[from][type] = beforeFrom - amount;
+			coins_[to][type] = beforeTo + amount;
+			registerCoinsTransaction(from, enumToValue(CoinTransactionType::Remove), amount, type, "You transferred this amount to " + receiver);
+			registerCoinsTransaction(to, enumToValue(CoinTransactionType::Add), amount, type, sender + " transferred you this amount.");
+			return enumToValue(AccountErrors_t::Ok);
+		}
+
+		bool refreshPremium(AccountInfo &acc) final {
+			if (failSave) {
+				return false;
+			}
+			for (auto &[descriptor, stored] : accounts) {
+				if (stored.id == acc.id) {
+					acc.premiumLastDay = stored.premiumLastDay;
+					acc.premiumRemainingDays = stored.premiumRemainingDays == 0xFFFF ? 0xFFFF :
+						(stored.premiumLastDay > getTimeNow() ? (stored.premiumLastDay - getTimeNow()) / 86400 : 0);
+					acc.premiumDaysPurchased = stored.premiumDaysPurchased;
+					return true;
+				}
+			}
+			return false;
+		}
+
+		bool changePremium(AccountInfo &acc, int32_t days, bool replace, uint32_t price = 0, uint8_t primaryType = 0, uint8_t secondaryType = 0, const std::string &detail = "") final {
+			if (failSave) {
+				return false;
+			}
+			for (auto &[descriptor, stored] : accounts) {
+				if (stored.id != acc.id) {
+					continue;
+				}
+				if (stored.premiumRemainingDays == 0xFFFF) {
+					return false;
+				}
+				const int64_t now = getTimeNow();
+				const int64_t expiry = (replace ? now : std::max<int64_t>(stored.premiumLastDay, now)) + static_cast<int64_t>(days) * 86400;
+				const int64_t purchased = stored.premiumDaysPurchased + static_cast<int64_t>(std::max(days, 0));
+				if (expiry > std::numeric_limits<uint32_t>::max() || purchased > std::numeric_limits<int32_t>::max()) {
+					return false;
+				}
+				if (price > 0) {
+					uint32_t first = 0, second = 0;
+					if (failAddCoins || failTransactions || !getCoins(acc.id, primaryType, first)
+						|| (primaryType != secondaryType && !getCoins(acc.id, secondaryType, second))
+						|| static_cast<uint64_t>(first) + second < price) {
+						return false;
+					}
+					const uint32_t takeFirst = std::min(first, price);
+					coins_[acc.id][primaryType] = first - takeFirst;
+					if (price > takeFirst) {
+						coins_[acc.id][secondaryType] = second - (price - takeFirst);
+					}
+					if (takeFirst > 0) {
+						registerCoinsTransaction(acc.id, enumToValue(CoinTransactionType::Remove), takeFirst, primaryType, detail);
+					}
+					if (price > takeFirst) {
+						registerCoinsTransaction(acc.id, enumToValue(CoinTransactionType::Remove), price - takeFirst, secondaryType, detail);
+					}
+				}
+				stored.premiumLastDay = expiry > now ? expiry : 0;
+				stored.premiumRemainingDays = expiry > now ? (expiry - now) / 86400 : 0;
+				stored.premiumDaysPurchased = purchased;
+				acc.premiumLastDay = stored.premiumLastDay;
+				acc.premiumRemainingDays = stored.premiumRemainingDays;
+				acc.premiumDaysPurchased = stored.premiumDaysPurchased;
+				return true;
+			}
+			return false;
+		}
+
 		uint8_t removeCoins(
 			const uint32_t &id,
 			const uint8_t &primaryType,
@@ -139,7 +254,7 @@ namespace tests {
 				return enumToValue(AccountErrors_t::Storage);
 			}
 
-			if (failAddCoins) {
+			if (failAddCoins || (!detail.empty() && failTransactions)) {
 				primaryCoinsRemoved = 0;
 				secondaryCoinsRemoved = 0;
 				return enumToValue(AccountErrors_t::Storage);
@@ -190,6 +305,9 @@ namespace tests {
 				coinsTransactions_[id] = std::vector<std::tuple<uint8_t, uint32_t, uint8_t, std::string>>();
 			}
 
+			if (failTransactions) {
+				return false;
+			}
 			coinsTransactions_[id].emplace_back(type, coins, coinType, description);
 			return true;
 		}
@@ -210,6 +328,7 @@ namespace tests {
 			coins_.clear();
 			coinsTransactions_.clear();
 			failSave = false;
+			failTransactions = false;
 			failAddCoins = false;
 			failGetPassword = false;
 			failAuthenticateFromSession = false;
@@ -219,6 +338,7 @@ namespace tests {
 		}
 
 		bool failSave = false;
+		bool failTransactions = false;
 		bool failAddCoins = false;
 		bool failGetPassword = false;
 		bool failAuthenticateFromSession = false;

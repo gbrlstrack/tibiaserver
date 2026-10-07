@@ -56,12 +56,8 @@ bool AccountRepositoryDB::loadBySession(const std::string &sessionKey, AccountIn
 bool AccountRepositoryDB::save(const AccountInfo &accInfo) {
 	bool successful = g_database().executeQuery(
 		fmt::format(
-			"UPDATE `accounts` SET `type` = {}, `premdays` = {}, `lastday` = {}, `creation` = {}, `premdays_purchased` = {}, `house_bid_id` = {} WHERE `id` = {}",
+			"UPDATE `accounts` SET `type` = {}, `house_bid_id` = {} WHERE `id` = {}",
 			accInfo.accountType,
-			accInfo.premiumRemainingDays,
-			accInfo.premiumLastDay,
-			accInfo.creationTime,
-			accInfo.premiumDaysPurchased,
 			accInfo.houseBidId,
 			accInfo.id
 		)
@@ -135,6 +131,161 @@ bool AccountRepositoryDB::setCoins(const uint32_t &id, const uint8_t &type, cons
 
 	return successful;
 };
+
+uint8_t AccountRepositoryDB::adjustCoins(uint32_t id, uint8_t type, int64_t delta, const std::string &detail) {
+	const auto column = coinTypeToColumn.find(type);
+	if (column == coinTypeToColumn.end()) {
+		return enumToValue(AccountErrors_t::Storage);
+	}
+	uint8_t result = enumToValue(AccountErrors_t::Storage);
+	const bool success = DBTransaction::executeWithinTransactionRollbackOnFailure([&]() {
+		auto row = g_database().storeQuery(fmt::format("SELECT `{}` FROM `accounts` WHERE `id` = {} FOR UPDATE", column->second, id));
+		if (!row) {
+			return false;
+		}
+		const int64_t balance = row->getNumber<uint32_t>(column->second);
+		if (delta < -balance) {
+			result = enumToValue(AccountErrors_t::RemoveCoins);
+			return false;
+		}
+		if (delta > static_cast<int64_t>(std::numeric_limits<uint32_t>::max()) - balance) {
+			return false;
+		}
+		if (!g_database().executeQuery(fmt::format("UPDATE `accounts` SET `{}` = {} WHERE `id` = {}", column->second, balance + delta, id))) {
+			return false;
+		}
+		return detail.empty() || delta == 0 || registerCoinsTransaction(id,
+			enumToValue(delta > 0 ? CoinTransactionType::Add : CoinTransactionType::Remove),
+			static_cast<uint32_t>(delta > 0 ? delta : -delta), type, detail);
+	});
+	return success ? enumToValue(AccountErrors_t::Ok) : result;
+}
+
+uint8_t AccountRepositoryDB::transferCoins(uint32_t from, uint32_t to, uint32_t amount, const std::string &sender, const std::string &receiver) {
+	if (from == to || amount == 0) {
+		return enumToValue(AccountErrors_t::RemoveCoins);
+	}
+	uint8_t result = enumToValue(AccountErrors_t::Storage);
+	const bool success = DBTransaction::executeWithinTransactionRollbackOnFailure([&]() {
+		auto rows = g_database().storeQuery(fmt::format(
+			"SELECT `id`, `coins_transferable` FROM `accounts` WHERE `id` IN ({}, {}) ORDER BY `id` FOR UPDATE", from, to));
+		if (!rows || rows->countResults() != 2) {
+			return false;
+		}
+		uint32_t senderBalance = 0;
+		uint32_t receiverBalance = 0;
+		do {
+			if (rows->getNumber<uint32_t>("id") == from) {
+				senderBalance = rows->getNumber<uint32_t>("coins_transferable");
+			} else {
+				receiverBalance = rows->getNumber<uint32_t>("coins_transferable");
+			}
+		} while (rows->next());
+		if (senderBalance < amount) {
+			result = enumToValue(AccountErrors_t::RemoveCoins);
+			return false;
+		}
+		if (amount > std::numeric_limits<uint32_t>::max() - receiverBalance) {
+			return false;
+		}
+		if (!g_database().executeQuery(fmt::format(
+			"UPDATE `accounts` SET `coins_transferable` = CASE `id` WHEN {} THEN {} WHEN {} THEN {} END WHERE `id` IN ({}, {})",
+			from, senderBalance - amount, to, receiverBalance + amount, from, to))) {
+			return false;
+		}
+		const auto type = enumToValue(CoinType::Transferable);
+		const auto sent = "You transferred this amount to " + receiver;
+		const auto received = sender + " transferred you this amount.";
+		if (!registerCoinsTransaction(from, enumToValue(CoinTransactionType::Remove), amount, type, sent)
+			|| !registerCoinsTransaction(to, enumToValue(CoinTransactionType::Add), amount, type, received)) {
+			return false;
+		}
+		// Store history uses its own coin enum: 1 means transferable.
+		return g_database().executeQuery(fmt::format(
+			"INSERT INTO `store_history` (`account_id`, `mode`, `description`, `coin_type`, `coin_amount`, `time`) VALUES ({}, 0, {}, 1, {}, {}), ({}, 0, {}, 1, {}, {})",
+			from, g_database().escapeString(sent), -static_cast<int64_t>(amount), getTimeNow(),
+			to, g_database().escapeString(received), amount, getTimeNow()));
+	});
+	return success ? enumToValue(AccountErrors_t::Ok) : result;
+}
+
+bool AccountRepositoryDB::refreshPremium(AccountInfo &acc) {
+	auto row = g_database().storeQuery(fmt::format("SELECT `premdays`, `lastday`, `premdays_purchased` FROM `accounts` WHERE `id` = {}", acc.id));
+	if (!row) {
+		return false;
+	}
+	acc.premiumLastDay = row->getNumber<time_t>("lastday");
+	acc.premiumRemainingDays = row->getNumber<uint32_t>("premdays") == 0xFFFF ? 0xFFFF :
+		(acc.premiumLastDay > getTimeNow() ? (acc.premiumLastDay - getTimeNow()) / 86400 : 0);
+	acc.premiumDaysPurchased = row->getNumber<uint32_t>("premdays_purchased");
+	return true;
+}
+
+bool AccountRepositoryDB::changePremium(AccountInfo &acc, int32_t days, bool replace, uint32_t price, uint8_t primaryType, uint8_t secondaryType, const std::string &detail) {
+	AccountInfo updated = acc;
+	const bool success = DBTransaction::executeWithinTransactionRollbackOnFailure([&]() {
+		auto row = g_database().storeQuery(fmt::format("SELECT `premdays`, `lastday`, `premdays_purchased`, `coins`, `coins_transferable`, `tournament_coins` FROM `accounts` WHERE `id` = {} FOR UPDATE", acc.id));
+		if (!row) {
+			return false;
+		}
+		if (row->getNumber<uint32_t>("premdays") == 0xFFFF) {
+			// A finite mutation must never convert unlimited VIP into a finite expiry.
+			return false;
+		}
+		const int64_t now = getTimeNow();
+		const int64_t previous = row->getNumber<uint32_t>("lastday");
+		int64_t expiry = (replace ? now : std::max(previous, now)) + static_cast<int64_t>(days) * 86400;
+		if (expiry > std::numeric_limits<uint32_t>::max()) {
+			return false;
+		}
+		expiry = expiry > now ? expiry : 0;
+		const int64_t purchased = row->getNumber<uint32_t>("premdays_purchased") + static_cast<int64_t>(std::max(days, 0));
+		if (purchased > std::numeric_limits<int32_t>::max()) {
+			return false;
+		}
+		if (price > 0) {
+			const auto primary = coinTypeToColumn.find(primaryType);
+			const auto secondary = coinTypeToColumn.find(secondaryType);
+			if (primary == coinTypeToColumn.end() || secondary == coinTypeToColumn.end()) {
+				return false;
+			}
+			const uint32_t first = row->getNumber<uint32_t>(primary->second);
+			const uint32_t second = primaryType == secondaryType ? 0 : row->getNumber<uint32_t>(secondary->second);
+			if (static_cast<uint64_t>(first) + second < price) {
+				return false;
+			}
+			const uint32_t takeFirst = std::min(first, price);
+			const uint32_t takeSecond = price - takeFirst;
+			if (!g_database().executeQuery(fmt::format("UPDATE `accounts` SET `{}` = {} WHERE `id` = {}", primary->second, first - takeFirst, acc.id))) {
+				return false;
+			}
+			if (takeSecond > 0 && !g_database().executeQuery(fmt::format("UPDATE `accounts` SET `{}` = {} WHERE `id` = {}", secondary->second, second - takeSecond, acc.id))) {
+				return false;
+			}
+			if ((takeFirst > 0 && !registerCoinsTransaction(acc.id, enumToValue(CoinTransactionType::Remove), takeFirst, primaryType, detail))
+				|| (takeSecond > 0 && !registerCoinsTransaction(acc.id, enumToValue(CoinTransactionType::Remove), takeSecond, secondaryType, detail))) {
+				return false;
+			}
+			if (!g_database().executeQuery(fmt::format(
+				"INSERT INTO `store_history` (`account_id`, `mode`, `description`, `coin_type`, `coin_amount`, `time`) VALUES ({}, 0, {}, {}, {}, {})",
+				acc.id, g_database().escapeString(detail), primaryType == enumToValue(CoinType::Transferable) ? 1 : 0, -static_cast<int64_t>(price), now))) {
+				return false;
+			}
+		}
+		updated.premiumLastDay = expiry;
+		updated.premiumRemainingDays = expiry > now ? (expiry - now) / 86400 : 0;
+		updated.premiumDaysPurchased = purchased;
+		return g_database().executeQuery(fmt::format(
+			"UPDATE `accounts` SET `lastday` = {}, `premdays` = {}, `premdays_purchased` = {} WHERE `id` = {}",
+			expiry, updated.premiumRemainingDays, purchased, acc.id));
+	});
+	if (success) {
+		acc.premiumLastDay = updated.premiumLastDay;
+		acc.premiumRemainingDays = updated.premiumRemainingDays;
+		acc.premiumDaysPurchased = updated.premiumDaysPurchased;
+	}
+	return success;
+}
 
 uint8_t AccountRepositoryDB::removeCoins(
 	const uint32_t &id,
@@ -294,7 +445,7 @@ bool AccountRepositoryDB::load(const std::string &query, AccountInfo &acc) {
 	acc.sessionExpires = result->getNumber<time_t>("expires");
 	acc.premiumDaysPurchased = result->getNumber<uint32_t>("premdays_purchased");
 	acc.creationTime = result->getNumber<uint32_t>("creation");
-	acc.premiumRemainingDays = acc.premiumLastDay > getTimeNow() ? (acc.premiumLastDay - getTimeNow()) / 86400 : 0;
+	acc.premiumRemainingDays = result->getNumber<uint32_t>("premdays") == 0xFFFF ? 0xFFFF : (acc.premiumLastDay > getTimeNow() ? (acc.premiumLastDay - getTimeNow()) / 86400 : 0);
 
 	setupLoyaltyInfo(acc);
 
@@ -306,7 +457,7 @@ void AccountRepositoryDB::setupLoyaltyInfo(AccountInfo &acc) {
 		return;
 	}
 
-	if (acc.premiumDaysPurchased < acc.premiumRemainingDays) {
+	if (acc.premiumRemainingDays != 0xFFFF && acc.premiumDaysPurchased < acc.premiumRemainingDays) {
 		acc.premiumDaysPurchased = acc.premiumRemainingDays;
 	}
 
@@ -314,5 +465,8 @@ void AccountRepositoryDB::setupLoyaltyInfo(AccountInfo &acc) {
 		acc.creationTime = getTimeNow();
 	}
 
-	save(acc);
+	// Loyalty repair updates only these fields and preserves concurrent premium grants.
+	g_database().executeQuery(fmt::format(
+		"UPDATE `accounts` SET `premdays_purchased` = GREATEST(`premdays_purchased`, {}), `creation` = IF(`creation` = 0, {}, `creation`) WHERE `id` = {}",
+		acc.premiumDaysPurchased, acc.creationTime, acc.id));
 }

@@ -104,8 +104,8 @@ public:
 
 	std::string getPassword();
 
-	void addPremiumDays(const int32_t &days);
-	void setPremiumDays(const int32_t &days);
+	uint8_t addPremiumDays(const int32_t &days);
+	uint8_t setPremiumDays(const int32_t &days);
 	[[nodiscard]] uint32_t getPremiumRemainingDays() const;
 
 	[[nodiscard]] uint32_t getPremiumDaysPurchased() const;
@@ -118,6 +118,9 @@ public:
 	[[nodiscard]] uint8_t getAccountType() const;
 
 	void updatePremiumTime();
+	bool refreshPremium();
+	bool purchasePremium(int32_t days, uint32_t price, uint8_t primaryType, uint8_t secondaryType, const std::string &detail);
+	uint8_t transferCoins(uint32_t recipientId, uint32_t amount, const std::string &sender, const std::string &receiver);
 
 	void setHouseBidId(uint32_t houseId);
 

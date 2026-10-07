@@ -105,48 +105,24 @@ uint8_t Account::addCoins(const uint8_t &type, const uint32_t &amount, const std
 		return enumToValue(AccountErrors_t::Ok);
 	}
 
-	auto [coins, result] = getCoins(type);
-
-	if (AccountErrors_t::Ok != enumFromValue<AccountErrors_t>(result)) {
-		return result;
-	}
-
-	if (!g_accountRepository().setCoins(m_account.id, type, coins + amount)) {
-		return enumToValue(AccountErrors_t::Storage);
-	}
-
-	registerCoinTransaction(enumToValue(CoinTransactionType::Add), type, amount, detail);
-
-	return enumToValue(AccountErrors_t::Ok);
+	return g_accountRepository().adjustCoins(m_account.id, type, static_cast<int64_t>(amount), detail);
 }
 
 uint8_t Account::removeCoins(const uint8_t &type, const uint32_t &amount, const std::string &detail) {
 	if (!m_accLoaded) {
 		return enumToValue(AccountErrors_t::NotInitialized);
 	}
-
 	if (amount == 0) {
 		return enumToValue(AccountErrors_t::Ok);
 	}
+	return g_accountRepository().adjustCoins(m_account.id, type, -static_cast<int64_t>(amount), detail);
+}
 
-	auto [coins, result] = getCoins(type);
-
-	if (AccountErrors_t::Ok != enumFromValue<AccountErrors_t>(result)) {
-		return result;
+uint8_t Account::transferCoins(uint32_t recipientId, uint32_t amount, const std::string &sender, const std::string &receiver) {
+	if (!m_accLoaded) {
+		return enumToValue(AccountErrors_t::NotInitialized);
 	}
-
-	if (coins < amount) {
-		g_logger().info("Account doesn't have enough coins! current[{}], remove:[{}]", coins, amount);
-		return enumToValue(AccountErrors_t::RemoveCoins);
-	}
-
-	if (!g_accountRepository().setCoins(m_account.id, type, coins - amount)) {
-		return enumToValue(AccountErrors_t::Storage);
-	}
-
-	registerCoinTransaction(enumToValue(CoinTransactionType::Remove), type, amount, detail);
-
-	return enumToValue(AccountErrors_t::Ok);
+	return g_accountRepository().transferCoins(m_account.id, recipientId, amount, sender, receiver);
 }
 
 uint8_t Account::removeCoins(const uint8_t &primaryType, const uint8_t &secondaryType, const uint32_t &amount, const std::string &detail) {
@@ -220,27 +196,51 @@ std::string Account::getPassword() {
 	return password;
 }
 
-void Account::addPremiumDays(const int32_t &days) {
-	auto timeLeft = std::max(0, static_cast<int>((m_account.premiumLastDay - getTimeNow()) % 86400));
-	setPremiumDays(m_account.premiumRemainingDays + days);
-	m_account.premiumDaysPurchased += days;
-
-	if (timeLeft > 0) {
-		m_account.premiumLastDay += timeLeft;
+uint8_t Account::addPremiumDays(const int32_t &days) {
+	if (m_accLoaded) {
+		return enumToValue(g_accountRepository().changePremium(m_account, days, false) ? AccountErrors_t::Ok : AccountErrors_t::Storage);
 	}
+	// Unloaded instances can be used as local values, but never persist a snapshot.
+	if (m_account.premiumRemainingDays == 0xFFFF) {
+		return enumToValue(AccountErrors_t::Ok);
+	}
+	const int64_t expiry = std::max<int64_t>(m_account.premiumLastDay, getTimeNow()) + static_cast<int64_t>(days) * 86400;
+	if (expiry > std::numeric_limits<uint32_t>::max()) {
+		return enumToValue(AccountErrors_t::InvalidLastDay);
+	}
+	m_account.premiumLastDay = expiry > getTimeNow() ? expiry : 0;
+	m_account.premiumRemainingDays = m_account.premiumLastDay > getTimeNow() ? (m_account.premiumLastDay - getTimeNow()) / 86400 : 0;
+	if (days > 0) {
+		m_account.premiumDaysPurchased += days;
+	}
+	return enumToValue(AccountErrors_t::Ok);
 }
 
-void Account::setPremiumDays(const int32_t &days) {
-	m_account.premiumRemainingDays = days;
-	m_account.premiumLastDay = getTimeNow() + (days * 86400);
-
-	if (days <= 0) {
-		m_account.premiumLastDay = 0;
-		m_account.premiumRemainingDays = 0;
+uint8_t Account::setPremiumDays(const int32_t &days) {
+	if (m_accLoaded) {
+		return enumToValue(g_accountRepository().changePremium(m_account, days, true) ? AccountErrors_t::Ok : AccountErrors_t::Storage);
 	}
+	const int64_t expiry = static_cast<int64_t>(getTimeNow()) + static_cast<int64_t>(days) * 86400;
+	if (days > 0 && expiry > std::numeric_limits<uint32_t>::max()) {
+		return enumToValue(AccountErrors_t::InvalidLastDay);
+	}
+	m_account.premiumRemainingDays = days > 0 ? days : 0;
+	m_account.premiumLastDay = days > 0 ? expiry : 0;
+	return enumToValue(AccountErrors_t::Ok);
+}
+
+bool Account::purchasePremium(int32_t days, uint32_t price, uint8_t primaryType, uint8_t secondaryType, const std::string &detail) {
+	return m_accLoaded && days > 0 && g_accountRepository().changePremium(m_account, days, false, price, primaryType, secondaryType, detail);
+}
+
+bool Account::refreshPremium() {
+	return m_accLoaded && g_accountRepository().refreshPremium(m_account);
 }
 
 [[nodiscard]] uint32_t Account::getPremiumRemainingDays() const {
+	if (m_account.premiumRemainingDays == 0xFFFF) {
+		return 0xFFFF;
+	}
 	uint32_t remainingDays = static_cast<uint32_t>((m_account.premiumLastDay - getTimeNow()) / 86400);
 	if (remainingDays == 0 && m_account.premiumLastDay > getTimeNow()) {
 		return 1;
@@ -263,31 +263,11 @@ uint8_t Account::setAccountType(const uint8_t &accountType) {
 }
 
 void Account::updatePremiumTime() {
-	time_t lastDay = m_account.premiumLastDay;
-	uint32_t remainingDays = m_account.premiumRemainingDays;
-
-	time_t currentTime = getTimeNow();
-
-	auto daysLeft = static_cast<int32_t>((lastDay - currentTime) / 86400);
-	auto timeLeft = static_cast<int32_t>((lastDay - currentTime) % 86400);
-
-	m_account.premiumRemainingDays = daysLeft > 0 ? daysLeft : 0;
-
-	if (daysLeft == 0 && timeLeft == 0) {
-		setPremiumDays(0);
-	}
-
-	if (lastDay < currentTime || lastDay == 0) {
-		setPremiumDays(0);
-	}
-
-	if (remainingDays == m_account.premiumRemainingDays) {
+	if (m_account.premiumRemainingDays == 0xFFFF) {
 		return;
 	}
-
-	if (AccountErrors_t::Ok != enumFromValue<AccountErrors_t>(save())) {
-		g_logger().error("Failed to update account premium time: [{}]", getDescriptor());
-	}
+	m_account.premiumRemainingDays = m_account.premiumLastDay > getTimeNow() ? (m_account.premiumLastDay - getTimeNow()) / 86400 : 0;
+	// Time passing is not a premium write. A stale login/save must never erase an extension.
 }
 
 std::tuple<phmap::flat_hash_map<std::string, Character>, uint8_t>

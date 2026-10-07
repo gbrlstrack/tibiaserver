@@ -534,6 +534,74 @@ suite<"account"> accountTest = [] {
 		expect(eq(std::string{"Failed to get password for account[1]!"}, logger.logs[0].message));
 	};
 
+	test("Premium extension reads current database expiry and preserves fractions despite stale save") = [&injectionFixture] {
+		auto [repo] = injectionFixture.get<AccountRepository>();
+		const auto expiry = getTimeNow() + 10 * 86400 + 1234;
+		repo.addAccount("buyer", AccountInfo { 1, 10, expiry, ACCOUNT_TYPE_NORMAL });
+		Account first { 1 }, stale { 1 };
+		expect(eqEnum(first.load(), AccountErrors_t::Ok));
+		expect(eqEnum(stale.load(), AccountErrors_t::Ok));
+		expect(eqEnum(first.addPremiumDays(30), AccountErrors_t::Ok));
+		expect(eqEnum(stale.save(), AccountErrors_t::Ok));
+		expect(eqEnum(stale.addPremiumDays(90), AccountErrors_t::Ok));
+		expect(eq(stale.getPremiumLastDay(), expiry + 120 * 86400));
+		expect(eq(stale.getPremiumDaysPurchased(), 120));
+		expect(eqEnum(stale.addPremiumDays(-15), AccountErrors_t::Ok));
+		expect(eq(stale.getPremiumDaysPurchased(), 120));
+	};
+
+	test("Unlimited VIP and expiry overflow are preserved without writes") = [&injectionFixture] {
+		auto [repo] = injectionFixture.get<AccountRepository>();
+		repo.addAccount("unlimited", AccountInfo { 1, 0xFFFF, 0, ACCOUNT_TYPE_NORMAL });
+		Account unlimited { 1 };
+		expect(eqEnum(unlimited.load(), AccountErrors_t::Ok));
+		expect(eq(unlimited.getPremiumRemainingDays(), 0xFFFF));
+		expect(eqEnum(unlimited.addPremiumDays(30), AccountErrors_t::Storage));
+		expect(eq(unlimited.getPremiumRemainingDays(), 0xFFFF));
+		repo.addAccount("near-limit", AccountInfo { 2, 1, std::numeric_limits<uint32_t>::max() - 10, ACCOUNT_TYPE_NORMAL });
+		Account limited { 2 };
+		expect(eqEnum(limited.load(), AccountErrors_t::Ok));
+		expect(eqEnum(limited.addPremiumDays(1), AccountErrors_t::Storage));
+		expect(eq(limited.getPremiumLastDay(), static_cast<time_t>(std::numeric_limits<uint32_t>::max() - 10)));
+	};
+
+	test("Coin ledger failure and overflow leave balance unchanged") = [&injectionFixture] {
+		auto [repo] = injectionFixture.get<AccountRepository>();
+		repo.addAccount("buyer", AccountInfo { 1 });
+		const auto type = enumToValue(CoinType::Transferable);
+		repo.setCoins(1, type, 100);
+		Account account { 1 };
+		expect(eqEnum(account.load(), AccountErrors_t::Ok));
+		repo.failTransactions = true;
+		expect(eqEnum(account.removeCoins(type, 50, "purchase"), AccountErrors_t::Storage));
+		expect(eq(std::get<0>(account.getCoins(type)), 100));
+		repo.failTransactions = false;
+		repo.setCoins(1, type, std::numeric_limits<uint32_t>::max());
+		expect(eqEnum(account.addCoins(type, 1), AccountErrors_t::Storage));
+		expect(eq(std::get<0>(account.getCoins(type)), std::numeric_limits<uint32_t>::max()));
+	};
+
+	test("Transfer commits both balances and histories or neither") = [&injectionFixture] {
+		auto [repo] = injectionFixture.get<AccountRepository>();
+		repo.addAccount("sender", AccountInfo { 1 });
+		repo.addAccount("receiver", AccountInfo { 2 });
+		const auto type = enumToValue(CoinType::Transferable);
+		repo.setCoins(1, type, 100);
+		repo.setCoins(2, type, 20);
+		Account sender { 1 };
+		expect(eqEnum(sender.load(), AccountErrors_t::Ok));
+		repo.failTransactions = true;
+		expect(eqEnum(sender.transferCoins(2, 60, "Sender", "Receiver"), AccountErrors_t::Storage));
+		expect(eq(repo.coins_[1][type], 100));
+		expect(eq(repo.coins_[2][type], 20));
+		repo.failTransactions = false;
+		expect(eqEnum(sender.transferCoins(2, 60, "Sender", "Receiver"), AccountErrors_t::Ok));
+		expect(eq(repo.coins_[1][type], 40));
+		expect(eq(repo.coins_[2][type], 80));
+		expect(eq(repo.coinsTransactions_[1].size(), 1));
+		expect(eq(repo.coinsTransactions_[2].size(), 1));
+	};
+
 	test("Account::addPremiumDays sets premium remaining days") = [] {
 		Account acc { 1 };
 		acc.addPremiumDays(100);
@@ -557,7 +625,7 @@ suite<"account"> accountTest = [] {
 		acc.setPremiumDays(50);
 		acc.addPremiumDays(-30);
 
-		expect(approx(acc.getPremiumLastDay(), getTimeNow() - (20 * 86400), 60 * 60 * 1000));
+		expect(approx(acc.getPremiumLastDay(), getTimeNow() + (20 * 86400), 60 * 60 * 1000));
 		expect(eq(acc.getPremiumRemainingDays(), 20));
 	};
 
