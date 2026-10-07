@@ -100,7 +100,7 @@ void ProtocolLogin::getCharacterList(const std::string &accountDescriptor, const
 	}
 
 	// Get premium days, check is premium and get lastday
-	if (g_configManager().getBoolean(FREE_PREMIUM)) {
+	if (g_configManager().getBoolean(FREE_PREMIUM) || account.getPremiumRemainingDays() == 0xFFFF) {
 		output->addByte(0);
 		output->addByte(1);
 		output->add<uint32_t>(0);
