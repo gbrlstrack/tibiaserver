@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $settings=require ($argv[1] ?? '/tmp/crystal-payments-test/config.php');
 if (!str_contains($settings['db_dsn'],'/tmp/crystal-payments-test/') || !str_contains($settings['db_dsn'],'dbname=payments_test')) throw new RuntimeException('synthetic_database_required');
 $db=new PDO($settings['db_dsn'],$settings['db_user'],$settings['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);

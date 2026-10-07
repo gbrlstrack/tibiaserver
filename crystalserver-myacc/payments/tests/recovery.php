@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__) . '/bootstrap.php';
 use Crystal\Payments\{Runtime,PaymentService,MercadoPago,RecoveryWorker,Webhook};
 $dbConfig=require ($argv[1] ?? '/tmp/crystal-payments-test/config.php');

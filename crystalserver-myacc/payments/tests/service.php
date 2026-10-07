@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 // Explicit synthetic test DSN only; never loads MyAAC or production config.
 require __DIR__ . '/../src/Catalog.php';
 require __DIR__ . '/../src/AccountWriter.php';
