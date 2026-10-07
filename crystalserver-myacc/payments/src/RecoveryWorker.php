@@ -1,0 +1,131 @@
+<?php
+declare(strict_types=1);
+namespace Crystal\Payments;
+use PDO;
+use RuntimeException;
+final class RecoveryWorker
+{
+    private PDO $db;
+    private PaymentService $service;
+    private MercadoPago $provider;
+    private array $config;
+    public function __construct(PDO $db, PaymentService $service, MercadoPago $provider, array $config)
+    {
+        $this->db=$db; $this->service=$service; $this->provider=$provider; $this->config=$config;
+    }
+    private function order(string $id): array
+    {
+        if (!preg_match('/^[a-f0-9]{32}$/D', $id)) { throw new RuntimeException('order_invalid'); }
+        $q=$this->db->prepare('SELECT * FROM myaac_payment_orders WHERE public_id=?'); $q->execute([$id]);
+        $order=$q->fetch();
+        if (!$order) { throw new RuntimeException('order_not_found'); }
+        return $order;
+    }
+    public function checkout(string $publicId): array
+    {
+        $order=$this->order($publicId);
+        if ($order['checkout_state'] !== 'not_started') { return $order; }
+        if (empty($this->config['sales_enabled'])) { throw new RuntimeException('sales_disabled'); }
+        if ((int)$order['expires_at'] < time() || $order['delivery_status'] === 'delivered') { throw new RuntimeException('order_closed'); }
+        $q=$this->db->prepare("UPDATE myaac_payment_orders SET checkout_state='creating',checkout_started_at=?,updated_at=? WHERE id=? AND checkout_state='not_started'");
+        $q->execute([time(),time(),$order['id']]);
+        if (!$q->rowCount()) { return $this->order($publicId); }
+        try {
+            $preference=$this->provider->createPreference($order);
+            $this->savePreference($order, $preference);
+        } catch (\Throwable $e) {
+            // Even malformed responses may follow a successful remote creation.
+            $q=$this->db->prepare("UPDATE myaac_payment_orders SET checkout_state='uncertain',updated_at=? WHERE id=? AND checkout_state='creating'");
+            $q->execute([time(),$order['id']]);
+        }
+        return $this->order($publicId);
+    }
+    private function savePreference(array $order, array $preference): void
+    {
+        $id=(string)($preference['id'] ?? '');
+        $url=$preference[$this->config['environment'] === 'test' ? 'sandbox_init_point' : 'init_point'] ?? '';
+        if (!preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $id) || !is_string($url) || strlen($url)>1024 ||
+            !preg_match('~^https://(?:www\.)?mercadopago\.com(?:\.(?:br|ar|uy|mx|co|pe|cl))?/checkout/[^\s]*$~D', $url)) {
+            throw new RuntimeException('preference_invalid');
+        }
+        if ((string)($preference['external_reference'] ?? '') !== $order['public_id'] ||
+            (string)($preference['collector_id'] ?? '') !== (string)$this->config['receiver_id']) {
+            throw new RuntimeException('preference_mismatch');
+        }
+        $items=$preference['items'] ?? [];
+        if (count($items)!==1 || (string)($items[0]['id'] ?? '')!==$order['product_id'] ||
+            (int)($items[0]['quantity'] ?? 0)!==1 || ($items[0]['currency_id'] ?? '')!=='BRL' ||
+            MercadoPago::cents($items[0]['unit_price'] ?? null)!==(int)$order['amount_cents']) {
+            throw new RuntimeException('preference_mismatch');
+        }
+        $q=$this->db->prepare("UPDATE myaac_payment_orders SET checkout_state='ready',preference_id=?,checkout_url=?,review_reason=NULL,updated_at=? WHERE id=? AND checkout_state IN ('creating','uncertain')");
+        $q->execute([$id,$url,time(),$order['id']]);
+    }
+    public function run(int $limit=50): array
+    {
+        $limit=max(1,min(100,$limit)); $now=time();
+        $q=$this->db->prepare("SELECT id FROM myaac_payment_events WHERE environment=? AND status IN ('pending','processing') AND next_attempt_at<=? AND lease_until<=? ORDER BY id LIMIT $limit");
+        $q->execute([$this->config['environment'],$now,$now]);
+        $ids=$q->fetchAll(PDO::FETCH_COLUMN); $result=['processed'=>0,'retry'=>0,'review'=>0];
+        foreach ($ids as $id) {
+            $claim=$this->db->prepare("UPDATE myaac_payment_events SET status='processing',lease_until=?,attempts=attempts+1,updated_at=? WHERE id=? AND status IN ('pending','processing') AND lease_until<=?");
+            $claim->execute([$now+60,$now,$id,$now]);
+            if (!$claim->rowCount()) { continue; }
+            $read=$this->db->prepare('SELECT * FROM myaac_payment_events WHERE id=?'); $read->execute([$id]); $event=$read->fetch();
+            $status='done'; $error=null; $next=$now;
+            try { $this->service->applyVerifiedPayment($this->provider->payment($event['external_id'])); $result['processed']++; }
+            catch (\Throwable $e) {
+                $retry=in_array($e->getMessage(), ['provider_transport_retry','provider_http_retry'], true) || $e instanceof \PDOException;
+                $status=$retry && $event['attempts'] < 12 ? 'pending' : 'manual_review';
+                $error=$retry ? 'provider_retry' : 'payment_verification_failed';
+                $next=$now+min(3600,5*(2**min(10,(int)$event['attempts'])));
+                $result[$status==='pending'?'retry':'review']++;
+            }
+            // A slow previous lease holder cannot overwrite the newer holder's outcome.
+            $done=$this->db->prepare('UPDATE myaac_payment_events SET status=?,last_error=?,next_attempt_at=?,lease_until=0,updated_at=? WHERE id=? AND attempts=? AND lease_until=?');
+            $done->execute([$status,$error,$next,time(),$id,$event['attempts'],$now+60]);
+        }
+        return $result;
+    }
+    public function reconcile(int $limit=20, int $afterId=0): array
+    {
+        $limit=max(1,min(100,$limit));
+        $q=$this->db->prepare("SELECT * FROM myaac_payment_orders WHERE id>? ORDER BY id LIMIT $limit"); $q->execute([$afterId]);
+        $orders=$q->fetchAll(); $result=['orders'=>0,'next_id'=>$afterId,'retry'=>0];
+        foreach ($orders as $order) {
+            try {
+                if (in_array($order['checkout_state'], ['creating','uncertain'], true) && (int)$order['checkout_started_at'] < time()-60) {
+                    $matches=[]; $offset=0;
+                    for ($page=0;$page<10;$page++) {
+                        $prefs=$this->provider->preferences($order['public_id'],$offset);
+                        foreach ($prefs['elements'] ?? [] as $pref) { $matches[]=$pref; }
+                        $next=(int)($prefs['next_offset'] ?? 0);
+                        if ($next<=$offset || count($matches)>1 || $next >= (int)($prefs['total'] ?? 0)) { break; }
+                        $offset=$next;
+                    }
+                    if (count($matches)===1 && (int)($prefs['total'] ?? 0)===1) {
+                        $this->savePreference($order,$this->provider->preference((string)($matches[0]['id'] ?? '')));
+                    }
+                    else {
+                        $review=$this->db->prepare("UPDATE myaac_payment_orders SET checkout_state='manual_review',updated_at=? WHERE id=? AND checkout_state IN ('creating','uncertain')");
+                        $review->execute([time(),$order['id']]);
+                    }
+                }
+                // Delivered orders remain in this sweep for refunds and chargebacks.
+                $offset=0;
+                for ($page=0;$page<10;$page++) {
+                    $payments=$this->provider->payments($order['public_id'],$offset);
+                    foreach ($payments['results'] ?? [] as $raw) {
+                        // Search results may lag. Re-read the individual payment before applying it.
+                        $this->service->applyVerifiedPayment($this->provider->payment((string)($raw['id'] ?? '')));
+                    }
+                    $offset+=count($payments['results'] ?? []);
+                    if (!$offset || $offset >= (int)($payments['paging']['total'] ?? 0)) { break; }
+                }
+                $result['orders']++;
+            } catch (\Throwable $e) { $result['retry']++; }
+            $result['next_id']=(int)$order['id'];
+        }
+        return $result;
+    }
+}

@@ -1,0 +1,118 @@
+<?php
+declare(strict_types=1);
+namespace Crystal\Payments;
+use DateTimeImmutable;
+use RuntimeException;
+final class MercadoPago
+{
+    private array $config;
+    private $transport;
+    public function __construct(array $config, ?callable $transport = null)
+    {
+        $this->config = $config;
+        $this->transport = $transport;
+    }
+    public function request(string $method, string $path, ?array $body = null): array
+    {
+        if (!preg_match('~^/(checkout/preferences(?:/search|/[a-zA-Z0-9_-]+)?|v1/payments(?:/search|/[0-9]+)?)(?:\?[^\r\n]*)?$~D', $path)) {
+            throw new RuntimeException('provider_path_invalid');
+        }
+        if ($this->transport) {
+            $response = ($this->transport)($method, $path, $body);
+        } else {
+            if (empty($this->config['access_token'])) { throw new RuntimeException('provider_not_configured'); }
+            $ch = curl_init('https://api.mercadopago.com' . $path);
+            curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 15,
+                CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $this->config['access_token'], 'Content-Type: application/json'],
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTPS]);
+            if ($body !== null) { curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_THROW_ON_ERROR)); }
+            $raw = curl_exec($ch);
+            $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            curl_close($ch);
+            if ($raw === false) { throw new RuntimeException('provider_transport_retry'); }
+            $response = ['status' => $status, 'body' => json_decode($raw, true)];
+        }
+        $status = (int)($response['status'] ?? 0);
+        if ($status === 429 || $status >= 500 || $status === 0) { throw new RuntimeException('provider_http_retry'); }
+        if ($status < 200 || $status >= 300) { throw new RuntimeException('provider_http_rejected'); }
+        if (!is_array($response['body'] ?? null)) { throw new RuntimeException('provider_response_invalid'); }
+        return $response['body'];
+    }
+    public static function cents($value): int
+    {
+        if (!is_int($value) && !is_float($value) && !is_string($value)) { throw new RuntimeException('provider_amount_invalid'); }
+        // API JSON numbers may decode as floats. Decimal formatting is exact for supported package amounts.
+        if (is_float($value)) {
+            if (!is_finite($value) || $value < 0 || $value > 42949672.95 || abs($value * 100 - round($value * 100)) > 0.00001) {
+                throw new RuntimeException('provider_amount_invalid');
+            }
+            $value = number_format($value, 2, '.', '');
+        }
+        if (!preg_match('/^(0|[1-9][0-9]{0,7})(?:\.([0-9]{1,2}))?$/D', (string)$value, $match)) {
+            throw new RuntimeException('provider_amount_invalid');
+        }
+        $cents = ((int)$match[1]) * 100 + (int)str_pad($match[2] ?? '', 2, '0');
+        if ($cents > 4294967295) { throw new RuntimeException('provider_amount_invalid'); }
+        return $cents;
+    }
+    public function payment(string $id): array
+    {
+        if (!preg_match('/^[0-9]{1,128}$/D', $id)) { throw new RuntimeException('provider_id_invalid'); }
+        return $this->normalize($this->request('GET', '/v1/payments/' . $id), $id);
+    }
+    public function normalize(array $raw, ?string $expectedId = null): array
+    {
+        $id = (string)($raw['id'] ?? '');
+        if (!preg_match('/^[0-9]{1,128}$/D', $id) || ($expectedId !== null && $id !== $expectedId)) {
+            throw new RuntimeException('provider_id_mismatch');
+        }
+        if (!is_bool($raw['live_mode'] ?? null) || $raw['live_mode'] !== ($this->config['environment'] === 'production')) {
+            throw new RuntimeException('provider_environment_mismatch');
+        }
+        if ((string)($raw['collector_id'] ?? '') !== (string)$this->config['receiver_id']) { throw new RuntimeException('provider_receiver_mismatch'); }
+        $reference = (string)($raw['external_reference'] ?? '');
+        if (!preg_match('/^[a-f0-9]{32}$/D', $reference) || ($raw['currency_id'] ?? '') !== 'BRL') {
+            throw new RuntimeException('provider_reference_currency_invalid');
+        }
+        $statuses = ['pending'=>'pending', 'in_process'=>'pending', 'authorized'=>'pending', 'in_mediation'=>'charged_back',
+            'approved'=>'approved', 'rejected'=>'rejected', 'cancelled'=>'cancelled', 'refunded'=>'refunded', 'charged_back'=>'charged_back'];
+        if (!isset($statuses[$raw['status'] ?? ''])) { throw new RuntimeException('provider_status_unknown'); }
+        $date = $raw['date_last_updated'] ?? '';
+        if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/D', $date)) {
+            throw new RuntimeException('provider_version_invalid');
+        }
+        try { $time = new DateTimeImmutable($date); } catch (\Throwable $e) { throw new RuntimeException('provider_version_invalid'); }
+        $warnings=DateTimeImmutable::getLastErrors();
+        if ($warnings && ($warnings['warning_count'] || $warnings['error_count'])) { throw new RuntimeException('provider_version_invalid'); }
+        return ['provider'=>'mercadopago', 'environment'=>$this->config['environment'], 'external_id'=>$id,
+            'order_public_id'=>$reference, 'receiver_id'=>(string)$raw['collector_id'],
+            'amount_cents'=>self::cents($raw['transaction_amount'] ?? null), 'currency'=>'BRL', 'status'=>$statuses[$raw['status']],
+            'refunded_cents'=>self::cents($raw['transaction_amount_refunded'] ?? 0),
+            'provider_updated_at'=>(int)$time->format('U') * 1000 + (int)$time->format('v')];
+    }
+    public function createPreference(array $order): array
+    {
+        $base = rtrim($this->config['public_base_url'] ?? '', '/');
+        if (!preg_match('~^https://[a-zA-Z0-9.-]+(?::[0-9]+)?(?:/[^?#]*)?$~D', $base)) { throw new RuntimeException('provider_https_required'); }
+        $return = $base . '/?subtopic=payments&order=' . $order['public_id'];
+        return $this->request('POST', '/checkout/preferences', ['external_reference'=>$order['public_id'],
+            'items'=>[['id'=>$order['product_id'], 'title'=>$order['product_id'], 'quantity'=>1, 'currency_id'=>'BRL',
+                'unit_price'=>$order['amount_cents'] / 100]],
+            'back_urls'=>['success'=>$return, 'pending'=>$return, 'failure'=>$return],
+            'notification_url'=>$base . '/payments/webhook.php', 'auto_return'=>'approved']);
+    }
+    public function preferences(string $reference, int $offset = 0): array
+    {
+        return $this->request('GET', '/checkout/preferences/search?' . http_build_query(['external_reference'=>$reference, 'offset'=>$offset, 'limit'=>50]));
+    }
+    public function preference(string $id): array
+    {
+        if (!preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $id)) { throw new RuntimeException('preference_invalid'); }
+        return $this->request('GET', '/checkout/preferences/' . $id);
+    }
+    public function payments(string $reference, int $offset = 0): array
+    {
+        return $this->request('GET', '/v1/payments/search?' . http_build_query(['external_reference'=>$reference, 'offset'=>$offset, 'limit'=>50, 'sort'=>'date_last_updated', 'criteria'=>'desc']));
+    }
+}

@@ -1,0 +1,8 @@
+<?php
+// Copy outside the webroot and Git. Set PAYMENT_CONFIG_FILE to that private file.
+return [
+    'db_dsn'=>'mysql:host=localhost;dbname=isolated_payments;charset=utf8mb4',
+    'db_user'=>'payments', 'db_password'=>'',
+    'environment'=>'test', 'receiver_id'=>'', 'sales_enabled'=>false,
+    'access_token'=>'', 'webhook_secret'=>'', 'public_base_url'=>'https://example.invalid',
+];
