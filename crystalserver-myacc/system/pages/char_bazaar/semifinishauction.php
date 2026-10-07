@@ -1,124 +1,36 @@
 <?php
-/**
- *
- * Char Bazaar (componente de processamento semiautomático de Auction)
- * Made by: Yueclow
- */
-
+/** Settle each expired auction once, using the same balance writer as payments. */
 defined('MYAAC') or die('Direct access not allowed!');
+require_once __DIR__ . '/../../../payments/src/AccountWriter.php';
 
-$charbazaar_tax = $config['bazaar_tax'];
-$charbazaar_create = $config['bazaar_create'];
-
-// *=================================================================*
-// |PROCESSAMENTO AUTOMÁTICO DE AUCTIONS EXPIRADAS                   |
-// |Limitação: Requer acesso em páginas do bazaar.                   |
-// *=================================================================*
 function processExpiredAuctions($db, $charbazaar_tax, $charbazaar_create) {
-    // Verifica a data e hora atual
-    $dateNow = date('Y-m-d H:i:s');
-    
-    // Procura auctions ativas que tenham sido expiradas
-    $expiredAuctions = $db->query("
-        SELECT `id`, `account_old`, `player_id`, `bid_account`, `bid_price`, `status` 
-        FROM `myaac_charbazaar` 
-        WHERE `date_end` < '{$dateNow}' 
-        AND `status` = 0
-    ");
-    
-    // Avança se encontrar alguma. Usa Transação para evitar condições de corrida
-    if ($expiredAuctions->rowCount() > 0) {
-        $db->beginTransaction();
-        
+    $ids = $db->query("SELECT id FROM myaac_charbazaar WHERE date_end < NOW() AND status=0 ORDER BY id LIMIT 100")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($ids as $auctionId) {
         try {
-            while ($auction = $expiredAuctions->fetch()) {
-                $getBid = $db->query("
-                    SELECT `account_id`, `bid` 
-                    FROM `myaac_charbazaar_bid` 
-                    WHERE `auction_id` = {$auction['id']} 
-                    ORDER BY `bid` DESC 
-                    LIMIT 1
-                ");
-                // Finaliza se existir alguma bid
-                if ($getBid->rowCount() > 0) {
-                    $bid = $getBid->fetch();
-                    
-                    $taxAmount = ($bid['bid'] / 100) * $charbazaar_tax;
-                    $sellerProfit = $bid['bid'] - $taxAmount;
-                    
-                    $getSellerCoins = $db->query("
-                        SELECT `coins_transferable` 
-                        FROM `accounts` 
-                        WHERE `id` = {$auction['account_old']}
-                    ");
-                    $sellerData = $getSellerCoins->fetch();
-                    $newSellerBalance = $sellerData['coins_transferable'] + $sellerProfit;
-                    
-                    $db->exec("
-                        UPDATE `accounts` 
-                        SET `coins_transferable` = {$newSellerBalance} 
-                        WHERE `id` = {$auction['account_old']}
-                    ");
-                    
-                    $db->exec("
-                        UPDATE `players` 
-                        SET `account_id` = {$bid['account_id']} 
-                        WHERE `id` = {$auction['player_id']}
-                    ");
-                    
-                    $db->exec("
-                        UPDATE `myaac_charbazaar` 
-                        SET `status` = 1, 
-                            `account_new` = {$bid['account_id']} 
-                        WHERE `id` = {$auction['id']}
-                    ");
-                    
+            \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $auctionId, $charbazaar_tax, $charbazaar_create) {
+                $statement = $db->prepare('SELECT * FROM myaac_charbazaar WHERE id=? AND date_end < NOW() FOR UPDATE');
+                $statement->execute([$auctionId]);
+                $auction = $statement->fetch(PDO::FETCH_ASSOC);
+                if (!$auction || (int)$auction['status'] !== 0) return;
+                if ((int)$auction['bid_account'] > 0) {
+                    $profit = (int)floor((int)$auction['bid_price'] * (100 - (float)$charbazaar_tax) / 100);
+                    if ($profit < 0) throw new DomainException('invalid_bazaar_tax');
+                    \Crystal\Payments\AccountWriter::changeCoins($db, (int)$auction['account_old'], 'coins_transferable', $profit, 'Bazaar sale');
+                    $recipient = (int)$auction['bid_account'];
+                    $status = 1;
                 } else {
-                    // Executado se a Auction expirar sem nenhuma bid
-                    
-                    // Define como cancelada (expirada)
-                    $db->exec("
-                        UPDATE `myaac_charbazaar` 
-                        SET `status` = 2,
-                            `account_new` = {$auction['account_old']}
-                        WHERE `id` = {$auction['id']}
-                    ");
-
-                    // Devolve o player para a conta 
-                    $db->exec("
-                        UPDATE `players` 
-                        SET `account_id` = {$auction['account_old']} 
-                        WHERE `id` = {$auction['player_id']}
-                    ");
-
-                    // Reembolsa vendedor
-                    $db->exec("
-                        UPDATE `accounts` 
-                        SET `coins_transferable` = `coins_transferable` + $charbazaar_create
-                        WHERE `id` = {$auction['account_old']}
-                    ");
-                    
+                    \Crystal\Payments\AccountWriter::changeCoins($db, (int)$auction['account_old'], 'coins_transferable', (int)$charbazaar_create, 'Bazaar expired auction refund');
+                    $recipient = (int)$auction['account_old'];
+                    $status = 2;
                 }
-            }
-            
-            $db->commit();
-            return true;
-            
-        } catch (Exception $e) {
-            $db->rollback();
-            error_log("Erro ao processar auctions expiradas: " . $e->getMessage());
+                $db->prepare('UPDATE players SET account_id=? WHERE id=?')->execute([$recipient,$auction['player_id']]);
+                $db->prepare('UPDATE myaac_charbazaar SET status=?,account_new=? WHERE id=?')->execute([$status,$recipient,$auctionId]);
+            });
+        } catch (Throwable $error) {
+            error_log('Bazaar settlement failed; auction=' . (int)$auctionId);
             return false;
         }
     }
-    
     return true;
 }
-
-
-// ============================================
-// EXECUÇÃO DO PROCESSAMENTO SEMIAUTOMÁTICO
-// ============================================
-processExpiredAuctions($db, $charbazaar_tax, $charbazaar_create);
-
-?>
-
+processExpiredAuctions($db, $config['bazaar_tax'], $config['bazaar_create']);

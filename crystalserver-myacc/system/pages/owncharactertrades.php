@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 /**
  *
  * Char Bazaar
@@ -19,14 +20,23 @@ require SYSTEM . 'pages/char_bazaar/semifinishauction.php';
 // Cancelamento da auction
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? null) === 'cancel') {
     $idAuctionCancel = (int)$_POST['auction_cancel_id'];
+    $cancelledAuction = \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $idAuctionCancel, $account_logged, $config) {
+        $statement = $db->prepare('SELECT * FROM myaac_charbazaar WHERE id=? FOR UPDATE');
+        $statement->execute([$idAuctionCancel]);
+        $auction = $statement->fetch(PDO::FETCH_ASSOC);
+        if (!$auction || (int)$auction['account_old'] !== (int)$account_logged->getId()) throw new DomainException('auction_not_owned');
+        if ((int)$auction['status'] !== 0) throw new DomainException('auction_not_active');
+        $ids = array_unique(array_filter([(int)$auction['account_old'], (int)$auction['bid_account']]));
+        sort($ids, SORT_NUMERIC);
+        foreach ($ids as $id) \Crystal\Payments\AccountWriter::lock($db, $id);
+        if ((int)$auction['bid_account'] > 0) \Crystal\Payments\AccountWriter::changeCoins($db, (int)$auction['bid_account'], 'coins_transferable', (int)$auction['bid_price'], 'Bazaar cancellation bid refund');
+        \Crystal\Payments\AccountWriter::changeCoins($db, (int)$auction['account_old'], 'coins_transferable', (int)$config['bazaar_create'], 'Bazaar cancellation fee refund');
+        $db->prepare('UPDATE myaac_charbazaar SET status=2,date_end=?,account_new=? WHERE id=?')->execute([date('Y-m-d H:i:s'),$auction['account_old'],$idAuctionCancel]);
+        $db->prepare('UPDATE players SET account_id=? WHERE id=?')->execute([$auction['account_old'],$auction['player_id']]);
+        return $auction;
+    });
 
-    // Consulta a auction especificada acima no banco de dados
-    $getAuctionCancel = $db->query("SELECT `id`, `price`, `account_old`, `player_id`, `bid_account`, `bid_price`, `date_end` FROM `myaac_charbazaar` WHERE `id` = {$idAuctionCancel}");
-    $getAuctionCancel = $getAuctionCancel->fetch();
-    // Reembolso da última bid ativa
-    $getAccountOldBid = $db->query("SELECT `coins_transferable` FROM `accounts` WHERE `id` = {$db->quote($getAuctionCancel['bid_account'])}");
-    $getAccountOldBid = $getAccountOldBid->fetch();
-    $SomaCoinsOldBid = $getAccountOldBid['coins_transferable'] + $getAuctionCancel['bid_price'];
+    $getAuctionCancel = $cancelledAuction;
 
     // Dados do componente (alguns úteis para eventual debug)
     $precoAuctionCancel = $getAuctionCancel['price'];
@@ -93,16 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? null) === 'canc
         <br>
         HTML;
         
-        // ######## Ações no banco de dados ########
-         // muda status da auction para finalizado e a encerra com a data atual durante o cancelamento
-         $db->exec("UPDATE `myaac_charbazaar` SET `status` = 2, `date_end` = '$dataCancelamento', `account_new` = $idDonoAuctionCancel WHERE `id` = {$idAuctionCancel}");
-         // reembolsa o valor da última bid para a conta-alvo
-         $db->exec('UPDATE `accounts` SET `coins_transferable` = ' . $db->quote($SomaCoinsOldBid) . ' WHERE `id` = ' . $db->quote($getAuctionCancel['bid_account']));
-         // reembolsa o valor da criação da auction para a conta original
-         $db->exec("UPDATE `accounts` SET `coins_transferable` = `coins_transferable` + $precoAuctionCreate WHERE `id` = {$idDonoAuctionCancel}");  
-         // devolve player para a conta original
-         $db->exec("UPDATE `players` SET `account_id` = $idDonoAuctionCancel WHERE `id` = {$idCharAuctionCancel}");
-        
+        // Financial and character updates have already committed together above.
+
         }
     }
 

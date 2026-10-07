@@ -21,6 +21,7 @@
 </style>
 
 <?php
+require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 /**
  *
  * Char Bazaar
@@ -205,20 +206,26 @@ if ($getAuctionStep == '5') {
 
         if ($getCoinsAccountLogged['coins_transferable'] > $charbazaar_create) {
 
-            $auctionSucesso = 1;
-            $update_accountcoins = $db->exec('UPDATE `accounts` SET `coins_transferable` = ' . $charbazaar_mycoins_calc . ' WHERE `id` = ' . $getAccount['id'] . '');
+            \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $account_logged, $charbazaar_create, $account_old, $account_new, $player_id, $price, $date_end, $date_start, $getCharacter, &$auctionSucesso, &$auctionId) {
+                \Crystal\Payments\AccountWriter::lock($db, (int)$account_logged->getId());
+                    $playerLock = $db->prepare('SELECT account_id FROM players WHERE id=? FOR UPDATE');
+                    $playerLock->execute([$player_id]);
+                    if ((int)$playerLock->fetchColumn() !== (int)$account_logged->getId()) throw new DomainException('character_owner_changed');
+                $auctionSucesso = 1;
+                \Crystal\Payments\AccountWriter::changeCoins($db, (int)$account_logged->getId(), 'coins_transferable', -(int)$charbazaar_create, 'Bazaar auction creation');
 
-            $insert_auction = $db->exec('INSERT INTO `myaac_charbazaar` 
-(`account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status`)
-VALUES (' . $db->quote($account_old) . ', ' . $db->quote($account_new) . ', ' . $db->quote($player_id) . ', ' . $db->quote($price) . ', ' . $db->quote($date_end) . ', ' . $db->quote($date_start) . ', 0, 0, 0)');
+                $insert_auction = $db->exec('INSERT INTO `myaac_charbazaar`
+    (`account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status`)
+    VALUES (' . $db->quote($account_old) . ', ' . $db->quote($account_new) . ', ' . $db->quote($player_id) . ', ' . $db->quote($price) . ', ' . $db->quote($date_end) . ', ' . $db->quote($date_start) . ', 0, 0, 0)');
 
-            $getAuctionId = $db->query("SELECT `id` FROM `myaac_charbazaar` WHERE `account_old` = " . $db->quote($account_old) . " AND `player_id` = " . $db->quote($player_id) . " ORDER BY `id` DESC LIMIT 1");
-			$auctionIdRow = $getAuctionId->fetch();
+                $getAuctionId = $db->query("SELECT `id` FROM `myaac_charbazaar` WHERE `account_old` = " . $db->quote($account_old) . " AND `player_id` = " . $db->quote($player_id) . " ORDER BY `id` DESC LIMIT 1");
+                $auctionIdRow = $getAuctionId->fetch();
 
-			$auctionId = $auctionIdRow ? $auctionIdRow['id'] : 0;
+                $auctionId = $auctionIdRow ? $auctionIdRow['id'] : 0;
 
-            $update_character = $db->exec('UPDATE `players` SET `account_id` = ' . $account_new . ' WHERE `id` = ' . $getCharacter['id'] . '');
+                $update_character = $db->exec('UPDATE `players` SET `account_id` = ' . $account_new . ' WHERE `id` = ' . $getCharacter['id'] . '');
 
+            });
             ?>
         <div class="TableContainer">
             <div class="CaptionContainer">

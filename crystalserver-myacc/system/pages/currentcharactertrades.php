@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 /**
  *
  * Char Bazaar
@@ -788,19 +789,30 @@ if ($getPageAction == 'bidfinish') {
         $db->beginTransaction();
 
         try {
+            $auctionLock = $db->prepare('SELECT * FROM myaac_charbazaar WHERE id=? FOR UPDATE');
+            $auctionLock->execute([$getAuction['id']]);
+            $currentAuction = $auctionLock->fetch(PDO::FETCH_ASSOC);
+            if (!$currentAuction || (int)$currentAuction['status'] !== 0 || strtotime($currentAuction['date_end']) <= time()) throw new DomainException('auction_not_active');
+            if ((int)$currentAuction['account_old'] === (int)$idLogged) throw new DomainException('cannot_bid_own_auction');
+            if ((int)$bid_max <= (int)$currentAuction['bid_price']) throw new DomainException('auction_bid_changed_retry');
+            $countAuctionBid = (int)$currentAuction['bid_account'] > 0 ? 1 : 0;
+            $getAuctionBid = ['account_id' => $currentAuction['bid_account'], 'bid' => $currentAuction['bid_price']];
+            $accountIds = array_unique(array_filter([(int)$idLogged, (int)$currentAuction['bid_account']]));
+            sort($accountIds, SORT_NUMERIC);
+            foreach ($accountIds as $accountId) \Crystal\Payments\AccountWriter::lock($db, $accountId);
             if ($countAuctionBid > 0) {
                 // OLD BID ACCOUNT RETURN COINS - CORRIGIDO: usar conta do bid anterior
                 $getAccountOldBid = $db->query("SELECT `coins_transferable` FROM `accounts` WHERE `id` = {$db->quote($getAuctionBid['account_id'])}");
                 $getAccountOldBid = $getAccountOldBid->fetch();
                 $SomaCoinsOldBid = $getAccountOldBid['coins_transferable'] + $getAuctionBid['bid'];
-                $UpdateAccountOldBid = $db->exec('UPDATE `accounts` SET `coins_transferable` = ' . $db->quote($SomaCoinsOldBid) . ' WHERE `id` = ' . $db->quote($getAuctionBid['account_id']));
+                $UpdateAccountOldBid = \Crystal\Payments\AccountWriter::changeCoins($db, (int)$getAuctionBid['account_id'], 'coins_transferable', (int)$getAuctionBid['bid'], 'Bazaar previous bid refund');
 
                 // NEW BID ACCOUNT REMOVE COINS - CORRIGIDO: usar saldo atual
                 $getAccountNewBid = $db->query("SELECT `coins_transferable` FROM `accounts` WHERE `id` = {$db->quote($idLogged)}");
                 $getAccountNewBid = $getAccountNewBid->fetch();
                 $SubCoinsNewBid = $getAccountNewBid['coins_transferable'] - $bid_max;
                 $TaxCoinsNewBid = $SubCoinsNewBid - $charbazaar_bid; // TAX TO CREATE BID
-                $UpdateAccountNewBid = $db->exec('UPDATE `accounts` SET `coins_transferable` = ' . $db->quote($TaxCoinsNewBid) . ' WHERE `id` = ' . $db->quote($idLogged));
+                $UpdateAccountNewBid = \Crystal\Payments\AccountWriter::changeCoins($db, (int)$idLogged, 'coins_transferable', -((int)$bid_max + (int)$charbazaar_bid), 'Bazaar bid');
 
                 // UPDATE AUCTION NEW BID
                 $Update_Auction = $db->exec('UPDATE `myaac_charbazaar` SET `price` = ' . $db->quote($bid_max) . ', `bid_account` = ' . $db->quote($idLogged) . ', `bid_price` = ' . $db->quote($bid_max) . ' WHERE `id` = ' . $db->quote($getAuction['id']));
@@ -814,7 +826,7 @@ if ($getPageAction == 'bidfinish') {
                 $getAccountNewBid = $getAccountNewBid->fetch();
                 $SubCoinsNewBid = $getAccountNewBid['coins_transferable'] - $bid_max;
                 $TaxCoinsNewBid = $SubCoinsNewBid - $charbazaar_bid; // TAX TO CREATE BID
-                $UpdateAccountNewBid = $db->exec('UPDATE `accounts` SET `coins_transferable` = ' . $db->quote($TaxCoinsNewBid) . ' WHERE `id` = ' . $db->quote($idLogged));
+                $UpdateAccountNewBid = \Crystal\Payments\AccountWriter::changeCoins($db, (int)$idLogged, 'coins_transferable', -((int)$bid_max + (int)$charbazaar_bid), 'Bazaar bid');
 
                 // UPDATE AUCTION NEW BID
                 $Update_Auction = $db->exec('UPDATE `myaac_charbazaar` SET `price` = ' . $db->quote($bid_max) . ', `bid_account` = ' . $db->quote($idLogged) . ', `bid_price` = ' . $db->quote($bid_max) . ' WHERE `id` = ' . $db->quote($getAuction['id']));
