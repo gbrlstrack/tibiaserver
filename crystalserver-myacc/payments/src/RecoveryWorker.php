@@ -16,7 +16,7 @@ final class RecoveryWorker
     private function order(string $id): array
     {
         if (!preg_match('/^[a-f0-9]{32}$/D', $id)) { throw new RuntimeException('order_invalid'); }
-        $q=$this->db->prepare('SELECT * FROM myaac_payment_orders WHERE public_id=?'); $q->execute([$id]);
+        $q=$this->db->prepare('SELECT * FROM myaac_payment_orders WHERE public_id=? AND environment=?'); $q->execute([$id,$this->config['environment']]);
         $order=$q->fetch();
         if (!$order) { throw new RuntimeException('order_not_found'); }
         return $order;
@@ -25,7 +25,7 @@ final class RecoveryWorker
     {
         $order=$this->order($publicId);
         if ($order['checkout_state'] !== 'not_started') { return $order; }
-        if (empty($this->config['sales_enabled'])) { throw new RuntimeException('sales_disabled'); }
+        if (($this->config['sales_enabled'] ?? false) !== true) { throw new RuntimeException('sales_disabled'); }
         if ((int)$order['expires_at'] < time() || $order['delivery_status'] === 'delivered') { throw new RuntimeException('order_closed'); }
         $q=$this->db->prepare("UPDATE myaac_payment_orders SET checkout_state='creating',checkout_started_at=?,updated_at=? WHERE id=? AND checkout_state='not_started'");
         $q->execute([time(),time(),$order['id']]);
@@ -58,7 +58,7 @@ final class RecoveryWorker
             MercadoPago::cents($items[0]['unit_price'] ?? null)!==(int)$order['amount_cents']) {
             throw new RuntimeException('preference_mismatch');
         }
-        $q=$this->db->prepare("UPDATE myaac_payment_orders SET checkout_state='ready',preference_id=?,checkout_url=?,review_reason=NULL,updated_at=? WHERE id=? AND checkout_state IN ('creating','uncertain')");
+        $q=$this->db->prepare("UPDATE myaac_payment_orders SET checkout_state='ready',preference_id=?,checkout_url=?,updated_at=? WHERE id=? AND checkout_state IN ('creating','uncertain')");
         $q->execute([$id,$url,time(),$order['id']]);
     }
     public function run(int $limit=50): array
@@ -87,11 +87,23 @@ final class RecoveryWorker
         }
         return $result;
     }
-    public function reconcile(int $limit=20, int $afterId=0): array
+    private function deferPayment(array $order, string $id, \Throwable $error): void
     {
-        $limit=max(1,min(100,$limit));
-        $q=$this->db->prepare("SELECT * FROM myaac_payment_orders WHERE id>? ORDER BY id LIMIT $limit"); $q->execute([$afterId]);
-        $orders=$q->fetchAll(); $result=['orders'=>0,'next_id'=>$afterId,'retry'=>0];
+        if (!preg_match('/^[0-9]{1,128}$/D', $id)) { $id='0'; }
+        $retry=$error instanceof \PDOException || in_array($error->getMessage(), ['provider_transport_retry','provider_http_retry'], true);
+        $now=time();
+        // Retain a sanitized, recoverable record per failed payment. Never let
+        // one malformed search result hide the remaining approved attempts.
+        $request='reconcile-'.$order['public_id'];
+        $q=$this->db->prepare("INSERT INTO myaac_payment_events(environment,external_id,request_id,status,next_attempt_at,last_error,created_at,updated_at) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM myaac_payment_events WHERE environment=? AND external_id=? AND request_id=?)");
+        $q->execute([$this->config['environment'],$id,$request,$retry?'pending':'manual_review',$now+5,$retry?'provider_retry':'payment_verification_failed',$now,$now,$this->config['environment'],$id,$request]);
+    }
+    public function reconcile(int $limit=20, int $afterId=0, int $paymentPages=2): array
+    {
+        $limit=max(1,min(100,$limit)); $paymentPages=max(1,min(20,$paymentPages));
+        $q=$this->db->prepare("SELECT * FROM myaac_payment_orders WHERE id>? AND environment=? ORDER BY id LIMIT $limit");
+        $q->execute([$afterId,$this->config['environment']]);
+        $orders=$q->fetchAll(); $result=['orders'=>0,'next_id'=>$afterId,'retry'=>0,'review'=>0];
         foreach ($orders as $order) {
             try {
                 if (in_array($order['checkout_state'], ['creating','uncertain'], true) && (int)$order['checkout_started_at'] < time()-60) {
@@ -105,25 +117,44 @@ final class RecoveryWorker
                     }
                     if (count($matches)===1 && (int)($prefs['total'] ?? 0)===1) {
                         $this->savePreference($order,$this->provider->preference((string)($matches[0]['id'] ?? '')));
-                    }
-                    else {
+                    } else {
                         $review=$this->db->prepare("UPDATE myaac_payment_orders SET checkout_state='manual_review',updated_at=? WHERE id=? AND checkout_state IN ('creating','uncertain')");
                         $review->execute([time(),$order['id']]);
                     }
                 }
-                // Delivered orders remain in this sweep for refunds and chargebacks.
-                $offset=0;
-                for ($page=0;$page<10;$page++) {
+            } catch (\Throwable $error) { $result['retry']++; }
+            // Always reconcile financial payments even when checkout recovery
+            // itself failed. Ascending immutable IDs keep pagination stable.
+            $originalOffset=(int)$order['reconcile_offset']; $offset=$originalOffset;
+            try {
+                for ($page=0;$page<$paymentPages;$page++) {
                     $payments=$this->provider->payments($order['public_id'],$offset);
-                    foreach ($payments['results'] ?? [] as $raw) {
-                        // Search results may lag. Re-read the individual payment before applying it.
-                        $this->service->applyVerifiedPayment($this->provider->payment((string)($raw['id'] ?? '')));
+                    $rows=$payments['results'] ?? null;
+                    if (!is_array($rows)) { throw new RuntimeException('provider_response_invalid'); }
+                    foreach ($rows as $raw) {
+                        $id=is_array($raw)?(string)($raw['id'] ?? ''):'';
+                        try {
+                            $verified=$this->provider->payment($id);
+                            if ($verified['order_public_id'] !== $order['public_id']) { throw new RuntimeException('provider_reference_mismatch'); }
+                            $this->service->applyVerifiedPayment($verified);
+                        } catch (\Throwable $error) {
+                            $this->deferPayment($order,$id,$error);
+                            $result['review']++;
+                        }
                     }
-                    $offset+=count($payments['results'] ?? []);
-                    if (!$offset || $offset >= (int)($payments['paging']['total'] ?? 0)) { break; }
+                    $offset+=count($rows);
+                    $total=(int)($payments['paging']['total'] ?? $offset);
+                    if ($offset >= $total) { $offset=0; break; }
+                    if (!$rows) { throw new RuntimeException('provider_pagination_incomplete'); }
+                    if ($offset > 10000) {
+                        $this->deferPayment($order,'0',new RuntimeException('provider_pagination_limit'));
+                        $result['review']++; $offset=0; break;
+                    }
                 }
+                $progress=$this->db->prepare('UPDATE myaac_payment_orders SET reconcile_offset=? WHERE id=? AND reconcile_offset=?');
+                $progress->execute([$offset,$order['id'],$originalOffset]);
                 $result['orders']++;
-            } catch (\Throwable $e) { $result['retry']++; }
+            } catch (\Throwable $error) { $result['retry']++; }
             $result['next_id']=(int)$order['id'];
         }
         return $result;

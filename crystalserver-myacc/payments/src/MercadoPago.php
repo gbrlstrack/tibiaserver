@@ -34,7 +34,7 @@ final class MercadoPago
             $response = ['status' => $status, 'body' => json_decode($raw, true)];
         }
         $status = (int)($response['status'] ?? 0);
-        if ($status === 429 || $status >= 500 || $status === 0) { throw new RuntimeException('provider_http_retry'); }
+        if ($status === 404 || $status === 429 || $status >= 500 || $status === 0) { throw new RuntimeException('provider_http_retry'); }
         if ($status < 200 || $status >= 300) { throw new RuntimeException('provider_http_rejected'); }
         if (!is_array($response['body'] ?? null)) { throw new RuntimeException('provider_response_invalid'); }
         return $response['body'];
@@ -113,6 +113,6 @@ final class MercadoPago
     }
     public function payments(string $reference, int $offset = 0): array
     {
-        return $this->request('GET', '/v1/payments/search?' . http_build_query(['external_reference'=>$reference, 'offset'=>$offset, 'limit'=>50, 'sort'=>'date_last_updated', 'criteria'=>'desc']));
+        return $this->request('GET', '/v1/payments/search?' . http_build_query(['external_reference'=>$reference, 'offset'=>$offset, 'limit'=>50, 'sort'=>'id', 'criteria'=>'asc']));
     }
 }
