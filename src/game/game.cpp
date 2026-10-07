@@ -2190,39 +2190,15 @@ ReturnValue Game::checkMoveItemToCylinder(const std::shared_ptr<Player> &player,
 		}
 
 		if (item->isStoreItem() && !containerToStow) {
-			bool isValidMoveItem = false;
+			// Store items can be carried in ordinary bags; ownership still applies.
 			auto fromHouseTile = fromCylinder->getTile();
 			auto house = fromHouseTile ? fromHouseTile->getHouse() : nullptr;
 			if (house && house->getHouseAccessLevel(player) < HOUSE_OWNER) {
 				return RETURNVALUE_NOTPOSSIBLE;
 			}
 
-			if (containerID == ITEM_STORE_INBOX || containerID == ITEM_DEPOT || toCylinderContainer->isDepotChest()) {
-				isValidMoveItem = true;
-			}
-
-			if (parentContainer && (parentContainer->isDepotChest() || isStoreInbox)) {
-				isValidMoveItem = true;
-			}
-
-			if (item->getID() == ITEM_GOLD_POUCH) {
-				isValidMoveItem = true;
-			}
-
-			if (!isValidMoveItem) {
-				return RETURNVALUE_ITEMCANNOTBEMOVEDTHERE;
-			}
-
 			if (item->hasOwner() && !item->isOwner(player)) {
 				return RETURNVALUE_ITEMISNOTYOURS;
-			}
-		}
-
-		if (item->getContainer() && !item->isStoreItem()) {
-			for (const std::shared_ptr<Item> &containerItem : item->getContainer()->getItems(true)) {
-				if (containerItem->isStoreItem() && !containerToStow && ((containerID != ITEM_GOLD_POUCH && containerID != ITEM_DEPOT && containerID != ITEM_STORE_INBOX) || (topParentContainer->getParent() && topParentContainer->getParent()->getContainer() && (!topParentContainer->getParent()->getContainer()->isDepotChest() || topParentContainer->getParent()->getContainer()->getID() != ITEM_STORE_INBOX)))) {
-					return RETURNVALUE_NOTPOSSIBLE;
-				}
 			}
 		}
 	} else if (toCylinder->getTile()) {
@@ -2233,17 +2209,6 @@ ReturnValue Game::checkMoveItemToCylinder(const std::shared_ptr<Player> &player,
 				if (house && house->getHouseAccessLevel(player) < HOUSE_OWNER) {
 					return RETURNVALUE_NOTPOSSIBLE;
 				}
-			}
-			if (item->getContainer() && !item->isStoreItem()) {
-				for (const std::shared_ptr<Item> &containerItem : item->getContainer()->getItems(true)) {
-					if (containerItem->isStoreItem()) {
-						return RETURNVALUE_NOTPOSSIBLE;
-					}
-				}
-			}
-
-			if (item->isStoreItem() && !house) {
-				return RETURNVALUE_ITEMCANNOTBEMOVEDTHERE;
 			}
 		}
 	}
