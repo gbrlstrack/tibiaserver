@@ -63,6 +63,7 @@ final class RecoveryWorker
     }
     public function run(int $limit=50): array
     {
+        $this->expireOrders();
         $limit=max(1,min(100,$limit)); $now=time();
         $q=$this->db->prepare("SELECT id FROM myaac_payment_events WHERE environment=? AND status IN ('pending','processing') AND next_attempt_at<=? AND lease_until<=? ORDER BY id LIMIT $limit");
         $q->execute([$this->config['environment'],$now,$now]);
@@ -98,8 +99,14 @@ final class RecoveryWorker
         $q=$this->db->prepare("INSERT INTO myaac_payment_events(environment,external_id,request_id,status,next_attempt_at,last_error,created_at,updated_at) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM myaac_payment_events WHERE environment=? AND external_id=? AND request_id=?)");
         $q->execute([$this->config['environment'],$id,$request,$retry?'pending':'manual_review',$now+5,$retry?'provider_retry':'payment_verification_failed',$now,$now,$this->config['environment'],$id,$request]);
     }
+    private function expireOrders(): void
+    {
+        $q=$this->db->prepare("UPDATE myaac_payment_orders SET financial_status='expired',updated_at=? WHERE environment=? AND expires_at<? AND financial_status IN ('created','pending') AND delivery_status='not_ready' AND review_reason IS NULL");
+        $now=time(); $q->execute([$now,$this->config['environment'],$now]);
+    }
     public function reconcile(int $limit=20, int $afterId=0, int $paymentPages=2): array
     {
+        $this->expireOrders();
         $limit=max(1,min(100,$limit)); $paymentPages=max(1,min(20,$paymentPages));
         $q=$this->db->prepare("SELECT * FROM myaac_payment_orders WHERE id>? AND environment=? ORDER BY id LIMIT $limit");
         $q->execute([$afterId,$this->config['environment']]);

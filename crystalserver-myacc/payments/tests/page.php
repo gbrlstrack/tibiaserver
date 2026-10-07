@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/../bootstrap.php';
 use Crystal\Payments\{Catalog, PaymentService, PageController};
 $config = require ($argv[1] ?? '/tmp/crystal-payments-test/config.php');
@@ -55,6 +56,8 @@ $fakeReturn['order']['financial_status'] = 'approved';
 $check(str_contains($render($fakeReturn), 'entrega em processamento'), 'approved distinct delivery');
 $fakeReturn['order']['delivery_status'] = 'delivered';
 $check(str_contains($render($fakeReturn), 'Benefício entregue'), 'delivered render');
+$fakeReturn['order']['checkout_state'] = 'manual_review';
+$check(str_contains($render($fakeReturn), 'Benefício entregue'), 'late approval resolves checkout uncertainty');
 $fakeReturn['order']['review_reason'] = 'financial_review';
 $check(str_contains($render($fakeReturn), 'Em revisão'), 'review visible after delivered');
 $fakeReturn['error'] = '<script>attack()</script>';

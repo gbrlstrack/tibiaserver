@@ -22,15 +22,15 @@
 </div>
 {% endfor %}
 {% macro state(order) %}
-{% if order.delivery_status == 'manual_review' or order.review_reason or order.checkout_state == 'manual_review' %}Em revisão
+{% if order.delivery_status == 'manual_review' or order.review_reason or (order.checkout_state == 'manual_review' and order.delivery_status != 'delivered') %}Em revisão
 {% elseif order.financial_status == 'refunded' %}Pagamento reembolsado
 {% elseif order.financial_status == 'charged_back' %}Pagamento contestado
 {% elseif order.delivery_status == 'delivered' %}Benefício entregue
+{% elseif order.delivery_status == 'failed_retryable' %}Entrega em recuperação
 {% elseif order.financial_status == 'approved' %}Pagamento aprovado; entrega em processamento
 {% elseif order.financial_status == 'rejected' %}Pagamento recusado
 {% elseif order.financial_status == 'cancelled' %}Pagamento cancelado
 {% elseif order.financial_status == 'expired' %}Pedido expirado
-{% elseif order.delivery_status == 'failed_retryable' %}Entrega em recuperação
 {% else %}Aguardando confirmação do pagamento{% endif %}
 {% endmacro %}
 {% import _self as payment %}

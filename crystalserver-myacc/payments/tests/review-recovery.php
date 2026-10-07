@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/../bootstrap.php';
 use Crystal\Payments\{PaymentService,MercadoPago,RecoveryWorker};
 $config = require ($argv[1] ?? '/tmp/crystal-payments-test/config.php');
@@ -59,4 +60,15 @@ $recoverProvider=new MercadoPago($config,static function($method,$path,$body) us
 });
 (new RecoveryWorker($db,$service,$recoverProvider,$config))->reconcile(1,$recoveryOrder['id']-1);
 if($service->getOrder(99501,$recoveryOrder['public_id'])['review_reason']!=='financial_review') throw new RuntimeException('financial_review_erased');
-echo "Review recovery checks passed: environment, 606 attempts, per-item audit and financial review preservation.\n";
+$expired=$service->createOrder(99501,'coins_100','review-expired-'.$suffix);
+$db->prepare('UPDATE myaac_payment_orders SET expires_at=? WHERE id=?')->execute([time()-1,$expired['id']]);
+(new RecoveryWorker($db,$service,$recoverProvider,$config))->reconcile(1,$expired['id']-1);
+if($service->getOrder(99501,$expired['public_id'])['financial_status']!=='expired') throw new RuntimeException('expiry_not_visible');
+$verified=['provider'=>'mercadopago','environment'=>'test','external_id'=>(string)($firstId+1000),
+    'order_public_id'=>$expired['public_id'],'receiver_id'=>'123','amount_cents'=>1000,'currency'=>'BRL',
+    'status'=>'pending','provider_updated_at'=>time()*1000];
+$service->applyVerifiedPayment($verified);
+if($service->getOrder(99501,$expired['public_id'])['financial_status']!=='expired') throw new RuntimeException('pending_resets_expiry');
+$verified['status']='approved'; $verified['provider_updated_at']++;
+if($service->applyVerifiedPayment($verified)['delivery_status']!=='delivered') throw new RuntimeException('valid_late_approval_lost');
+echo "Review recovery checks passed: environment, 606 attempts, per-item audit, review preservation, expiry and valid late approval.\n";

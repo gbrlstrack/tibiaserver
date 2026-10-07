@@ -109,7 +109,7 @@ final class PaymentService
                     $this->execute('INSERT INTO myaac_payment_outbox(account_id,order_id,created_at) VALUES(?,?,?)',[$order['account_id'],$order['id'],$now]);
                     $this->execute('UPDATE myaac_payment_orders SET financial_status=?,delivery_status=?,updated_at=? WHERE id=?',['approved','delivered',$now,$order['id']]);
                 }
-            } elseif (!$delivery && $order['review_reason'] === null) {
+            } elseif (!$delivery && $order['review_reason'] === null && !($order['financial_status'] === 'expired' && $payment['status'] === 'pending')) {
                 $this->execute('UPDATE myaac_payment_orders SET financial_status=?,updated_at=? WHERE id=?',[$payment['status'],$now,$order['id']]);
             }
             return $this->getOrder((int)$order['account_id'],$order['public_id']);
