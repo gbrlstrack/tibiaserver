@@ -8,11 +8,15 @@ Sem aplicação Mercado Pago ou domínio HTTPS para homologação externa.
 
 ## Schema e semântica
 
-Migração manual `payments/schema/001.sql`, versão independente da automática
+Migrações manuais `payments/schema/001.sql` e `002.sql`, independentes da automática
 36 do MyAAC. Prefixo fixo `myaac_`, InnoDB. Coordenador é dono exclusivo de
 schema. Uma entrega por pedido e pagamento; identidade externa permanente
 `(provider,environment,external_id)`. FK RESTRICT preserva auditoria financeira.
 Valores inteiros em centavos BRL. Snapshot do catálogo de 12 pacotes confirmado.
+Pedido conserva environment test/production; criação, leitura, checkout e
+reconciliação filtram o ambiente. Idempotência local inclui conta e ambiente.
+`reconcile_offset` guarda progresso por pedido entre execuções limitadas,
+reiniciando em zero apenas quando a varredura completa termina.
 Locks pedido → pagamento → conta; transferências bloqueiam contas por ID.
 Chamadas externas fora de transação. Comparar provider_updated_at em
 milissegundos; refunded/charged_back não voltam a approved. Conservar histórico

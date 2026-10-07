@@ -41,20 +41,20 @@ A confirmação e a entrega seguem as mesmas validações dos pagamentos de coin
 
 ## Status e escopo deste planejamento
 
-Planejamento aprofundado em 2026-10-06, com inspeção somente leitura do site e do servidor por agentes. Os pacotes e as regras acima estão confirmados por Strack. Arquitetura, nomes de tabelas, endpoints e metas abaixo são propostas técnicas; não representam funcionalidades implementadas.
+Planejamento aprofundado em 2026-10-06 e implementação local executada em 2026-10-07 com agentes, revisão independente e commits atômicos. O contrato implementado está em `docs/payments-contract.md`; evidências em `docs/payments-validation.md`, revisão em `docs/payments-review.md` e operação em `docs/payments-operations.md`.
 
-Esta etapa altera apenas documentação. Nenhuma migração, cobrança, alteração de saldo, implantação ou reinicialização foi executada. Os checkpoints de implementação permanecem abertos.
+Código do servidor está neste repositório; código do site está na cópia Git isolada `build/payments-site`, pois a pasta `payments` e o `.git` do site original não permitem escrita. Migrações e benefícios foram exercitados exclusivamente em bancos sintéticos. Nenhuma cobrança, migração de produção, implantação ou reinicialização do servidor ativo foi executada. Checkpoints externos e operacionais permanecem abertos.
 
 ### Decisões ainda necessárias
 
 | Decisão | Encaminhamento | Bloqueia |
 | --- | --- | --- |
-| Conta/aplicação Mercado Pago e domínio HTTPS | Strack informa disponibilidade; credenciais configuradas fora do Git e da conversa | Homologação externa e produção |
-| VIP atual baseado em premium | Reutilizar o sistema existente é a proposta; confirmar que não se deseja uma assinatura separada | Contrato definitivo de concessão VIP |
-| Conta com VIP ilimitado | Definir se compra é bloqueada ou recebe outro tratamento; não converter silenciosamente para prazo finito | Venda de VIP a essas contas |
-| Reembolso/contestação após consumo | Definir tratamento de coins gastas/transferidas e VIP utilizado; não herdar banimento automático do legado | Produção |
-| Aprovação tardia após pedido expirado | Proposta: validar e entregar se o pagamento for legítimo; tratar múltiplos pagamentos reais separadamente | Reconciliação e produção |
-| Meta de entrega imediata | Proposta: até 5 segundos da confirmação verificada até o crédito e até 5 segundos adicionais para atualização online em operação normal | Aceite de desempenho |
+| Conta/aplicação Mercado Pago e domínio HTTPS | Strack confirmou indisponibilidade; integração preparada localmente e vendas desligadas | Homologação externa e produção |
+| VIP atual baseado em premium | Confirmado por Strack: reutilizar premium | Resolvido para implementação |
+| Conta com VIP ilimitado | Confirmado por Strack: bloquear compra e conservar ilimitado | Resolvido para implementação |
+| Reembolso/contestação após consumo | Confirmado por Strack: revisão manual, sem débito ou punição automática | Operação manual a homologar |
+| Aprovação tardia após pedido expirado | Confirmado por Strack: aceitar pagamento legítimo e revisar pagamentos excedentes | Implementado e validado localmente |
+| Meta de entrega imediata | Confirmado por Strack: 5 segundos até crédito e mais 5 segundos para atualização online | Medição com cliente/carga pendente |
 
 A latência começa quando nossa integração consegue confirmar a aprovação no provedor. O tempo de aprovação do cartão, chegada da notificação ou indisponibilidade externa não permite promessa de entrega instantânea absoluta. Durante falhas, o pedido deve permanecer recuperável e mostrar seu estado verdadeiro.
 
@@ -289,9 +289,9 @@ Consultadas em 2026-10-06; confirmar documentação da modalidade selecionada em
 | Etapa | Situação | Evidência necessária |
 | --- | --- | --- |
 | Planejamento | Documento produzido e revisado nesta tarefa | Commit documental; inspeções não equivalem a testes de integração |
-| E0 / CP0 | Pendente | Baseline, ambientes e decisões |
-| E1 / CP1 | Pendente | Contratos e migração validada |
-| E2 / CP2-A a D | Pendente | Implementação e testes por frente |
-| E3 / CP3 | Pendente | Matriz de integração e homologação |
-| E4 / CP4 | Pendente | Ensaio operacional |
-| E5 / CP5 | Pendente | Evidências de ativação e acompanhamento |
+| E0 / CP0 | Preparação local registrada; externo pendente | PHP 8.1.2/MariaDB 10.6.23, baseline dos repositórios e banco sintético isolado; aplicação/domínio indisponíveis |
+| E1 / CP1 | Contrato revisado A/B/C; migrações locais validadas | Schema v2 com ambientes e cursor; banco vazio-base, contas sintéticas, repetição e retomada parcial; cópia de produção pendente |
+| E2 / CP2-A a D | Frentes implementadas; evidências locais disponíveis | Serviço/SQL real, escritores PHP/bazaar, provedor simulado, interface Twig, unitários e Lua; cliente/navegador reais pendentes |
+| E3 / CP3 | Integração local validada; homologação completa aberta | C++ transacional e concorrência PHP/C++ reais no banco sintético; aplicação/HTTPS, cliente e carga pendentes |
+| E4 / CP4 | Roteiro produzido; ensaio completo aberto | Backup/restauração sintéticos conferidos; integração do site original, workers/alertas e deploy reais pendentes |
+| E5 / CP5 | Não ativado | Vendas desabilitadas; nenhuma compra real executada |
