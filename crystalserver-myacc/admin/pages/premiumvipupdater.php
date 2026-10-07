@@ -1,4 +1,5 @@
-<?php global $db, $account_logged;
+<?php
+require_once __DIR__ . '/../../payments/src/AccountWriter.php'; global $db, $account_logged;
 /**
  * Premium/VIP Updater
  *
@@ -42,11 +43,11 @@ if (isset($_POST['add_days']) && $account_logged->isSuperAdmin()) {
                     $days = (int)$acc['premdays'] + $daysToAdd;
                     $lastDay = (int)$acc['lastday'] > 0 ? (int)$acc['lastday'] : $now;
                     $newLastDay = $lastDay + ($daysToAdd * 86400);
-                    $db->exec("UPDATE `accounts` SET `premdays` = {$days}, `lastday` = {$newLastDay} WHERE `id` = {$acc['id']}");
+                    if ((int)$acc['premdays'] !== 65535) \Crystal\Payments\AccountWriter::addPremiumDays($db, (int)$acc['id'], $daysToAdd);
                 }
                 echo_success("You have added {$daysToAdd} {$addTitle} days to all accounts at: " . date('G:i'));
                 $accounts = $db->query("SELECT `id`, `name`, `email`, `premdays`, `lastday` FROM `accounts` WHERE ID > 1;")->fetchAll();
-            } catch (PDOException $error) {
+            } catch (Throwable $error) {
                 echo_error($error->getMessage());
             }
         } else {

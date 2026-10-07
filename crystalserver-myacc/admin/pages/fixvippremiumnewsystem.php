@@ -59,7 +59,10 @@ if (isset($_POST['update_all']) && $account_logged->isSuperAdmin()) {
             foreach ($accounts as $acc) {
                 $premDays = getNewValue($acc, 'premdays');
                 $lastDay = getNewValue($acc, 'lastday')[0] ?? 0;
-                $db->exec("UPDATE `accounts` SET `premdays` = {$premDays}, `lastday` = {$lastDay} WHERE `id` = {$acc['id']}");
+                if ((int)$acc['premdays'] !== 65535) {
+                    $update = $db->prepare('UPDATE accounts SET premdays=?,lastday=? WHERE id=? AND premdays=? AND lastday=?');
+                    $update->execute([$premDays,$lastDay,$acc['id'],$acc['premdays'],$acc['lastday']]);
+                }
             }
             echo_success('Accounts premdays and lastday updated successfully at: ' . date('G:i'));
             $accounts = $db->query("SELECT `id`, `premdays`, `lastday` FROM `accounts` WHERE (`premdays` > 0 OR `lastday` > 0) AND `lastday` <= {$now};")->fetchAll();

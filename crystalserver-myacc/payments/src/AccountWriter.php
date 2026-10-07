@@ -13,10 +13,10 @@ final class AccountWriter
     public static function transaction(PDO $db, callable $operation): mixed
     {
         $owned = !$db->inTransaction();
-        if ($owned) $db->beginTransaction();
+        if ($owned && !$db->beginTransaction()) throw new \RuntimeException('transaction_begin_failed');
         try {
             $result = $operation();
-            if ($owned) $db->commit();
+            if ($owned && !$db->commit()) throw new \RuntimeException('transaction_commit_failed');
             return $result;
         } catch (\Throwable $error) {
             if ($owned && $db->inTransaction()) $db->rollBack();
@@ -95,6 +95,22 @@ final class AccountWriter
             if ($lastday > self::UINT32_MAX) throw new \DomainException('premium_limit');
             $db->prepare('UPDATE accounts SET premdays=?,lastday=? WHERE id=?')->execute([$days,$lastday,$accountId]);
             return [$days,$lastday];
+        });
+    }
+
+    /** Original values come from a server-side form snapshot, never POST. */
+    public static function editFinancialSnapshot(PDO $db, int $accountId, array $original, array $desired): void
+    {
+        self::transaction($db, function () use ($db,$accountId,$original,$desired) {
+            self::lock($db,$accountId);
+            foreach (['coins','coins_transferable'] as $field) {
+                if (isset($desired[$field]) && (int)$desired[$field] !== (int)$original[$field]) {
+                    self::compareSetCoins($db,$accountId,$field,(int)$original[$field],(int)$desired[$field]);
+                }
+            }
+            if (isset($desired['premium_days']) && (int)$desired['premium_days'] !== (int)$original['premium_days']) {
+                self::compareSetPremium($db,$accountId,(int)$original['lastday'],(int)$original['premdays'],(int)$desired['premium_days']);
+            }
         });
     }
 }

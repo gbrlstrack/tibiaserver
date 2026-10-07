@@ -1,4 +1,5 @@
-<?php 
+<?php
+require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 global $db, $account_logged;
 
 /**
@@ -43,24 +44,24 @@ if (isset($_POST['add_coins_to_player']) && $account_logged->isSuperAdmin()) {
         try {
             $characterQuery = $db->query("SELECT `account_id` FROM `players` WHERE `name` = " . $db->quote($characterName) . ";");
             $character = $characterQuery->fetch();
-            
+
             if (!$character) {
                 echo_error("Character '{$characterName}' does not exist!");
             } else {
                 $accountID = $character['account_id'];
                 $accountQuery = $db->query("SELECT `id`, `name`, `coins`, `coins_transferable` FROM `accounts` WHERE `id` = {$accountID};");
                 $account = $accountQuery->fetch();
-                
+
                 if (!$account) {
                     echo_error("Account associated with character '{$characterName}' does not exist!");
                 } else {
                     $newCoins = (int)$account[$coinColumn] + $coinsToAdd;
-                    $db->exec("UPDATE `accounts` SET `{$coinColumn}` = {$newCoins} WHERE `id` = {$accountID}");
+                    \Crystal\Payments\AccountWriter::changeCoins($db, (int)$accountID, $coinColumn, $coinsToAdd, 'Admin coin grant');
                     echo_success("You have added {$coinsToAdd} Tibia Coins ({$coinType}) to the account '{$account['name']}' (associated with character '{$characterName}').");
                     $accounts = $db->query("SELECT `id`, `name`, `email`, `coins`, `coins_transferable` FROM `accounts` WHERE ID > 1;")->fetchAll();
                 }
             }
-        } catch (PDOException $error) {
+        } catch (Throwable $error) {
             echo_error($error->getMessage());
         }
     }

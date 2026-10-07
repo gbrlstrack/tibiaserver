@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../payments/src/AccountWriter.php';
 /**
  * Change characters name
  *
@@ -55,9 +56,12 @@ else {
                     if (empty($errors)) {
                         $show_form = false;
                         $old_name = $player->getName();
-                        $player->setName($name);
-                        $player->save();
-                        $account_logged->setCustomField($coinType, $coins - $needCoins);
+                        \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $player, $account_logged, $coinType, $needCoins, $name) {
+                            \Crystal\Payments\AccountWriter::lock($db, (int)$account_logged->getId());
+                            $player->setName($name);
+                            $player->save();
+                            \Crystal\Payments\AccountWriter::changeCoins($db, (int)$account_logged->getId(), $coinType, -(int)$needCoins, 'Account character change');
+                        });
                         $account_logged->logAction('Changed name from <b>' . $old_name . '</b> to <b>' . $player->getName() . '</b>.');
                         $twig->display('success.html.twig', array(
                             'title' => 'Character Name Changed',

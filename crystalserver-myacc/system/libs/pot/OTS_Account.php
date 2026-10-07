@@ -38,6 +38,8 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
      * @var array
      * @version 0.1.5
      */
+    private $paymentFieldSnapshots = [];
+
     private $data = array('email' => '', 'rlname' => '', 'phone' => '', 'location' => '', 'country' => '', 'web_flags' => 0, 'premdays' => 0, 'lastday' => 0, 'created' => 0, 'coins' => 0, 'coins_transferable' => 0);
 
     public static $cache = array();
@@ -288,21 +290,8 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
             throw new E_OTS_NotLoaded();
         }
 
-        $field = 'lastday';
-        if ($this->db->hasColumn('accounts', 'premend')) { // othire
-            $field = 'premend';
-            if (!isset($this->data['premend'])) {
-                $this->data['premend'] = 0;
-            }
-        } else if ($this->db->hasColumn('accounts', 'premium_ends_at')) {
-            $field = 'premium_ends_at';
-            if (!isset($this->data['premium_ends_at'])) {
-                $this->data['premium_ends_at'] = 0;
-            }
-        }
-
         // UPDATE query on database
-        $this->db->exec('UPDATE `accounts` SET ' . ($this->db->hasColumn('accounts', 'name') ? '`name` = ' . $this->db->quote($this->data['name']) . ',' : '') . '`password` = ' . $this->db->quote($this->data['password']) . ', `email` = ' . $this->db->quote($this->data['email']) . ', `rlname` = ' . $this->db->quote($this->data['rlname']) . ', `location` = ' . $this->db->quote($this->data['location']) . ', `country` = ' . $this->db->quote($this->data['country']) . ', `web_flags` = ' . (int)$this->data['web_flags'] . ', ' . ($this->db->hasColumn('accounts', 'premdays') ? '`premdays` = ' . (int)$this->data['premdays'] . ',' : '') . '`' . $field . '` = ' . (int)$this->data[$field] . ' WHERE `id` = ' . $this->data['id']);
+        $this->db->exec('UPDATE `accounts` SET ' . ($this->db->hasColumn('accounts', 'name') ? '`name` = ' . $this->db->quote($this->data['name']) . ',' : '') . '`password` = ' . $this->db->quote($this->data['password']) . ', `email` = ' . $this->db->quote($this->data['email']) . ', `rlname` = ' . $this->db->quote($this->data['rlname']) . ', `location` = ' . $this->db->quote($this->data['location']) . ', `country` = ' . $this->db->quote($this->data['country']) . ', `web_flags` = ' . (int)$this->data['web_flags'] . ' WHERE `id` = ' . $this->data['id']);
     }
 
     /**
@@ -500,7 +489,8 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
      */
     public function setPremDays($premdays)
     {
-        $lastDay = ($premdays > 0 && $premdays < OTS_Account::GRATIS_PREMIUM_DAYS) ? time() + ($premdays * 86400) : 0;
+        require_once __DIR__ . '/../../../payments/src/AccountWriter.php';
+        [$premdays, $lastDay] = \Crystal\Payments\AccountWriter::compareSetPremium($this->db, (int)$this->data['id'], (int)$this->data['lastday'], (int)$this->data['premdays'], (int)$premdays);
         $this->data['premdays'] = (int)$premdays;
         $this->data['lastday'] = $lastDay;
         $this->data['premend'] = $lastDay;
@@ -662,6 +652,7 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
         }
 
         $value = $this->db->query('SELECT ' . $this->db->fieldName($field) . ' FROM ' . $this->db->tableName('accounts') . ' WHERE ' . $this->db->fieldName('id') . ' = ' . $this->data['id'])->fetch();
+        $this->paymentFieldSnapshots[$field] = $value[$field];
         return $value[$field];
     }
 
@@ -691,6 +682,15 @@ class OTS_Account extends OTS_Row_DAO implements IteratorAggregate, Countable
     {
         if (!isset($this->data['id'])) {
             throw new E_OTS_NotLoaded();
+        }
+
+        if (in_array($field, ['coins', 'coins_transferable', 'tournament_coins'], true)) {
+            require_once __DIR__ . '/../../../payments/src/AccountWriter.php';
+            $expected = $this->paymentFieldSnapshots[$field] ?? $this->data[$field] ?? $this->getCustomField($field);
+            \Crystal\Payments\AccountWriter::compareSetCoins($this->db, (int)$this->data['id'], $field, (int)$expected, (int)$value);
+            $this->paymentFieldSnapshots[$field] = (int)$value;
+            $this->data[$field] = (int)$value;
+            return;
         }
 
         // quotes value for SQL query

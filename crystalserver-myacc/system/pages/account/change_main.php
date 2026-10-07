@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../payments/src/AccountWriter.php';
 /**
  * Change main character
  *
@@ -38,10 +39,13 @@ if (isset($_POST['changemainsave']) && $_POST['changemainsave'] == 1) {
             $player_account = $player->getAccount();
             if ($account_logged->getId() == $player_account->getId()) {
                 if (empty($errors)) {
-                    $db->query("update `players` set `ismain` = 0 where `account_id` = {$player_account->getId()}");
-                    $db->query("update `players` set `ismain` = 1, `hidden` = 0 where `id` = {$player_id}");
-                    $main_changed = true;
-                    $account_logged->setCustomField($coinType, $coins - $needCoins);
+                    \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $player, $account_logged, $coinType, $needCoins, $player_account, $player_id, &$main_changed) {
+                        \Crystal\Payments\AccountWriter::lock($db, (int)$account_logged->getId());
+                        $db->query("update `players` set `ismain` = 0 where `account_id` = {$player_account->getId()}");
+                        $db->query("update `players` set `ismain` = 1, `hidden` = 0 where `id` = {$player_id}");
+                        $main_changed = true;
+                        \Crystal\Payments\AccountWriter::changeCoins($db, (int)$account_logged->getId(), $coinType, -(int)$needCoins, 'Account character change');
+                    });
                     $account_logged->logAction($desc = "Changed main character to <b>{$player->getName()}</b>.");
                     $twig->display('success.html.twig', array(
                         'title' => 'Main Character Changed',

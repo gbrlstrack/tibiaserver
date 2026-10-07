@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../payments/src/AccountWriter.php';
 /**
  * Change sex
  *
@@ -50,18 +51,21 @@ else {
                     if (empty($errors)) {
                         $sex_changed = true;
                         $old_sex = $player->getSex();
-                        $player->setSex($new_sex);
+                        \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $player, $account_logged, $coinType, $needCoins, $new_sex, $old_sex, $config, &$old_sex_str, &$new_sex_str) {
+                            \Crystal\Payments\AccountWriter::lock($db, (int)$account_logged->getId());
+                            $player->setSex($new_sex);
 
-                        $old_sex_str = 'Unknown';
-                        if (isset($config['genders'][$old_sex]))
-                            $old_sex_str = $config['genders'][$old_sex];
+                            $old_sex_str = 'Unknown';
+                            if (isset($config['genders'][$old_sex]))
+                                $old_sex_str = $config['genders'][$old_sex];
 
-                        $new_sex_str = 'Unknown';
-                        if (isset($config['genders'][$new_sex]))
-                            $new_sex_str = $config['genders'][$new_sex];
+                            $new_sex_str = 'Unknown';
+                            if (isset($config['genders'][$new_sex]))
+                                $new_sex_str = $config['genders'][$new_sex];
 
-                        $player->save();
-                        $account_logged->setCustomField($coinType, $coins - $needCoins);
+                            $player->save();
+                            \Crystal\Payments\AccountWriter::changeCoins($db, (int)$account_logged->getId(), $coinType, -(int)$needCoins, 'Account character change');
+                        });
                         $account_logged->logAction('Changed sex on character <b>' . $player->getName() . '</b> from <b>' . $old_sex_str . '</b> to <b>' . $new_sex_str . '</b>.');
                         $twig->display('success.html.twig', array(
                             'title' => 'Character Sex Changed',

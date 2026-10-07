@@ -1,6 +1,7 @@
 <?php
 defined('MYAAC') or die('Direct access not allowed!');
 
+require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 $reward = config('account_mail_confirmed_reward');
 
 $hasCoinsTransferableColumn = $db->hasColumn('accounts', 'coins_transferable');
@@ -19,17 +20,16 @@ if (!isset($account) || !$account->isLoaded()) {
 }
 
 if ($hasCoinsTransferableColumn && $reward['coins_transferable'] > 0) {
-    $account->setCustomField('coins_transferable', (int)$account->getCustomField('coins_transferable') + $reward['coins_transferable']);
+    \Crystal\Payments\AccountWriter::changeCoins($db, (int)$account->getId(), 'coins_transferable', (int)$reward['coins_transferable'], 'Email confirmation reward');
     success(sprintf($reward['message'], $reward['coins_transferable'], 'coins transferable'));
 }
 
 if ($hasCoinsColumn && $reward['coins'] > 0) {
-    $account->setCustomField('coins', (int)$account->getCustomField('coins') + $reward['coins']);
+    \Crystal\Payments\AccountWriter::changeCoins($db, (int)$account->getId(), 'coins', (int)$reward['coins'], 'Email confirmation reward');
     success(sprintf($reward['message'], $reward['coins'], 'coins'));
 }
 
 if ($reward['premium_days'] > 0) {
-    $account->setPremDays($account->getPremDays() + $reward['premium_days']);
-    $account->save();
+    \Crystal\Payments\AccountWriter::addPremiumDays($db, (int)$account->getId(), (int)$reward['premium_days']);
     success(sprintf($reward['message'], $reward['premium_days'], 'premium days'));
 }

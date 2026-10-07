@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 /**
  * Account editor
  *
@@ -175,6 +176,23 @@ if ($id > 0) {
         verify_number($web_lastlogin, 'Web Last logout', 11);
 
         if (!$error) {
+            $editToken = (string)($_POST['financial_edit_token'] ?? '');
+            $snapshot = $_SESSION['account_financial_edits'][$editToken] ?? null;
+            if (!$snapshot || (int)$snapshot['account_id'] !== (int)$account->getId() || (int)$snapshot['created_at'] < time()-3600) {
+                echo_error('Account edit expired. Reload the form.');
+            } else {
+                try {
+                    $desired = ['premium_days'=>(int)$p_days];
+                    if ($hasCoinsColumn) $desired['coins']=(int)$t_coins;
+                    if ($hasTransferableColumn) $desired['coins_transferable']=(int)$t_coins_transf;
+                    \Crystal\Payments\AccountWriter::editFinancialSnapshot($db,(int)$account->getId(),$snapshot,$desired);
+                    unset($_SESSION['account_financial_edits'][$editToken]);
+                } catch (DomainException $exception) {
+                    echo_error('Account balance or premium changed. Reload and retry your edit.');
+                }
+            }
+        }
+        if (!$error) {
             if (USE_ACCOUNT_NAME) {
                 $account->setName($name);
             }
@@ -190,13 +208,6 @@ if ($id > 0) {
             }
             $account->setCustomField('key', $key);
             $account->setEMail($email);
-            $account->setPremDays($p_days);
-            if ($hasTransferableColumn) {
-                $account->setCustomField('coins_transferable', $t_coins_transf);
-            }
-            if ($hasCoinsColumn) {
-                $account->setCustomField('coins', $t_coins);
-            }
             $account->setRLName($rl_name);
             $account->setCustomField('phone', $phone);
             $account->setLocation($rl_loca);
@@ -241,10 +252,21 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
 
 ?>
 <div class="row">
-    <?php if (isset($account) && $account->isLoaded()) { ?>
+    <?php if (isset($account) && $account->isLoaded()) {
+        $statement=$db->prepare('SELECT premdays,lastday,coins,coins_transferable FROM accounts WHERE id=?');
+        $statement->execute([$account->getId()]);
+        $formFinancial=$statement->fetch(PDO::FETCH_ASSOC);
+        $formFinancial['premium_days']=(int)$formFinancial['premdays']===65535 ? 65535 : max(0,(int)ceil(((int)$formFinancial['lastday']-time())/86400));
+        $formFinancial['account_id']=(int)$account->getId();
+        $formFinancial['created_at']=time();
+        $financialEditToken=bin2hex(random_bytes(24));
+        $_SESSION['account_financial_edits']=array_slice($_SESSION['account_financial_edits'] ?? [],-19,null,true);
+        $_SESSION['account_financial_edits'][$financialEditToken]=$formFinancial;
+    ?>
 
     <form action="<?= $base . ((isset($id) && $id > 0) ? '&id=' . $id : ''); ?>" method="post"
           class="form-horizontal col-md-8">
+        <input type="hidden" name="financial_edit_token" value="<?= $financialEditToken ?>"/>
         <div class="">
             <div class="box box-primary">
                 <div class="box-body">
@@ -347,7 +369,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                                 <?= isVipSystemEnabled() ? 'VIP' : 'Premium' ?> Days:</label>
                             <input type="number" class="form-control" id="p_days" name="p_days"
                                    autocomplete="off" maxlength="4"
-                                   value="<?= $account->getPremDays(); ?>"/>
+                                   value="<?= (int)$formFinancial['premium_days']; ?>"/>
                         </div>
                     </div>
                     <?php if ($hasCoinsColumn || $hasTransferableColumn): ?>
@@ -357,7 +379,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                                     <label for="t_coins" class="control-label">Tibia Coins:</label>
                                     <input type="number" class="form-control" id="t_coins" name="t_coins"
                                            autocomplete="off" maxlength="5"
-                                           value="<?= $account->getCustomField('coins') ?>"/>
+                                           value="<?= (int)$formFinancial['coins'] ?>"/>
                                 </div>
                             <?php endif; ?>
                             <?php if ($hasTransferableColumn): ?>
@@ -366,7 +388,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                                         (transferable):</label>
                                     <input type="number" class="form-control" id="t_coins_transf" name="t_coins_transf"
                                            autocomplete="off" maxlength="5"
-                                           value="<?= $account->getCustomField('coins_transferable') ?>"/>
+                                           value="<?= (int)$formFinancial['coins_transferable'] ?>"/>
                                 </div>
                             <?php endif; ?>
                         </div>

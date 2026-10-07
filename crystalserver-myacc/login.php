@@ -284,27 +284,10 @@ function createChar($config, $player, $worldId = 0)
  */
 function checkPremium($db, $query, $account)
 {
-  $lastDay = (int)$query['lastday'];
-  $timeNow = time();
-
-  if ($lastDay < $timeNow) {
-    $premDays = 0;
-    $lastDay  = 0;
-  } else if ($lastDay == 0) {
-    $premDays = 0;
-  } else {
-    $daysLeft = (int)(($lastDay - $timeNow) / 86400);
-    $timeLeft = (int)(($lastDay - $timeNow) % 86400);
-    if ($daysLeft > 0) {
-      $premDays = $daysLeft;
-    } else if ($timeLeft > 0) {
-      $premDays = 1;
-    } else {
-      $premDays = 0;
-      $lastDay  = 0;
-    }
-  }
-
-  $db->query("UPDATE `accounts` SET `premdays` = {$premDays}, `lastday` = {$lastDay} WHERE `id` = {$account->getId()}");
-  return $lastDay;
+  // Login derives the display without writing a stale premium snapshot.
+  $statement = $db->prepare('SELECT premdays,lastday FROM accounts WHERE id=?');
+  $statement->execute([$account->getId()]);
+  $current = $statement->fetch(PDO::FETCH_ASSOC);
+  if ((int)$current['premdays'] === 65535) return 0;
+  return max(0, (int)$current['lastday'] > time() ? (int)$current['lastday'] : 0);
 }

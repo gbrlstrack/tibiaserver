@@ -1,4 +1,5 @@
-<?php global $db, $account_logged;
+<?php
+require_once __DIR__ . '/../../payments/src/AccountWriter.php'; global $db, $account_logged;
 /**
  * Add Account Coins
  *
@@ -37,11 +38,11 @@ if (isset($_POST['add_coins']) && $account_logged->isSuperAdmin()) {
         try {
             foreach ($accounts as $acc) {
                 $newCoins = (int)$acc[$coinColumn] + $coinsToAdd;
-                $db->exec("UPDATE `accounts` SET `{$coinColumn}` = {$newCoins} WHERE `id` = {$acc['id']}");
+                \Crystal\Payments\AccountWriter::changeCoins($db, (int)$acc['id'], $coinColumn, $coinsToAdd, 'Admin coin grant');
             }
             echo_success("You have added {$coinsToAdd} Tibia Coins ({$coinType}) to all accounts.");
             $accounts = $db->query("SELECT `id`, `name`, `email`, `coins`, `coins_transferable` FROM `accounts` WHERE ID > 1;")->fetchAll();
-        } catch (PDOException $error) {
+        } catch (Throwable $error) {
             echo_error($error->getMessage());
         }
     }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 /**
  * Dashboard
  *
@@ -227,16 +228,25 @@ if (isset($_POST['btn_town'])) {
 if (isset($_POST['btn_prem'])) {
     $inp_prem = $_POST['inp_prem'];
     $lastDay = ($inp_prem > 0 && $inp_prem < OTS_Account::GRATIS_PREMIUM_DAYS) ? time() + ($inp_prem * 86400) : 0;
-    $db->exec("UPDATE `accounts` SET `premdays` = {$inp_prem}, `lastday` = {$lastDay}");
+    \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $inp_prem) {
+        $accounts = $db->query('SELECT id,premdays,lastday FROM accounts ORDER BY id FOR UPDATE')->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($accounts as $account) \Crystal\Payments\AccountWriter::compareSetPremium($db, (int)$account['id'], (int)$account['lastday'], (int)$account['premdays'], (int)$inp_prem);
+    });
     success('Premium days reset successfully.');
 }
 if (isset($_POST['btn_coins'])) {
     $inp_coins = $_POST['inp_coins'];
-    $db->exec("UPDATE `accounts` SET `coins` = {$inp_coins}");
+    \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $inp_coins) {
+        $accounts = $db->query('SELECT id,coins FROM accounts ORDER BY id FOR UPDATE')->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($accounts as $account) \Crystal\Payments\AccountWriter::compareSetCoins($db, (int)$account['id'], 'coins', (int)$account['coins'], (int)$inp_coins);
+    });
     success('Coins reset successfully.');
 }
 if (isset($_POST['btn_coins_transferable'])) {
     $inp_coins_transferable = $_POST['inp_coins_transferable'];
-    $db->exec("UPDATE `accounts` SET `coins_transferable` = {$inp_coins_transferable}");
+    \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $inp_coins_transferable) {
+        $accounts = $db->query('SELECT id,coins_transferable FROM accounts ORDER BY id FOR UPDATE')->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($accounts as $account) \Crystal\Payments\AccountWriter::compareSetCoins($db, (int)$account['id'], 'coins_transferable', (int)$account['coins_transferable'], (int)$inp_coins_transferable);
+    });
     success('Coins Transferable reset successfully.');
 }
