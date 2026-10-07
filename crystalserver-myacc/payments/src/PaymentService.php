@@ -10,6 +10,12 @@ final class PaymentService
     public function __construct(private PDO $db, array $options)
     {
         $this->options = $options + ['environment'=>'test','receiver_id'=>'','sales_enabled'=>false,'clock'=>static fn(): int => time()];
+        if (!in_array($this->options['environment'],['test','production'],true)
+            || !is_string($this->options['receiver_id'])
+            || strlen($this->options['receiver_id']) > 128
+            || ($this->options['receiver_id'] !== '' && !preg_match('/^[A-Za-z0-9_-]+$/D',$this->options['receiver_id']))
+            || !is_callable($this->options['clock'])) throw new \DomainException('invalid_configuration');
+        if ($this->options['sales_enabled'] === true && $this->options['receiver_id'] === '') throw new \DomainException('invalid_configuration');
         $db->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     }
     private function now(): int { return (int)($this->options['clock'])(); }
@@ -32,28 +38,28 @@ final class PaymentService
         return AccountWriter::transaction($this->db,function () use ($accountId,$product,$productId,$idempotencyKey) {
             // Serialize local idempotency and block unlimited VIP before checkout.
             $account = AccountWriter::lock($this->db,$accountId);
-            $existing = $this->execute('SELECT * FROM myaac_payment_orders WHERE account_id=? AND idempotency_key=?',[$accountId,$idempotencyKey])->fetch(PDO::FETCH_ASSOC);
+            $existing = $this->execute('SELECT * FROM myaac_payment_orders WHERE account_id=? AND environment=? AND idempotency_key=?',[$accountId,$this->options['environment'],$idempotencyKey])->fetch(PDO::FETCH_ASSOC);
             if ($existing) {
                 if ($existing['product_id'] !== $productId) throw new \DomainException('idempotency_conflict');
                 return $this->publicOrder($existing);
             }
-            if (!$this->options['sales_enabled']) throw new \DomainException('sales_disabled');
+            if ($this->options['sales_enabled'] !== true) throw new \DomainException('sales_disabled');
             if ($product['product_type'] === 'vip' && (int)$account['premdays'] === AccountWriter::UNLIMITED) throw new \DomainException('unlimited_vip');
             $now = $this->now();
             $publicId = bin2hex(random_bytes(16));
-            $this->execute('INSERT INTO myaac_payment_orders(public_id,account_id,product_id,product_type,quantity,amount_cents,currency,catalog_version,idempotency_key,created_at,expires_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',[$publicId,$accountId,$productId,$product['product_type'],$product['quantity'],$product['amount_cents'],$product['currency'],$product['catalog_version'],$idempotencyKey,$now,$now+86400,$now]);
+            $this->execute('INSERT INTO myaac_payment_orders(public_id,account_id,environment,product_id,product_type,quantity,amount_cents,currency,catalog_version,idempotency_key,created_at,expires_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',[$publicId,$accountId,$this->options['environment'],$productId,$product['product_type'],$product['quantity'],$product['amount_cents'],$product['currency'],$product['catalog_version'],$idempotencyKey,$now,$now+86400,$now]);
             return $this->getOrder($accountId,$publicId);
         });
     }
     public function getOrder(int $accountId,string $publicId): ?array
     {
-        $row = $this->execute('SELECT * FROM myaac_payment_orders WHERE account_id=? AND public_id=?',[$accountId,$publicId])->fetch(PDO::FETCH_ASSOC);
+        $row = $this->execute('SELECT * FROM myaac_payment_orders WHERE account_id=? AND environment=? AND public_id=?',[$accountId,$this->options['environment'],$publicId])->fetch(PDO::FETCH_ASSOC);
         return $row ? $this->publicOrder($row) : null;
     }
     public function listOrders(int $accountId,int $limit=20): array
     {
         $limit = max(1,min(100,$limit));
-        return array_map(fn($row) => $this->publicOrder($row),$this->execute("SELECT * FROM myaac_payment_orders WHERE account_id=? ORDER BY id DESC LIMIT $limit",[$accountId])->fetchAll(PDO::FETCH_ASSOC));
+        return array_map(fn($row) => $this->publicOrder($row),$this->execute("SELECT * FROM myaac_payment_orders WHERE account_id=? AND environment=? ORDER BY id DESC LIMIT $limit",[$accountId,$this->options['environment']])->fetchAll(PDO::FETCH_ASSOC));
     }
     public function applyVerifiedPayment(array $payment): array
     {
@@ -64,7 +70,7 @@ final class PaymentService
         $payment['refunded_cents'] ??= 0;
         if (!is_int($payment['refunded_cents']) || $payment['refunded_cents'] < 0 || $payment['refunded_cents'] > $payment['amount_cents']) throw new \DomainException('invalid_refund');
         return AccountWriter::transaction($this->db,function () use ($payment) {
-            $order = $this->execute('SELECT * FROM myaac_payment_orders WHERE public_id=? FOR UPDATE',[$payment['order_public_id']])->fetch(PDO::FETCH_ASSOC);
+            $order = $this->execute('SELECT * FROM myaac_payment_orders WHERE public_id=? AND environment=? FOR UPDATE',[$payment['order_public_id'],$this->options['environment']])->fetch(PDO::FETCH_ASSOC);
             if (!$order) throw new \DomainException('order_not_found');
             if ((int)$order['amount_cents'] !== $payment['amount_cents'] || $order['currency'] !== $payment['currency']) throw new \DomainException('payment_amount_mismatch');
             $now = $this->now();
