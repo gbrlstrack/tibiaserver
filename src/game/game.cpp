@@ -10499,7 +10499,10 @@ void Game::playerCreateMarketOffer(uint32_t playerId, uint8_t type, uint16_t ite
 			}
 
 			// Do not register a transaction for coins creating an offer
-			player->getAccount()->removeCoins(enumToValue(CoinType::Transferable), static_cast<uint32_t>(amount), "");
+			if (player->getAccount()->removeCoins(enumToValue(CoinType::Transferable), static_cast<uint32_t>(amount), "") != enumToValue(AccountErrors_t::Ok)) {
+				player->sendTextMessage(MESSAGE_MARKET, "Could not reserve coins for this offer.");
+				return;
+			}
 		} else {
 			if (player->getStashItemCount(it.wareId) > 0) {
 				g_logger().debug("[Market] Player {} has item {} in stash, forcing tier 0 for the offer.", player->getName(), itemId);
@@ -10586,7 +10589,10 @@ void Game::playerCancelMarketOffer(uint32_t playerId, uint32_t timestamp, uint16
 
 		if (it.id == ITEM_STORE_COIN) {
 			// Do not register a transaction for coins upon cancellation
-			player->getAccount()->addCoins(enumToValue(CoinType::Transferable), offer.amount, "");
+			if (player->getAccount()->addCoins(enumToValue(CoinType::Transferable), offer.amount, "") != enumToValue(AccountErrors_t::Ok)) {
+				player->sendTextMessage(MESSAGE_MARKET, "Could not return your coins. The offer remains active; please try again.");
+				return;
+			}
 		} else if (it.stackable) {
 			uint16_t tmpAmount = offer.amount;
 
@@ -10697,7 +10703,7 @@ void Game::playerAcceptMarketOffer(uint32_t playerId, uint32_t timestamp, uint16
 		}
 
 		const auto &playerAccount = player->getAccount();
-		if (player == buyerPlayer || playerAccount == buyerPlayerAccount) {
+		if (player == buyerPlayer || playerAccount->getID() == buyerPlayerAccount->getID()) {
 			player->sendTextMessage(MESSAGE_MARKET, "You cannot accept your own offer.");
 			return;
 		}
@@ -10719,11 +10725,10 @@ void Game::playerAcceptMarketOffer(uint32_t playerId, uint32_t timestamp, uint16
 				return;
 			}
 
-			playerAccount->removeCoins(
-				enumToValue(CoinType::Transferable),
-				amount,
-				"Sold on Market"
-			);
+			if (playerAccount->transferCoins(buyerPlayerAccount->getID(), amount, player->getName(), buyerPlayer->getName()) != enumToValue(AccountErrors_t::Ok)) {
+				player->sendTextMessage(MESSAGE_MARKET, "The coin transfer could not be completed. This offer remains active.");
+				return;
+			}
 		} else {
 			if (!removeOfferItems(player, depotLocker, it, amount, offer.tier, offerStatus)) {
 				g_logger().error("[{}] failed to remove item with id {}, from player {}, errorcode: {}", __FUNCTION__, it.id, player->getName(), offerStatus.str());
@@ -10745,9 +10750,7 @@ void Game::playerAcceptMarketOffer(uint32_t playerId, uint32_t timestamp, uint16
 		}
 
 		bool delivered = true;
-		if (it.id == ITEM_STORE_COIN) {
-			buyerPlayer->getAccount()->addCoins(enumToValue(CoinType::Transferable), amount, "Purchased on Market");
-		} else {
+		if (it.id != ITEM_STORE_COIN) {
 			delivered = deliverMarketItemsToInbox(buyerPlayerInbox, it, amount, offer.tier);
 			if (!delivered) {
 				offerStatus << "Failed to deliver items to buyer inbox for buy offer from player " << player->getName();
@@ -10774,7 +10777,7 @@ void Game::playerAcceptMarketOffer(uint32_t playerId, uint32_t timestamp, uint16
 			return;
 		}
 
-		if (player == sellerPlayer || player->getAccount() == sellerPlayer->getAccount()) {
+		if (player == sellerPlayer || player->getAccountId() == sellerPlayer->getAccountId()) {
 			player->sendTextMessage(MESSAGE_MARKET, "You cannot accept your own offer.");
 			return;
 		}
@@ -10803,7 +10806,7 @@ void Game::playerAcceptMarketOffer(uint32_t playerId, uint32_t timestamp, uint16
 
 		bool delivered = true;
 		if (it.id == ITEM_STORE_COIN) {
-			player->getAccount()->addCoins(enumToValue(CoinType::Transferable), amount, "Purchased on Market");
+			delivered = player->getAccount()->addCoins(enumToValue(CoinType::Transferable), amount, "Purchased on Market") == enumToValue(AccountErrors_t::Ok);
 		} else {
 			delivered = deliverMarketItemsToInbox(playerInbox, it, amount, offer.tier);
 			if (!delivered) {
