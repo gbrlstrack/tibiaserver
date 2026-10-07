@@ -1,0 +1,30 @@
+<?php
+defined('MYAAC') or die('Direct access not allowed!');
+global $twig, $logged, $account_logged;
+require_once BASE . 'payments/bootstrap.php';
+
+use Crystal\Payments\PageController;
+use Crystal\Payments\Runtime;
+use Crystal\Payments\PaymentService;
+use Crystal\Payments\MercadoPago;
+use Crystal\Payments\RecoveryWorker;
+
+$service = null;
+$checkout = null;
+$salesEnabled = false;
+try {
+    $paymentConfig = Runtime::config();
+    $paymentDb = Runtime::database($paymentConfig);
+    $service = new PaymentService($paymentDb, $paymentConfig);
+    $salesEnabled = ($paymentConfig['sales_enabled'] ?? false) === true;
+    $worker = new RecoveryWorker($paymentDb, $service, new MercadoPago($paymentConfig), $paymentConfig);
+    $checkout = static function (string $publicId) use ($worker): array { return $worker->checkout($publicId); };
+} catch (Throwable $error) {
+    // Catalog remains available while checkout is disabled or unavailable.
+}
+$accountId = $logged && $account_logged && $account_logged->isLoaded() ? (int) $account_logged->getId() : 0;
+$input = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? $_POST : $_GET;
+$view = (new PageController($service, $checkout))->view($accountId, $input, $_SERVER['REQUEST_METHOD'] ?? 'GET', $_SESSION, $salesEnabled);
+$view['payments_link'] = getLink('payments');
+$view['login_link'] = getLink('accountmanagement');
+echo $twig->render('payments.html.twig', $view);

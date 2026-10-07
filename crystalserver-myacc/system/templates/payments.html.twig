@@ -1,0 +1,60 @@
+<style>
+.payment-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.payment-card{border:1px solid #b7a48e;border-radius:5px;padding:14px;background:#fff7e7}.payment-card button{width:100%;padding:8px}.payment-message{padding:12px;background:#fff7e7;border:1px solid #b7a48e;margin:12px 0}.payment-history{width:100%;border-collapse:collapse}.payment-history td,.payment-history th{padding:8px;text-align:left;border-bottom:1px solid #b7a48e}.payment-scroll{overflow-x:auto}
+</style>
+<h2>Coins e VIP</h2>
+<p>Coins transferíveis para a Store e tempo VIP para sua conta. VIP ativo recebe os novos dias somados ao tempo restante.</p>
+{% if not logged %}<p><a href="{{ login_link|e }}">Entre na sua conta</a> para comprar e consultar seus pedidos.</p>{% endif %}
+{% if not sales_enabled %}<div class="payment-message">As compras estão temporariamente indisponíveis.</div>{% endif %}
+{% if error %}<div class="payment-message" role="alert">{{ error|e }}</div>{% endif %}
+{% for type in ['coins','vip'] %}
+<h3>{{ type == 'coins' ? 'Coins transferíveis' : 'Tempo VIP' }}</h3>
+<div class="payment-catalog">
+{% for product in catalog %}{% if product.product_type == type %}
+<form class="payment-card" method="post" action="{{ payments_link|e }}">
+  <strong>{{ product.quantity|e }} {{ type == 'coins' ? 'coins' : 'dias de VIP' }}</strong>
+  <p>R$ {{ (product.amount_cents / 100)|number_format(2, ',', '.') }}</p>
+  <input type="hidden" name="csrf" value="{{ csrf|e }}">
+  <input type="hidden" name="idempotency_key" value="{{ idempotency|e }}">
+  <input type="hidden" name="product_id" value="{{ product.product_id|e }}">
+  <button type="submit" {% if not logged or not sales_enabled %}disabled{% endif %}>Comprar este pacote</button>
+</form>
+{% endif %}{% endfor %}
+</div>
+{% endfor %}
+{% macro state(order) %}
+{% if order.delivery_status == 'manual_review' or order.review_reason or order.checkout_state == 'manual_review' %}Em revisão
+{% elseif order.financial_status == 'refunded' %}Pagamento reembolsado
+{% elseif order.financial_status == 'charged_back' %}Pagamento contestado
+{% elseif order.delivery_status == 'delivered' %}Benefício entregue
+{% elseif order.financial_status == 'approved' %}Pagamento aprovado; entrega em processamento
+{% elseif order.financial_status == 'rejected' %}Pagamento recusado
+{% elseif order.financial_status == 'cancelled' %}Pagamento cancelado
+{% elseif order.financial_status == 'expired' %}Pedido expirado
+{% elseif order.delivery_status == 'failed_retryable' %}Entrega em recuperação
+{% else %}Aguardando confirmação do pagamento{% endif %}
+{% endmacro %}
+{% import _self as payment %}
+{% if order %}
+<div class="payment-message">
+  <h3>Seu pedido</h3>
+  <p><strong>{{ order.quantity|e }} {{ order.product_type == 'coins' ? 'coins' : 'dias de VIP' }}</strong> — R$ {{ (order.amount_cents / 100)|number_format(2, ',', '.') }}</p>
+  <p>Identificador: <code>{{ order.public_id|e }}</code></p>
+  <p>{{ payment.state(order) }}</p>
+  {% if order.checkout_state == 'ready' and order.checkout_url and order.delivery_status != 'delivered' and order.financial_status in ['created','pending'] %}
+  <p><a href="{{ order.checkout_url|e }}" rel="noopener noreferrer">Continuar para o pagamento seguro</a></p>
+  {% elseif order.checkout_state in ['creating','uncertain'] %}<p>Estamos verificando a abertura do checkout. Acompanhe este pedido antes de iniciar outra compra.</p>{% endif %}
+  <p><a href="{{ payments_link|e }}{{ '?' in payments_link ? '&amp;' : '?' }}order={{ order.public_id|e }}">Atualizar o pedido</a></p>
+</div>
+{% endif %}
+{% if logged %}
+<h3>Histórico de pedidos</h3>
+<div class="payment-scroll"><table class="payment-history">
+<thead><tr><th>Pacote</th><th>Preço</th><th>Situação</th><th>Pedido</th></tr></thead>
+<tbody>{% for item in orders %}<tr>
+<td>{{ item.quantity|e }} {{ item.product_type == 'coins' ? 'coins' : 'dias de VIP' }}</td>
+<td>R$ {{ (item.amount_cents / 100)|number_format(2, ',', '.') }}</td>
+<td>{{ payment.state(item) }}</td>
+<td><a href="{{ payments_link|e }}{{ '?' in payments_link ? '&amp;' : '?' }}order={{ item.public_id|e }}">Consultar</a></td>
+</tr>{% else %}<tr><td colspan="4">Você ainda não tem pedidos.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}

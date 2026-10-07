@@ -58,13 +58,13 @@
     }
 </style>
 <div class="donate">
-    <div class="donate_header">Donate Here</div>
+    <div class="donate_header">Coins e VIP</div>
     <div class="donate_content">
         <div>
             <img src="templates/tibiacom/images/themeboxes/donate/donate.png">
         </div>
-        <a href="<?php echo BASE_URL ?>?donate">
-            <button type="button" class="donate_button">Donate Now</button>
+        <a href="<?php echo htmlspecialchars(getLink('payments'), ENT_QUOTES, 'UTF-8'); ?>">
+            <button type="button" class="donate_button">Ver pacotes</button>
         </a>
     </div>
     <div class="donate_bottom"></div>
