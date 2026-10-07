@@ -222,12 +222,20 @@ void Database::putConnection(DBConnection* conn) {
 }
 
 bool Database::beginTransaction() {
+	// A nested BEGIN would implicitly commit the existing MySQL transaction.
+	if (tls_pinnedConnection) {
+		return false;
+	}
 	DBConnection* conn = getConnection();
 	if (!conn) {
 		return false;
 	}
 
+	bool reconnect = false;
+	mysql_options(conn->handle, MYSQL_OPT_RECONNECT, &reconnect);
 	if (mysql_query(conn->handle, "BEGIN") != 0) {
+		reconnect = true;
+		mysql_options(conn->handle, MYSQL_OPT_RECONNECT, &reconnect);
 		g_logger().error("MySQL Error Message: {}", mysql_error(conn->handle));
 		putConnection(conn);
 		return false;
@@ -238,52 +246,37 @@ bool Database::beginTransaction() {
 }
 
 bool Database::rollback() {
-	if (!tls_pinnedConnection) {
-		g_logger().error("No active transaction to rollback!");
-		return false;
-	}
-
-	if (!tls_pinnedConnection->handle) {
-		g_logger().error("Database not initialized!");
-		tls_pinnedConnection = nullptr;
-		return false;
-	}
-
-	if (mysql_rollback(tls_pinnedConnection->handle) != 0) {
-		g_logger().error("Message: {}", mysql_error(tls_pinnedConnection->handle));
-		DBConnection* conn = tls_pinnedConnection;
-		tls_pinnedConnection = nullptr;
-		putConnection(conn);
-		return false;
-	}
-
 	DBConnection* conn = tls_pinnedConnection;
+	if (!conn) {
+		return false;
+	}
+	const bool success = conn->handle && mysql_rollback(conn->handle) == 0;
+	if (!success) {
+		g_logger().error("Database rollback failed");
+	}
+	bool reconnect = true;
+	if (conn->handle) {
+		mysql_options(conn->handle, MYSQL_OPT_RECONNECT, &reconnect);
+	}
 	tls_pinnedConnection = nullptr;
 	putConnection(conn);
-	return true;
+	return success;
 }
 
 bool Database::commit() {
-	if (!tls_pinnedConnection) {
-		g_logger().error("No active transaction to commit!");
-		return false;
-	}
-
-	if (!tls_pinnedConnection->handle) {
-		g_logger().error("Database not initialized!");
-		tls_pinnedConnection = nullptr;
-		return false;
-	}
-
-	if (mysql_commit(tls_pinnedConnection->handle) != 0) {
-		g_logger().error("Message: {}", mysql_error(tls_pinnedConnection->handle));
-		DBConnection* conn = tls_pinnedConnection;
-		tls_pinnedConnection = nullptr;
-		putConnection(conn);
-		return false;
-	}
-
 	DBConnection* conn = tls_pinnedConnection;
+	if (!conn) {
+		return false;
+	}
+	const bool success = conn->handle && mysql_commit(conn->handle) == 0;
+	if (!success) {
+		g_logger().error("Database commit failed; transaction outcome must not be treated as success");
+		// Keep the connection pinned until rollback has been attempted.
+		rollback();
+		return false;
+	}
+	bool reconnect = true;
+	mysql_options(conn->handle, MYSQL_OPT_RECONNECT, &reconnect);
 	tls_pinnedConnection = nullptr;
 	putConnection(conn);
 	return true;
@@ -294,6 +287,14 @@ bool Database::isRecoverableError(unsigned int error) {
 }
 
 bool Database::retryQuery(MYSQL* handle, std::string_view query, int retries) {
+	// Retrying after reconnect inside a transaction would lose its row locks.
+	if (tls_pinnedConnection) {
+		if (mysql_query(handle, query.data()) == 0) {
+			return true;
+		}
+		g_logger().error("Database transaction query failed [{}]", mysql_errno(handle));
+		return false;
+	}
 	while (retries > 0 && mysql_query(handle, query.data()) != 0) {
 		g_logger().error("Query: {}", query.substr(0, 256));
 		g_logger().error("MySQL error [{}]: {}", mysql_errno(handle), mysql_error(handle));
@@ -353,7 +354,7 @@ retry:
 	if (mysql_query(conn->handle, query.data()) != 0) {
 		g_logger().error("Query: {}", query);
 		g_logger().error("Message: {}", mysql_error(conn->handle));
-		if (!isRecoverableError(mysql_errno(conn->handle))) {
+		if (tls_pinnedConnection || !isRecoverableError(mysql_errno(conn->handle))) {
 			measure.stop();
 			putConnection(conn);
 			return nullptr;
