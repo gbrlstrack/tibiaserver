@@ -17,7 +17,7 @@ $order=$service->createOrder(99004,'coins_100',$prefix.'-ready');
 $postCount=0;
 $prefFor=static function (array $order):array {
     return ['id'=>'pref-'.$order['public_id'],'external_reference'=>$order['public_id'],'collector_id'=>123,
-        'sandbox_init_point'=>'https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=fake',
+        'sandbox_init_point'=>'https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=fake',
         'items'=>[['id'=>'coins_100','quantity'=>1,'currency_id'=>'BRL','unit_price'=>'10.00']]];
 };
 $provider=new MercadoPago($config,static function ($method,$path,$body) use (&$postCount,$prefFor,$order) {

@@ -45,7 +45,7 @@ final class RecoveryWorker
         $id=(string)($preference['id'] ?? '');
         $url=$preference[$this->config['environment'] === 'test' ? 'sandbox_init_point' : 'init_point'] ?? '';
         if (!preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $id) || !is_string($url) || strlen($url)>1024 ||
-            !preg_match('~^https://(?:www\.)?mercadopago\.com(?:\.(?:br|ar|uy|mx|co|pe|cl))?/checkout/[^\s]*$~D', $url)) {
+            !preg_match('~^https://(?:www\.|sandbox\.)?mercadopago\.com(?:\.(?:br|ar|uy|mx|co|pe|cl))?/checkout/[^\s]*$~D', $url)) {
             throw new RuntimeException('preference_invalid');
         }
         if ((string)($preference['external_reference'] ?? '') !== $order['public_id'] ||
