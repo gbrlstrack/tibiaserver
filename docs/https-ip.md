@@ -61,6 +61,13 @@ Manter as URLs antigas acessiveis enquanto houver integracoes em uso.
 
 ## Estado da execucao
 
-Preparado em 2026-10-24. A verificacao externa de HTTP retornou 200 OK.
-A instalacao ainda nao foi executada: o usuario da sessao precisa informar
-sua senha de sudo no proprio terminal. Nao compartilhar essa senha na conversa.
+Executado por Strack em 2026-10-24 com Certbot 5.8.0. Certificado emitido para
+`45.146.81.173`, com vencimento inicial em 2026-10-31. A simulacao de renovacao
+com deploy hook passou e a sintaxe de payments foi validada. O texto
+`Hook 'deploy-hook' ran with error output` neste resultado acompanha as
+mensagens normais de sucesso de `nginx -t` em stderr; nao indica falha do hook.
+
+A verificacao posterior confirmou HTTPS com certificado confiavel e resposta
+200 OK, redirecionamento HTTP 308 para HTTPS e `public_base_url` igual a
+`https://45.146.81.173`. Backup privado criado em
+`/root/crystalserver-https.AinxWCJ8`.
