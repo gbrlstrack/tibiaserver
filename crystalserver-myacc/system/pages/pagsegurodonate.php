@@ -1,45 +1,7 @@
 <?php
-global $config;
-/**
- * Automatic PagSeguro payment system gateway.
- *
- * @name      myaac-pagseguro
- * @author    Ivens Pontes <ivenscardoso@hotmail.com>
- * @author    Slawkens <slawkens@gmail.com>
- * @author    Elson <elsongabriel@hotmail.com>
- * @copyright 2023 MyAAC
- */
 defined('MYAAC') or die('Direct access not allowed!');
-$title = 'Donate with Pagseguro';
-
-if (!$code = $_POST['code'] ?? null) {
-    echo 'Please select item.';
-    return;
-}
-if (!isset($_POST['reference'])) {
-    echo 'Please enter reference.';
-    return;
-}
-
-require_once(PLUGINS . 'pagseguro/config.php');
-require_once(LIBS . 'PagSeguroLibrary/PagSeguroLibrary.php');
-
-$paymentRequest = new PagSeguroPaymentRequest();
-$donateSelected = $config['pagSeguro']['donates'][$code];
-$value = $donateSelected['value'];
-$qtd = $donateSelected['coins'];
-$double = $config['pagSeguro']['doubleCoins'] && $qtd >= (int)$config['pagSeguro']['doubleCoinsStart'];
-$desc = ($double ? $qtd * 2 : $qtd) . " {$config['pagSeguro']['productName']}" . ($double ? "\r\n DOUBLE COINS" : '');
-$paymentRequest->addItem($code, $desc, $qtd, $config['pagSeguro']['value']);
-$paymentRequest->setCurrency("BRL");
-$paymentRequest->setReference($_POST['reference']);
-$paymentRequest->setRedirectUrl(BASE_URL . $config['pagSeguro']['urlRedirect']);
-$paymentRequest->addParameter('notificationURL', "https://YOUR_SITE/payments/donate.php");
-
-try {
-    $credentials = PagSeguroConfig::getAccountCredentials();
-    $checkoutUrl = $paymentRequest->register($credentials);
-    header('Location:' . $checkoutUrl);
-} catch (PagSeguroServiceException $e) {
-    die($e->getMessage());
-}
+$title = 'Coins e VIP';
+// A cached legacy form must not create a charge with the old provider.
+// Do not forward its product, amount, reference or POST fields to payments.
+echo '<p>O checkout foi atualizado. Escolha seu pacote na página de Coins e VIP.</p>';
+echo '<p><a href="' . htmlspecialchars(getLink('payments'), ENT_QUOTES, 'UTF-8') . '">Ver pacotes de Coins e VIP</a></p>';

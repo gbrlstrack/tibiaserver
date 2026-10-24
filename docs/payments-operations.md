@@ -125,6 +125,15 @@ foi reescrito e mantém entrega/histórico separados e regras próprias de
 estorno. Não deixá-lo ativo indiscriminadamente junto da nova integração nem
 interromper notificações de compras existentes sem plano de resolução.
 
+Em 2026-10-24, o formulario legado de `?donate` ainda enviava o botao Finalizar
+para `?pagsegurodonate`, exibindo erro de autorizacao do PagSeguro. A entrada
+`donate` passou a carregar o catalogo atual de payments; a acao `final`
+continua mostrando o retorno legado. O endpoint de criacao `pagsegurodonate`
+agora apresenta um link para escolher novamente o pacote no fluxo atual, sem
+reaproveitar os campos do POST antigo ou criar cobranca. O callback
+`payments/donate.php` permanece disponivel para notificacoes de cobrancas
+existentes. A flag `sales_enabled` continua controlando o novo checkout.
+
 Rollback preserva pedidos, pagamentos, entregas, eventos e outbox. Não apagar
 tabelas, restaurar backup antigo sobre pagamentos novos ou reinstalar binário
 com escritores de saldo/premium inseguros enquanto entregas continuam. Em
