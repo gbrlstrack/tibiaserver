@@ -57,8 +57,8 @@ Manter as URLs antigas acessiveis enquanto houver integracoes em uso.
 ### Dominio eclipsaot.duckdns.org
 
 Em 2026-10-24, Strack criou `eclipsaot.duckdns.org`. A consulta DNS confirmou
-`45.146.81.173`, e HTTP ainda redirecionava para o HTTPS do IP. A configuracao
-do dominio esta preparada, pendente de execucao por um administrador:
+`45.146.81.173`, e HTTP ainda redirecionava para o HTTPS do IP. Strack executou
+a configuracao do dominio com sucesso nesse mesmo dia:
 
 ```bash
 sudo bash /home/tibiaserver/crystalserver/docs/setup-https-domain.sh
@@ -89,6 +89,14 @@ comprova previamente que certificados para IP sejam a causa do HTTP 400.
 Os testes locais anteriores chegaram ao Nginx (503 antes da configuracao do
 runtime e 401 depois). As tentativas relatadas do painel nao apareceram no
 access.log do endpoint, e a busca por erros TLS no error.log retornou vazia.
+
+A execucao em 2026-10-24 emitiu o certificado do dominio, com vencimento
+inicial em 2027-01-22, e validou a renovacao simulada com deploy hook. Dominio
+e IP responderam 200 OK, e o webhook sem assinatura retornou 401. A conferencia
+posterior confirmou o HTTPS publico do dominio com certificado confiavel e
+`public_base_url=https://eclipsaot.duckdns.org`. Backup privado:
+`/root/crystalserver-domain.YL0swI9N`. Falta repetir a simulacao no Mercado Pago
+usando a URL do dominio para verificar se o erro 400 persiste.
 
 ## Referencias
 
