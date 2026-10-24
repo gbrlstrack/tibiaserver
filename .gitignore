@@ -28,6 +28,8 @@ x86/
 [Aa][Rr][Mm]64/
 bld/
 [Bb]in/
+!/crystalserver-myacc/payments/bin/
+!/crystalserver-myacc/payments/bin/*.php
 [Oo]bj/
 [Ll]og/
 build/
