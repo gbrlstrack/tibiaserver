@@ -12,6 +12,14 @@ Migrações manuais `payments/schema/001.sql` e `002.sql`, independentes da auto
 36 do MyAAC. Prefixo fixo `myaac_`, InnoDB. Coordenador é dono exclusivo de
 schema. Uma entrega por pedido e pagamento; identidade externa permanente
 `(provider,environment,external_id)`. FK RESTRICT preserva auditoria financeira.
+
+Checkout Pro pode devolver `live_mode=true` para vendedor de teste. Para esses
+pagamentos, o adaptador consulta `GET /users/me` autenticado, exige que o ID
+coincida com `receiver_id` e usa a tag `test_user`: presente apenas em ambiente
+local `test`, ausente em `production`. Tags ausentes ou conta divergente
+impedem a entrega. `live_mode=false` permanece exclusivo de `test`. Prefixo de
+token e corpo do webhook nao classificam a conta. As demais validacoes de
+valor, moeda, referencia, recebedor e idempotencia permanecem obrigatorias.
 Valores inteiros em centavos BRL. Snapshot do catálogo de 12 pacotes confirmado.
 Pedido conserva environment test/production; criação, leitura, checkout e
 reconciliação filtram o ambiente. Idempotência local inclui conta e ambiente.

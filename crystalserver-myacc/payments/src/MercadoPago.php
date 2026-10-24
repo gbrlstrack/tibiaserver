@@ -7,6 +7,7 @@ final class MercadoPago
 {
     private array $config;
     private $transport;
+    private ?array $authenticatedAccount = null;
     public function __construct(array $config, ?callable $transport = null)
     {
         $this->config = $config;
@@ -14,7 +15,7 @@ final class MercadoPago
     }
     public function request(string $method, string $path, ?array $body = null): array
     {
-        if (!preg_match('~^/(checkout/preferences(?:/search|/[a-zA-Z0-9_-]+)?|v1/payments(?:/search|/[0-9]+)?)(?:\?[^\r\n]*)?$~D', $path)) {
+        if (!preg_match('~^/(users/me|checkout/preferences(?:/search|/[a-zA-Z0-9_-]+)?|v1/payments(?:/search|/[0-9]+)?)(?:\?[^\r\n]*)?$~D', $path)) {
             throw new RuntimeException('provider_path_invalid');
         }
         if ($this->transport) {
@@ -67,10 +68,25 @@ final class MercadoPago
         if (!preg_match('/^[0-9]{1,128}$/D', $id) || ($expectedId !== null && $id !== $expectedId)) {
             throw new RuntimeException('provider_id_mismatch');
         }
-        if (!is_bool($raw['live_mode'] ?? null) || $raw['live_mode'] !== ($this->config['environment'] === 'production')) {
+        if (!is_bool($raw['live_mode'] ?? null) || !in_array($this->config['environment'], ['test', 'production'], true)) {
             throw new RuntimeException('provider_environment_mismatch');
         }
         if ((string)($raw['collector_id'] ?? '') !== (string)$this->config['receiver_id']) { throw new RuntimeException('provider_receiver_mismatch'); }
+        if ($raw['live_mode']) {
+            // Checkout Pro test sellers can return live_mode=true. Classify them
+            // using the authenticated account, never a field supplied by a webhook.
+            $account = $this->authenticatedAccount ??= $this->request('GET', '/users/me');
+            if ((string)($account['id'] ?? '') !== (string)$this->config['receiver_id']) {
+                throw new RuntimeException('provider_receiver_mismatch');
+            }
+            if (!is_array($account['tags'] ?? null)) { throw new RuntimeException('provider_environment_mismatch'); }
+            $testSeller = in_array('test_user', $account['tags'], true);
+            if ($testSeller !== ($this->config['environment'] === 'test')) {
+                throw new RuntimeException('provider_environment_mismatch');
+            }
+        } elseif ($this->config['environment'] !== 'test') {
+            throw new RuntimeException('provider_environment_mismatch');
+        }
         $reference = (string)($raw['external_reference'] ?? '');
         if (!preg_match('/^[a-f0-9]{32}$/D', $reference) || ($raw['currency_id'] ?? '') !== 'BRL') {
             throw new RuntimeException('provider_reference_currency_invalid');

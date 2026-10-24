@@ -14,7 +14,8 @@ $config=['environment'=>'test','receiver_id'=>'123'];
 $raw=['id'=>456,'live_mode'=>false,'collector_id'=>123,'external_reference'=>str_repeat('a',32),
     'currency_id'=>'BRL','transaction_amount'=>'10.00','transaction_amount_refunded'=>0,'status'=>'approved',
     'date_last_updated'=>'2026-10-07T10:12:13.456Z'];
-$adapter=new MercadoPago($config,static fn()=>['status'=>200,'body'=>$raw]);
+$adapter=new MercadoPago($config,static fn($method,$path)=>['status'=>200,
+    'body'=>$path==='/users/me'?['id'=>123,'tags'=>['normal']]:$raw]);
 $normalized=$adapter->payment('456');
 check($normalized['amount_cents']===1000 && $normalized['status']==='approved');
 check($normalized['provider_updated_at']===(int)(new DateTimeImmutable($raw['date_last_updated']))->format('U')*1000+456);
@@ -38,6 +39,36 @@ foreach ([['live_mode'=>true,'code'=>'provider_environment_mismatch'],['collecto
     rejects(static fn()=>$adapter->normalize(array_replace($raw,$case)),$code);
 }
 rejects(static fn()=>$adapter->normalize($raw,'457'),'provider_id_mismatch');
+// Test-user accounts can report live_mode=true; trust authenticated API tags.
+$liveRaw = array_replace($raw, ['live_mode'=>true]);
+foreach ([['test',['test_user'],true], ['test',['normal'],false],
+          ['production',['normal'],true], ['production',['test_user'],false],
+          ['test',null,false]] as [$environment,$tags,$allowed]) {
+    $lookups=0;
+    $sellerAdapter=new MercadoPago(array_replace($config,['environment'=>$environment]),
+        static function ($method,$path) use ($liveRaw,$tags,&$lookups): array {
+            if ($path==='/users/me') {
+                $lookups++;
+                return ['status'=>200,'body'=>['id'=>123,'tags'=>$tags]];
+            }
+            return ['status'=>200,'body'=>$liveRaw];
+        });
+    if ($allowed) {
+        check($sellerAdapter->payment('456')['environment']===$environment);
+        check($sellerAdapter->payment('456')['status']==='approved');
+        check($lookups===1);
+    } else {
+        rejects(static fn()=>$sellerAdapter->payment('456'),'provider_environment_mismatch');
+    }
+}
+$wrongSeller=new MercadoPago($config,static fn($method,$path)=>['status'=>200,
+    'body'=>$path==='/users/me'?['id'=>999,'tags'=>['test_user']]:$liveRaw]);
+rejects(static fn()=>$wrongSeller->payment('456'),'provider_receiver_mismatch');
+$unavailableSeller=new MercadoPago($config,static fn($method,$path)=>$path==='/users/me'
+    ?['status'=>503,'body'=>[]]:['status'=>200,'body'=>$liveRaw]);
+rejects(static fn()=>$unavailableSeller->payment('456'),'provider_http_retry');
+$productionAdapter=new MercadoPago(array_replace($config,['environment'=>'production']));
+rejects(static fn()=>$productionAdapter->normalize($raw),'provider_environment_mismatch');
 foreach ([429,500,503,0] as $status) {
     $failure=new MercadoPago($config,static fn()=>['status'=>$status,'body'=>[]]);
     rejects(static fn()=>$failure->payment('456'),'provider_http_retry');

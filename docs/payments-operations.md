@@ -5,7 +5,9 @@
 Implementação local em 2026-10-07. Vendas desabilitadas por padrão. Strack
 confirmou premium como VIP, bloqueio de compra para ilimitados, aprovação
 tardia válida e tratamento manual de estornos/contestações/excedentes.
-A aplicação Mercado Pago e o domínio HTTPS ainda não estão disponíveis.
+Em 2026-10-24, HTTPS e a simulacao Webhook foram validados em
+`https://eclipsaot.duckdns.org`. A configuracao privada esta em ambiente `test`,
+com checkout habilitado para homologacao. Isso nao habilita pagamentos reais.
 
 Código do servidor e do site estão no repositório principal; o MyAAC está em
 `crystalserver-myacc/`. A integração preservou a árvore antiga local em
@@ -85,6 +87,31 @@ intervalo inicial de um segundo entre execuções e reinício após falha. Ajust
 lote/paralelismo conforme limites da API e medição da fila. O lease evita que
 workers confirmem resultados de tentativas já substituídas; entrega permanece
 idempotente mesmo quando processamento simultâneo acontece.
+
+Para instalar os timers no servidor atual, executar:
+
+```bash
+sudo bash /home/tibiaserver/crystalserver/docs/setup-payments-workers.sh
+```
+
+O instalador cria servicos oneshot como `www-data`, com configuracao privada
+externa, worker a cada segundo e reconciliacao a cada cinco segundos apos o
+fim de cada execucao. O reconciliador processa ate 20 pedidos por ciclo e
+persiste o cursor em `/var/lib/crystalserver-payments/reconcile-cursor`, com
+lock exclusivo e gravacao atomica. Falhas transitorias repetem o segmento;
+ao chegar ao fim, o cursor volta a zero. Um segmento com falha persistente
+exige investigacao para nao impedir o avanco da varredura. Consultar
+`journalctl -u crystal-payments-worker -u crystal-payments-reconcile`.
+
+O primeiro pagamento aprovado de homologacao (pedido local 7) nao foi entregue
+porque nao havia workers nem evento Webhook correspondente, e o adaptador
+rejeitava `live_mode=true` em pedidos `test`. A API autenticada confirmou a
+tag `test_user` do vendedor. Apos corrigir essa classificacao com validacao
+da conta autenticada, a reconciliacao do pedido registrou aprovado/entregue,
+100 coins transferiveis, saldo 0 -> 100 e uma unica entrega. A instalacao
+dos timers ainda depende da execucao com sudo por Strack. A notificacao real
+desse pagamento nao foi observada no banco; a reconciliacao cobre a ausencia,
+mas a configuracao do Webhook da conta/aplicacao de teste precisa ser revisada.
 
 Executar `php payments/bin/reconcile.php 100 0` periodicamente. O argumento 1
 limita páginas de pedidos por execução; o argumento 2 é o cursor de pedidos.
