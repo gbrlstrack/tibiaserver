@@ -20,6 +20,10 @@
 #   ./recompile.sh
 #   ./recompile.sh /home/crystalserver
 #   ./recompile.sh /home/crystalserver linux-debug
+#   CMAKE_BUILD_PARALLEL_LEVEL=2 ./recompile.sh
+#
+# Build parallelism defaults to one job to limit memory use on small servers.
+# Set CMAKE_BUILD_PARALLEL_LEVEL to a positive integer to override it.
 #
 # Features:
 #   ✓ Real-time progress bar with percentage
@@ -37,6 +41,11 @@ set -euo pipefail
 VCPKG_PATH=${1:-"$HOME"}
 VCPKG_PATH=$VCPKG_PATH/vcpkg/scripts/buildsystems/vcpkg.cmake
 BUILD_TYPE=${2:-"linux-release"}
+BUILD_JOBS=${CMAKE_BUILD_PARALLEL_LEVEL:-1}
+if [[ ! $BUILD_JOBS =~ ^[1-9][0-9]*$ ]]; then
+	echo "CMAKE_BUILD_PARALLEL_LEVEL must be a positive integer."
+	exit 1
+fi
 ARCHITECTURE=$(uname -m)
 ARCHITECTUREVALUE=0
 
@@ -90,7 +99,7 @@ build_crystalserver() {
 	fi
 
 	echo -e "\033[1;33m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
-	info "Starting the build process..."
+	info "Starting the build process with $BUILD_JOBS parallel job(s)..."
 	info "This may take a while - installing dependencies and compiling..."
 	echo -e "\033[1;33m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
 	echo ""
@@ -102,7 +111,7 @@ build_crystalserver() {
 	local build_status=0
 
 	# Build with live output and progress tracking
-	cmake --build "$BUILD_TYPE" 2>&1 | tee build_log.txt | while IFS= read -r line; do
+	cmake --build "$BUILD_TYPE" --parallel "$BUILD_JOBS" 2>&1 | tee build_log.txt | while IFS= read -r line; do
 		# Check for build progress [N/M]
 		if [[ $line =~ ^\[([0-9]+)/([0-9]+)\][[:space:]]*(.+)$ ]]; then
 			current_step=${BASH_REMATCH[1]}
