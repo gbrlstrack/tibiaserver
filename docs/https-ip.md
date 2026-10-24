@@ -54,6 +54,42 @@ Apontar o DNS para o servidor, emitir um certificado para o dominio, ajustar
 Nginx e `public_base_url` e atualizar as URLs cadastradas no Mercado Pago.
 Manter as URLs antigas acessiveis enquanto houver integracoes em uso.
 
+### Dominio eclipsaot.duckdns.org
+
+Em 2026-10-24, Strack criou `eclipsaot.duckdns.org`. A consulta DNS confirmou
+`45.146.81.173`, e HTTP ainda redirecionava para o HTTPS do IP. A configuracao
+do dominio esta preparada, pendente de execucao por um administrador:
+
+```bash
+sudo bash /home/tibiaserver/crystalserver/docs/setup-https-domain.sh
+```
+
+O script confirma DNS, faz backup privado de Nginx e payments, valida a emissao
+em staging e solicita certificado proprio para o dominio pelo webroot ACME
+existente. Cria `crystalserver-domain` em `sites-available` e `sites-enabled`,
+copiando as diretivas PHP e do site a partir do virtual host TLS do IP.
+Preserva a configuracao original e o certificado do IP, testa ambos os acessos
+HTTPS e a renovacao automatica do certificado do dominio com o hook existente.
+
+Depois de confirmar HTTP 401 no webhook sem assinatura, muda somente
+`public_base_url` para `https://eclipsaot.duckdns.org` e recarrega PHP-FPM.
+Mantem ACLs e credenciais do arquivo privado. Em falha, tenta desabilitar o
+novo virtual host e restaurar payments; certificados emitidos e timer
+permanecem. Nao executar novamente se o virtual host do dominio ja existir.
+
+Depois da execucao, salvar a nova URL no painel Webhooks do Mercado Pago e
+repetir a simulacao:
+
+```text
+https://eclipsaot.duckdns.org/payments/webhook.php
+```
+
+Essa comparacao verifica se um hostname muda o resultado do simulador; nao
+comprova previamente que certificados para IP sejam a causa do HTTP 400.
+Os testes locais anteriores chegaram ao Nginx (503 antes da configuracao do
+runtime e 401 depois). As tentativas relatadas do painel nao apareceram no
+access.log do endpoint, e a busca por erros TLS no error.log retornou vazia.
+
 ## Referencias
 
 - [Let's Encrypt: certificados de IP no Certbot](https://letsencrypt.org/2026/03/11/shorter-certs-certbot)
