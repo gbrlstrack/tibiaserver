@@ -44,6 +44,42 @@ repositório principal.
 
 ## Workers e recuperação
 
+### Configuracao inicial do PHP-FPM no servidor atual
+
+Em 2026-10-24, o POST publico ao webhook retornou 503. A configuracao do pool
+`www` nao definia `PAYMENT_CONFIG_FILE`, e `www-data` nao conseguia atravessar
+`/home/tibiaserver` nem ler `payments.php` (permissoes 750 e 600). Uma consulta
+somente de leitura confirmou a conexao MySQL e a ausencia da tabela
+`myaac_payment_events`. O painel Mercado Pago mostrou 400; esse codigo ainda
+nao foi correlacionado com um acesso no Nginx, portanto nao se pode atribui-lo
+diretamente ao 503 observado.
+
+Para preparar o runtime e aplicar a migracao necessaria:
+
+```bash
+sudo bash /home/tibiaserver/crystalserver/docs/setup-payments-runtime.sh
+```
+
+O script guarda backup privado de configuracao, ACLs e banco em
+`/root/crystalserver-payments.*`. A copia SQL usa `mysqldump --single-transaction`
+e preserva os triggers padrao; nao inclui rotinas e eventos agendados. A senha
+passa por arquivo temporario privado, nunca pela linha de comando. Se o dump
+falhar, a migracao nao e executada. Esse backup nao substitui o ensaio de
+restauracao exigido antes de habilitar vendas.
+
+Depois do backup, o script aplica `payments/bin/migrate.php --apply`, concede
+ACL de travessia na home e leitura no arquivo somente para `www-data`, define
+o caminho externo em `zz-crystal-payments.conf`, valida e recarrega PHP-FPM.
+Testa um POST sem assinatura, que deve retornar 401. O script nao habilita
+vendas, nao inicia workers e nao concede beneficios. A migracao DDL permanece
+aplicada se etapas posteriores falharem; nao restaurar o banco automaticamente.
+
+Se ainda houver erro no simulador, correlacionar a tentativa com os registros
+do Nginx, conferir a assinatura `x-signature`, `x-request-id`, o parametro
+`data.id` na URL e o segredo Webhooks da mesma aplicacao. Nunca desabilitar a
+assinatura para fazer o simulador passar. Nao registrar credenciais ou o corpo
+integral da notificacao em arquivos publicos.
+
 Executar `php payments/bin/worker.php 50` continuamente sob supervisão, com
 intervalo inicial de um segundo entre execuções e reinício após falha. Ajustar
 lote/paralelismo conforme limites da API e medição da fila. O lease evita que
