@@ -22,6 +22,7 @@ cat > /etc/systemd/system/crystal-payments-worker.service <<'UNIT'
 Description=Crystal payments webhook processing
 After=network-online.target
 Wants=network-online.target
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
@@ -42,6 +43,7 @@ cat > /etc/systemd/system/crystal-payments-reconcile.service <<'UNIT'
 Description=Crystal payments reconciliation with persistent cursor
 After=network-online.target
 Wants=network-online.target
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
@@ -79,6 +81,7 @@ done
 chmod 644 /etc/systemd/system/crystal-payments-{worker,reconcile}.{service,timer}
 systemd-analyze verify /etc/systemd/system/crystal-payments-{worker,reconcile}.{service,timer}
 systemctl daemon-reload
+systemctl reset-failed crystal-payments-worker.service crystal-payments-reconcile.service
 systemctl enable --now crystal-payments-worker.timer crystal-payments-reconcile.timer
 systemctl start crystal-payments-worker.service crystal-payments-reconcile.service
 systemctl is-active crystal-payments-worker.timer crystal-payments-reconcile.timer

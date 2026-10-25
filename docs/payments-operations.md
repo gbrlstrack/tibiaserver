@@ -103,6 +103,13 @@ ao chegar ao fim, o cursor volta a zero. Um segmento com falha persistente
 exige investigacao para nao impedir o avanco da varredura. Consultar
 `journalctl -u crystal-payments-worker -u crystal-payments-reconcile`.
 
+Os servicos oneshot desabilitam o limite de partidas do systemd com
+`StartLimitIntervalSec=0`, pois execucoes frequentes e bem-sucedidas tambem
+contam nesse limite. Se uma instalacao anterior apresentar `start-limit-hit`,
+executar novamente o instalador atualizado: ele recarrega as unidades e limpa
+o estado de falha antes de ativar os timers. O retry dos eventos continua
+controlado pelo worker.
+
 O primeiro pagamento aprovado de homologacao (pedido local 7) nao foi entregue
 porque nao havia workers nem evento Webhook correspondente, e o adaptador
 rejeitava `live_mode=true` em pedidos `test`. A API autenticada confirmou a
