@@ -959,8 +959,13 @@ void Player::updateInventoryImbuement() {
 	bool isInFightMode = hasCondition(CONDITION_INFIGHT);
 	bool nonAggressiveFightOnly = g_configManager().getBoolean(TOGGLE_IMBUEMENT_NON_AGGRESSIVE_FIGHT_ONLY);
 
-	// Iterate through all items in the player's inventory
-	for (const auto &[slodNumber, item] : getAllSlotItems()) {
+	// Iterate through the equipped items, no container is built for this per-tick scan
+	for (uint8_t slotId = CONST_SLOT_FIRST; slotId <= CONST_SLOT_LAST; ++slotId) {
+		const auto &item = inventory[slotId];
+		if (!item) {
+			continue;
+		}
+
 		// Iterate through all imbuement slots on the item
 		for (uint8_t slotid = 0; slotid < item->getImbuementSlot(); slotid++) {
 			ImbuementInfo imbuementInfo;
@@ -1005,20 +1010,6 @@ void Player::updateInventoryImbuement() {
 			}
 		}
 	}
-}
-
-phmap::flat_hash_map<uint8_t, std::shared_ptr<Item>> Player::getAllSlotItems() const {
-	phmap::flat_hash_map<uint8_t, std::shared_ptr<Item>> itemMap;
-	for (uint8_t i = CONST_SLOT_FIRST; i <= CONST_SLOT_LAST; ++i) {
-		const auto &item = inventory[i];
-		if (!item) {
-			continue;
-		}
-
-		itemMap[i] = item;
-	}
-
-	return itemMap;
 }
 
 uint16_t Player::getLoyaltySkill(skills_t skill) const {
@@ -1800,6 +1791,12 @@ uint32_t Player::getMinorCharmEchoes() const {
 
 void Player::setMinorCharmEchoes(uint32_t points) {
 	minorCharmEchoes = points;
+}
+
+void Player::sendCharmResourcesBalance() const {
+	if (client) {
+		client->sendCharmResourcesBalance(getCharmPoints(), getMinorCharmEchoes(), getMaxCharmPoints(), getMaxMinorCharmEchoes());
+	}
 }
 
 uint32_t Player::getMaxCharmPoints() const {
@@ -4424,22 +4421,59 @@ std::shared_ptr<Item> Player::getCorpse(const std::shared_ptr<Creature> &lastHit
 	} else {
 		descriptionStream << fmt::format("You recognize {}. {} was killed by ", getNameDescription(), subjectPronoun);
 
-		std::vector<std::string> killers;
-		std::string firstMonster;
+		// Only attackers of the fight that ended in this death count. damageMap is cleared only
+		// when the player goes idle, so during a long hunt it still holds every creature that has
+		// hit the player since the hunt began. Same in-fight window as Creature::onDeath.
+		const int64_t timeNow = OTSYS_TIME();
+		const uint32_t inFightTicks = g_configManager().getNumber(PZ_LOCKED);
+		const auto isRecentAttacker = [timeNow, inFightTicks](const CountBlock_t &damageInfo) {
+			return damageInfo.total > 0 && damageInfo.ticks > 0 && timeNow - damageInfo.ticks <= inFightTicks;
+		};
 
+		// The monster named is the one that landed the killing blow - the creature the death list
+		// (player_deaths.killed_by) is derived from. damageMap is ordered by creature id, so taking
+		// its first monster named whichever attacker had been alive the longest, e.g. a monster that
+		// hit the player on the way into a hunting area instead of the one that killed them there.
+		// Only when the last hit was not a monster of this fight (a player, an ownerless field) the
+		// monster with the most damage in it is named.
+		// Not the mostDamageCreature argument: Creature::onDeath has already replaced it with the
+		// summon's master and, under shared experience, with the party leader.
+		std::shared_ptr<Creature> killerMonster;
+		if (lastHitCreature && lastHitCreature->isMonster()) {
+			const auto it = damageMap.find(lastHitCreature->getID());
+			if (it != damageMap.end() && isRecentAttacker(it->second)) {
+				killerMonster = lastHitCreature;
+			}
+		}
+		const bool killerIsLastHit = killerMonster != nullptr;
+		int32_t killerMonsterDamage = 0;
+
+		std::vector<std::string> killers;
 		for (const auto &[creatureId, damageInfo] : damageMap) {
-			auto damageDealer = g_game().getCreatureByID(creatureId);
-			if (damageDealer) {
-				if (damageDealer->isPlayer()) {
-					killers.push_back(damageDealer->getNameDescription());
-				} else if (damageDealer->isMonster() && firstMonster.empty()) {
-					auto master = damageDealer->getMaster();
-					if (master && master->isPlayer()) {
-						firstMonster = fmt::format("{} summoned by {}", damageDealer->getNameDescription(), master->getNameDescription());
-					} else {
-						firstMonster = damageDealer->getNameDescription();
-					}
-				}
+			if (creatureId == 0 || creatureId == getID() || !isRecentAttacker(damageInfo)) {
+				continue;
+			}
+
+			const auto damageDealer = g_game().getCreatureByID(creatureId);
+			if (!damageDealer) {
+				continue;
+			}
+
+			if (damageDealer->isPlayer()) {
+				killers.push_back(damageDealer->getNameDescription());
+			} else if (!killerIsLastHit && damageDealer->isMonster() && damageInfo.total > killerMonsterDamage) {
+				killerMonster = damageDealer;
+				killerMonsterDamage = damageInfo.total;
+			}
+		}
+
+		std::string monsterKiller;
+		if (killerMonster) {
+			const auto master = killerMonster->getMaster();
+			if (master && master->isPlayer()) {
+				monsterKiller = fmt::format("{} summoned by {}", killerMonster->getNameDescription(), master->getNameDescription());
+			} else {
+				monsterKiller = killerMonster->getNameDescription();
 			}
 		}
 
@@ -4450,11 +4484,11 @@ std::shared_ptr<Item> Player::getCorpse(const std::shared_ptr<Creature> &lastHit
 				}
 				descriptionStream << killers[i];
 			}
-			if (!firstMonster.empty()) {
-				descriptionStream << " and " << firstMonster;
+			if (!monsterKiller.empty()) {
+				descriptionStream << " and " << monsterKiller;
 			}
-		} else if (!firstMonster.empty()) {
-			descriptionStream << firstMonster;
+		} else if (!monsterKiller.empty()) {
+			descriptionStream << monsterKiller;
 		} else {
 			descriptionStream << "an unknown attacker";
 		}
@@ -10962,7 +10996,7 @@ void Player::forgeResourceConversion(ForgeAction_t actionType) {
 			return;
 		}
 
-		const uint64_t upgradeCost = dustLevel > 100 ? dustLevel - 75 : 25;
+		const uint64_t upgradeCost = dustLevel > 100 ? 25 + (dustLevel - 100) / 20 : 25;
 		if (const auto dusts = getForgeDusts();
 		    upgradeCost > dusts) {
 			g_logger().error("[{}] Not enough dust", __FUNCTION__);
