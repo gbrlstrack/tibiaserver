@@ -53,8 +53,9 @@ Log da compilação desta sessão: `/tmp/crystalserver-upstream-build.log`.
 
 ## Ativação
 
-A integração de código não substitui o executável da raiz nem reinicia o
-servidor. O build de validação fica em `build/payments-test`.
+A integração inicial de código não substituiu o executável da raiz nem reiniciou
+o servidor. O build de validação fica em `build/payments-test`. Na correção de
+inicialização descrita abaixo, o executável atualizado foi instalado na raiz.
 
 A atualização oficial adiciona `data/migrations/67.lua`, a tabela
 `market_web_orders`, o processamento de ordens de mercado web e configurações
@@ -78,3 +79,30 @@ de merge quando necessário. O acompanhamento da branch local continua em
 `origin/main`, pois esse é o repositório próprio. A origem das atualizações da
 base é `upstream/main`. Depois da revisão, publicar os commits com
 `git push origin main`.
+
+## Correção dos erros de inicialização em 2026-10-25
+
+O executável `./crystalserver` ainda era de 7 de outubro e não continha os oito
+enums `CHARBAZAAR_*` exigidos pelo Lua atualizado. Foi substituído pelo binário
+validado em `build/payments-test/bin/crystalserver`, com troca por rename após
+cópia completa. SHA-256 do executável instalado:
+`20cd6313c4aa0e6ff57fadddfffa5619aebfc19a336451b6d6740b3836172797`.
+O anterior foi preservado em `build/backups/crystalserver-pre-main-20261025`.
+Esses binários são artefatos locais ignorados pelo Git.
+
+A própria base oficial também continha oito registros de monstros duplicados
+em `data-global/monster/quests/grave_danger/` e no subdiretório `bosses/`:
+Condensed Sins, Dark Druid, Dark Knight, Dark Paladin, Dark Sorcerer, Fetter,
+Shard of Magnor e Vampiric Blood. `Game.createMonsterType` retorna nil quando
+o nome já está registrado; a segunda chamada a `mType:register` causava o erro.
+Foram removidas as definições antigas do diretório pai, conservando as versões
+de `bosses/` com as correções de atributos e eventos da quest.
+
+Um harness LuaJIT temporário executou as definições de Grave Danger com um
+registro simulado que rejeita nomes repetidos: antes da correção, reproduziu
+oito erros de `mType` nil; depois, registrou 36 monstros sem erros. As oito
+chaves de configuração foram verificadas no executável instalado, cujo hash
+coincide com o build validado. `git diff --check` passou. Essa verificação não
+substitui a inicialização real com banco e mapa. Nenhum processo do servidor
+foi iniciado ou reiniciado durante a correção; um processo já em execução só
+usará o executável atualizado após reiniciar.
