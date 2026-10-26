@@ -2,6 +2,14 @@
 
 ## Estado atual
 
+Em 2026-10-26, os novos checkouts passaram a enviar nomes legiveis ao
+Mercado Pago, como `100 Coins transferíveis — Eclipsa OT` e
+`30 dias de VIP — Eclipsa OT`, com separador de milhares nos pacotes maiores.
+A alteracao afeta apenas o titulo de novas preferencias; IDs, valores e
+quantidades de entrega permanecem os mesmos. Preferencias ja criadas
+conservam o titulo anterior. Validacao com transporte simulado para os
+12 pacotes e 57 verificacoes do adapter passou, sem criar cobrancas reais.
+
 Em 2026-10-26, a consulta de pedidos passou a usar explicitamente
 `?subtopic=payments&order=...`: o formato anterior `?payments&order=...`
 era interpretado como nome de pagina e retornava 404. Compras com checkout
