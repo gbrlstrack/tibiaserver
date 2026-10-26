@@ -14,9 +14,20 @@ vendas habilitadas. O pedido informado tinha checkout `uncertain` e uma unica
 preferencia existente no Mercado Pago. A consulta GET autenticada confirmou
 divergencia entre `receiver_id` configurado e o `collector_id` da preferencia,
 que coincidia com a conta da credencial. A validacao de recebedor foi
-preservada. Confirmar com Strack a conta desejada antes de corrigir a
-configuracao privada; recuperar a preferencia existente sem criar outra.
-Nenhuma cobranca ou alteracao de pedido foi feita durante o diagnostico.
+preservada. Apos Strack reconhecer a conta, `receiver_id` foi corrigido para
+`558858597` na configuracao privada externa. O arquivo foi substituido
+atomicamente, com validacao de sintaxe, permissoes/ACL preservadas e backup
+privado fora do webroot. Credenciais e configuracao privada nao foram
+incluidas no Git.
+
+A tentativa de recuperacao padrao recusou o pedido informado antes de gravar
+alteracoes: ele pertence ao ambiente `test`, enquanto o runtime atual esta
+em `production`. O pedido de teste foi preservado, sem converter ambiente
+ou reutilizar seu checkout para vendas reais. Uma consulta GET ao provedor
+validou um pedido de producao ja existente com checkout `ready`: recebedor,
+referencia e URL de pagamento correspondiam ao registro local. Os timers
+de worker e reconciliacao estavam ativos. Nenhuma cobranca foi criada,
+nenhum pedido foi alterado e nenhum beneficio foi concedido nesta correcao.
 
 Implementação local em 2026-10-07. Vendas desabilitadas por padrão. Strack
 confirmou premium como VIP, bloqueio de compra para ilimitados, aprovação
