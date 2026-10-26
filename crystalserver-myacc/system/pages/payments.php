@@ -25,6 +25,11 @@ try {
 $accountId = $logged && $account_logged && $account_logged->isLoaded() ? (int) $account_logged->getId() : 0;
 $input = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? $_POST : $_GET;
 $view = (new PageController($service, $checkout))->view($accountId, $input, $_SERVER['REQUEST_METHOD'] ?? 'GET', $_SESSION, $salesEnabled);
-$view['payments_link'] = getLink('payments');
+// The short ?payments route cannot be combined with &order=... in MyAAC.
+$view['payments_link'] = BASE_URL . '?subtopic=payments';
 $view['login_link'] = getLink('accountmanagement');
+if ($view['redirect_url'] !== null) {
+    header('Location: ' . $view['redirect_url'], true, 303);
+    exit;
+}
 echo $twig->render('payments.html.twig', $view);

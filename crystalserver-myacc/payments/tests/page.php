@@ -34,6 +34,21 @@ $anonymous = $controller->view(0, $post, 'POST', $session, true);
 $check($anonymous['order'] === null && !$anonymous['logged'], 'session authentication required');
 $fakeReturn = $controller->view(99401, ['order' => $order['public_id'], 'status' => 'approved', 'payment_id' => 'attacker'], 'GET', $session, true);
 $check($fakeReturn['order']['delivery_status'] === 'not_ready', 'return cannot grant');
+$check($created['redirect_url'] === null, 'unfinished checkout cannot redirect');
+$checkoutUrl = 'https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=synthetic';
+$readyController = new PageController($service, function (string $publicId) use ($db, $checkoutUrl): array {
+    $q = $db->prepare("UPDATE myaac_payment_orders SET checkout_state='ready', checkout_url=? WHERE public_id=?");
+    $q->execute([$checkoutUrl, $publicId]);
+    return [];
+});
+$ready = $readyController->view(99401, $post, 'POST', $session, true);
+$check($ready['redirect_url'] === $checkoutUrl && $ready['order']['public_id'] === $order['public_id'], 'successful checkout redirects using the existing order');
+$check((int)$db->query('SELECT COUNT(*) FROM myaac_payment_orders WHERE account_id=99401')->fetchColumn() === $before + 1, 'ready checkout retry creates no duplicate order');
+$consult = $readyController->view(99401, ['order' => $order['public_id']], 'GET', $session, true);
+$check($consult['redirect_url'] === null, 'history consultation stays on the order page');
+$q = $db->prepare("UPDATE myaac_payment_orders SET checkout_state='uncertain' WHERE public_id=?");
+$q->execute([$order['public_id']]);
+$check($controller->view(99401, $post, 'POST', $session, true)['redirect_url'] === null, 'uncertain checkout cannot redirect');
 
 // Render with the bundled Twig runtime, without MyAAC production bootstrap.
 spl_autoload_register(static function (string $class): void {
@@ -51,6 +66,8 @@ $html = $render($disabled);
 $check(substr_count($html, 'class="payment-card"') === 12 && substr_count($html, 'disabled') === 12, 'catalog and disabled state rendered');
 $check(str_contains($html, 'minmax(180px,1fr)') && str_contains($html, 'overflow-x:auto'), 'responsive catalog/history layout');
 $pending = $render($fakeReturn);
+$check(str_contains($pending, '?subtopic=payments&amp;order=' . $order['public_id']), 'history and refresh links use the explicit payment route');
+$check(str_contains($render($ready), htmlspecialchars($checkoutUrl, ENT_QUOTES)), 'checkout link remains available as fallback');
 $check(str_contains($pending, 'Aguardando confirmação') && !str_contains($pending, 'Benefício entregue'), 'pending truthful render');
 $fakeReturn['order']['financial_status'] = 'approved';
 $check(str_contains($render($fakeReturn), 'entrega em processamento'), 'approved distinct delivery');

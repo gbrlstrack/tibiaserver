@@ -2,6 +2,22 @@
 
 ## Estado atual
 
+Em 2026-10-26, a consulta de pedidos passou a usar explicitamente
+`?subtopic=payments&order=...`: o formato anterior `?payments&order=...`
+era interpretado como nome de pagina e retornava 404. Compras com checkout
+pronto agora retornam HTTP 303 para a URL validada do provedor; consultar o
+historico continua exibindo o pedido e o link de pagamento. Foram valificados
+24 checks no banco isolado e HTTP 200 na consulta publica sem autenticacao.
+
+Na mesma investigacao, a configuracao externa ja estava em `production`, com
+vendas habilitadas. O pedido informado tinha checkout `uncertain` e uma unica
+preferencia existente no Mercado Pago. A consulta GET autenticada confirmou
+divergencia entre `receiver_id` configurado e o `collector_id` da preferencia,
+que coincidia com a conta da credencial. A validacao de recebedor foi
+preservada. Confirmar com Strack a conta desejada antes de corrigir a
+configuracao privada; recuperar a preferencia existente sem criar outra.
+Nenhuma cobranca ou alteracao de pedido foi feita durante o diagnostico.
+
 Implementação local em 2026-10-07. Vendas desabilitadas por padrão. Strack
 confirmou premium como VIP, bloqueio de compra para ilimitados, aprovação
 tardia válida e tratamento manual de estornos/contestações/excedentes.

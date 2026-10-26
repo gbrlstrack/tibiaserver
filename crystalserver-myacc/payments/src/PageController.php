@@ -22,7 +22,8 @@ final class PageController
         }
         $view = ['catalog' => Catalog::all(), 'csrf' => $session['payments_csrf'],
             'idempotency' => $session['payments_idempotency'], 'sales_enabled' => $salesEnabled,
-            'logged' => $accountId > 0, 'order' => null, 'orders' => [], 'error' => null];
+            'logged' => $accountId > 0, 'order' => null, 'orders' => [], 'error' => null,
+            'redirect_url' => null];
         if ($accountId <= 0) {
             return $view;
         }
@@ -56,6 +57,12 @@ final class PageController
                         $view['error'] = 'O checkout ainda não está disponível. Acompanhe este pedido antes de tentar novamente.';
                     }
                     $view['order'] = $this->service->getOrder($accountId, $order['public_id']);
+                }
+                $ready = $view['order'];
+                if ($ready && $ready['checkout_state'] === 'ready' && !empty($ready['checkout_url']) &&
+                    $ready['delivery_status'] !== 'delivered' && empty($ready['review_reason']) &&
+                    in_array($ready['financial_status'], ['created', 'pending'], true)) {
+                    $view['redirect_url'] = $ready['checkout_url'];
                 }
                 $session['payments_idempotency'] = bin2hex(random_bytes(32));
                 $view['idempotency'] = $session['payments_idempotency'];
