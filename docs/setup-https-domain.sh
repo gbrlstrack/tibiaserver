@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
-# Add the DuckDNS hostname without replacing the existing IP virtual host.
+# Add a hostname without replacing existing virtual hosts.
 set -Eeuo pipefail
 umask 077
-domain=eclipsaot.duckdns.org
+domain=${1:-eclipsaot.duckdns.org}
+if [[ $# -gt 1 || ! "$domain" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$ || "$domain" == *..* ]]; then
+    echo 'Uso: sudo bash docs/setup-https-domain.sh [dominio]' >&2
+    exit 1
+fi
 ip=45.146.81.173
 source_site=/etc/nginx/sites-available/crystalserver
-domain_site=/etc/nginx/sites-available/crystalserver-domain
-enabled=/etc/nginx/sites-enabled/crystalserver-domain
+site_name=crystalserver-domain
+if [[ "$domain" != eclipsaot.duckdns.org ]]; then
+    site_name="crystalserver-$domain"
+fi
+domain_site="/etc/nginx/sites-available/$site_name"
+enabled="/etc/nginx/sites-enabled/$site_name"
 payments=/home/tibiaserver/payments.php
 certbot=/snap/bin/certbot
 webroot=/var/lib/letsencrypt

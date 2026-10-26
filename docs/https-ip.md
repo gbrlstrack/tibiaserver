@@ -54,6 +54,40 @@ Apontar o DNS para o servidor, emitir um certificado para o dominio, ajustar
 Nginx e `public_base_url` e atualizar as URLs cadastradas no Mercado Pago.
 Manter as URLs antigas acessiveis enquanto houver integracoes em uso.
 
+### Dominio strackot.com.br
+
+Em 2026-10-26, o registro A de `strackot.com.br` apontava para
+`45.146.81.173`. O HTTP retornava 308 para o HTTPS do IP, e o HTTPS do
+dominio falhava por incompatibilidade do nome no certificado. O Nginx ainda
+nao tinha um virtual host para o dominio novo.
+
+Para cadastrar o dominio, executar no terminal da VPS:
+
+```bash
+sudo bash /home/tibiaserver/crystalserver/docs/setup-https-domain.sh strackot.com.br
+```
+
+O script agora aceita um dominio como argumento. Para `strackot.com.br`,
+cria o virtual host `crystalserver-strackot.com.br`, solicita certificado
+proprio e redireciona HTTP para `https://strackot.com.br`, conservando o
+dominio na barra. Os virtual hosts do IP e do DuckDNS continuam disponiveis.
+O MyAAC monta seus links com o hostname da requisicao; nao exige uma URL
+fixa adicional para a navegacao.
+
+Depois das validacoes HTTPS e renovacao, o script atualiza `public_base_url`
+da configuracao privada de pagamentos para `https://strackot.com.br`.
+Preferencias antigas conservam as URLs enviadas ao provedor. Novas
+preferencias usam o dominio novo para retorno e webhook. Atualizar tambem
+a URL de Webhooks no painel Mercado Pago para:
+
+```text
+https://strackot.com.br/payments/webhook.php
+```
+
+O comando precisa de sudo e nao foi executado nesta preparacao. Nao cadastrar
+`www.strackot.com.br` no certificado sem antes apontar e validar seu DNS;
+este comando configura apenas `strackot.com.br`.
+
 ### Dominio eclipsaot.duckdns.org
 
 Em 2026-10-24, Strack criou `eclipsaot.duckdns.org`. A consulta DNS confirmou
