@@ -331,10 +331,8 @@ function getTotalPlayersOnline()
             <div id="MenuColumn">
                 <div id="LeftArtwork">
                     <img id="TibiaLogoArtworkTop"
-                         src="<?= $template_path; ?>/images/header/<?= $config['logo_image']; ?>"
-                         onClick="window.location = '<?= getLink('news') ?>';" alt="logoartwork"/>
-                    <img id="LogoLink" src="<?= $template_path; ?>/images/header/tibia-logo-artwork-string.gif"
-                         onClick="window.location = 'mailto:<?= $config['mail_address']; ?>';" alt="logoartwork"/>
+                         src="<?= $template_path; ?>/images/header/strackot-logo.svg"
+                         onClick="window.location = '<?= getLink('news') ?>';" alt="<?= htmlspecialchars(configLua('serverName'), ENT_QUOTES, 'UTF-8'); ?>"/>
                 </div>
 
                 <div id="Loginbox">

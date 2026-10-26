@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="158" viewBox="0 0 196 158" role="img" aria-labelledby="title">
+  <title id="title">StrackOT</title>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff1ad"/>
+      <stop offset=".48" stop-color="#e9b94f"/>
+      <stop offset="1" stop-color="#9f641e"/>
+    </linearGradient>
+    <linearGradient id="shield" x2="0" y2="1">
+      <stop stop-color="#263b36"/>
+      <stop offset="1" stop-color="#101b19"/>
+    </linearGradient>
+  </defs>
+  <path d="M98 9 114 29 165 39 184 66 175 108 143 126 98 143 53 126 21 108 12 66 31 39 82 29Z" fill="#15100b" stroke="#4b3218" stroke-width="5"/>
+  <path d="M98 14 112 33 162 43 179 67 171 104 140 122 98 137 56 122 25 104 17 67 34 43 84 33Z" fill="url(#shield)" stroke="url(#gold)" stroke-width="2"/>
+  <path d="m98 25 7 10-7 10-7-10ZM33 105l29 12 36 12 36-12 29-12" fill="none" stroke="#c3933e" stroke-width="2"/>
+  <path d="M10 56Q98 41 186 56L181 98Q98 114 15 98Z" fill="#191711" stroke="#d2a14a" stroke-width="2"/>
+  <text x="98" y="88" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="bold" textLength="170" lengthAdjust="spacingAndGlyphs" fill="url(#gold)" stroke="#281606" stroke-width=".7" paint-order="stroke fill">StrackOT</text>
+</svg>

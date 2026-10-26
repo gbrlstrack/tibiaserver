@@ -717,9 +717,9 @@ function template_footer()
   // please respect my work and help spreading the word, thanks!
   return $ret .
     '<br/>' .
-    base64_decode(
-      'Q29weXJpZ2h0IGJ5IE15YWFjIDxzdHJvbmc+JmNvcHk7IENyeXN0YWwgU2VydmVyPC9zdHJvbmc+LiBBbGwgcmlnaHRzIHJlc2VydmVkLg=='
-    );
+    'Copyright by MyAAC <strong>&copy; ' .
+    htmlspecialchars(configLua('serverName'), ENT_QUOTES, 'UTF-8') .
+    '</strong>. All rights reserved.';
 }
 
 function template_ga_code()

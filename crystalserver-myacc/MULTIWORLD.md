@@ -39,8 +39,8 @@ worldType = "pvp"                -- no-pvp, pvp, retro-pvp, pvp-enforced, retro-
 worldLocation = "South America"  -- Europe, North America, South America, Oceania
 ip = "127.0.0.1"
 gameProtocolPort = 7172
-serverName = "Crystal"
-serverMotd = "Welcome to the Crystal Server!"
+serverName = "StrackOT"
+serverMotd = "Bem-vindo ao StrackOT!"
 ```
 
 ### 2. Start the game server

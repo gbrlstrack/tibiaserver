@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS `worlds` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 INSERT INTO `worlds` (`name`, `type`, `motd`, `location`, `ip`, `port`, `port_status`, `creation`)
-VALUES ('Crystal', 'pvp', 'Welcome to the Crystal Server!', 'South America', '127.0.0.1', 7172, 7173, UNIX_TIMESTAMP());
+VALUES ('StrackOT', 'pvp', 'Bem-vindo ao StrackOT!', 'South America', '127.0.0.1', 7172, 7173, UNIX_TIMESTAMP());
 
 -- Table structure `server_config`
 CREATE TABLE IF NOT EXISTS `server_config` (

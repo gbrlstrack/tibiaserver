@@ -114,8 +114,8 @@ final class MercadoPago
         $return = $base . '/?subtopic=payments&order=' . $order['public_id'];
         $quantity = number_format((int)$order['quantity'], 0, ',', '.');
         $title = $order['product_type'] === 'coins'
-            ? $quantity . ' Coins transferíveis — Eclipsa OT'
-            : $quantity . ' dias de VIP — Eclipsa OT';
+            ? $quantity . ' Coins transferíveis — StrackOT'
+            : $quantity . ' dias de VIP — StrackOT';
         return $this->request('POST', '/checkout/preferences', ['external_reference'=>$order['public_id'],
             'items'=>[['id'=>$order['product_id'], 'title'=>$title, 'quantity'=>1, 'currency_id'=>'BRL',
                 'unit_price'=>$order['amount_cents'] / 100]],
