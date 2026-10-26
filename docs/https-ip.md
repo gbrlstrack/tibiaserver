@@ -115,6 +115,17 @@ de saida de falha para hostname divergente nesta versao do OpenSSL.
 A tentativa de executar a correcao com `sudo -n` nao alterou o servidor:
 o sudo exigiu senha no terminal de Strack.
 
+A reexecucao por Strack em 2026-10-26 concluiu com sucesso e reutilizou o
+certificado existente. Backup privado: `/root/crystalserver-domain.QUuLW8Pd`.
+O HTTPS retornou 200, a renovacao simulada passou com deploy hook e o webhook
+sem assinatura retornou 401. `public_base_url` foi atualizado para
+`https://strackot.com.br` e a sintaxe da configuracao privada foi validada.
+A conferencia publica posterior confirmou HTTP 308 para o mesmo dominio
+em HTTPS e HTTPS 200 em `https://strackot.com.br/`, sem redirecionar ao IP.
+A mensagem do deploy hook mostra a saida normal de `nginx -t` em stderr;
+o resultado de renovacao informado foi sucesso. Resta salvar/testar a URL
+nova no painel Mercado Pago; essa operacao externa nao foi realizada aqui.
+
 ### Dominio eclipsaot.duckdns.org
 
 Em 2026-10-24, Strack criou `eclipsaot.duckdns.org`. A consulta DNS confirmou
