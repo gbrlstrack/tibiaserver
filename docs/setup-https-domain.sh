@@ -55,11 +55,42 @@ restore_on_failure() {
 }
 trap restore_on_failure EXIT
 
-# The existing HTTP virtual host already serves this ACME directory for any Host.
-acme_args=(certonly --non-interactive --agree-tos --register-unsafely-without-email
-    --webroot --webroot-path "$webroot" -d "$domain" --cert-name "$domain")
-"$certbot" "${acme_args[@]}" --dry-run
-"$certbot" "${acme_args[@]}"
+# A previous rollback may have left a valid certificate ready for reuse.
+certificate="/etc/letsencrypt/live/$domain/fullchain.pem"
+private_key="/etc/letsencrypt/live/$domain/privkey.pem"
+if [[ -s "$certificate" && -s "$private_key" ]] &&
+    openssl verify -verify_hostname "$domain" -untrusted "$certificate" "$certificate" >/dev/null 2>&1 &&
+    openssl x509 -in "$certificate" -noout -checkend 86400 >/dev/null 2>&1; then
+    printf 'Reutilizando certificado existente para %s.\n' "$domain"
+else
+    # The existing HTTP virtual host serves ACME requests for unknown Host names.
+    acme_args=(certonly --non-interactive --agree-tos --register-unsafely-without-email
+        --webroot --webroot-path "$webroot" -d "$domain" --cert-name "$domain")
+    "$certbot" "${acme_args[@]}" --dry-run
+    "$certbot" "${acme_args[@]}"
+fi
+
+# Reload sends a signal; workers may still be applying the new configuration.
+# Each attempt opens a new connection and still verifies trust and hostname.
+wait_for_https() {
+    local address=$1 label=$2 attempt
+    for attempt in {1..15}; do
+        if curl --noproxy '*' --fail --silent --show-error --head \
+            --connect-timeout 3 --max-time 10 \
+            "$address" >"$backup/$label-headers.txt" 2>"$backup/$label-error.txt"; then
+            cat "$backup/$label-headers.txt"
+            return 0
+        fi
+        if [[ $attempt -lt 15 ]]; then sleep 1; fi
+    done
+    printf 'HTTPS nao ficou pronto em %s apos 15 tentativas.\n' "$address" >&2
+    cat "$backup/$label-error.txt" >&2
+    journalctl -u nginx --since '5 minutes ago' -n 60 --no-pager \
+        >"$backup/nginx-journal.txt" 2>&1 || true
+    tail -n 60 /var/log/nginx/error.log >"$backup/nginx-error-tail.log" 2>&1 || true
+    printf 'Diagnosticos privados em: %s\n' "$backup" >&2
+    return 1
+}
 
 changed=true
 python3 - "$source_site" "$domain_site" "$domain" "$ip" "$webroot" <<'PY'
@@ -99,9 +130,9 @@ PY
 ln -s "$domain_site" "$enabled"
 nginx -t
 systemctl reload nginx
-curl --noproxy '*' --fail --silent --show-error --head --max-time 20 "https://$domain/"
+wait_for_https "https://$domain/" domain
 # Keep the old IP endpoint usable for existing URLs.
-curl --noproxy '*' --fail --silent --show-error --head --max-time 20 "https://$ip/"
+wait_for_https "https://$ip/" ip
 systemctl enable --now snap.certbot.renew.timer
 systemctl is-active --quiet snap.certbot.renew.timer
 "$certbot" renew --cert-name "$domain" --dry-run --run-deploy-hooks

@@ -88,6 +88,33 @@ O comando precisa de sudo e nao foi executado nesta preparacao. Nao cadastrar
 `www.strackot.com.br` no certificado sem antes apontar e validar seu DNS;
 este comando configura apenas `strackot.com.br`.
 
+Na primeira tentativa, o certificado foi emitido com validade ate 2027-01-24,
+mas o teste HTTPS imediato recebeu um certificado sem o dominio. O script
+desativou o novo virtual host e restaurou payments; o certificado emitido
+permanece instalado. Backup relatado por Strack:
+`/root/crystalserver-domain.fdgKGfoG`.
+
+O reload do servico sinaliza o processo master; aplicar a configuracao e
+iniciar novos workers ocorre depois. A verificacao imediata podia correr
+antes da troca, uma causa compativel com o relato. Isso nao foi confirmado
+pelos logs privilegiados da tentativa. A sequencia de reload e descrita na
+[documentacao do Nginx](https://nginx.org/en/docs/control.html#reconfiguration).
+O script agora aguarda ate 15 tentativas HTTPS com validacao de nome e
+confianca, reutiliza certificado existente valido e coleta logs privados em
+caso de falha persistente. A reexecucao usa o mesmo comando acima; nao apagar
+o certificado nem usar `curl -k`. A conclusao da instalacao continua pendente
+da reexecucao com sudo e das verificacoes HTTPS reais.
+
+Validacao local da correcao: `bash -n` e `git diff --check` passaram;
+transporte simulado confirmou recuperacao apos duas falhas TLS, limite de
+15 tentativas e coleta de diagnosticos em falha persistente. Um certificado
+sintetico confirmou aceitacao do hostname correto, rejeicao de outro hostname
+e verificacao do prazo minimo de validade. A reutilizacao verifica a cadeia
+com `openssl verify`: `openssl x509 -checkhost` sozinho nao fornece codigo
+de saida de falha para hostname divergente nesta versao do OpenSSL.
+A tentativa de executar a correcao com `sudo -n` nao alterou o servidor:
+o sudo exigiu senha no terminal de Strack.
+
 ### Dominio eclipsaot.duckdns.org
 
 Em 2026-10-24, Strack criou `eclipsaot.duckdns.org`. A consulta DNS confirmou
