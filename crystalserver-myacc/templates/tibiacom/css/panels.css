@@ -123,6 +123,8 @@
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
+  /* Compensate the transparent top padding without widening the text gap. */
+  transform: translateY(-12px);
 }
 #Themeboxes .side-panel__countdown {
   margin-top: 6px;
