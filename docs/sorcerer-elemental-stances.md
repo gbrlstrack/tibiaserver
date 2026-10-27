@@ -37,3 +37,20 @@ atrasado. Usa capturas de combate e não substitui a verificação do comportame
 
 A alteração requer o binário recompilado e os scripts atualizados juntos, seguidos de
 reinício do servidor; recarregar apenas os scripts não disponibiliza a nova API Lua.
+
+## Executável usado na inicialização
+
+`start.sh` usa `./crystalserver` por padrão. O comando `cmake --build build -j 2`
+gera `build/bin/crystalserver`, sem atualizar o executável da raiz. Reiniciar com
+o executável antigo mantém a API Lua antiga e produz o erro
+`getSpellElementalStance (a nil value)` nos scripts atualizados.
+
+Em 2026-10-27, o binário compilado foi instalado em `./crystalserver` por troca
+atômica após cópia completa e verificação do SHA-256. O executável anterior foi
+preservado em `build/backups/crystalserver-pre-elemental-stances-20261027`.
+SHA-256 instalado:
+`31f3eb95e125f77193ef0c3391482fd08259190581541a106f3ca8c9c9f76367`.
+
+Essa troca prepara a próxima inicialização; o processo já em execução continua
+com o binário que carregou anteriormente. É necessário reiniciá-lo para registrar
+a nova função Lua. Apenas recarregar as spells não atualiza a API C++.
