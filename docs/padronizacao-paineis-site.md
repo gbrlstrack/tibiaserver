@@ -2,6 +2,10 @@
 
 Implementação do plano [padronizacao-paineis-site.md](plan/padronizacao-paineis-site.md), em 2026-10-27.
 
+A referência visual vigente, definida por Strack após a primeira entrega, é a
+coluna esquerda: News, Library, My Account/Login e Download. Os painéis usam os
+mesmos assets de pedra, correntes, molduras e botões azuis desses componentes.
+
 ## Contrato do componente
 
 Os painéis do template `tibiacom` renderizam `boxes/templates/panel.html.twig`.
@@ -15,8 +19,13 @@ exibição ficam no PHP. Não passe HTML concatenado ou use `raw` para dados.
 
 `css/panels.css` é incluído uma vez, depois do Bootstrap e dos estilos globais.
 Os seletores ficam sob `#Themeboxes .side-panel`, fora de `.Content`, e usam
-os assets de `images/content/`. A moldura tem 170 px, margens laterais de 5 px,
-cantos ornamentados e altura conforme o conteúdo, dentro da coluna de 180 px.
+`images/menu/button-background.gif` para o título de pedra, `images/general/chain.gif`
+nas laterais e `images/general/box-top.gif`/`box-bottom.gif` para as molduras.
+O corpo tem fundo verde `#0d2e2b` e texto claro, como os submenus da esquerda.
+O painel tem 170 px e margens laterais de 5 px; as molduras de 180 px ocupam
+a largura total da coluna. A altura acompanha o conteúdo. As ações usam
+`images/global/buttons/mediumbutton.gif` e `mediumbutton-over.gif` (150 × 37 px),
+os mesmos botões de My Account/Login e Download, com rótulos textuais acessíveis.
 O site continua com a largura mínima original de 1000 px.
 
 ## Criar um painel
@@ -75,7 +84,8 @@ A validação de pagamentos termina na navegação para a página de pacotes;
 nenhuma cobrança, conta, enquete ou dado de jogo foi criado para os testes.
 
 O contador foi observado em dois valores consecutivos (`05:21:43` →
-`05:21:42`). O foco do campo de busca exibe contorno azul de 2 px. Botão e
+`05:21:42`). O foco do campo de busca exibe contorno de 2 px, atualizado para
+amarelo sobre o fundo escuro da referência esquerda. Botão e
 Enter enviam POST para `https://strackot.com.br/?characters` com `name=Doomed`.
 **A busca não pôde ser validada até a exibição do personagem:** esses dois
 envios retornam HTTP 500 vazio. Um formulário equivalente ao legado, com mesmo
@@ -105,7 +115,31 @@ longos, ranking vazio, imagem indisponível e enquete longa, sem gravação no b
 A enquete ativa não existia no fluxo público; sua apresentação e condicionais
 foram verificadas por fixture e stubs, conforme o inventário.
 
-Capturas após a integração:
+## Correção para a referência esquerda
+
+A folha publicada usa `panels.css?v=3`. A revisão em paralelo confirmou por
+estilos computados que os dois lados usam o mesmo cabeçalho de pedra, correntes,
+topo/rodapé e botão azul de 150 × 37 px. O hover reutiliza `mediumbutton-over.gif`.
+O fundo coincide em `rgb(13, 46, 43)`. O campo de busca mantém foco amarelo de 2 px.
+
+Home e highscores foram conferidos em 1440, 1024 e 390 px. A largura total
+permaneceu em 1440, 1024 e 1000 px. Molduras de 180 px e conteúdo ficaram dentro
+da lateral; em desktop amplo o espaço até o centro é de 10 px, sem colisão.
+O título longo, ranking vazio e enquete longa também foram renderizados com a
+referência esquerda e não apresentaram transbordamento. As consultas, templates
+de conteúdo e o tratamento de imagens indisponíveis permanecem os mesmos.
+
+Capturas da referência vigente:
+
+- [Home 1440](evidencias/paineis-20261027/esquerda-referencia-home-1440.png),
+  [1024](evidencias/paineis-20261027/esquerda-referencia-home-1024.png) e
+  [390](evidencias/paineis-20261027/esquerda-referencia-home-390.png).
+- [Highscores 1440](evidencias/paineis-20261027/esquerda-referencia-highscores-1440.png),
+  [1024](evidencias/paineis-20261027/esquerda-referencia-highscores-1024.png) e
+  [390](evidencias/paineis-20261027/esquerda-referencia-highscores-390.png).
+- [Textos longos, ranking vazio e enquete](evidencias/paineis-20261027/esquerda-referencia-fixtures-390.png).
+
+Capturas históricas da primeira integração, que usava a referência central:
 
 - [Home 1440](evidencias/paineis-20261027/depois-home-1440.png),
   [1024](evidencias/paineis-20261027/depois-home-1024.png) e

@@ -16,6 +16,9 @@ backend fora da migração visual. Detalhes no relatório de validação.
 - Frente C, pagamentos e busca: `a47d338c`.
 - Frente D, enquete: `c220b444`.
 - Integração, tratamento de imagens indisponíveis: `c9dc004f`.
+- Correção posterior solicitada por Strack: referência visual alterada para
+  News/Library e My Account/Download da esquerda, com os mesmos assets. Revalidada
+  em seis cenários de navegador e uma fixture, com evidências no relatório.
 - As frentes A/B e C/D foram executadas por dois agentes em paralelo após a
   aprovação do piloto. Um terceiro agente cuidou do inventário e do navegador;
   o responsável principal acompanhou os agentes, revisou e serializou commits.
@@ -29,10 +32,12 @@ preservar o conteúdo textual sem caixas de imagem quebrada.
 ## Objetivo e direção visual
 
 Fazer os painéis da direita pertencerem à mesma identidade visual do restante
-do site StrackOT. A referência inicial é o painel central do template `tibiacom`:
-cabeçalho verde, moldura ornamentada, fundo claro de pergaminho, texto marrom e
-controles compatíveis com os existentes. Adaptar essa identidade à coluna estreita,
-sem reproduzir a altura mínima do conteúdo central.
+do site StrackOT. Após a primeira entrega, Strack definiu como referência a
+coluna esquerda do template `tibiacom`: News, Library, My Account/Login e Download.
+A direção vigente usa cabeçalho de pedra, correntes laterais, molduras superior
+e inferior existentes, fundo verde escuro, texto claro e botões azuis idênticos
+aos da esquerda. O componente mantém altura conforme o conteúdo na coluna de
+180 px. O inventário inicial e suas capturas permanecem como registro histórico.
 
 Preservar conteúdo, ordem configurada, consultas, rotas, formulários, contagem
 regressiva e integrações. O escopo inicial é a apresentação dos painéis laterais;
@@ -47,7 +52,7 @@ Os caminhos abaixo são relativos à raiz do repositório.
 | --- | --- | --- |
 | Composição da lateral | `crystalserver-myacc/templates/tibiacom/index.php`: `#ThemeboxesColumn`, `#RightArtwork` e inclusão de `boxes/*.php` | Preservar o carregamento e a área de criatura/boss acima dos painéis. |
 | Lista padrão | `crystalserver-myacc/templates/tibiacom/config.ini`: `rank,discord,serversave,donate,searchchar,rashid,poll` | Esses sete painéis são o alvo inicial; conferir eventuais sobreposições de configuração em execução. |
-| Referência central | `index.php`: `.Box`, `.BorderTitleText`, `.Border_2`, `.Border_3`, `.BoxContent` e cantos ornamentados | Reaproveitar a linguagem visual e os assets existentes. |
+| Referência vigente da esquerda | `index.php`: `#Menu`, `.MenuButton`, `.Submenu`, `#Loginbox`, `#DownloadBox`; `basic.css` e assets correspondentes | Reutilizar pedra, correntes, molduras, fundo verde escuro e botões azuis desses componentes. |
 | Estilos centrais | `crystalserver-myacc/templates/tibiacom/basic.css`: seletores sob `.Content` | A lateral está fora desse contexto. Criar estilos próprios compartilhados, sem simplesmente aplicar `.Content` à coluna. |
 | Seis painéis próprios | `boxes/{rank,discord,serversave,donate,searchchar,rashid}.php` | Repetem blocos `<style>`, imagens `box_top.png`, `box_bg.png`, `box_bottom.png`, cores e dimensões rígidas. |
 | Enquete e opcionais | `boxes/templates/{poll,highscores,newcomer,premium,gallery,networks}.html.twig` | Existe uma segunda família `.Themebox`, com fundos e posições próprias; a enquete precisa entrar na migração inicial. |
@@ -82,8 +87,8 @@ curta. Esta fase pode dividir o levantamento técnico e a captura visual.
 - Centralizar a apresentação em `templates/tibiacom/css/panels.css`, com classes
   específicas do componente. Incluir a folha uma vez em `index.php` e verificar
   sua precedência em relação ao CSS global e ao Bootstrap.
-- Usar assets existentes de `images/content/` para aproximar o painel da moldura
-  central. Definir fonte, cores, bordas, preenchimento, botões, foco de teclado,
+- Usar os assets existentes de `images/general/`, `images/menu/` e
+  `images/global/buttons/` da coluna esquerda. Definir fonte, cores, bordas, preenchimento, botões, foco de teclado,
   ajuste de imagens e quebra de texto em uma única base.
 - Migrar Discord como piloto. Validar cabeçalho, moldura, corpo e ação antes de
   liberar a migração dos demais. Preservar o destino configurado do link.
@@ -170,8 +175,8 @@ flowchart TD
 
 ## Critérios de conclusão
 
-1. Todos os painéis efetivamente ativos compartilham a identidade do conteúdo
-   central e o mesmo componente de apresentação.
+1. Todos os painéis efetivamente ativos compartilham a identidade da coluna
+   esquerda e o mesmo componente de apresentação.
 2. Os painéis migrados não repetem CSS de moldura, cabeçalho e botão em seus PHP
    ou Twig; estilos específicos ficam limitados ao conteúdo de cada painel.
 3. Textos, imagens e controles cabem na coluna; os cenários da matriz visual
