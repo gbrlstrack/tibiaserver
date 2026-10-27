@@ -112,6 +112,7 @@
   font: 12px/1.5 Verdana, Arial, sans-serif;
 }
 #Themeboxes .side-panel img { max-width: 100%; }
+#Themeboxes .side-panel img[hidden] { display: none; }
 #Themeboxes .side-panel__image { display: block; height: auto; margin: 0 auto; }
 #Themeboxes .side-panel__player {
   display: flex;

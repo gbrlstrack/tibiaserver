@@ -50,7 +50,8 @@ function getTotalPlayersOnline()
             rel="stylesheet"/>
     <?php } ?>
 
-    <link href="<?= $template_path; ?>/css/panels.css?v=1" rel="stylesheet" type="text/css"/>
+    <link href="<?= $template_path; ?>/css/panels.css?v=2" rel="stylesheet" type="text/css"/>
+    <script src="<?= $template_path; ?>/js/panels.js?v=1"></script>
 
     <script>
         function CollapseTable(a_ID) {
