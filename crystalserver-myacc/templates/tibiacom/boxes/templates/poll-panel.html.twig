@@ -1,0 +1,11 @@
+{% extends 'panel.html.twig' %}
+{% set title = 'Current Poll' %}
+{% set panel_id = 'CurrentPollBox' %}
+
+{% block panel_body %}
+    <p class="side-panel__question">{{ poll.question }}</p>
+{% endblock %}
+
+{% block panel_action %}
+    <a class="side-panel__button" href="{{ getLink('polls') }}/{{ poll.id }}">Vote now</a>
+{% endblock %}
