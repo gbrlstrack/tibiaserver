@@ -50,7 +50,7 @@ function getTotalPlayersOnline()
             rel="stylesheet"/>
     <?php } ?>
 
-    <link href="<?= $template_path; ?>/css/panels.css?v=6" rel="stylesheet" type="text/css"/>
+    <link href="<?= $template_path; ?>/css/panels.css?v=7" rel="stylesheet" type="text/css"/>
     <script src="<?= $template_path; ?>/js/panels.js?v=1"></script>
 
     <script>
@@ -728,27 +728,40 @@ function getTotalPlayersOnline()
                 $bossbody = $bossquery["lookbody"];
                 $bossaddons = $bossquery["lookaddons"];
                 $bossmount = $bossquery["lookmount"];
+                $boostedCreatureName = htmlspecialchars(ucwords(strtolower(trim((string) $creaturename))), ENT_QUOTES, 'UTF-8');
+                $boostedBossName = htmlspecialchars(ucwords(strtolower(trim((string) $bossname))), ENT_QUOTES, 'UTF-8');
                 ?>
                 <div id="RightArtwork">
                     <img id="Creature"
                          src="<?= htmlspecialchars($config['boosted_outfit_images_url'], ENT_QUOTES, 'UTF-8'); ?>?id=<?= $creaturetype; ?>&addons=<?= $creatureaddons; ?>&head=<?= $creaturehead; ?>&body=<?= $creaturebody; ?>&legs=<?= $creaturelegs; ?>&feet=<?= $creaturefeet; ?>&mount=<?= $creaturemount; ?>&direction=3"
-                         alt="Creature of the Day"
-                         title="Today's boosted creature: <?= ucwords(strtolower(trim($creaturename))); ?>">
+                         alt="Boosted creature: <?= $boostedCreatureName; ?>"
+                         title="Today's boosted creature: <?= $boostedCreatureName; ?>">
 
                     <?php if ($bosstypeEx != 0): ?>
                         <img id="Boss" src="<?= htmlspecialchars($config['boosted_item_images_url'], ENT_QUOTES, 'UTF-8'); ?><?= $bosstypeEx; ?>.gif"
-                             alt="Boss of the Day"
-                             title="Today's boosted boss: <?= ucwords(strtolower(trim($bossname))); ?>">
+                             alt="Boosted boss: <?= $boostedBossName; ?>"
+                             title="Today's boosted boss: <?= $boostedBossName; ?>">
                     <?php else: ?>
                         <img id="Boss"
                              src="<?= htmlspecialchars($config['boosted_outfit_images_url'], ENT_QUOTES, 'UTF-8'); ?>?id=<?= $bosstype; ?>&addons=<?= $bossaddons; ?>&head=<?= $bosshead; ?>&body=<?= $bossbody; ?>&legs=<?= $bosslegs; ?>&feet=<?= $bossfeet; ?>&mount=<?= $bossmount; ?>&direction=3"
-                             alt="Boss of the Day"
-                             title="Today's boosted boss: <?= ucwords(strtolower(trim($bossname))); ?>">
+                             alt="Boosted boss: <?= $boostedBossName; ?>"
+                             title="Today's boosted boss: <?= $boostedBossName; ?>">
                     <?php endif; ?>
 
                     <img id="PedestalAndOnline" src="<?= $template_path; ?>/images/header/pedestal.gif"
                          alt="Monster Pedestal and Players Online Box"/>
                 </div>
+
+                <dl class="boosted-names" aria-label="Criaturas boostadas">
+                    <div class="boosted-names__entry">
+                        <dt>Criatura</dt>
+                        <dd><?= $boostedCreatureName; ?></dd>
+                    </div>
+                    <div class="boosted-names__entry">
+                        <dt>Boss</dt>
+                        <dd><?= $boostedBossName; ?></dd>
+                    </div>
+                </dl>
 
                 <div id="Themeboxes">
                     <?php

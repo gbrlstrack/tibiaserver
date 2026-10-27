@@ -1,4 +1,35 @@
 /* Sidebar panels share the left menu's stone, chains and blue action buttons. */
+#ThemeboxesColumn .boosted-names {
+  display: grid;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 170px;
+  margin: 8px 5px 24px;
+  padding: 6px;
+  border: 1px solid #4b7874;
+  background: #0d2e2b;
+  color: #d7d7d7;
+  font: 11px/1.4 Arial, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#ThemeboxesColumn .boosted-names__entry {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 4px;
+  align-items: baseline;
+}
+#ThemeboxesColumn .boosted-names dt {
+  margin: 0;
+  color: #d5c3af;
+  font-size: 10px;
+}
+#ThemeboxesColumn .boosted-names dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: bold;
+}
+
 #Themeboxes .side-panel {
   position: relative;
   box-sizing: border-box;

@@ -117,7 +117,7 @@ foram verificadas por fixture e stubs, conforme o inventário.
 
 ## Correção para a referência esquerda
 
-A folha publicada usa `panels.css?v=6`. A revisão em paralelo confirmou por
+A folha publicada usa `panels.css?v=7`. A revisão em paralelo confirmou por
 estilos computados que os dois lados usam o mesmo cabeçalho de pedra, correntes,
 topo/rodapé e botão azul de 150 × 37 px. O hover reutiliza `mediumbutton-over.gif`.
 O fundo coincide em `rgb(13, 46, 43)`. O campo de busca mantém foco amarelo de 2 px.
@@ -196,7 +196,7 @@ estavam presentes no HTML: Radiant Templar (`looktype=1965`) e Tazhadur
 O template passa a usar duas fontes específicas, configuráveis em
 `config.local.php`, com padrões em `templates/tibiacom/config.php`:
 
-- `boosted_outfit_images_url`: `https://outfit-images.ots.me/latest/outfit.php`,
+- `boosted_outfit_images_url`: `https://outfit-images.ots.me/latest_walk/animoutfit.php`,
   para criatura e bosses com outfit; mantém ID, cores, addons e mount, com direção 3.
 - `boosted_item_images_url`: `https://item-images.ots.me/latest_otbr_anim/`,
   para bosses com `looktypeEx`. A biblioteca local `images/items/` contém apenas
@@ -219,6 +219,33 @@ permaneceu em 1440, 1024 e 1000 px, respectivamente. PHP lint e diff check passa
 Evidências: [detalhe corrigido](evidencias/paineis-20261027/boosted-corrigido-1440.png),
 [home ampla](evidencias/paineis-20261027/boosted-corrigido-home-1440.png) e
 [home móvel](evidencias/paineis-20261027/boosted-corrigido-home-390.png).
+
+### Animação e nomes visíveis
+
+Os boosteds usam agora a versão animada. Para os IDs atuais 1965 e 947,
+as URLs efetivas retornaram GIFs de 64 × 64 px com oito quadros distintos de
+100 ms cada (ciclo de 800 ms). A validação contou os blocos GIF e decodificou
+os quadros no Chromium, comparando os pixels; não inferiu animação apenas
+pela extensão do arquivo. A configuração das miniaturas do ranking permanece estática.
+
+Uma legenda em duas linhas abaixo do pedestal mostra `Criatura` e `Boss` com
+os nomes do banco. O card tem 170 px e segue o fundo verde da lateral.
+Os nomes passam por escape HTML e também aparecem no `alt` e `title` das
+imagens. A legenda ocupa espaço no fluxo da coluna, deslocando Highscores
+para baixo conforme a altura necessária, inclusive com nomes longos.
+
+Em 1440, 1024 e 390 px os dois GIFs carregaram, os nomes ficaram visíveis e
+não houve cortes ou colisões. A largura total continuou em 1440, 1024 e
+1000 px. O teste de nomes longos e caracteres especiais usou `textContent`
+no navegador, exclusivamente para conferir o layout, sem alterações no banco.
+O escape PHP foi conferido no código. Lint PHP e diff check passaram.
+
+Evidências: [detalhe com nomes](evidencias/paineis-20261027/boosted-animados-nomes-1440.png),
+[outro momento da animação](evidencias/paineis-20261027/boosted-animados-nomes-frame2-1440.png),
+[home ampla](evidencias/paineis-20261027/boosted-animados-nomes-home-1440.png) e
+[home móvel](evidencias/paineis-20261027/boosted-animados-nomes-home-390.png).
+O [cenário de nomes longos](evidencias/paineis-20261027/boosted-nomes-longos-390.png)
+registra a expansão da legenda sem sobreposição.
 
 Commits de implementação: `a76f67d2`, `3b671663`, `32994a5b`, `a47d338c`,
 `c220b444` e `c9dc004f`; inventário e referência em `f8781867`. As frentes foram
