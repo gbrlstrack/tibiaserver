@@ -1,0 +1,23 @@
+{% extends 'panel.html.twig' %}
+
+{% block panel_body %}
+    <ul class="side-panel__players">
+        {% for player in players %}
+            <li class="side-panel__player">
+                {% if player.outfit %}
+                    <img class="side-panel__portrait" src="{{ player.outfit }}" alt="" width="64" height="64">
+                {% endif %}
+                <div class="side-panel__player-text">
+                    <a href="{{ player.url }}"><b>{{ player.name }}</b></a><br>
+                    <small>Level: {{ player.level }} / {{ player.vocation }}</small>
+                </div>
+            </li>
+        {% else %}
+            <li>No players found.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
+
+{% block panel_action %}
+    <a href="{{ highscores_url }}" class="side-panel__button">Ver Highscores</a>
+{% endblock %}
