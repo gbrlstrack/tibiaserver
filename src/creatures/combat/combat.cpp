@@ -101,7 +101,7 @@ static void applyImproveMonkAttackSpender(const std::shared_ptr<Player> &player,
 }
 
 // Vocation Adjustment: Sorcerer ELEMENTAL stances (Master of Flames / Thunder / Decay).
-// Applies the per-element spell bonus and drives the "next off-element spell" conversion.
+// Applies the per-element spell bonus and drives the next-spell conversion.
 // Only player spell casts (ORIGIN_SPELL) participate, so auto-attacks / fields / ticks are ignored.
 static void applyElementalStance(const std::shared_ptr<Player> &player, CombatDamage &damage) {
 	if (!player || damage.origin != ORIGIN_SPELL) {
@@ -129,16 +129,12 @@ static void applyElementalStance(const std::shared_ptr<Player> &player, CombatDa
 		lod = 3;
 	}
 
-	// (A) Consume a pending conversion FIRST so the converted element also receives the bonus.
-	bool converted = false;
-	const CombatType_t pending = player->getPendingElementConversion();
-	if (pending != COMBAT_NONE && damage.primary.type != pending) {
-		damage.primary.type = pending;
+	const CombatType_t resolvedType = player->resolveSpellElement(damage.primary.type);
+	if (resolvedType != damage.primary.type) {
+		damage.primary.type = resolvedType;
 		if (damage.secondary.type != COMBAT_NONE) {
-			damage.secondary.type = pending;
+			damage.secondary.type = resolvedType;
 		}
-		player->setPendingElementConversion(COMBAT_NONE);
-		converted = true;
 	}
 
 	// (B) Apply the active stance's bonus when the (possibly converted) spell matches its element.
@@ -157,16 +153,6 @@ static void applyElementalStance(const std::shared_ptr<Player> &player, CombatDa
 		damage.criticalChance += 400 + thunderExtra[lod]; // +4% base crit chance (+ Lord of Destruction)
 	} else if (decay && damage.primary.type == COMBAT_DEATHDAMAGE) {
 		damage.criticalDamage += 3000 + decayExtra[lod]; // +30% base crit extra (+ Lord of Destruction)
-	}
-
-	// (C) Arm a conversion for the NEXT spell, but ONLY when this spell was natively the stance's
-	// element (never off a freshly converted spell, otherwise every cast would chain-convert).
-	if (!converted) {
-		if ((flames && damage.primary.type == COMBAT_FIREDAMAGE)
-		    || (thunder && damage.primary.type == COMBAT_ENERGYDAMAGE)
-		    || (decay && damage.primary.type == COMBAT_DEATHDAMAGE)) {
-			player->setPendingElementConversion(damage.primary.type);
-		}
 	}
 }
 

@@ -495,6 +495,7 @@ class PlayerFunctions {
 	static int luaPlayerGetStance(lua_State* L);
 	static int luaPlayerSetStance(lua_State* L);
 	static int luaPlayerGetElementalStance(lua_State* L);
+	static int luaPlayerGetSpellElementalStance(lua_State* L);
 	static int luaPlayerSetElementalStance(lua_State* L);
 
 	static int luaPlayerApplyImbuementScrollToItem(lua_State* L);

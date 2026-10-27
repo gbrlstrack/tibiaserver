@@ -1,3 +1,4 @@
+-- Elemental variants apply only to the prepared next-spell conversion.
 local function formulaFunction(player, level, maglevel)
 	local min = (calculateBaseDamageHealing(level)) + (maglevel * 4)
 	local max = (calculateBaseDamageHealing(level)) + (maglevel * 7)
@@ -37,13 +38,13 @@ local combat = createCombat(AREA_BEAM8, "onGetFormulaValues")
 local combatWOD = createCombat(AREA_BEAM10, "onGetFormulaValuesWOD")
 local flankCombat = createCombat(FLANK_AREA, "onGetFormulaValuesBeamFlank")
 
--- Vocation Adjustment: a Master Sorcerer's elemental stance reshapes the beam (element + impact effect).
+-- Vocation Adjustment: a prepared elemental conversion reshapes the beam (element + impact effect).
 -- Master of Flames -> fire (eff 329), Master of Decay -> death (eff 330), Thunder/none -> base energy.
 -- The formula/area are identical per element, so we keep one Combat per role and retune its element each
 -- cast (single-threaded: setParameter happens immediately before execute).
 local function applyStanceElement(player)
 	local combatType, effect = COMBAT_ENERGYDAMAGE, CONST_ME_ENERGYAREA
-	local stance = player:getElementalStance()
+	local stance = player:getSpellElementalStance()
 	if stance == STANCE_MASTER_OF_FLAMES then
 		combatType, effect = COMBAT_FIREDAMAGE, 329
 	elseif stance == STANCE_MASTER_OF_DECAY then

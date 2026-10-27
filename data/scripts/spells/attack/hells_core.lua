@@ -1,4 +1,5 @@
--- Vocation Adjustment: a Master Sorcerer's elemental stance reshapes Hell's Core (element + the
+-- Elemental variants apply only to the prepared next-spell conversion.
+-- Vocation Adjustment: a prepared elemental conversion reshapes Hell's Core (element + the
 -- AoE magic EFFECT id):
 --   Master of Thunder -> energy, effect 337
 --   Master of Decay   -> death,  effect 338
@@ -39,7 +40,7 @@ local spell = Spell("instant")
 function spell.onCastSpell(creature, variant)
 	local player = creature:getPlayer()
 	if player then
-		local stance = player:getElementalStance()
+		local stance = player:getSpellElementalStance()
 		if stance == STANCE_MASTER_OF_THUNDER then
 			return combatThunder:execute(creature, variant)
 		elseif stance == STANCE_MASTER_OF_DECAY then

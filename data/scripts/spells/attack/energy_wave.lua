@@ -1,4 +1,5 @@
--- Vocation Adjustment: a Master Sorcerer's elemental stance reshapes Energy Wave (element + impact
+-- Elemental variants apply only to the prepared next-spell conversion.
+-- Vocation Adjustment: a prepared elemental conversion reshapes Energy Wave (element + impact
 -- EFFECT id + missile):
 --   Master of Flames -> fire,  effect 329, missile 4
 --   Master of Decay  -> death, effect 330, missile 11
@@ -62,7 +63,7 @@ local spell = Spell("instant")
 function spell.onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	if player then
-		local stance = player:getElementalStance()
+		local stance = player:getSpellElementalStance()
 		local wod = player:getWheelSpellAdditionalArea("Energy Wave")
 		if stance == STANCE_MASTER_OF_FLAMES then
 			return (wod and combatFlamesWOD or combatFlames):execute(creature, var)

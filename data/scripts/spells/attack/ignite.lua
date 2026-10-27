@@ -1,5 +1,6 @@
--- Vocation Adjustment: a Master Sorcerer's elemental stance reshapes Ignite (element + impact effect(s)
--- + missile). With no stance (or a stance that doesn't override this spell) it keeps the BASE fire form.
+-- Elemental variants apply only to the prepared next-spell conversion.
+-- Vocation Adjustment: a prepared elemental conversion reshapes Ignite (element + impact effect(s)
+-- + missile). With no prepared conversion (or a stance that doesn't override this spell) it keeps the BASE fire form.
 --   Master of Thunder -> energy, effects [331, 333], missile 5
 --   Master of Decay   -> death,  effects [332, 336], missile 11
 
@@ -52,7 +53,7 @@ local spell = Spell("instant")
 function spell.onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	if player then
-		local stance = player:getElementalStance()
+		local stance = player:getSpellElementalStance()
 		if stance == STANCE_MASTER_OF_THUNDER then
 			return combatThunder:execute(creature, var)
 		elseif stance == STANCE_MASTER_OF_DECAY then

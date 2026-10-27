@@ -1710,12 +1710,22 @@ public:
 	Stance_t getElementalStance() const {
 		return m_stanceElemental;
 	}
-	CombatType_t getPendingElementConversion() const {
-		return m_pendingElementConversion;
+	// Snapshot the conversion for one complete spell (including all synchronous impacts).
+	void beginElementalSpell() {
+		m_elementalSpellActive = true;
+		m_castElementConversion = m_pendingElementConversion;
 	}
-	void setPendingElementConversion(CombatType_t type) {
-		m_pendingElementConversion = type;
+	void endElementalSpell(bool success) {
+		if (!success) {
+			m_pendingElementConversion = m_castElementConversion;
+		}
+		m_elementalSpellActive = false;
+		m_castElementConversion = COMBAT_NONE;
 	}
+	Stance_t getSpellElementalStance() const {
+		return m_elementalSpellActive && m_castElementConversion != COMBAT_NONE ? m_stanceElemental : STANCE_NONE;
+	}
+	CombatType_t resolveSpellElement(CombatType_t nativeType);
 	uint8_t getMonkAuraVocMask() const;
 	void setMonkAuraVocMask(uint8_t mask);
 	uint8_t getMonkShrineCount() const;
@@ -2089,7 +2099,9 @@ private:
 
 	Stance_t m_stancePrimary = STANCE_NONE; // single stance for non-sorc; crippling stance for sorc
 	Stance_t m_stanceElemental = STANCE_NONE; // sorcerer-only (Master of Flames/Thunder/Decay)
-	CombatType_t m_pendingElementConversion = COMBAT_NONE; // Master-of-*: convert the NEXT off-element spell
+	CombatType_t m_pendingElementConversion = COMBAT_NONE;
+	CombatType_t m_castElementConversion = COMBAT_NONE;
+	bool m_elementalSpellActive = false;
 	uint8_t m_monkAuraVocMask = 0; // monk virtue aura: bitmask (1<<baseId) of vocation bonuses active here
 	int64_t m_monkAuraExpiry = 0; // OTSYS_TIME() until which m_monkAuraVocMask is valid
 

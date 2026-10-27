@@ -1,13 +1,15 @@
--- Vocation Adjustment: a Master Sorcerer's elemental stance reshapes Curse (element + impact EFFECT +
--- missile). With no stance (or a non-matching stance) the BASE death version is kept unchanged:
+-- Elemental variants apply only to the prepared next-spell conversion.
+-- Vocation Adjustment: a prepared elemental conversion reshapes Curse (element + impact EFFECT +
+-- missile). With no prepared conversion (or a non-matching stance) the BASE death version is kept unchanged:
 --   Master of Flames  -> fire,   effect 334, missile 4
 --   Master of Thunder -> energy, effect 335, missile 5
 --   no stance / other -> base death (CONST_ME_SMALLCLOUDS, CONST_ANI_DEATH)
 
 -- Curse has no damage formula (damage comes from the cursed condition), so no formula callbacks are
 -- needed. Each variant builds its own combat with its own cursed condition.
-local function buildCursedCondition()
-	local condition = Condition(CONDITION_CURSED)
+local function buildCursedCondition(combatType)
+	local conditionTypes = { [COMBAT_FIREDAMAGE] = CONDITION_FIRE, [COMBAT_ENERGYDAMAGE] = CONDITION_ENERGY }
+	local condition = Condition(conditionTypes[combatType] or CONDITION_CURSED)
 	condition:setParameter(CONDITION_PARAM_DELAYED, 1)
 
 	condition:addDamage(1, 3000, -45)
@@ -35,7 +37,7 @@ local function createCurseCombat(combatType, effect, missile)
 	c:setParameter(COMBAT_PARAM_TYPE, combatType)
 	c:setParameter(COMBAT_PARAM_EFFECT, effect)
 	c:setParameter(COMBAT_PARAM_DISTANCEEFFECT, missile)
-	c:addCondition(buildCursedCondition())
+	c:addCondition(buildCursedCondition(combatType))
 	return c
 end
 
@@ -48,7 +50,7 @@ local spell = Spell("instant")
 function spell.onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	if player then
-		local stance = player:getElementalStance()
+		local stance = player:getSpellElementalStance()
 		if stance == STANCE_MASTER_OF_FLAMES then
 			return combatFlames:execute(creature, var)
 		elseif stance == STANCE_MASTER_OF_THUNDER then

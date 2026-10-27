@@ -514,6 +514,7 @@ void PlayerFunctions::init(lua_State* L) {
 	Lua::registerMethod(L, "Player", "getStance", PlayerFunctions::luaPlayerGetStance);
 	Lua::registerMethod(L, "Player", "setStance", PlayerFunctions::luaPlayerSetStance);
 	Lua::registerMethod(L, "Player", "getElementalStance", PlayerFunctions::luaPlayerGetElementalStance);
+	Lua::registerMethod(L, "Player", "getSpellElementalStance", PlayerFunctions::luaPlayerGetSpellElementalStance);
 	Lua::registerMethod(L, "Player", "setElementalStance", PlayerFunctions::luaPlayerSetElementalStance);
 
 	Lua::registerMethod(L, "Player", "applyImbuementScrollToItem", PlayerFunctions::luaPlayerApplyImbuementScrollToItem);
@@ -5919,6 +5920,18 @@ int PlayerFunctions::luaPlayerGetElementalStance(lua_State* L) {
 		return 1;
 	}
 	lua_pushnumber(L, static_cast<uint8_t>(player->getElementalStance()));
+	return 1;
+}
+
+int PlayerFunctions::luaPlayerGetSpellElementalStance(lua_State* L) {
+	// player:getSpellElementalStance()
+	const auto &player = Lua::getUserdataShared<Player>(L, 1);
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		lua_pushnil(L);
+		return 1;
+	}
+	lua_pushnumber(L, static_cast<uint8_t>(player->getSpellElementalStance()));
 	return 1;
 }
 

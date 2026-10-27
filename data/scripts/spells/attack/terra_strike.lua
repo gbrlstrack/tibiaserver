@@ -14,6 +14,7 @@ combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
 local spell = Spell("instant")
 
 function spell.onCastSpell(creature, var)
+	combat:setSpellElement(creature, COMBAT_EARTHDAMAGE, CONST_ME_CARNIPHILA, CONST_ANI_SMALLEARTH)
 	return combat:execute(creature, var)
 end
 

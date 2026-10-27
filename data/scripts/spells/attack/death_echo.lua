@@ -1,3 +1,4 @@
+-- Elemental variants apply only to the prepared next-spell conversion.
 -- Death Echo (exevo mort ora) - Sorcerer attack spell, Vocation Adjustment
 -- Hits a 5x5 area at the target position for DEATH damage, then after a 1s
 -- delay the SAME area is struck again for 50% of the initial damage.
@@ -45,9 +46,9 @@ combatEcho:setParameter(COMBAT_PARAM_EFFECT, 321)
 combatEcho:setArea(createCombatArea(DEATH_ECHO_AREA))
 combatEcho:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetDeathEchoEchoValues")
 
--- Vocation Adjustment: pick element (type + impact effect) from the caster's active elemental stance.
+-- Vocation Adjustment: pick element (type + impact effect) from the caster's prepared elemental conversion.
 local function elementForStance(player)
-	local stance = player:getElementalStance()
+	local stance = player:getSpellElementalStance()
 	if stance == STANCE_MASTER_OF_FLAMES then
 		return COMBAT_FIREDAMAGE, 323
 	elseif stance == STANCE_MASTER_OF_THUNDER then

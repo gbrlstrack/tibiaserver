@@ -12720,6 +12720,22 @@ bool Player::setStance(Stance_t stance) {
 	return true;
 }
 
+CombatType_t Player::resolveSpellElement(CombatType_t nativeType) {
+	if (!m_elementalSpellActive || nativeType == COMBAT_NONE || nativeType == COMBAT_HEALING || nativeType == COMBAT_MANADRAIN) {
+		return nativeType;
+	}
+	if (m_castElementConversion != COMBAT_NONE) {
+		m_pendingElementConversion = COMBAT_NONE;
+		return m_castElementConversion;
+	}
+	if ((m_stanceElemental == STANCE_MASTER_OF_FLAMES && nativeType == COMBAT_FIREDAMAGE)
+	    || (m_stanceElemental == STANCE_MASTER_OF_THUNDER && nativeType == COMBAT_ENERGYDAMAGE)
+	    || (m_stanceElemental == STANCE_MASTER_OF_DECAY && nativeType == COMBAT_DEATHDAMAGE)) {
+		m_pendingElementConversion = nativeType;
+	}
+	return nativeType;
+}
+
 bool Player::setElementalStance(Stance_t stance) {
 	if (stance != STANCE_NONE) {
 		if (!vocation || vocation->getBaseId() != VOCATION_SORCERER || !isElementalStance(stance)) {

@@ -1,4 +1,5 @@
--- Vocation Adjustment: a Master Sorcerer's elemental stance reshapes Death Strike (element + impact
+-- Elemental variants apply only to the prepared next-spell conversion.
+-- Vocation Adjustment: a prepared elemental conversion reshapes Death Strike (element + impact
 -- effect + missile):
 --   Master of Flames  -> fire,   effect 334, missile 4
 --   Master of Thunder -> energy, effect 335, missile 5
@@ -39,7 +40,7 @@ local spell = Spell("instant")
 function spell.onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	if player then
-		local stance = player:getElementalStance()
+		local stance = player:getSpellElementalStance()
 		if stance == STANCE_MASTER_OF_FLAMES then
 			return combatFlames:execute(creature, var)
 		elseif stance == STANCE_MASTER_OF_THUNDER then

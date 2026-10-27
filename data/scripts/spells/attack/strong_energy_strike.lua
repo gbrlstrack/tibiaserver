@@ -1,3 +1,4 @@
+-- Elemental variants apply only to the prepared next-spell conversion.
 local function strikeFormula(level, maglevel, basePower)
 	local min, max = calculateMagicSpellDamage(level, maglevel, basePower)
 	return -min, -max
@@ -31,7 +32,7 @@ local spell = Spell("instant")
 function spell.onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	if player then
-		local stance = player:getElementalStance()
+		local stance = player:getSpellElementalStance()
 		if stance == STANCE_MASTER_OF_FLAMES then
 			return combatFlames:execute(creature, var)
 		elseif stance == STANCE_MASTER_OF_DECAY then

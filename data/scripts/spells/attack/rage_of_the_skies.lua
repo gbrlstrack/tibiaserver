@@ -1,4 +1,5 @@
--- Vocation Adjustment: a Master Sorcerer's elemental stance reshapes Rage of the Skies (element + the
+-- Elemental variants apply only to the prepared next-spell conversion.
+-- Vocation Adjustment: a prepared elemental conversion reshapes Rage of the Skies (element + the
 -- AoE magic EFFECT id):
 --   Master of Flames -> fire,  effect 339
 --   Master of Decay  -> death, effect 340
@@ -39,7 +40,7 @@ local spell = Spell("instant")
 function spell.onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	if player then
-		local stance = player:getElementalStance()
+		local stance = player:getSpellElementalStance()
 		if stance == STANCE_MASTER_OF_FLAMES then
 			return combatFlames:execute(creature, var)
 		elseif stance == STANCE_MASTER_OF_DECAY then

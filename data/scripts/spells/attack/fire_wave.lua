@@ -1,4 +1,5 @@
--- Vocation Adjustment: a Master Sorcerer's elemental stance reshapes Fire Wave (element + impact EFFECT id):
+-- Elemental variants apply only to the prepared next-spell conversion.
+-- Vocation Adjustment: a prepared elemental conversion reshapes Fire Wave (element + impact EFFECT id):
 --   Master of Thunder -> energy, effect 332
 --   Master of Decay   -> death,  effect 331
 --   Master of Flames / no stance -> base fire (CONST_ME_HITBYFIRE)
@@ -40,7 +41,7 @@ local spell = Spell("instant")
 function spell.onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	if player then
-		local stance = player:getElementalStance()
+		local stance = player:getSpellElementalStance()
 		if stance == STANCE_MASTER_OF_THUNDER then
 			return combatThunder:execute(creature, var)
 		elseif stance == STANCE_MASTER_OF_DECAY then

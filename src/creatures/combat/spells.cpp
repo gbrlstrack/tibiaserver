@@ -1350,7 +1350,15 @@ bool InstantSpell::executeCastSpell(const std::shared_ptr<Creature> &creature, c
 
 	LuaScriptInterface::pushVariant(L, var);
 
-	return getScriptInterface()->callFunction(2);
+	const auto player = creature->getPlayer();
+	if (player) {
+		player->beginElementalSpell();
+	}
+	const bool result = getScriptInterface()->callFunction(2);
+	if (player) {
+		player->endElementalSpell(result);
+	}
+	return result;
 }
 
 bool InstantSpell::isInstant() const {
@@ -1594,7 +1602,15 @@ bool RuneSpell::executeCastSpell(const std::shared_ptr<Creature> &creature, cons
 
 	LuaScriptInterface::pushBoolean(L, isHotkey);
 
-	return getRuneSpellScriptInterface()->callFunction(3);
+	const auto player = creature->getPlayer();
+	if (player) {
+		player->beginElementalSpell();
+	}
+	const bool result = getRuneSpellScriptInterface()->callFunction(3);
+	if (player) {
+		player->endElementalSpell(result);
+	}
+	return result;
 }
 
 bool RuneSpell::isInstant() const {

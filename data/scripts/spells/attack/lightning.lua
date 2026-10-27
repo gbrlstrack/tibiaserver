@@ -20,6 +20,7 @@ combat:setCallback(CALLBACK_PARAM_CHAINVALUE, "getChainValue")
 local spell = Spell("instant")
 
 function spell.onCastSpell(creature, var)
+	combat:setSpellElement(creature, COMBAT_ENERGYDAMAGE, CONST_ME_ENERGYAREA, CONST_ANI_ENERGY, CONST_ME_PINK_ENERGY_SPARK)
 	return combat:execute(creature, var)
 end
 
