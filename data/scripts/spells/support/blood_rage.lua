@@ -1,30 +1,8 @@
-local condition = Condition(CONDITION_ATTRIBUTES)
-condition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_BloodRageProtector)
-condition:setParameter(CONDITION_PARAM_TICKS, -1)
-condition:setParameter(CONDITION_PARAM_SKILL_MELEEPERCENT, 130)
-condition:setParameter(CONDITION_PARAM_BUFF_DAMAGERECEIVED, 115)
-condition:setParameter(CONDITION_PARAM_DISABLE_DEFENSE, true)
-condition:setParameter(CONDITION_PARAM_BUFF_SPELL, true)
-
-local combat = Combat()
-combat:setParameter(COMBAT_PARAM_EFFECT, 5)
-combat:setParameter(COMBAT_PARAM_AGGRESSIVE, 0)
-combat:addCondition(condition)
-
 local spell = Spell("instant")
 
-function spell.onCastSpell(creature, var)
+function spell.onCastSpell(creature, variant)
 	local player = creature:getPlayer()
-	if player and player:getStance() == STANCE_BLOOD_RAGE then
-		player:removeCondition(CONDITION_ATTRIBUTES, CONDITIONID_COMBAT, AttrSubId_BloodRageProtector)
-		player:setStance(STANCE_NONE)
-		player:getPosition():sendMagicEffect(CONST_ME_POFF)
-		return true
-	end
-	if player then
-		player:setStance(STANCE_BLOOD_RAGE)
-	end
-	return combat:execute(creature, var)
+	return player and Stances.selectPrimary(player, STANCE_BLOOD_RAGE) or false
 end
 
 spell:name("Blood Rage")

@@ -1,30 +1,8 @@
-local condition = Condition(CONDITION_ATTRIBUTES)
-condition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_BloodRageProtector)
-condition:setParameter(CONDITION_PARAM_TICKS, -1)
-condition:setParameter(CONDITION_PARAM_SKILL_SHIELDPERCENT, 130)
-condition:setParameter(CONDITION_PARAM_BUFF_DAMAGEDEALT, 85)
-condition:setParameter(CONDITION_PARAM_BUFF_DAMAGERECEIVED, 85)
-condition:setParameter(CONDITION_PARAM_BUFF_SPELL, true)
-
-local combat = Combat()
-combat:setParameter(COMBAT_PARAM_EFFECT, 299)
-combat:setParameter(COMBAT_PARAM_AGGRESSIVE, false)
-combat:addCondition(condition)
-
 local spell = Spell("instant")
 
 function spell.onCastSpell(creature, variant)
 	local player = creature:getPlayer()
-	if player and player:getStance() == STANCE_PROTECTOR then
-		player:removeCondition(CONDITION_ATTRIBUTES, CONDITIONID_COMBAT, AttrSubId_BloodRageProtector)
-		player:setStance(STANCE_NONE)
-		player:getPosition():sendMagicEffect(CONST_ME_POFF)
-		return true
-	end
-	if player then
-		player:setStance(STANCE_PROTECTOR)
-	end
-	return combat:execute(creature, variant)
+	return player and Stances.selectPrimary(player, STANCE_PROTECTOR) or false
 end
 
 spell:name("Protector")

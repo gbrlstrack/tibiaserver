@@ -7,8 +7,10 @@ natural: fogo, energia ou morte, respectivamente.
 A próxima magia ofensiva usa o elemento preparado, incluindo seus efeitos visuais.
 A conversão é consumida por lançamento, mantendo o mesmo elemento em todos os
 impactos da magia. Uma magia convertida não prepara outra conversão automaticamente.
-Curas e magias de suporte não consomem a conversão. Trocar ou desligar a postura
-limpa a conversão preparada. Lançamentos que retornam falha preservam o estado anterior.
+Curas e magias de suporte não consomem a conversão. Trocar a postura limpa a
+conversão preparada. Repetir a postura já ativa mantém a escolha e a conversão,
+conforme a revisão em `docs/vocation-stances.md`. Lançamentos que retornam falha
+preservam o estado anterior.
 
 Exemplo com Master of Flames:
 

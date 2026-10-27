@@ -1,20 +1,8 @@
-local combat = Combat()
-combat:setParameter(COMBAT_PARAM_EFFECT, 311)
-combat:setParameter(COMBAT_PARAM_AGGRESSIVE, false)
-
 local spell = Spell("instant")
 
 function spell.onCastSpell(creature, variant)
 	local player = creature:getPlayer()
-	if player and player:getStance() == STANCE_SAP_STRENGTH then
-		player:setStance(STANCE_NONE)
-		player:getPosition():sendMagicEffect(CONST_ME_POFF)
-		return true
-	end
-	if player then
-		player:setStance(STANCE_SAP_STRENGTH)
-	end
-	return combat:execute(creature, variant)
+	return player and Stances.selectPrimary(player, STANCE_SAP_STRENGTH) or false
 end
 
 spell:name("Aura of Sapped Strength")
