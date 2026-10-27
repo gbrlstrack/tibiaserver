@@ -1,0 +1,11 @@
+{% extends 'panel.html.twig' %}
+{% set title = 'Coins e VIP' %}
+{% set panel_id = 'donate-panel' %}
+
+{% block panel_body %}
+    <img class="side-panel__image" src="{{ template_path }}/images/themeboxes/donate/donate.png" alt="Coins e VIP">
+{% endblock %}
+
+{% block panel_action %}
+    <a class="side-panel__button" href="{{ payments_url }}">Ver pacotes</a>
+{% endblock %}
