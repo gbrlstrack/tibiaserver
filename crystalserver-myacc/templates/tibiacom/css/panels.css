@@ -149,13 +149,16 @@
   object-fit: contain;
 }
 #Themeboxes .side-panel__player-text { min-width: 0; font-size: 13px; }
+#Themeboxes #rank-panel .side-panel__player {
+  gap: 8px;
+}
 #Themeboxes #rank-panel .side-panel__portrait {
   flex-basis: 48px;
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
-  /* Compensate the transparent top padding without widening the text gap. */
-  transform: translateY(-12px);
+  /* Center the visible sprite: the source canvas has transparent top/left padding. */
+  transform: translate(-10px, -12px);
 }
 #Themeboxes .side-panel__countdown {
   margin-top: 6px;

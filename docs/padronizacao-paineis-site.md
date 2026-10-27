@@ -158,9 +158,10 @@ pernas e pés do personagem, com direção 3. A regra de tamanho é exclusiva
 do ranking; o retrato de Rashid mantém seu tamanho original.
 
 O alinhamento considera a transparência do canvas de origem: os outfits
-ocupam principalmente sua metade inferior. `translateY(-12px)` no retrato
-do ranking centraliza o desenho visível junto ao bloco de informações;
-o deslocamento é somente vertical, preservando o espaço de 4 px até o texto.
+ocupam principalmente seu canto inferior direito. `translate(-10px, -12px)`
+no retrato do ranking compensa as margens transparentes à esquerda e acima.
+O espaço entre as colunas passa de 4 para 8 px; o deslocamento da imagem
+acrescenta outros 10 px de respiro visual até o texto.
 O canvas de 48 px permanece no fluxo e não recebe recorte, preservando addons.
 
 A URL global apontava para `./outfit/animoutfit.php`, cujo diretório não existe
@@ -262,6 +263,22 @@ e nenhum transbordamento adicional. PHP lint e diff check passaram.
 
 Evidências: [ranking animado](evidencias/paineis-20261027/ranking-animado-1440.png)
 e [home móvel](evidencias/paineis-20261027/ranking-animado-home-390.png).
+
+### Espaçamento e enquadramento do Highscores
+
+O ajuste horizontal de −10 px compensa o desenho concentrado no canto inferior
+direito do canvas, mantendo a correção vertical de −12 px e a imagem sem recorte.
+Com o gap de 8 px, a distância entre o canvas deslocado e o texto é de 18 px
+(antes, 4 px). A folha passou à versão `v=8` para renovar o cache do navegador.
+
+Validação no site em Chromium, nas larguras de 1440, 1024 e 390 px: cinco
+imagens carregadas, distância de 18 px em todas as linhas e nenhum conteúdo
+transbordando no painel. O retrato de Rashid mantém `transform: none`.
+PHP lint e `git diff --check` passaram.
+
+Evidências: [1440 px](evidencias/paineis-20261027/ranking-espacamento-1440.png),
+[1024 px](evidencias/paineis-20261027/ranking-espacamento-1024.png) e
+[390 px](evidencias/paineis-20261027/ranking-espacamento-390.png).
 
 Commits de implementação: `a76f67d2`, `3b671663`, `32994a5b`, `a47d338c`,
 `c220b444` e `c9dc004f`; inventário e referência em `f8781867`. As frentes foram
