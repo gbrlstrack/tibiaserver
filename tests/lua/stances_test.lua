@@ -1,6 +1,37 @@
 -- Run from the repository root with LuaJIT; no game or database connection.
+local function read(path)
+	local file = assert(io.open(path, "r"))
+	local source = file:read("*a")
+	file:close()
+	return source
+end
+local registered = {}
+for name in read("src/lua/functions/core/game/lua_enums.cpp"):gmatch("registerEnum%(L,%s*([%w_]+)%)") do
+	registered[name] = true
+end
+local conditionParameters = {}
+local parameterEnum = assert(read("src/creatures/creatures_definitions.hpp"):match("enum ConditionParam_t%s*{(.-)};"))
+for line in parameterEnum:gmatch("[^\n]+") do
+	local name, value = line:match("^%s*(CONDITION_PARAM_[%w_]+)%s*=%s*(%d+)")
+	if name then conditionParameters[name] = tonumber(value) end
+end
+local attributeSubIds = {}
+local subIds = assert(read("src/utils/utils_definitions.hpp"):match("enum class AttrSubId_t%s*{(.-)};"))
+for name in subIds:gmatch("([%w_]+)%s*,") do attributeSubIds["AttrSubId_" .. name] = true end
+if arg[1] == "--legacy-enums" then
+	registered.CONDITION_PARAM_BUFF_HEALINGRECEIVED = nil
+end
 local nextConstant = 1000
 setmetatable(_G, { __index = function(t, name)
+	-- Native condition parameters and stance/virtue names must actually be exported.
+	if name:match('^CONDITION_PARAM_') then
+		if not registered[name] then return nil end
+		assert(conditionParameters[name], 'Unknown native condition parameter: ' .. name)
+		rawset(t, name, conditionParameters[name])
+		return conditionParameters[name]
+	end
+	if (name:match('^STANCE_') or name:match('^VIRTUE_')) and not registered[name] then return nil end
+	if name:match('^AttrSubId_') and not attributeSubIds[name] then return nil end
 	if name:match('^STANCE_') or name:match('^VIRTUE_') or name:match('^CONDITION') or name:match('^AttrSubId_') or name:match('^CONST_') or name:match('^SOUND_') then
 		nextConstant = nextConstant + 1
 		rawset(t, name, nextConstant)
@@ -10,7 +41,7 @@ end })
 Vocation = {}
 dofile('data/libs/functions/vocation.lua')
 function Condition(kind)
-	return { kind = kind, parameters = {}, setParameter = function(self, key, value) self.parameters[key] = value end }
+	return { kind = kind, parameters = {}, setParameter = function(self, key, value) assert(type(key) == "number", "Missing native condition parameter"); self.parameters[key] = value end }
 end
 dofile('data/libs/systems/stances.lua')
 
@@ -67,7 +98,7 @@ local cases = {
 	{ 'blood_rage', VOCATION.BASE_ID.KNIGHT, STANCE_BLOOD_RAGE, AttrSubId_BloodRageProtector, CONDITION_PARAM_DISABLE_DEFENSE, true },
 	{ 'sharpshooter', VOCATION.BASE_ID.PALADIN, STANCE_SHARPSHOOTER, AttrSubId_Sharpshooter, CONDITION_PARAM_SKILL_DISTANCEPERCENT, 140 },
 	{ 'divine_defiance', VOCATION.BASE_ID.PALADIN, STANCE_DIVINE_DEFIANCE, AttrSubId_DivineDefiance },
-	{ 'shared_conservation', VOCATION.BASE_ID.DRUID, STANCE_SHARED_CONSERVATION, AttrSubId_DruidSharedConservation, CONDITION_PARAM_BUFF_HEALINGRECEIVED, 110 },
+	{ 'shared_conservation', VOCATION.BASE_ID.DRUID, STANCE_SHARED_CONSERVATION, AttrSubId_DruidSharedConservation, conditionParameters.CONDITION_PARAM_BUFF_HEALINGRECEIVED, 110 },
 	{ 'elemental_synthesis', VOCATION.BASE_ID.DRUID, STANCE_ELEMENTAL_SYNTHESIS, AttrSubId_DruidElementalSynthesis },
 	{ 'aura_of_sapped_strength', VOCATION.BASE_ID.SORCERER, STANCE_SAP_STRENGTH },
 	{ 'aura_of_exposed_weakness', VOCATION.BASE_ID.SORCERER, STANCE_EXPOSE_WEAKNESS },

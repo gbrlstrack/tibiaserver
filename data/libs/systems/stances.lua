@@ -2,6 +2,10 @@
 -- attribute condition together; every switch removes the previous group's buff.
 Stances = {}
 
+-- ConditionParam_t::CONDITION_PARAM_BUFF_HEALINGRECEIVED is implemented as 83.
+-- Older executables support the parameter but did not export its Lua name.
+local healingReceived = CONDITION_PARAM_BUFF_HEALINGRECEIVED or 83
+
 local function buff(subId, parameters)
 	local condition = Condition(CONDITION_ATTRIBUTES)
 	condition:setParameter(CONDITION_PARAM_SUBID, subId)
@@ -40,7 +44,7 @@ local primary = {
 	},
 	[STANCE_SHARED_CONSERVATION] = {
 		vocation = VOCATION.BASE_ID.DRUID, effect = 287, subId = AttrSubId_DruidSharedConservation,
-		condition = buff(AttrSubId_DruidSharedConservation, { [CONDITION_PARAM_BUFF_HEALINGRECEIVED] = 110 }),
+		condition = buff(AttrSubId_DruidSharedConservation, { [healingReceived] = 110 }),
 	},
 	[STANCE_ELEMENTAL_SYNTHESIS] = {
 		vocation = VOCATION.BASE_ID.DRUID, effect = 388, subId = AttrSubId_DruidElementalSynthesis,

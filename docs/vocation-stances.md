@@ -38,6 +38,7 @@ Executar na raiz:
 
 ```sh
 build/vcpkg_installed/x64-linux/tools/luajit/luajit tests/lua/stances_test.lua
+build/vcpkg_installed/x64-linux/tools/luajit/luajit tests/lua/stances_test.lua --legacy-enums
 build/vcpkg_installed/x64-linux/tools/luajit/luajit tests/lua/elemental_stances_test.lua
 ```
 
@@ -47,8 +48,28 @@ atributos permanentes, restauração no login, grupos independentes, falha ao ap
 condição e preservação de buffs alheios. A validação visual no cliente continua
 necessária para confirmar o indicador da postura no ambiente em execução.
 
-Esta revisão altera apenas Lua e não exige outra compilação. Na próxima
+A biblioteca funciona com o binário da revisão elemental anterior. Na próxima
 inicialização, as bibliotecas são carregadas antes das spells. Para atualizar um
 processo ativo, é necessário carregar também a nova biblioteca e o callback de
 login; recarregar apenas os scripts de spells deixa `Stances` indisponível.
 O binário ainda precisa conter a API de conversão elemental da revisão anterior.
+
+## Correção do carregamento de Shared Conservation
+
+O parâmetro `CONDITION_PARAM_BUFF_HEALINGRECEIVED` existe no motor como código
+`83`, mas não era exportado para Lua. Ao montar a tabela de parâmetros da
+biblioteca, sua ausência causava `table index is nil` e interrompia `core.lua`.
+A exportação foi adicionada a `LuaEnums::initConditionParamEnums`.
+
+A biblioteca também aceita o código nativo `83` quando o nome ainda não está
+exportado, permitindo inicializar com o executável já instalado sem perder o
+bônus de cura recebida de Shared Conservation. Executáveis recompilados passam
+a exportar o nome normalmente.
+
+O teste agora consulta os registros de enums no código C++ e os valores reais de
+`ConditionParam_t`, em vez de inventar parâmetros ausentes. O modo
+`--legacy-enums` reproduz a ausência desse registro: falhava na linha original e
+passa com a compatibilidade, verificando também o bônus de cura recebida.
+
+A compilação da correção foi instalada em `./crystalserver`, preservando o binário
+anterior em `build/backups/crystalserver-pre-healing-enum-20261027`.
