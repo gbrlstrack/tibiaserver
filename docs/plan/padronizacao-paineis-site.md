@@ -1,7 +1,30 @@
 # Plano faseado de padronização dos painéis do site
 
 Data: 2026-10-27. Solicitante: Strack.
-Status: planejamento; nenhuma alteração de layout foi executada nesta etapa.
+Status: fases 0–3 executadas em 2026-10-27; documentação da fase 4 entregue.
+Opcionais inativos mantidos para migração quando forem utilizados.
+Limitação observada na entrega: a rota de busca de personagens retorna HTTP
+500 com o formulário novo e com o legado equivalente; contrato preservado,
+backend fora da migração visual. Detalhes no relatório de validação.
+
+## Registro de execução
+
+- Inventário e seis capturas anteriores: `f8781867`.
+- Base compartilhada e piloto Discord conferido no navegador: `a76f67d2`.
+- Frente A, Server Save e Rashid: `3b671663`.
+- Frente B, ranking: `32994a5b`.
+- Frente C, pagamentos e busca: `a47d338c`.
+- Frente D, enquete: `c220b444`.
+- Integração, tratamento de imagens indisponíveis: `c9dc004f`.
+- As frentes A/B e C/D foram executadas por dois agentes em paralelo após a
+  aprovação do piloto. Um terceiro agente cuidou do inventário e do navegador;
+  o responsável principal acompanhou os agentes, revisou e serializou commits.
+
+Relatórios: [inventário e referência](../padronizacao-paineis-inventario.md) e
+[componente, manutenção e validação](../padronizacao-paineis-site.md).
+A execução encontrou imagens externas de outfit indisponíveis, já presentes
+na referência; a integração acrescenta tratamento compartilhado de falha para
+preservar o conteúdo textual sem caixas de imagem quebrada.
 
 ## Objetivo e direção visual
 
