@@ -1,6 +1,6 @@
 <?php
 // Separate source for ranking portraits; deployments may override it in config.local.php.
-$config['rank_outfit_images_url'] = $config['rank_outfit_images_url'] ?? 'https://outfit-images.ots.me/latest/outfit.php';
+$config['rank_outfit_images_url'] = $config['rank_outfit_images_url'] ?? 'https://outfit-images.ots.me/latest_walk/animoutfit.php';
 // Boosted appearances also support item-based bosses (Canary/OTBR IDs).
 $config['boosted_outfit_images_url'] = $config['boosted_outfit_images_url'] ?? 'https://outfit-images.ots.me/latest_walk/animoutfit.php';
 $config['boosted_item_images_url'] = $config['boosted_item_images_url'] ?? 'https://item-images.ots.me/latest_otbr_anim/';

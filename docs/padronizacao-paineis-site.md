@@ -165,7 +165,7 @@ O canvas de 48 px permanece no fluxo e não recebe recorte, preservando addons.
 
 A URL global apontava para `./outfit/animoutfit.php`, cujo diretório não existe
 nesta instalação. O ranking usa agora `rank_outfit_images_url`, com padrão
-`https://outfit-images.ots.me/latest/outfit.php` definido em
+`https://outfit-images.ots.me/latest_walk/animoutfit.php` definido em
 `templates/tibiacom/config.php`. É possível sobrescrever essa chave em
 `config.local.php` com um renderer próprio, sem query na URL base.
 As outras páginas mantêm sua configuração de imagens.
@@ -226,7 +226,7 @@ Os boosteds usam agora a versão animada. Para os IDs atuais 1965 e 947,
 as URLs efetivas retornaram GIFs de 64 × 64 px com oito quadros distintos de
 100 ms cada (ciclo de 800 ms). A validação contou os blocos GIF e decodificou
 os quadros no Chromium, comparando os pixels; não inferiu animação apenas
-pela extensão do arquivo. A configuração das miniaturas do ranking permanece estática.
+pela extensão do arquivo. As miniaturas do ranking também usam agora a fonte animada.
 
 Uma legenda em duas linhas abaixo do pedestal mostra `Criatura` e `Boss` com
 os nomes do banco. O card tem 170 px e segue o fundo verde da lateral.
@@ -246,6 +246,22 @@ Evidências: [detalhe com nomes](evidencias/paineis-20261027/boosted-animados-no
 [home móvel](evidencias/paineis-20261027/boosted-animados-nomes-home-390.png).
 O [cenário de nomes longos](evidencias/paineis-20261027/boosted-nomes-longos-390.png)
 registra a expansão da legenda sem sobreposição.
+
+### Sprites animadas no Highscores
+
+`rank_outfit_images_url` também usa `latest_walk/animoutfit.php`. Os cinco
+personagens mantêm os IDs, cores, addons e direção 3 enviados anteriormente.
+Tamanho de 48 px, alinhamento vertical de −12 px e espaço de 4 px até o texto
+permanecem iguais à versão anterior.
+
+As cinco imagens retornaram HTTP 200 `image/gif`, com oito quadros de 100 ms.
+A decodificação no Chromium encontrou movimento real em todas: dois quadros
+de pixels distintos para Doomed e oito para os outros quatro personagens.
+As três larguras (1440, 1024 e 390 px) mantiveram as cinco imagens carregadas
+e nenhum transbordamento adicional. PHP lint e diff check passaram.
+
+Evidências: [ranking animado](evidencias/paineis-20261027/ranking-animado-1440.png)
+e [home móvel](evidencias/paineis-20261027/ranking-animado-home-390.png).
 
 Commits de implementação: `a76f67d2`, `3b671663`, `32994a5b`, `a47d338c`,
 `c220b444` e `c9dc004f`; inventário e referência em `f8781867`. As frentes foram
