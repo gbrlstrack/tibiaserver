@@ -50,6 +50,8 @@ function getTotalPlayersOnline()
             rel="stylesheet"/>
     <?php } ?>
 
+    <link href="<?= $template_path; ?>/css/panels.css?v=1" rel="stylesheet" type="text/css"/>
+
     <script>
         function CollapseTable(a_ID) {
             $('#' + a_ID).slideToggle('slow');

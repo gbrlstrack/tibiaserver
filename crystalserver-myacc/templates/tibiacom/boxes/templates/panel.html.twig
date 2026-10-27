@@ -1,0 +1,7 @@
+{# Shared frame. Consumers override body/action; all dynamic text stays escaped. #}
+<section class="side-panel" id="{{ panel_id }}" aria-labelledby="{{ panel_id }}-title">
+    <h2 class="side-panel__title" id="{{ panel_id }}-title">{{ title }}</h2>
+    <div class="side-panel__body">{% block panel_body %}{% endblock %}</div>
+    {% set action %}{% block panel_action %}{% endblock %}{% endset %}
+    {% if action|trim %}<div class="side-panel__action">{{ action }}</div>{% endif %}
+</section>
