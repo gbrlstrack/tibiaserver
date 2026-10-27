@@ -1,0 +1,8 @@
+{% extends 'panel.html.twig' %}
+
+{% block panel_body %}
+    <div class="side-panel__player">
+        <img class="side-panel__portrait" src="{{ portrait_url }}" alt="" width="64" height="64">
+        <div class="side-panel__player-text"><b>City:</b><br><small>{{ city }}</small></div>
+    </div>
+{% endblock %}

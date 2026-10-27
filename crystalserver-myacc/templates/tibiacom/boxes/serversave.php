@@ -1,53 +1,3 @@
-<style>
-    .serversave {
-        width: 180px;
-        height: 135px;
-    }
-
-    .serversave_header {
-        height: 45px;
-        width: 180px;
-        background-image: url('templates/tibiacom/images/themeboxes/box_top.png');
-        font-family: Verdana;
-        font-weight: bold;
-        color: #d5c3af;
-        line-height: 65px;
-    }
-
-    .serversave_bottom {
-        height: 30px;
-        width: 180px;
-        margin-top: -20px;
-        background-image: url('templates/tibiacom/images/themeboxes/box_bottom.png');
-    }
-
-    .serversave_content {
-        padding: 0px 10px;
-        width: 160px;
-        height: 70px;
-        background-image: url('templates/tibiacom/images/themeboxes/box_bg.png');
-        text-align: center;
-        display: grid;
-        justify-content: center;
-        align-items: center;
-    }
-
-    .serversave_text {
-        font-family: Verdana;
-        color: #d5c3af;
-        font-size: 12px !important;
-    }
-
-    .serversave_countdown {
-        font-family: Verdana;
-        font-size: 22px !important;
-        font-weight: bold;
-        color: #d5c3af;
-        border: 1px solid #d5c3af;
-        border-radius: 3px;
-        padding: 5px 0px;
-    }
-</style>
 <?php
 $explodeServerSave = explode(':', configLua('globalServerSaveTime') ?? '05:00:00');
 $hours_ServerSave = $explodeServerSave[0];
@@ -88,13 +38,8 @@ $interval = $now->diff($serverSaveTime);
         }
     }, 1000);
 </script>
-<div class="serversave">
-    <div class="serversave_header">Server Save</div>
-    <div class="serversave_content">
-        <div class="serversave_text">
-            <small>Countdown to server save</small>
-        </div>
-        <div class="serversave_countdown" id="timerServerSave"></div>
-    </div>
-    <div class="serversave_bottom"></div>
-</div>
+<?php
+$twig->display('serversave.html.twig', [
+    'title' => 'Server Save',
+    'panel_id' => 'serversave-panel',
+]);
