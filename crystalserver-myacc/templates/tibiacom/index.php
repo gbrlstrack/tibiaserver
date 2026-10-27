@@ -731,17 +731,17 @@ function getTotalPlayersOnline()
                 ?>
                 <div id="RightArtwork">
                     <img id="Creature"
-                         src="<?= $config['outfit_images_url'] ?>?id=<?= $creaturetype; ?>&addons=<?= $creatureaddons; ?>&head=<?= $creaturehead; ?>&body=<?= $creaturebody; ?>&legs=<?= $creaturelegs; ?>&feet=<?= $creaturefeet; ?>&mount=<?= $creaturemount; ?>"
+                         src="<?= htmlspecialchars($config['boosted_outfit_images_url'], ENT_QUOTES, 'UTF-8'); ?>?id=<?= $creaturetype; ?>&addons=<?= $creatureaddons; ?>&head=<?= $creaturehead; ?>&body=<?= $creaturebody; ?>&legs=<?= $creaturelegs; ?>&feet=<?= $creaturefeet; ?>&mount=<?= $creaturemount; ?>&direction=3"
                          alt="Creature of the Day"
                          title="Today's boosted creature: <?= ucwords(strtolower(trim($creaturename))); ?>">
 
                     <?php if ($bosstypeEx != 0): ?>
-                        <img id="Boss" src="<?= $config['item_images_url'] ?><?= $bosstypeEx; ?>.gif"
+                        <img id="Boss" src="<?= htmlspecialchars($config['boosted_item_images_url'], ENT_QUOTES, 'UTF-8'); ?><?= $bosstypeEx; ?>.gif"
                              alt="Boss of the Day"
                              title="Today's boosted boss: <?= ucwords(strtolower(trim($bossname))); ?>">
                     <?php else: ?>
                         <img id="Boss"
-                             src="<?= $config['outfit_images_url'] ?>?id=<?= $bosstype; ?>&addons=<?= $bossaddons; ?>&head=<?= $bosshead; ?>&body=<?= $bossbody; ?>&legs=<?= $bosslegs; ?>&feet=<?= $bossfeet; ?>&mount=<?= $bossmount; ?>"
+                             src="<?= htmlspecialchars($config['boosted_outfit_images_url'], ENT_QUOTES, 'UTF-8'); ?>?id=<?= $bosstype; ?>&addons=<?= $bossaddons; ?>&head=<?= $bosshead; ?>&body=<?= $bossbody; ?>&legs=<?= $bosslegs; ?>&feet=<?= $bossfeet; ?>&mount=<?= $bossmount; ?>&direction=3"
                              alt="Boss of the Day"
                              title="Today's boosted boss: <?= ucwords(strtolower(trim($bossname))); ?>">
                     <?php endif; ?>

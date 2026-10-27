@@ -186,6 +186,40 @@ maior íntegro: [recorte do ranking](evidencias/paineis-20261027/ranking-alinham
 [home ampla](evidencias/paineis-20261027/ranking-alinhamento-home-1440.png) e
 [home móvel](evidencias/paineis-20261027/ranking-alinhamento-home-390.png).
 
+## Imagens da boosted creature e do boosted boss
+
+A inspeção identificou HTTP 404 nas duas URLs locais de
+`/outfit/animoutfit.php`: o diretório não existe nesta instalação. Os dados
+estavam presentes no HTML: Radiant Templar (`looktype=1965`) e Tazhadur
+(`looktype=947`, addons 3 e cores 24/119/19/95). O pedestal já retornava HTTP 200.
+
+O template passa a usar duas fontes específicas, configuráveis em
+`config.local.php`, com padrões em `templates/tibiacom/config.php`:
+
+- `boosted_outfit_images_url`: `https://outfit-images.ots.me/latest/outfit.php`,
+  para criatura e bosses com outfit; mantém ID, cores, addons e mount, com direção 3.
+- `boosted_item_images_url`: `https://item-images.ots.me/latest_otbr_anim/`,
+  para bosses com `looktypeEx`. A biblioteca local `images/items/` contém apenas
+  placeholders e não disponibilizava essas imagens numéricas.
+
+O [renderer de outfits](https://outfit-images.ots.me/latest/) e o
+[serviço de itens](https://item-images.ots.me/) documentam os respectivos formatos.
+O ramo de item não estava ativo no dia; a fonte foi verificada com os IDs 3043
+e 36928, este último utilizado por Megasylvan Yselda nos dados do servidor.
+Foi escolhido o endpoint animado, pois o estático principal retornou 404 para 36928.
+Nenhuma tabela, seleção diária ou configuração global de imagens foi alterada.
+As fontes são externas e podem ser substituídas por renderers hospedados localmente.
+
+Após a correção, criatura e boss retornaram HTTP 200 `image/gif`, com 64 × 64 px
+e pixels visíveis. No navegador, ambos carregaram em 1440, 1024 e 390 px,
+preservando os títulos, a posição sobre o pedestal e o espaço antes de Highscores.
+O pedestal continuou carregando em 161 × 85 px. A rolagem horizontal total
+permaneceu em 1440, 1024 e 1000 px, respectivamente. PHP lint e diff check passaram.
+
+Evidências: [detalhe corrigido](evidencias/paineis-20261027/boosted-corrigido-1440.png),
+[home ampla](evidencias/paineis-20261027/boosted-corrigido-home-1440.png) e
+[home móvel](evidencias/paineis-20261027/boosted-corrigido-home-390.png).
+
 Commits de implementação: `a76f67d2`, `3b671663`, `32994a5b`, `a47d338c`,
 `c220b444` e `c9dc004f`; inventário e referência em `f8781867`. As frentes foram
 executadas em paralelo, com janelas exclusivas para stage/commit e revisão
