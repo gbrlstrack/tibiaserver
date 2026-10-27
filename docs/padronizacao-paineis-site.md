@@ -117,7 +117,7 @@ foram verificadas por fixture e stubs, conforme o inventário.
 
 ## Correção para a referência esquerda
 
-A folha publicada usa `panels.css?v=3`. A revisão em paralelo confirmou por
+A folha publicada usa `panels.css?v=4`. A revisão em paralelo confirmou por
 estilos computados que os dois lados usam o mesmo cabeçalho de pedra, correntes,
 topo/rodapé e botão azul de 150 × 37 px. O hover reutiliza `mediumbutton-over.gif`.
 O fundo coincide em `rgb(13, 46, 43)`. O campo de busca mantém foco amarelo de 2 px.
@@ -149,6 +149,31 @@ Capturas históricas da primeira integração, que usava a referência central:
   [390](evidencias/paineis-20261027/depois-highscores-390.png).
 - [Piloto Discord](evidencias/paineis-20261027/piloto-discord-1440.png).
 - [Textos longos, ranking vazio e enquete](evidencias/paineis-20261027/fixtures-390.png).
+
+## Miniaturas do ranking
+
+O painel Highscores mostra uma miniatura de 48 × 48 px à esquerda das
+informações. A imagem usa `looktype`, addons e as cores de cabeça, corpo,
+pernas e pés do personagem, com direção 3. A regra de tamanho é exclusiva
+do ranking; o retrato de Rashid mantém seu tamanho original.
+
+A URL global apontava para `./outfit/animoutfit.php`, cujo diretório não existe
+nesta instalação. O ranking usa agora `rank_outfit_images_url`, com padrão
+`https://outfit-images.ots.me/latest/outfit.php` definido em
+`templates/tibiacom/config.php`. É possível sobrescrever essa chave em
+`config.local.php` com um renderer próprio, sem query na URL base.
+As outras páginas mantêm sua configuração de imagens.
+
+O [renderer documenta os parâmetros de outfit e cores](https://outfit-images.ots.me/latest/).
+Os cinco outfits atuais foram verificados por HTTP e no navegador: origem
+64 × 64 px, exibição de 48 px, imagens visíveis à esquerda do texto nas
+larguras 1440, 1024 e 390 px, sem transbordamento. A exibição continua
+respeitando `online_outfit`; se a fonte externa ficar indisponível, o tratamento
+existente oculta a imagem e mantém nome, nível, vocação e links.
+
+Evidências: [1440 px](evidencias/paineis-20261027/ranking-sprites-1440.png),
+[1024 px](evidencias/paineis-20261027/ranking-sprites-1024.png) e
+[390 px](evidencias/paineis-20261027/ranking-sprites-390.png).
 
 Commits de implementação: `a76f67d2`, `3b671663`, `32994a5b`, `a47d338c`,
 `c220b444` e `c9dc004f`; inventário e referência em `f8781867`. As frentes foram

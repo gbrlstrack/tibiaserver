@@ -1,13 +1,15 @@
 <?php
 
 $panelPlayers = [];
+$rankOutfitImagesUrl = $config['rank_outfit_images_url'] ?? $config['outfit_images_url'];
 foreach (getTopPlayers(5) as $player) {
     $outfit_url = '';
     if ($config['online_outfit']) {
-        $outfit_url = $config['outfit_images_url'] . '?id=' . $player['looktype']
+        $outfit_url = $rankOutfitImagesUrl . '?id=' . $player['looktype']
             . (!empty($player['lookaddons']) ? '&addons=' . $player['lookaddons'] : '')
             . '&head=' . $player['lookhead'] . '&body=' . $player['lookbody']
-            . '&legs=' . $player['looklegs'] . '&feet=' . $player['lookfeet'];
+            . '&legs=' . $player['looklegs'] . '&feet=' . $player['lookfeet']
+            . '&direction=3';
     }
 
     $panelPlayers[] = [

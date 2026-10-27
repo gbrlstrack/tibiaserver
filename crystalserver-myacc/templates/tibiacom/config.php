@@ -1,4 +1,7 @@
 <?php
+// Separate source for ranking portraits; deployments may override it in config.local.php.
+$config['rank_outfit_images_url'] = $config['rank_outfit_images_url'] ?? 'https://outfit-images.ots.me/latest/outfit.php';
+
 $config['menu_categories'] = [
     MENU_CATEGORY_NEWS       => ['id' => 'news',           'name' => 'Latest News'],
     MENU_CATEGORY_ACCOUNT    => ['id' => 'account',        'name' => 'Account'],

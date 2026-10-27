@@ -118,6 +118,12 @@
   object-fit: contain;
 }
 #Themeboxes .side-panel__player-text { min-width: 0; font-size: 13px; }
+#Themeboxes #rank-panel .side-panel__portrait {
+  flex-basis: 48px;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
 #Themeboxes .side-panel__countdown {
   margin-top: 6px;
   padding: 3px 0;
