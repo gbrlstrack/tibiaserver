@@ -144,7 +144,7 @@ function updateStatus(&$_status, $statusIp, $worldId): void
     $_status['mapWidth'] = $serverStatus->getMapWidth();
     $_status['mapHeight'] = $serverStatus->getMapHeight();
 
-    $_status['server'] = $serverStatus->getServer();
+    $_status['server'] = $serverStatus->getName();
     $_status['serverVersion'] = $serverStatus->getServerVersion();
     $_status['clientVersion'] = $serverStatus->getClientVersion();
   }

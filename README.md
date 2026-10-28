@@ -1,4 +1,4 @@
-# Crystal Server
+# StrackOT
 
 [![Discord](https://img.shields.io/discord/1310943869923495988?style=flat-square&logo=discord)](https://discord.gg/7AYJEHTghQ)
 [![Build - Ubuntu](https://github.com/zimbadev/crystalserver/actions/workflows/build-ubuntu.yml/badge.svg)](https://github.com/zimbadev/crystalserver/actions/workflows/build-ubuntu.yml)
@@ -11,7 +11,9 @@
 
 ## Project
 
-Crystal Server is a free and open-source MMORPG server emulator written in C++.
+StrackOT is a game server based on the free and open-source Crystal Server MMORPG emulator written in C++.
+
+Server website: https://strackot.com.br/.
 
 It is based on [The Forgotten Server](https://github.com/otland/forgottenserver) project forked from [Open Tibia](https://github.com/opentibia/server).
 

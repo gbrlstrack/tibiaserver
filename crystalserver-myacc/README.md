@@ -1,6 +1,8 @@
-# Crystal Server MyAAC
+# StrackOT MyAAC
 
-Crystal Server MyAAC is a free and open-source Automatic Account Creator (AAC) written in PHP. It supports only MySQL databases.
+StrackOT uses Crystal Server MyAAC, a free and open-source Automatic Account Creator (AAC) written in PHP. It supports only MySQL databases.
+
+Server website: https://strackot.com.br/.
 
 ### Requirements
 

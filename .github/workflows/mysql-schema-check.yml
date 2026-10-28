@@ -38,6 +38,6 @@ jobs:
           sudo /etc/init.d/mysql start
           mysql -e 'CREATE DATABASE crystalserver;' -uroot -proot
           mysql -e "SHOW DATABASES" -uroot -proot
-      - name: Import Crystal Server Schema
+      - name: Import StrackOT Schema
         run: |
           mysql -uroot -proot crystalserver < schema.sql

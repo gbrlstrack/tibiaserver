@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Guided, multi-language script to install prerequisites
-    and compile a chosen branch of CrystalServer (Canary).
+    and compile a chosen branch of StrackOT.
     Version 7: Removed all Polish diacritics to prevent encoding errors.
 .DESCRIPTION
     WARNING:
@@ -14,9 +14,9 @@
 # --- Nagłówek / Header / Cabeçalho ---
 Clear-Host
 Write-Host "===============================================" -ForegroundColor Cyan
-Write-Host " Welcome To CrystalServer Windows Installer" -ForegroundColor White
-Write-Host " Bem-vindo ao Instalador CrystalServer Windows" -ForegroundColor White
-Write-Host " Witamy w Instalatorze CrystalServer Windows" -ForegroundColor White
+Write-Host " Welcome To StrackOT Windows Installer" -ForegroundColor White
+Write-Host " Bem-vindo ao Instalador StrackOT Windows" -ForegroundColor White
+Write-Host " Witamy w Instalatorze StrackOT Windows" -ForegroundColor White
 Write-Host "===============================================" -ForegroundColor Cyan
 Write-Host ""
 Start-Sleep -Seconds 3
@@ -51,7 +51,7 @@ while ($lang -eq $null) {
     switch ($choice) {
         '1' {
             $lang = @{
-                Title           = "--- Interactive CrystalServer (Canary) Compiler ---"
+                Title           = "--- Interactive StrackOT Compiler ---"
                 Description     = "This script will guide you through installing Git, CMake, and Visual Studio, then it will attempt to compile the server."
                 AdminWarning1   = "Administrator privileges are required!"
                 AdminWarning2   = "Please re-run this script by right-clicking it and selecting 'Run as administrator'."
@@ -87,9 +87,9 @@ while ($lang -eq $null) {
                 Step5Exists     = "vcpkg already exists. Skipping."
                 Step5InstallLibs = "Installing libraries (openssl, boost). THIS MAY TAKE A VERY LONG TIME..."
                 Step5PromptDone = "Step 5 (vcpkg) is complete. Press Enter to continue to Step 6..."
-                Step6Title      = "--- STEP 6: Cloning CrystalServer Source ---"
-                Step6Clone      = "Cloning CrystalServer repository (branch: {0})..."
-                Step6Exists     = "CrystalServer already exists. Skipping."
+                Step6Title      = "--- STEP 6: Cloning StrackOT Source ---"
+                Step6Clone      = "Cloning StrackOT repository (branch: {0})..."
+                Step6Exists     = "StrackOT already exists. Skipping."
                 Step6PromptDone = "Step 6 (Cloning) is complete. Press Enter to continue to Step 7..."
                 Step7Title      = "--- STEP 7: Configuring CMake Project ---"
                 Step7Config     = "Running CMake configuration..."
@@ -107,7 +107,7 @@ while ($lang -eq $null) {
         }
         '2' {
             $lang = @{
-                Title           = "--- Compilador Interativo CrystalServer (Canary) ---"
+                Title           = "--- Compilador Interativo StrackOT ---"
                 Description     = "Este script irá guiá-lo na instalação do Git, CMake e Visual Studio, e então tentará compilar o servidor."
                 AdminWarning1   = "Privilégios de Administrador são necessários!"
                 AdminWarning2   = "Por favor, execute este script novamente clicando com o botão direito e selecionando 'Executar como administrador'."
@@ -143,9 +143,9 @@ while ($lang -eq $null) {
                 Step5Exists     = "vcpkg já existe. Pulando."
                 Step5InstallLibs = "Instalando bibliotecas (openssl, boost). ISSO PODE LEVAR MUITO TEMPO..."
                 Step5PromptDone = "Passo 5 (vcpkg) concluido. Pressione Enter para continuar..."
-                Step6Title      = "--- PASSO 6: Clonando o Código do CrystalServer ---"
-                Step6Clone      = "Clonando repositório CrystalServer (branch: {0})..."
-                Step6Exists     = "CrystalServer já existe. Pulando."
+                Step6Title      = "--- PASSO 6: Clonando o Código do StrackOT ---"
+                Step6Clone      = "Clonando repositório StrackOT (branch: {0})..."
+                Step6Exists     = "StrackOT já existe. Pulando."
                 Step6PromptDone = "Passo 6 (Clonagem) concluido. Pressione Enter para continuar..."
                 Step7Title      = "--- PASSO 7: Configurando o Projeto CMake ---"
                 Step7Config     = "Executando configuração do CMake..."
@@ -164,7 +164,7 @@ while ($lang -eq $null) {
         '3' {
             # Polskie znaki diakrytyczne zostaly usuniete, aby uniknac bledow kodowania.
             $lang = @{
-                Title           = "--- Interaktywny Kompilator CrystalServer (Canary) ---"
+                Title           = "--- Interaktywny Kompilator StrackOT ---"
                 Description     = "Ten skrypt poprowadzi Cie przez instalacje Git, CMake i Visual Studio, a nastepnie sam sprobuje skompilowac serwer."
                 AdminWarning1   = "Wymagane sa uprawnienia Administratora!"
                 AdminWarning2   = "Uruchom ten skrypt ponownie, klikajac na niego prawym przyciskiem myszy i wybierajac 'Uruchom jako administrator'."
@@ -200,9 +200,9 @@ while ($lang -eq $null) {
                 Step5Exists     = "vcpkg juz istnieje. Pomijanie."
                 Step5InstallLibs = "Instalacja bibliotek (openssl, boost). TO MOZE POTRWAC BARDZO DLUGO..."
                 Step5PromptDone = "Krok 5 (vcpkg) zakonczony. Nacisnij Enter, aby przejsc do Kroku 6..."
-                Step6Title      = "--- KROK 6: Pobieranie kodu CrystalServer ---"
-                Step6Clone      = "Klonowanie repozytorium CrystalServer (galaz: {0})..."
-                Step6Exists     = "CrystalServer juz istnieje. Pomijanie."
+                Step6Title      = "--- KROK 6: Pobieranie kodu StrackOT ---"
+                Step6Clone      = "Klonowanie repozytorium StrackOT (galaz: {0})..."
+                Step6Exists     = "StrackOT juz istnieje. Pomijanie."
                 Step6PromptDone = "Krok 6 (Klonowanie) zakonczony. Nacisnij Enter, aby przejsc do Kroku 7..."
                 Step7Title      = "--- KROK 7: Konfiguracja projektu CMake ---"
                 Step7Config     = "Uruchamianie konfiguracji CMake..."
@@ -356,7 +356,7 @@ try {
 }
 
 
-# --- Krok 6: Pobranie kodu CrystalServer ---
+# --- Krok 6: Pobranie kodu StrackOT ---
 Write-Host ""
 Write-Host $lang.Step6Title -ForegroundColor Green
 try {

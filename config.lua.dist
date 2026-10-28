@@ -1,4 +1,4 @@
--- Crystal Server Configuration
+-- StrackOT Configuration
 
 -- Core settings
 -- If you want to use the global datapack folder, put "data-global"
@@ -705,7 +705,7 @@ startupDatabaseOptimization = true
 -- Status server information
 ownerName = "Tryller"
 ownerEmail = "@gmail.com"
-url = "https://github.com/zimbadev/crystalserver"
+url = "https://strackot.com.br/"
 
 -- Sends Discord webhook notifications on startup, raids and shutdown.
 -- The URL layout is https://discord.com/api/webhooks/:id/:token

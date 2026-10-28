@@ -18,9 +18,9 @@ prompt() { read -p "$*"; }
 # Header
 clear
 echo -e "\033[1;36m===============================================\033[0m"
-echo -e "\033[1;37m Welcome To CrystalServer Linux Installer\033[0m"
-echo -e "\033[1;37m Bem-vindo ao Instalador CrystalServer Linux\033[0m"
-echo -e "\033[1;37m Witamy w Instalatorze CrystalServer Linux\033[0m"
+echo -e "\033[1;37m Welcome To StrackOT Linux Installer\033[0m"
+echo -e "\033[1;37m Bem-vindo ao Instalador StrackOT Linux\033[0m"
+echo -e "\033[1;37m Witamy w Instalatorze StrackOT Linux\033[0m"
 echo -e "\033[1;36m===============================================\033[0m"
 echo ""
 sleep 2
@@ -44,7 +44,7 @@ while [[ -z "${lang[Title]}" ]]; do
 
     case "$choice" in
         '1')
-            lang[Title]="--- Interactive CrystalServer (Canary) Compiler ---"
+            lang[Title]="--- Interactive StrackOT Compiler ---"
             lang[AdminWarning]="This script will occasionally use 'sudo' and may ask for your password to install system packages."
             lang[Step1Title]="--- STEP 1: Installing System Dependencies ---"
             lang[Step1Desc]="Updating package lists and installing required tools like git, cmake, build-essential..."
@@ -55,9 +55,9 @@ while [[ -z "${lang[Title]}" ]]; do
             lang[Step3Bootstrap]="Running the vcpkg bootstrap script..."
             lang[Step3Exists]="vcpkg directory already exists. Skipping clone and bootstrap."
             lang[Step3PromptDone]="Step 3 (vcpkg) is complete. Press Enter to continue..."
-            lang[Step4Title]="--- STEP 4: Cloning CrystalServer Source ---"
-            lang[Step4Clone]="Cloning CrystalServer repository (branch: %s) into your home directory (~/crystalserver)..." # %s is a placeholder
-            lang[Step4Exists]="CrystalServer directory already exists. Skipping clone."
+            lang[Step4Title]="--- STEP 4: Cloning StrackOT Source ---"
+            lang[Step4Clone]="Cloning StrackOT repository (branch: %s) into your home directory (~/crystalserver)..." # %s is a placeholder
+            lang[Step4Exists]="StrackOT directory already exists. Skipping clone."
             lang[Step4PromptDone]="Step 4 (Cloning) is complete. Press Enter to continue..."
             lang[Step5Title]="--- STEP 5: Building the Project ---"
             lang[Step5Config]="Configuring the project with CMake..."
@@ -70,7 +70,7 @@ while [[ -z "${lang[Title]}" ]]; do
             lang[DonePath]="You can now run the server using the command:"
             ;;
         '2')
-            lang[Title]="--- Compilador Interativo CrystalServer (Canary) ---"
+            lang[Title]="--- Compilador Interativo StrackOT ---"
             lang[AdminWarning]="Este script usará 'sudo' ocasionalmente e pode pedir sua senha para instalar pacotes do sistema."
             lang[Step1Title]="--- PASSO 1: Instalando Dependências do Sistema ---"
             lang[Step1Desc]="Atualizando listas de pacotes e instalando ferramentas como git, cmake, build-essential..."
@@ -81,9 +81,9 @@ while [[ -z "${lang[Title]}" ]]; do
             lang[Step3Bootstrap]="Executando o script de inicialização do vcpkg..."
             lang[Step3Exists]="O diretório vcpkg já existe. Pulando clone e inicialização."
             lang[Step3PromptDone]="Passo 3 (vcpkg) concluído. Pressione Enter para continuar..."
-            lang[Step4Title]="--- PASSO 4: Clonando o Código do CrystalServer ---"
-            lang[Step4Clone]="Clonando o repositório CrystalServer (branch: %s) no seu diretório home (~/crystalserver)..."
-            lang[Step4Exists]="O diretório CrystalServer já existe. Pulando clone."
+            lang[Step4Title]="--- PASSO 4: Clonando o Código do StrackOT ---"
+            lang[Step4Clone]="Clonando o repositório StrackOT (branch: %s) no seu diretório home (~/crystalserver)..."
+            lang[Step4Exists]="O diretório StrackOT já existe. Pulando clone."
             lang[Step4PromptDone]="Passo 4 (Clonagem) concluído. Pressione Enter para continuar..."
             lang[Step5Title]="--- PASSO 5: Compilando o Projeto ---"
             lang[Step5Config]="Configurando o projeto com CMake..."
@@ -96,7 +96,7 @@ while [[ -z "${lang[Title]}" ]]; do
             lang[DonePath]="Você pode executar o servidor usando o comando:"
             ;;
         '3')
-            lang[Title]="--- Interaktywny Kompilator CrystalServer (Canary) ---"
+            lang[Title]="--- Interaktywny Kompilator StrackOT ---"
             lang[AdminWarning]="Ten skrypt bedzie czasami uzywal 'sudo' i moze poprosic o haslo w celu instalacji pakietow systemowych."
             lang[Step1Title]="--- KROK 1: Instalacja Zaleznosci Systemowych ---"
             lang[Step1Desc]="Aktualizowanie listy pakietow i instalowanie wymaganych narzedzi, takich jak git, cmake, build-essential..."
@@ -107,9 +107,9 @@ while [[ -z "${lang[Title]}" ]]; do
             lang[Step3Bootstrap]="Uruchamianie skryptu startowego vcpkg..."
             lang[Step3Exists]="Katalog vcpkg juz istnieje. Pomijanie klonowania i uruchamiania."
             lang[Step3PromptDone]="Krok 3 (vcpkg) zakonczony. Nacisnij Enter, aby kontynuowac..."
-            lang[Step4Title]="--- KROK 4: Pobieranie kodu CrystalServer ---"
-            lang[Step4Clone]="Klonowanie repozytorium CrystalServer (galaz: %s) do Twojego katalogu domowego (~/crystalserver)..."
-            lang[Step4Exists]="Katalog CrystalServer juz istnieje. Pomijanie klonowania."
+            lang[Step4Title]="--- KROK 4: Pobieranie kodu StrackOT ---"
+            lang[Step4Clone]="Klonowanie repozytorium StrackOT (galaz: %s) do Twojego katalogu domowego (~/crystalserver)..."
+            lang[Step4Exists]="Katalog StrackOT juz istnieje. Pomijanie klonowania."
             lang[Step4PromptDone]="Krok 4 (Klonowanie) zakonczony. Nacisnij Enter, aby kontynuowac..."
             lang[Step5Title]="--- KROK 5: Kompilacja Projektu ---"
             lang[Step5Config]="Konfigurowanie projektu za pomoca CMake..."
@@ -193,7 +193,7 @@ else
 fi
 prompt "${lang[Step3PromptDone]}"
 
-# -- Step 4: Clone CrystalServer
+# -- Step 4: Clone StrackOT
 info "${lang[Step4Title]}"
 cd "$HOME"
 if [ ! -d "crystalserver" ]; then

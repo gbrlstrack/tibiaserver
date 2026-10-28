@@ -29,7 +29,7 @@ private:
 public:
 	// Constructor accepts a specific message
 	explicit FailedToInitializeCrystalServer(const std::string &msg) :
-		message("Crystal Server load couldn't be completed. " + msg) { }
+		message("StrackOT load couldn't be completed. " + msg) { }
 
 	// Override the what() method from std::exception
 	const char* what() const noexcept override {

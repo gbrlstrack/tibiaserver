@@ -1,9 +1,3 @@
-local communicates = {
-	"Welcome to Crystal Server! Visit the organization to see all our work: https://crystalsever.vercel.app",
-	"Did you like it? Help support what we do here with a donation by visiting the link: https://crystalsever.vercel.app/donate",
-	"Visit our discord to ask questions or report issues: https://discord.gg/7AYJEHTghQ",
-}
-
 local scriptConfig = {
 	itemId = 19236,
 	registerPositions = {
@@ -18,6 +12,14 @@ function worldBoard.onUse(player, item, fromPosition, target, toPosition, isHotk
 	if item:getId() ~= scriptConfig.itemId then
 		return false
 	end
+
+	local serverName = configManager.getString(configKeys.SERVER_NAME)
+	local website = configManager.getString(configKeys.URL):gsub("/+$", "")
+	local communicates = {
+		string.format("Welcome to %s! Visit our website: %s/", serverName, website),
+		string.format("Support %s with a donation: %s/?payments", serverName, website),
+		string.format("For questions or issue reports, visit %s/", website),
+	}
 
 	for index, value in pairs(communicates) do
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, value)

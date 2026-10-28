@@ -17,7 +17,7 @@
 
 #pragma once
 
-static constexpr auto SOFTWARE_NAME = "Crystal Server";
+static constexpr auto SOFTWARE_NAME = "StrackOT";
 static constexpr auto SOFTWARE_VERSION = "4.1.10";
 static constexpr auto GAME_UPDATE = "Summer Update 2026";
 

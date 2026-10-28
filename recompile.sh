@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ╔════════════════════════════════════════════════════════════════════╗
-# ║         CrystalServer Interactive Recompile Script v2.0            ║
+# ║         StrackOT Interactive Recompile Script v2.0                 ║
 # ╚════════════════════════════════════════════════════════════════════╝
 #
 # Description:
@@ -71,7 +71,7 @@ check_architecture() {
 	fi
 }
 
-# Function to configure Crystal Server
+# Function to configure StrackOT
 setup_crystalserver() {
 	if [ -d "build" ]; then
 		info "Build directory already exists..."
@@ -82,9 +82,9 @@ setup_crystalserver() {
 	fi
 }
 
-# Function to build Crystal Server
+# Function to build StrackOT
 build_crystalserver() {
-	info "Configuring Crystal Server with CMake..."
+	info "Configuring StrackOT with CMake..."
 	echo -e "\033[1;33m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
 	
 	if [[ $ARCHITECTUREVALUE == 1 ]]; then
@@ -193,7 +193,7 @@ move_executable() {
 main() {
 	clear
 	echo -e "\033[1;36m╔════════════════════════════════════════════════════════════════════╗\033[0m"
-	echo -e "\033[1;36m║         CrystalServer Build System - Interactive Mode             ║\033[0m"
+	echo -e "\033[1;36m║         StrackOT Build System - Interactive Mode                  ║\033[0m"
 	echo -e "\033[1;36m╚════════════════════════════════════════════════════════════════════╝\033[0m"
 	echo ""
 	
