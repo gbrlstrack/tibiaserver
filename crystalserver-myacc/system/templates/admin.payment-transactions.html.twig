@@ -1,0 +1,67 @@
+{% autoescape 'html' %}
+<div class="row">
+  <div class="col-md-12">
+    <div class="box">
+      <div class="box-header">
+        <h3 class="box-title">Pedidos de pagamento — Mercado Pago</h3>
+      </div>
+      <div class="box-body">
+        <form method="get" class="form-inline">
+          <input type="hidden" name="p" value="pag_transactions">
+          <label for="payment-environment">Ambiente</label>
+          <select id="payment-environment" name="environment" class="form-control">
+            <option value="production"{% if environment == 'production' %} selected{% endif %}>Produção</option>
+            <option value="test"{% if environment == 'test' %} selected{% endif %}>Teste</option>
+            <option value="all"{% if environment == 'all' %} selected{% endif %}>Todos</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+        </form>
+        {% if not available %}
+          <p class="alert alert-info">O sistema de pagamentos ainda não está instalado.</p>
+        {% else %}
+          <p>{{ total }} pedido(s). Página {{ current_page }} de {{ total_pages }}.</p>
+          <p>Um pedido criado ou pendente ainda não confirma pagamento. A coluna Entrega informa a concessão de Coins ou VIP.</p>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>ID / Pedido</th>
+                  <th>Conta</th>
+                  <th>Ambiente</th>
+                  <th>Produto</th>
+                  <th>Valor</th>
+                  <th>Pagamento</th>
+                  <th>Entrega</th>
+                  <th>Checkout</th>
+                  <th>Criado em</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in orders %}
+                  <tr>
+                    <td>{{ order.id }}<br><small>{{ order.public_id }}</small></td>
+                    <td><a href="?p=accounts&amp;id={{ order.account_id }}">{{ order.account_name|default('Conta removida') }} (#{{ order.account_id }})</a></td>
+                    <td>{{ order.environment == 'production' ? 'Produção' : 'Teste' }}</td>
+                    <td>{{ order.quantity }} {{ order.product_type == 'vip' ? 'dias de VIP' : 'Coins transferíveis' }}</td>
+                    <td>{{ order.currency == 'BRL' ? 'R$' : order.currency }} {{ (order.amount_cents / 100)|number_format(2, ',', '.') }}</td>
+                    <td>{{ order.financial_status }}</td>
+                    <td>{{ order.delivery_status }}</td>
+                    <td>{{ order.checkout_state }}</td>
+                    <td>{{ order.created_at|date('d/m/Y H:i:s') }}</td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="9">Nenhum pedido encontrado neste ambiente.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <nav aria-label="Páginas de transações">
+            {% if previous_url %}<a class="btn btn-default" href="{{ previous_url }}">Anterior</a>{% endif %}
+            {% if next_url %}<a class="btn btn-default" href="{{ next_url }}">Próxima</a>{% endif %}
+          </nav>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endautoescape %}
