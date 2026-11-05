@@ -8,12 +8,12 @@ Antes de produzir uma rotina executável, registrar ambiente, mundo(s), banco/so
 
 | Informação | Estado e critério |
 | --- | --- |
-| Personagens protegidos | Pendente: lista explícita de IDs, nomes, conta e mundo do GOD/samples, conferida no banco alvo. Não inferir dos IDs do schema, de nomes contendo Sample ou da conta do GOD. |
+| Personagens protegidos | Strack confirmou GOD, GM, MOD e samples, preservados com seus inventários, storages e casas integralmente. Pendente: lista explícita de IDs, nomes, conta e mundo conferida no banco alvo. Não inferir dos IDs do schema, de nomes contendo Sample ou proteger a conta inteira. |
 | Contas | Preservar IDs, logins, credenciais, e-mails e permissões, inclusive contas sem personagem. Não apagar/recriar contas. |
 | Saldos e VIP | Zerar `coins`, `coins_transferable`, `tournament_coins`, `premdays`, `lastday` e tratar `premdays_purchased`/estados derivados antes da restituição, conforme contrato. |
-| Casas e inventários protegidos | Decisão de Strack pendente. Não presumir preservação ou limpeza dos itens/casas de GOD/samples, nem de guilds/listas relacionadas. |
-| Histórico administrativo ligado a personagens removidos | Decisão de Strack pendente. Cascades atuais podem destruir registros de bans e autoria; definir arquivo/consulta compatível antes de excluir personagens. |
-| Backup e exportação | Pendente: destino separado, retenção, acesso, capacidade, verificação e restauração de teste. |
+| Casas e inventários protegidos | Preservação integral aprovada para os personagens protegidos; demais personagens e progresso serão removidos. A rotina deve demonstrar que nenhuma cascade ou transferência automática prejudica o conteúdo preservado. |
+| Histórico administrativo ligado a personagens removidos | Manter bans foi confirmado por Strack. Definir solução técnica que preserve autoria/retenção sem apagar bans ao excluir o autor. A auditoria financeira permanece integral; outras referências administrativas sem FK exigem inventário e regra técnica de retenção, sem presumir autorização para apagar logs. |
+| Backup e exportação | Destino LOCAL aprovado por ora: `/home/tibiaserver/payment-campaign-artifacts`, fora do webroot, diretórios 0700 e arquivos 0600. Backups diários por 30 dias e mensais por 12 meses; auditoria sem exclusão automática. Capacidade, integridade e restauração ainda exigem validação. |
 | Abertura e VIP | Registrar instante de abertura; VIP restituído começa na abertura ou na entrega, se posterior. Não consumir durante manutenção nem reiniciar em retry. |
 
 Cada objeto deve ter entrada própria no manifesto concreto: tabela/arquivo e versão, chave, critério de seleção, ação proposta, regra dos protegidos, ordem, quantidade antes/depois, digest ou invariante, checkpoint, procedimento de retomada e evidência de revisão. Uma tabela desconhecida ou divergência de schema interrompe a preparação; não assumir que será limpa por cascade.
@@ -63,7 +63,7 @@ Casos que exigem tratamento próprio:
 
 | Tabela | Relações e atenção |
 | --- | --- |
-| `account_bans`, `account_ban_history` | FKs `account_id → accounts.id` e `banned_by → players.id`, com cascade. Excluir personagem autor pode apagar ban/histórico de conta preservada. Bloquear rotina até definir preservação/arquivamento com Strack. |
+| `account_bans`, `account_ban_history` | FKs `account_id → accounts.id` e `banned_by → players.id`, com cascade. Excluir personagem autor pode apagar ban/histórico de conta preservada. Preservação dos bans confirmada; bloquear rotina até implementar retenção/autoria sem essa perda. |
 | `ip_bans` | FK `banned_by → players.id`, cascade. Mesmo risco de perda de histórico administrativo por autoria. |
 | `account_viplist` | FKs para conta, personagem e mundo, com cascade. É lista social, não tempo VIP; referências a personagens excluídos caem pelo FK. |
 | `account_vipgroups` | FK somente `account_id → accounts.id`, cascade. Grupos sobrevivem com contas; decidir se manter grupos vazios é desejado. |
@@ -93,7 +93,7 @@ O servidor pode transferir conteúdo de casas ao depot quando resolve abandono/t
 
 ### Site e extensões fora do schema base
 
-Catalogar todas as tabelas MyAAC/plugins no banco alvo, não somente as listadas neste arquivo. Páginas/notícias/fórum/relatórios/logs podem guardar `player_id`, autoria, destinatário, nome ou ID em texto/JSON sem FK. Migrações PHP e usos de runtime precisam integrar esse levantamento. Definir com Strack o tratamento administrativo; preservar autenticação, permissões, trilha financeira e atendimento.
+Catalogar todas as tabelas MyAAC/plugins no banco alvo, não somente as listadas neste arquivo. Páginas/notícias/fórum/relatórios/logs podem guardar `player_id`, autoria, destinatário, nome ou ID em texto/JSON sem FK. Migrações PHP e usos de runtime precisam integrar esse levantamento. Preservar bans, autenticação, permissões, trilha financeira e atendimento; definir retenção/autoria técnica para outras referências sem apagar evidências por conveniência.
 
 Não assumir que qualquer prefixo `myaac_` pode ser apagado, nem que todos os registros relacionados ao personagem são progresso descartável. Arquivo de auditoria deve continuar consultável por identidade antiga sem criar personagem substituto ou reutilizar um ID.
 
@@ -104,7 +104,7 @@ Preservar tabelas de `payments/schema/001.sql`–`003.sql`, inclusive suas FKs R
 - `myaac_payment_orders`, `myaac_provider_payments`, `myaac_payment_deliveries`, `myaac_payment_events`, `myaac_payment_outbox`, `myaac_payment_consumers`, `myaac_payment_schema`.
 - `myaac_payment_launches`, `myaac_payment_reset_steps`, `myaac_payment_campaign_environments`, `myaac_payment_campaigns`, `myaac_payment_campaign_revisions`, `myaac_payment_campaign_products`, `myaac_payment_campaign_order_snapshots`.
 - `myaac_payment_rights`, `myaac_payment_restitutions`, `myaac_payment_restitution_outbox`, `myaac_payment_restitution_consumers`, `myaac_payment_review_cases`, `myaac_payment_actions`, `myaac_payment_audit`, `myaac_payment_attempts`.
-- `myaac_payment_compensations`, `myaac_payment_compensation_outbox`, `myaac_payment_compensation_consumers`.
+- `myaac_payment_compensations`, `myaac_payment_compensation_outbox`, `myaac_payment_compensation_consumers`; preservar também filas/cursors de recuperação e observações financeiras de migrações posteriores.
 
 Identidades de conta/pedido/pagamento/direito/lançamento devem sobreviver integralmente. Checkpoints não são apagados para repetir uma execução. Restituição usa o total contratado, nunca saldo operacional nem multiplicação adicional. Pagamento excedente/estornado/tardio permanece rastreável; não criar novos direitos a partir de transferências ou consumo da Store.
 
