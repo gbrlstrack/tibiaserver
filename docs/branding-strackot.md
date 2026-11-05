@@ -1,5 +1,21 @@
 # Identidade do servidor: StrackOT
 
+## Logo em pixel art — 2026-11-05
+
+O cabeçalho do template `tibiacom` usa agora
+`images/header/strackot-logo-pixelart.png`, copiado de
+`pixelart-transparentes/strackot-logo.png` do pacote `strackot-site-assets`
+fornecido por Strack. A imagem completa tem 1254 × 1254 pixels e fundo
+transparente. `object-fit: contain` preserva sua proporção dentro do espaço
+de 196 × 158 pixels do cabeçalho. O link para notícias e o texto alternativo
+com o nome configurado permanecem no elemento da logo.
+
+A referência a `basic.css` inclui uma versão para atualizar o CSS em cache.
+Esta alteração foi preparada na cópia local do repositório; sua publicação
+em `/home/tibiaserver/crystalserver` ainda depende da implantação no servidor.
+
+## Histórico
+
 Alteração solicitada por Strack em 2026-10-26 para adotar StrackOT no site
 e nas referências ao nome do servidor.
 

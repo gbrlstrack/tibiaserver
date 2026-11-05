@@ -26,7 +26,7 @@ function getTotalPlayersOnline()
     <?= template_place_holder('head_start'); ?>
     <link rel="icon" type="image/x-icon" href="<?= BASE_URL; ?>images/favicon.ico"/>
     <link rel="shortcut icon" type="image/x-icon" href="<?= BASE_URL; ?>images/favicon.ico"/>
-    <link href="<?= $template_path; ?>/basic.css" rel="stylesheet" type="text/css"/>
+    <link href="<?= $template_path; ?>/basic.css?v=20261105" rel="stylesheet" type="text/css"/>
 
     <script type="text/javascript" src="tools/basic.js"></script>
     <script type="text/javascript" src="<?= $template_path; ?>/ticker.js"></script>
@@ -334,7 +334,7 @@ function getTotalPlayersOnline()
             <div id="MenuColumn">
                 <div id="LeftArtwork">
                     <img id="TibiaLogoArtworkTop"
-                         src="<?= $template_path; ?>/images/header/strackot-logo.svg"
+                         src="<?= $template_path; ?>/images/header/strackot-logo-pixelart.png"
                          onClick="window.location = '<?= getLink('news') ?>';" alt="<?= htmlspecialchars(configLua('serverName'), ENT_QUOTES, 'UTF-8'); ?>"/>
                 </div>
 
