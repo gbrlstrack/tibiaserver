@@ -15,6 +15,16 @@ Requisitos confirmados:
 
 As decisões técnicas abaixo são propostas para implementação. Não existem datas reais de beta ou lançamento configuradas por este documento.
 
+## Acompanhamento e legenda
+
+- `[x]` Concluído, com evidência ou referência registrada.
+- `[-]` Em andamento ou parcialmente concluído; pendências descritas na fase.
+- `[ ]` Não iniciado.
+
+`[-]` é a convenção textual de andamento deste plano; alguns visualizadores Markdown não a exibem como caixa interativa. Alterar o marcador no arquivo ao atualizar o progresso.
+
+Na revisão atual, somente o planejamento e a inspeção estática existentes estão concluídos. Não há implementação, migração, homologação ou ativação da campanha concluídas. Uma fase com itens concluídos e pendentes fica em andamento; só marcar a fase inteira como concluída após atender sua condição de saída. Registrar em cada conclusão a data, o commit e a evidência de validação; testes previstos não contam como executados.
+
 ## Configuração e exemplo para o beta
 
 | Campo | Comportamento proposto | Configuração do beta |
@@ -92,31 +102,134 @@ Separar o estado da promoção (aceitar novos pedidos) da fase do jogo/restitui�
 - Após o reset, cada aprovação legítima de pedido do beta é encaminhada para o destino correto e recebe no máximo o benefício devido no lançamento. Não conceder uma entrega do beta sobre a base limpa e depois mais uma restituição do mesmo benefício.
 - A restituição usa a quantidade final contratada do pedido, sem multiplicá-la novamente, e mantém a mesma identidade estável mesmo que campanha seja encerrada ou uma execução seja repetida.
 
-## Componentes e execução proposta
+## Fases de execução
 
-1. Migração explícita e versionada: campanhas, revisões/ações administrativas, vínculo/snapshot dos pedidos, direitos e entregas por fase. Preservar pedidos antigos com regra original; não atribuir promoção retroativamente.
-2. Serviço único de seleção/cálculo, validação de sobreposição e ações administrativas transacionais. Não alterar o catálogo fixo para representar um bônus temporário.
-3. Tela administrativa com formulário de período/fuso e fim opcional, seleção de produtos, multiplicador, restituição, prévia e histórico. Indicador visível **Sem data de término — encerre manualmente**.
-4. Catálogo/checkout/histórico do jogador exibem oferta, quantidade base/final, período e restituição prometida; tratar oferta desatualizada antes de criar cobrança.
-5. Integrar snapshots e fase às confirmações, reconciliação, atualização online, livros de direitos e revisão manual. Preservar o preço validado pelo provedor.
-6. Homologar em banco isolado; documentar evidências e operação; somente depois configurar campanha real. Este plano não autoriza execução de reset ou ativação de campanha em produção.
+### F0 — Planejamento e fechamento das regras
+
+- [-] F0 em andamento: documentação produzida; decisões abaixo ainda pendentes.
+- [x] Registrar regras confirmadas de coins, VIP do site, preservação das contas e exceções do reset. Evidência: [plano do beta](beta-donate.md), commits `3d4866dc`, `028a004f`, `b1a526c4` e `f7dfc4c5`.
+- [x] Inspecionar o fluxo existente e documentar riscos, auditoria e homologação manual. Evidência: [revisão estática](../beta-donate-risk-review.md), commit `f560fad5`; não inclui testes de produção.
+- [x] Especificar campanhas com datas, fim opcional, pausa/encerramento e multiplicador. Evidência: este plano, commit `e62bd4c1`.
+- [x] Organizar fases, dependências, marcadores e frentes paralelas. Evidência: esta revisão documental de 2026-11-05.
+- [ ] Fechar faixa do multiplicador e tratamento de frações.
+- [ ] Fechar elegibilidade, prazo de aprovação, aprovações tardias e política de revisão financeira.
+- [ ] Definir regra de início do VIP restituído, permissões administrativas e responsáveis por atendimento/alertas.
+
+Condição de saída: regras que afetam o contrato financeiro decididas e registradas. Datas reais e fuso de operação podem ser escolhidos na F5; não é necessário conhecer o fim do beta. A ausência desses valores não bloqueia desenvolver e testar com configurações sintéticas.
+
+### F1 — Contratos técnicos, banco e fundação
+
+- [ ] F1 não iniciada. Depende de F0 para consolidar o contrato financeiro.
+- [ ] Definir contratos de entrada/saída entre seleção de campanha, criação de pedido, confirmação, direitos, restituição e auditoria, incluindo códigos de erro e oferta desatualizada.
+- [ ] Definir identidades e restrições únicas para campanha, revisão, pedido, pagamento, fase/lançamento e tentativa; estabelecer a ordem comum de bloqueios para evitar deadlocks.
+- [ ] Implementar migração versionada de campanhas/revisões, snapshots dos pedidos, direitos, restituições, auditoria e estado da transição/reset. Preservar pedidos antigos sem atribuição retroativa.
+- [ ] Resolver o caminho de atualização online para restituições sem violar a unicidade atual de entrega/outbox por pedido.
+- [ ] Preparar banco isolado e fixtures de contratos com contas/pagamentos sintéticos; validar migração em base nova/existente, repetição e retomada parcial.
+- [ ] Registrar mapa de arquivos e um responsável por schema/migração e por cada componente compartilhado.
+
+Condição de saída: contratos e schema versionados, migração validada em isolamento e fixtures disponíveis. Alterações posteriores de contrato devem ser coordenadas antes de prosseguir nas frentes dependentes. Esta fase antecede a implementação paralela; não dividir migrations concorrentes entre frentes.
+
+### F2 — Implementação em frentes paralelas
+
+- [ ] F2 não iniciada. As frentes A–F podem começar em paralelo após F1; testes de integração reais continuam dependentes das entregas.
+
+| Frente | Responsabilidade e limite | Pode executar em paralelo com | Integração necessária |
+| --- | --- | --- | --- |
+| A — Motor de campanhas | Serviço próprio de seleção, datas, cálculo exato, revisões e sobreposição. Não editar a entrega financeira | B, C, D, E e F após F1 | D chama seus contratos; B usa suas mutações |
+| B — Administração de campanhas | Rotas/templates próprios de configuração e ações administrativas; protótipo com fixtures até A estar disponível | A, C, D, E e F após F1 | Permissões e ações reais de A/E na F3 |
+| C — Interface do comprador | Templates e estados de catálogo/checkout/histórico com fixtures; sem alterar preços ou gravar saldo | A, B, D, E e F após F1 | D integra dados/controllers e valida revisão da oferta |
+| D — Pagamentos e direitos | Integração de pedidos, provedor, workers e livros de direitos/entregas; dono das alterações em `PaymentService`, `PageController`, `RecoveryWorker` e adaptador | A, B, C, E e F após F1, usando contratos/fixtures | Depende de A e E reais antes de validar ponta a ponta |
+| E — Auditoria e revisão manual | Serviço/trilha de eventos e tela própria de casos, com decisões pelo mesmo contrato de entrega de D | A, B, C, D e F após F1 | Integração de gravações com D e ações com B na F3 |
+| F — Operação e ensaios | Alertas, backup/restauração, roteiro de reset e preparação de cenários de falha em ambiente isolado | A–E após F1; inventário somente leitura pode antecipar | Ensaios completos dependem de F3; sem reset real |
+
+- [ ] A: implementar seleção transacional, estado efetivo por horário, cálculo inteiro, revisão da oferta, bloqueio de sobreposição e testes relevantes.
+- [ ] B: implementar rascunho, agendamento/ativação, pausa/retomada, encerramento manual, fim opcional, prévia de pacotes e histórico, com permissões e CSRF.
+- [ ] C: implementar quantidade original/final, bônus, restituição prometida, prazo/fuso, pendência e mensagem para oferta desatualizada, distinguindo dias VIP de coins.
+- [ ] D: implementar snapshot e idempotência na criação, aprovação efetiva/tardia, direitos mesmo quando entrega falhar, entregas por fase, barreira de manutenção e restituição com proteção contra duplicação.
+- [ ] E: implementar auditoria de tentativas/decisões, motivo obrigatório, consulta dos comprovantes e resolução manual pelo mesmo serviço de D; impedir crédito direto que contorne a identidade de entrega.
+- [ ] F: preparar alertas e exportação/backup; inventariar dados do reset e conferir GOD/samples em leitura quando o ambiente permitir; preparar cenários de interrupção, restauração e retomada.
+- [ ] Validar cada componente no banco isolado e registrar evidências antes da integração.
+
+Condição de saída: componentes implementados e verificados localmente, sem contratos divergentes. Trabalhar em paralelo não autoriza várias frentes a editar o mesmo arquivo: reservar propriedade ou integrar essas alterações sequencialmente. Schema/contratos continuam com um único responsável. Commits incluem apenas o escopo de cada frente.
+
+### F3 — Integração sequencial dos fluxos financeiros
+
+- [ ] F3 não iniciada. Depende das frentes de F2 envolvidas em cada integração; conclusão exige A–F.
+- [ ] Integrar A + D + E: transação única de benefício, direito/entrega, evento e auditoria; conta e pedido com ordem de bloqueio consistente.
+- [ ] Integrar B + C com os serviços reais, substituir fixtures e garantir tratamento de oferta desatualizada antes de criar cobrança.
+- [ ] Integrar restituições, atualização online e casos manuais; preservar a identidade da entrega em todas as rotas.
+- [ ] Integrar o estado comercial com a fase do jogo e o procedimento de reset; pausar/encerrar campanha não executa limpeza nem perde pagamentos.
+- [ ] Conferir regressão de compras sem campanha, pedidos anteriores e campanha comum sem restituição.
+
+Condição de saída: fluxo integrado disponível para homologação isolada, sem alteração no ambiente real. Serializar mudanças/merges em arquivos compartilhados, migrations, ativação de flags e estado de fase. Não testar corridas financeiras sobre código parcialmente integrado.
+
+### F4 — Homologação de segurança, recuperação e operação
+
+- [ ] F4 não iniciada. Depende de F3.
+- [ ] Executar os critérios de aceitação abaixo e toda a matriz da revisão de riscos, com resultados registrados.
+- [ ] Validar concorrência entre entrega automática, revisão manual, encerramento/alteração e criação de pedidos, incluindo repetição após resposta perdida.
+- [ ] Validar aprovação tardia, duplicidade de pagamento real, estorno parcial/total e histórico completo de decisões.
+- [ ] Ensaiar reset e restituição completos numa cópia isolada: contas preservadas, somente GOD/samples mantidos, limpeza de dados dependentes e VIP/coins corretos.
+- [ ] Ensaiar falha e retomada de cada etapa, falta de espaço e restauração consistente; verificar que retomada não repete reset nem restituição.
+- [ ] Validar cliente online/offline, login/save/logout/reinício e dias VIP sem perda durante manutenção.
+- [ ] Conferir relatório financeiro versus direitos/entregas, exportação da auditoria, alertas e procedimento de atendimento manual.
+- [ ] Corrigir falhas encontradas e repetir somente os testes afetados e verificações necessárias para fechar os riscos.
+
+Condição de saída: evidências revisadas e nenhum risco financeiro crítico/alto sem resolução. Cenários independentes podem rodar em paralelo somente em bancos/fixtures próprios; reset e restore não compartilham banco com outros testes.
+
+### F5 — Preparação e ativação controlada do beta
+
+- [ ] F5 não iniciada. Depende de F4; configurar datas reais não substitui homologação.
+- [ ] Definir início real e fuso; manter fim vazio caso o beta continue sem duração prevista. Confirmar destinatário/identidade do lançamento.
+- [ ] Publicar regras finais de coins, VIP, prazo de aprovação, pendências financeiras e restituição no site.
+- [ ] Preparar backup verificado, permissões, alertas, workers e configuração; aplicar migração com campanha desativada e preservar compras existentes.
+- [ ] Conferir prévia dos pacotes e plano de contingência; registrar a decisão de ativação para a configuração concreta.
+- [ ] Ativar o beta em produção no momento autorizado, conferir primeira entrega e direitos registrados e acompanhar reconciliação/pendências. Qualquer pagamento real de homologação exige combinação específica de valor, conta e finalidade.
+
+Condição de saída: campanha real ativa conforme autorizado, monitorada e com relatório conferido. Preparação de comunicação e operação pode ocorrer em paralelo após contratos estáveis; migrations e ativação são sequenciais. A tarefa atual é documental: nenhuma dessas operações reais está autorizada por este checklist.
+
+### F6 — Encerramento, reset e restituição no lançamento
+
+- [ ] F6 não iniciada. Fase futura, após o beta; depende de F4 e da operação de F5.
+- [ ] Encerrar campanha manualmente ou pela data, mantendo direitos e acompanhamento de pagamentos anteriores.
+- [ ] Reconciliar compras, separar casos pendentes, gerar prévia por conta e conferir os totais de coins/dias VIP.
+- [ ] Confirmar lista final de GOD/samples, backup e configuração real do reset; executar o procedimento concreto apenas no momento autorizado.
+- [ ] Entrar em manutenção com barreira de escrita e fase persistida; realizar limpeza conforme roteiro ensaiado e marcar sua conclusão.
+- [ ] Restituir coins e dias VIP pelas identidades originais de direito/lançamento, com auditoria; retomar sem duplicação em caso de falha.
+- [ ] Conferir totais e pendências, abrir o servidor com VIP contado conforme regra definida e acompanhar pagamentos tardios/casos manuais.
+
+Condição de saída: compras elegíveis conciliadas em entregas ou pendências identificadas com responsável, nunca descartadas. Encerramento, transição, reset e restituição são sequenciais; a resolução de casos independentes só pode ocorrer em paralelo usando as mesmas proteções contra duplicação da entrega automática.
+
+## Dependências e ondas de trabalho
+
+| Onda | Trabalho liberado | Condição para avançar |
+| --- | --- | --- |
+| 0 | F0; em paralelo, inventário somente leitura e preparação de cenários/documentação de F | Decisões financeiras registradas |
+| 1 | F1 com responsável único por contrato/schema | Contratos, migration e fixtures validados |
+| 2 | F2-A, F2-B, F2-C, F2-D, F2-E e F2-F em paralelo, com fronteiras da tabela | Componentes verificados e dependências reais disponíveis |
+| 3 | F3 integra os fluxos de maneira sequencial | Ponta a ponta pronto para homologação |
+| 4 | F4 com testes independentes em bancos isolados; operações destrutivas serializadas por banco | Evidências e riscos fechados |
+| 5 | F5 prepara e ativa o beta; acompanhar operação | Configuração real autorizada e conferida |
+| 6 | F6 em momento posterior, após encerramento do beta | Limpeza concluída antes de qualquer restituição |
+
+As frentes são divisões de trabalho, não exigência de seis agentes simultâneos. Mudança de contrato ou schema interrompe apenas os trabalhos dependentes até atualizar o acordo; não prosseguir com versões divergentes. Testes, evidências e revisão podem ser preparados em paralelo, mas conclusões dependem do código real integrado.
 
 ## Critérios de aceitação adicionais
 
-- Agendamento futuro, início exato, fim exato, fuso escolhido, fim nulo e mudança do fim futuro produzem a oferta correta sem depender de cron.
-- Pausa, retomada e encerramento manual funcionam; finalização repetida não cria efeitos adicionais; campanha encerrada não pode ser retomada.
-- Corrida entre pedido/encerramento/alteração e duas ativações simultâneas não cria regras ambíguas; oferta antiga não gera checkout com benefício reduzido sem nova confirmação.
-- Sobreposição com fim nulo e produto compartilhado é bloqueada; produtos/ambientes distintos podem ter campanhas independentes, sem acumular bônus.
-- Alterar 1,50× para 2,00× mantém pedidos anteriores em 1,50×. Repetir a chave de um pedido anterior não cria outro pedido nem troca sua regra.
-- Pedido anterior ao início não ganha campanha após aprovação; pedido elegível aprovado antes do prazo e notificado após encerramento mantém seus direitos; dinheiro recebido fora do prazo gera caso de revisão rastreável.
-- Valores inválidos, fracionários, fora de limite e adulterados pelo navegador são recusados; subtotal, checkout, entrega e restituição concordam com o snapshot.
-- Normalizar configurações em UTC e validar parâmetros do servidor; relógio do navegador não altera preço, elegibilidade ou benefício.
-- Compras normais sem campanha permanecem iguais ao comportamento atual. Uma campanha comum sem restituição não gera direitos ao lançamento.
-- Executar também toda a homologação de duplicação, falhas, restituição, autorização, auditoria e restauração da revisão de riscos.
+- [ ] Agendamento futuro, início exato, fim exato, fuso escolhido, fim nulo e mudança do fim futuro produzem a oferta correta sem depender de cron.
+- [ ] Pausa, retomada e encerramento manual funcionam; finalização repetida não cria efeitos adicionais; campanha encerrada não pode ser retomada.
+- [ ] Corrida entre pedido/encerramento/alteração e duas ativações simultâneas não cria regras ambíguas; oferta antiga não gera checkout com benefício reduzido sem nova confirmação.
+- [ ] Sobreposição com fim nulo e produto compartilhado é bloqueada; produtos/ambientes distintos podem ter campanhas independentes, sem acumular bônus.
+- [ ] Alterar 1,50× para 2,00× mantém pedidos anteriores em 1,50×. Repetir a chave de um pedido anterior não cria outro pedido nem troca sua regra.
+- [ ] Pedido anterior ao início não ganha campanha após aprovação; pedido elegível aprovado antes do prazo e notificado após encerramento mantém seus direitos; dinheiro recebido fora do prazo gera caso de revisão rastreável.
+- [ ] Valores inválidos, fracionários, fora de limite e adulterados pelo navegador são recusados; subtotal, checkout, entrega e restituição concordam com o snapshot.
+- [ ] Normalizar configurações em UTC e validar parâmetros do servidor; relógio do navegador não altera preço, elegibilidade ou benefício.
+- [ ] Compras normais sem campanha permanecem iguais ao comportamento atual. Uma campanha comum sem restituição não gera direitos ao lançamento.
+- [ ] Executar também toda a homologação de duplicação, falhas, restituição, autorização, auditoria e restauração da revisão de riscos.
 
 ## Pontos a fechar antes da implementação/ativação
 
-- Aprovar limite operacional do multiplicador e rejeição de frações como propostos.
-- Definir política pública e prazo de aprovação; proposta de 24 horas, sem prejudicar notificações atrasadas de pagamentos aprovados no prazo.
-- Escolher fuso de edição, instante real de início e identidade/marco do lançamento. A data final pode continuar vazia, conforme solicitado.
-- Fechar as pendências financeiras/operacionais restantes do plano do beta e responsáveis pelos alertas/revisão manual.
+- [ ] F0: aprovar limite operacional do multiplicador e rejeição de frações como propostos.
+- [ ] F0: definir política pública e prazo de aprovação; proposta de 24 horas, sem prejudicar notificações atrasadas de pagamentos aprovados no prazo.
+- [ ] F5: escolher fuso de edição, instante real de início e identidade/marco do lançamento. A data final pode continuar vazia, conforme solicitado.
+- [ ] F0/F5: fechar as pendências financeiras/operacionais restantes do plano do beta e responsáveis pelos alertas/revisão manual.
