@@ -145,3 +145,10 @@ Revisão estática do coordenador e agente A identificou: `lockedRight` estabele
 Correção: bloquear o ambiente antes da leitura de identidade, e consultar o comprovante na seção crítica com `FOR UPDATE` (current read). Não liberar direitos bloqueados nem retirar proteção financeira. A regressão agora mantém o lock de ambiente no coordenador, espera os dois processos entrarem em `LOCK WAIT` (metadados da instância sintética), libera o lock e exige o mesmo comprovante nos dois processos, 100 repetições por processo, um crédito, uma restituição/outbox e nenhum caso financeiro artificial. O teste aguarda/recolhe ambos os processos antes da limpeza mesmo se houver falha na observação.
 
 Lint, diff check e 7 verificações puras de pagamentos passaram após a correção. O cenário SQL corrigido ainda requer execução externa com o mesmo runner; não atribuir PASS antecipado. O usuário sintético dos testes precisa poder observar `information_schema.INNODB_TRX` para a barreira determinística.
+
+
+## Runner completo aprovado após correção — evidência externa
+
+Em 2026-11-05, Strack executou novamente `docs/test-payment-campaigns.sh` sobre o commit `9058f608` e enviou saída integral com conclusão `Campanhas: componentes e integração SQL passaram.` Resultados: schema campanhas 43; regressão de migração; provedor 68; UI pura 34; motor campanhas 77; administração SQL 13; serviço legado com concorrência; página 24; recovery 15; reconciliação de 606 tentativas; pagamentos de campanhas 57; consumidor Lua com três fontes/cursores. A restituição concorrente corrigida passou: ambos os processos retornam o mesmo comprovante, com 100 replays por processo, crédito e notificação únicos.
+
+Evidência recebida do terminal externo de Strack, não de execução SQL pelo coordenador no sandbox. A fixture inclui transição/reset sintéticos do livro financeiro; não equivale a reset integral do mundo/personagens, restauração representativa, cliente real, falta de espaço ou validação de todas as falhas da F4. Nenhuma campanha real ativada. Próxima frente: operação, alertas/relatórios/exportação, manifesto de reset e cenários restantes de homologação.

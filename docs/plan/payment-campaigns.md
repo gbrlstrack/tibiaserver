@@ -142,22 +142,22 @@ Condição de saída: contratos e schema versionados, migração validada em iso
 | E — Auditoria e revisão manual | Serviço/trilha de eventos e tela própria de casos, com decisões pelo mesmo contrato de entrega de D | A, B, C, D e F após F1 | Integração de gravações com D e ações com B na F3 |
 | F — Operação e ensaios | Alertas, backup/restauração, roteiro de reset e preparação de cenários de falha em ambiente isolado | A–E após F1; inventário somente leitura pode antecipar | Ensaios completos dependem de F3; sem reset real |
 
-- [x] A implementada no commit `09258e06` e validada externamente por Strack em 2026-11-05: 77 verificações incluindo cálculo, datas, autorização, sobreposição, idempotência, revisão da oferta, snapshots e ciclo de vida passaram. Integração financeira tem pendência de concorrência própria em D/E.
+- [x] A implementada no commit `09258e06` e validada externamente por Strack em 2026-11-05: 77 verificações incluindo cálculo, datas, autorização, sobreposição, idempotência, revisão da oferta, snapshots e ciclo de vida passaram. Integração financeira aprovada também no runner externo sobre `9058f608`.
 - [x] B implementada no commit `54602ce0` e integração `4aeb9a23`: administração com rascunho, período/fuso, ações, prévia, histórico, autorização e CSRF. Strack reportou 13 verificações SQL administrativas e 34 de UI puras aprovadas em 2026-11-05.
-- [-] C implementada no commit `54602ce0` e integração do coordenador: catálogo/histórico com termos, bônus, VIP, restituição, atendimento e oferta desatualizada. 34 verificações UI puras passaram; integração SQL ainda pendente.
-- [-] D integrada pelo coordenador neste checkpoint: snapshot/idempotência, aprovação efetiva, direitos, roteamento por fase, worker e retomada. Adaptador `03581586` validado em 68 testes puros. Fluxos SQL e falhas aguardam `campaign-payments.php`; nenhuma ativação real.
-- [-] E implementada inicialmente por agente e concluída pelo coordenador: auditoria, direitos/restituições, decisões/compensações e tela própria com autorização/CSRF/idempotência. 7 verificações puras de auditoria/revisão passaram; SQL, concorrência e revisão completa ainda pendentes.
+- [x] C implementada nos commits `54602ce0`/`4aeb9a23` e validada por Strack em 2026-11-05: UI 34, página SQL 24 e fluxo de oferta desatualizada sem checkout passaram no runner completo sobre `9058f608`.
+- [x] D integrada nos commits `4aeb9a23`/`9058f608` e validada por Strack em 2026-11-05: 57 verificações de campanhas, regressões de pagamento/recuperação e 68 do adaptador passaram. Snapshot, direitos, barreira financeira, fases sintéticas, restituição concorrente, VIP e compensação conferidos. Não equivale ao reset integral ou homologação de cliente da F4.
+- [-] E implementada nos commits `4aeb9a23`/`9058f608`: auditoria, direitos, decisões/compensações e tela própria. Strack validou 57 verificações SQL de campanhas, incluindo decisão/replay e concorrência, além de puros de autorização/CSRF. Revisão da matriz completa e casos de divergência/retries ainda estão sendo conferidos antes de fechar a frente.
 - [-] F: inventário estático, alertas, exportação/backup e matriz de ensaios preparados em [operação](../payment-campaigns-operations.md), commit `8933be88`, em 2026-11-05. Nenhum ensaio/reset/restore novo executado; IDs reais ainda não conferidos. Preparação documental antecipada permitida pela onda 0.
-- [ ] Validar cada componente no banco isolado e registrar evidências antes da integração.
+- [-] Componentes financeiros A–E e integração inicial passaram no runner externo completo enviado por Strack em 2026-11-05 (`9058f608`); evidência no contrato técnico. Frente operacional F e matriz completa de falhas ainda pendentes.
 
 Condição de saída: componentes implementados e verificados localmente, sem contratos divergentes. Trabalhar em paralelo não autoriza várias frentes a editar o mesmo arquivo: reservar propriedade ou integrar essas alterações sequencialmente. Schema/contratos continuam com um único responsável. Commits incluem apenas o escopo de cada frente.
 
 ### F3 — Integração sequencial dos fluxos financeiros
 
-- [-] F3 em integração inicial: A/B/C/D/E conectadas e consumidor Lua adaptado, com testes puros aprovados. Strack executou SQL: motor/admin/regressões passaram, mas restituição concorrente falhou com `right_blocked`. Correção de read view/bloqueios preparada e regressão determinística ampliada, aguardando nova execução. Procedimentos completos e barreiras dos demais escritores ainda pendentes; F2/F3 não concluídas.
-- [ ] Integrar A + D + E: transação única de benefício, direito/entrega, evento e auditoria; conta e pedido com ordem de bloqueio consistente.
-- [ ] Integrar B + C com os serviços reais, substituir fixtures e garantir tratamento de oferta desatualizada antes de criar cobrança.
-- [ ] Integrar restituições, atualização online e casos manuais; preservar a identidade da entrega em todas as rotas.
+- [-] F3: integração financeira inicial aprovada no runner completo externo por Strack em 2026-11-05, após correção `9058f608`. A/B/C/D/E e consumidor Lua validados nos cenários implementados. Frente F, procedimentos completos/barreiras dos demais escritores e homologação integral ainda pendentes; não marcar F2/F3 completas.
+- [x] A + D + E integradas e validadas em isolamento por Strack, runner `9058f608`, em 2026-11-05: benefício, direito/entrega, evento e auditoria compartilham transação; concorrência de restituição corrigida e aprovada.
+- [x] B + C usam serviços reais; autorização, sessão/CSRF e oferta desatualizada sem checkout passaram no runner completo externo `9058f608`, em 2026-11-05.
+- [x] Restituição/compensação/manual integradas e testadas em SQL sintético; consumidor online testado com harness Lua. Runner completo `9058f608` aprovado por Strack em 2026-11-05. Cliente real continua pendência F4.
 - [ ] Integrar o estado comercial com a fase do jogo e o procedimento de reset; pausar/encerrar campanha não executa limpeza nem perde pagamentos.
 - [ ] Conferir regressão de compras sem campanha, pedidos anteriores e campanha comum sem restituição.
 
