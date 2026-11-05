@@ -1,0 +1,42 @@
+{% autoescape 'html' %}
+<div class="box"><div class="box-header"><h3 class="box-title">Campanhas de compras</h3></div><div class="box-body">
+<p>Ambiente: <strong>{{ environment == 'production' ? 'Produção' : 'Teste' }}</strong>. Pausar ou encerrar uma campanha faz os novos pedidos seguirem o catálogo normal. Compras anteriores mantêm seus direitos. Pagamentos continuam em processamento.</p>
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div><p><a href="?p=payment_campaigns">Recarregar campanhas</a></p>{% endif %}
+{% if success %}<div class="alert alert-success" role="status">{{ success }}</div>{% endif %}
+{% if available %}
+<p><a class="btn btn-default" href="?p=payment_campaigns">Novo rascunho</a></p>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Campanha</th><th>Situação</th><th>Período e fuso</th><th>Multiplicador total</th><th>Restituição</th><th>Pedidos</th></tr></thead><tbody>
+{% for c in campaigns %}<tr><td><a href="?p=payment_campaigns&amp;id={{ c.id }}">{{ c.name }}</a><br><small>{{ c.public_id }} · revisão {{ c.current_revision }}</small></td><td>{{ c.effective_state }}</td><td>{{ c.starts_at|date('d/m/Y H:i', c.timezone) }} até {{ c.ends_at ? c.ends_at|date('d/m/Y H:i', c.timezone) : 'encerramento manual' }}<br>{{ c.timezone }}</td><td>{{ (c.multiplier / 100)|number_format(2, ',', '.') }}×</td><td>{{ c.restitution_enabled ? 'Habilitada' : 'Sem restituição' }}</td><td>{{ c.order_count }}</td></tr>
+{% else %}<tr><td colspan="6">Nenhuma campanha neste ambiente.</td></tr>{% endfor %}
+</tbody></table></div>
+<h4>{{ campaign ? 'Editar campanha' : 'Criar rascunho' }}</h4>
+<form method="post" action="?p=payment_campaigns">
+<input type="hidden" name="action" value="save"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_keys.save }}"><input type="hidden" name="id" value="{{ form.id }}"><input type="hidden" name="expected_revision" value="{{ form.expected_revision }}">
+<div class="form-group"><label for="campaign-public-id">Identificador estável</label><input class="form-control" id="campaign-public-id" name="public_id" value="{{ form.public_id }}" maxlength="64" required{% if campaign %} readonly{% endif %}></div>
+<div class="form-group"><label for="campaign-name">Nome exibido ao comprador</label><input class="form-control" id="campaign-name" name="name" value="{{ form.name }}" maxlength="120" required></div>
+<div class="form-group"><label for="campaign-timezone">Fuso IANA</label><input class="form-control" id="campaign-timezone" name="timezone" value="{{ form.timezone }}" placeholder="America/Sao_Paulo" required><p class="help-block">As datas abaixo pertencem a esse fuso. Horários inexistentes ou ambíguos por horário de verão serão recusados.</p></div>
+<div class="form-group"><label for="campaign-start">Início inclusivo</label><input class="form-control" id="campaign-start" type="datetime-local" name="starts_at" value="{{ form.starts_at }}" required></div>
+<div class="form-group"><label for="campaign-end">Fim exclusivo (opcional)</label><input class="form-control" id="campaign-end" type="datetime-local" name="ends_at" value="{{ form.ends_at }}"><p class="help-block">Em branco, permanece disponível até encerramento manual.</p></div>
+<div class="form-group"><label for="campaign-multiplier">Multiplicador de coins (total)</label><input class="form-control" id="campaign-multiplier" name="multiplier" value="{{ form.multiplier }}" inputmode="decimal" required><p class="help-block">1,50× → pacote de 1.000 entrega 1.500; bônus 500; preço inalterado. Faixa: 1,00× a 10,00×. Dias VIP não são multiplicados.</p></div>
+<fieldset><legend>Pacotes participantes</legend>{% for p in catalog %}<label style="display:block"><input type="checkbox" name="products[]" value="{{ p.product_id }}"{% if p.product_id in form.products %} checked{% endif %}> {{ p.quantity }} {{ p.product_type == 'coins' ? 'coins' : 'dias VIP' }} — R$ {{ (p.amount_cents / 100)|number_format(2, ',', '.') }}</label>{% endfor %}</fieldset>
+<div class="checkbox"><label><input type="checkbox" name="restitution_enabled" value="1"{% if form.restitution_enabled %} checked{% endif %}> Restituir o benefício contratado no lançamento: total de coins ou 100% dos dias VIP comprados no site.</label></div>
+<div class="form-group"><label for="campaign-launch">Lançamento de destino</label><select id="campaign-launch" class="form-control" name="launch_id"><option value="">Sem lançamento</option>{% for launch in launches %}<option value="{{ launch.id }}"{% if launch.id == form.launch_id %} selected{% endif %}>{{ launch.name }} ({{ launch.public_id }})</option>{% endfor %}</select><p class="help-block">A restituição exige um lançamento estável previamente cadastrado. Ambiente, restituição e lançamento ficam fixos após a primeira compra.</p></div>
+<div class="form-group"><label for="campaign-save-reason">Motivo da alteração</label><textarea id="campaign-save-reason" class="form-control" name="reason" maxlength="1000" required></textarea></div>
+<button type="submit" class="btn btn-primary">Salvar e conferir prévia</button>
+</form>
+{% if campaign %}
+<h4>Prévia da revisão {{ campaign.current_revision }}</h4><p>Confira todos os pacotes antes de ativar. Salvar alterações produz uma nova revisão para novos pedidos.</p>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Participa</th><th>Pacote original</th><th>Bônus</th><th>Total entregue</th><th>Preço</th></tr></thead><tbody>{% for p in preview %}<tr><td>{{ p.selected ? 'Sim' : 'Não' }}</td><td>{{ p.quantity }} {{ p.product_type == 'coins' ? 'coins' : 'dias VIP' }}</td><td>{{ p.selected ? p.bonus_quantity : 0 }}</td><td>{% if p.selected and p.fractional %}Inválido: fração de coin{% else %}{{ p.selected ? p.final_quantity : p.quantity }}{% endif %}</td><td>R$ {{ (p.amount_cents / 100)|number_format(2, ',', '.') }}</td></tr>{% endfor %}</tbody></table></div>
+<h4>Ações da campanha</h4>
+{% set labels = {'enable':'Ativar ou agendar', 'pause':'Pausar por erro', 'resume':'Retomar', 'close':'Encerrar definitivamente'} %}
+{% set allowed = campaign.state == 'draft' ? ['enable','close'] : (campaign.state == 'enabled' ? ['pause','close'] : (campaign.state == 'paused' ? ['resume','close'] : [])) %}
+{% if campaign.effective_state == 'expired' %}{% set allowed = ['close'] %}{% endif %}
+{% for action in allowed %}<form method="post" action="?p=payment_campaigns" style="margin-bottom:16px;padding:12px;border:1px solid #ddd">
+<input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_keys[action] }}"><input type="hidden" name="id" value="{{ campaign.id }}"><input type="hidden" name="expected_revision" value="{{ campaign.current_revision }}">
+<p><strong>{{ labels[action] }}</strong>. {% if action in ['enable','resume'] %}Novos pedidos poderão receber esta oferta dentro do período configurado.{% else %}Novos pedidos passam ao catálogo normal. Os pagamentos continuam e as compras anteriores mantêm seus direitos.{% endif %}{% if action == 'close' %} O encerramento é definitivo.{% endif %}</p>
+<label>Motivo <input class="form-control" name="reason" maxlength="1000" required></label><br>
+<label><input type="checkbox" name="confirm_effect" value="1" required> Conferi a prévia e confirmo esse efeito sobre novos pedidos.</label><br><button type="submit" class="btn btn-default">{{ labels[action] }}</button></form>{% endfor %}
+<h4>Histórico preservado</h4><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Revisão</th><th>Autor</th><th>Data UTC</th><th>Motivo</th><th>Regra</th></tr></thead><tbody>{% for h in history %}<tr><td>{{ h.revision }}</td><td>{{ h.created_by }}</td><td>{{ h.created_at|date('d/m/Y H:i:s','UTC') }}</td><td>{{ h.reason }}</td><td>{{ (h.multiplier / 100)|number_format(2, ',', '.') }}×; {{ h.starts_at|date('d/m/Y H:i',h.timezone) }} até {{ h.ends_at ? h.ends_at|date('d/m/Y H:i',h.timezone) : 'sem fim' }} ({{ h.timezone }})</td></tr>{% else %}<tr><td colspan="5">Sem revisões.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}{% endif %}
+</div></div>
+{% endautoescape %}
