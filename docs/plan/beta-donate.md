@@ -1,4 +1,4 @@
-# Promoção de coins do beta
+# Promoção de coins e devolução de VIP do beta
 
 ## Regra confirmada por Strack
 
@@ -7,6 +7,9 @@ Confirmada em 2026-11-05. Este documento é um plano; a campanha ainda não foi 
 - Cada compra elegível de coins entrega 150% da quantidade do pacote durante o beta: quantidade original mais 50% de bônus.
 - Após o reset, a conta compradora recebe novamente esse mesmo total no lançamento.
 - Gastos durante o beta não reduzem o direito ao crédito no lançamento.
+- Devolver também o tempo VIP comprado durante o beta, integralmente, mesmo que já tenha sido utilizado. Para compras diretas de pacotes VIP, somar os dias de cada pagamento elegível e concedê-los novamente após a limpeza.
+- O multiplicador de 150% é exclusivo das coins. VIP terá devolução de 100% dos dias comprados, sem bônus adicional confirmado.
+- Exemplo de VIP: compras de 30 e 90 dias durante o beta geram 120 dias para o lançamento, independentemente do tempo restante antes do reset.
 - O cálculo usa a quantidade de coins do pacote comprado, incluindo as vantagens de quantidade já existentes no catálogo; não converte novamente o preço em reais.
 - Exemplo: pacote de 1.000 coins entrega 1.500 no beta e 1.500 após o reset. Não são 2.500 coins por entrega nem mais 50% sobre as 1.500.
 
@@ -38,10 +41,12 @@ Confirmada em 2026-11-05. Este documento é um plano; a campanha ainda não foi 
 5. Criar entregas por fase, com chave única para campanha, pedido e lançamento de destino. Registrar conta de destino, quantidade, saldo anterior/posterior e data. Gravar o crédito e sua marca de conclusão na mesma transação para permitir retomada sem duplicação.
 6. Reutilizar a escrita transacional e o mecanismo de atualização de saldo online do sistema existente. O crédito do lançamento terá histórico próprio e não será apresentado como nova cobrança.
 7. No site, mostrar quantidade original, bônus, total entregue no beta e crédito previsto/entregue no lançamento. No administrativo, disponibilizar prévia por conta, totais, pendências financeiras e relatório de execução.
+8. Registrar direitos de VIP separados dos direitos de coins, usando o tipo de produto e os dias contratados em cada pedido. Não calcular a restituição a partir de `premdays`, `lastday` ou `premdays_purchased`, pois representam estado operacional e podem incluir tempo consumido ou concedido por outras origens. A restituição de VIP deve usar a mesma proteção transacional contra duplicação e respeitar os limites e o tratamento de VIP ilimitado já existentes.
+9. Mostrar no site e no administrativo os dias VIP previstos e efetivamente devolvidos, separados das coins. Proposta: iniciar a contagem dos dias restituídos na abertura oficial do servidor, com instante de ativação registrado; uma preparação antecipada da base não deve consumir dias durante a manutenção. A rotina deve retomar entregas sem reiniciar ou estender indevidamente prazos já concedidos.
 
 ## Reset e preservação da identidade
 
-A devolução deriva das compras elegíveis, nunca do saldo restante antes do reset.
+A devolução deriva das compras elegíveis, nunca do saldo de coins ou do tempo VIP restante antes do reset.
 
 Escopo confirmado por Strack em 2026-11-05:
 
@@ -50,6 +55,7 @@ Escopo confirmado por Strack em 2026-11-05:
 - Zerar os saldos de coins antes de conceder os créditos do lançamento.
 - Apagar todos os personagens, exceto o GOD e os personagens sample usados como modelos de criação.
 - Creditar os 150% de cada compra elegível na mesma conta compradora após o reset; não exigir novo cadastro nem depender da existência de um personagem.
+- Depois de zerar o VIP antigo, devolver integralmente os dias VIP comprados durante o beta na conta compradora, com entrega registrada separadamente da entrega original do beta.
 - Preservar pedidos, pagamentos, entregas do beta, histórico financeiro e direitos ao lançamento.
 
 Preparação técnica do reset:
@@ -58,7 +64,7 @@ Preparação técnica do reset:
 2. Inventariar dependências dos personagens, incluindo itens, depósitos, inbox/Store, guilds, casas, leilões/bazaar, market, relacionamentos e dados persistidos fora das tabelas. Preparar a limpeza para não deixar itens/progresso recuperáveis nem referências a personagens apagados, preservando os dados necessários ao GOD e aos samples.
 3. Abranger `coins`, `coins_transferable` e `tournament_coins` no inventário de saldos. Zerar os campos de duração VIP (`premdays` e `lastday`) e tratar os contadores/estados derivados de VIP de forma consistente, incluindo `premdays_purchased` e a marca `account/vip-system`. Manter as compras no histórico financeiro, independentemente desses campos operacionais.
 4. Não desabilitar chaves estrangeiras nem apagar/recriar contas para facilitar a limpeza. Operar com servidor, workers e escritas do site pausados, seguindo um roteiro ensaiado com restauração de backup.
-5. Marcar o reset como uma etapa concluída antes da restituição. A retomada do processo deve executar somente etapas pendentes, sem zerar coins que já tenham sido devolvidas.
+5. Marcar o reset como uma etapa concluída antes da restituição. A retomada do processo deve executar somente etapas pendentes, sem zerar coins ou tempo VIP que já tenham sido devolvidos.
 
 As entregas originais e os identificadores dos pagamentos devem sobreviver ao reset. Uma notificação antiga não pode entregar novamente a compra do beta na base do lançamento. O roteamento de aprovações tardias deve considerar a fase atual e conceder cada benefício apenas no destino correto.
 
@@ -67,7 +73,8 @@ As entregas originais e os identificadores dos pagamentos devem sobreviver ao re
 - Início/fim do beta e fuso horário; regra de elegibilidade por criação ou aprovação do pagamento e prazo para aprovações tardias.
 - Lista real de IDs do GOD e samples, dependências da limpeza e tratamento dos estados derivados de VIP; preservar as contas já está confirmado.
 - Compras anteriores à campanha: não incluir retroativamente sem decisão explícita.
-- VIP terá seu tempo zerado no reset. A promoção confirmada cobre coins; não foi definido benefício compensatório para compras diretas de dias VIP. Informar essa condição na oferta e fechar essa política antes de vender VIP durante o beta. VIP e itens adquiridos com coins no beta não geram devoluções adicionais de coins.
+- Confirmar se a devolução de VIP também deve abranger VIP comprado dentro do jogo com coins. As compras diretas de pacotes VIP já estão incluídas. Conceder novamente as coins usadas na Store e também o VIP adquirido com elas exige uma regra explícita para essa compensação acumulada e registros verificáveis da compra na Store. Itens e VIP não geram coins adicionais além da restituição das compras de coins elegíveis.
+- Fechar o instante de início dos dias VIP restituídos: proposta de abertura oficial, sem consumo durante a manutenção anterior.
 - Proposta para cancelamentos, reembolsos parciais/totais e contestações: bloquear o crédito afetado para revisão manual e registrar a decisão; manter a política existente de não debitar nem punir automaticamente após consumo.
 - Os pacotes atuais permitem cálculo inteiro exato. Se forem criados pacotes com quantidades ímpares, definir e registrar arredondamento antes de oferecê-los.
 
@@ -78,12 +85,13 @@ As entregas originais e os identificadores dos pagamentos devem sobreviver ao re
 3. Testar compra aprovada, compra fora do período, pagamento de teste, repetição de notificações, falha antes/depois do commit, aprovação tardia e revisão financeira.
 4. Ensaiar o reset numa cópia do banco: contas e credenciais permanecem; somente os personagens explicitamente protegidos sobrevivem; demais personagens e seus dados são removidos; VIP e saldos são zerados; comprador que gastou tudo recebe o total; destinatário de transferência não ganha direito; execução repetida/concorrente não duplica saldo; falha parcial permite retomada sem repetir o reset; conta sem personagem recebe corretamente.
 5. Testar que notificações antigas e workers reiniciados após o reset não reentregam benefícios do beta. Conferir saldos online/offline e os limites numéricos existentes.
+   Para VIP, testar tempo totalmente consumido, múltiplas compras somadas, conta sem personagem, execução repetida/concorrente, recuperação de falha, início na abertura, aprovação tardia, limites de duração e conta com VIP ilimitado. Conferir que tempo gratuito não entra como compra e que restituições não são perdidas por login/save do servidor.
 6. Antes da ativação, fechar pendências e publicar regras e exemplo no site.
 7. Antes do reset real, pausar operações que alteram saldos, reconciliar pagamentos e pendências, gerar relatório e backup verificado fora da VPS. Ensaiar restauração.
 8. Executar o reset planejado, conferir a associação das contas, simular os créditos, comparar totais com o histórico e só então executar a entrega do lançamento. Retomar serviços após conferir resultados e pagamentos tardios.
 
 ## Texto proposto para divulgação
 
-Durante o beta, compre Tibia Coins e receba 50% de bônus. Após o reset, no lançamento oficial, a conta compradora receberá novamente todas as coins das compras elegíveis, incluindo o bônus, mesmo que tenham sido utilizadas no beta. Exemplo: compre 1.000 coins, receba 1.500 no beta e receba novamente 1.500 no lançamento. As contas serão mantidas; personagens de jogadores, progresso, tempo VIP e saldos do beta serão apagados. As coins da promoção serão creditadas após essa limpeza.
+Durante o beta, compre Tibia Coins e receba 50% de bônus. Após o reset, no lançamento oficial, a conta compradora receberá novamente todas as coins das compras elegíveis, incluindo o bônus, mesmo que tenham sido utilizadas no beta. Exemplo: compre 1.000 coins, receba 1.500 no beta e receba novamente 1.500 no lançamento. O tempo comprado diretamente em pacotes VIP durante o beta também será devolvido integralmente, mesmo que tenha sido utilizado: comprou 30 dias, recebe novamente 30 dias no lançamento. As contas serão mantidas; personagens de jogadores, progresso, tempo VIP e saldos do beta serão apagados. As coins da promoção e os dias VIP elegíveis serão restituídos após essa limpeza.
 
 Complementar o anúncio com período, regras de aprovação tardia e condições financeiras depois que essas decisões forem fechadas.
