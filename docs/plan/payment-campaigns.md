@@ -120,12 +120,12 @@ Condição de saída: regras que afetam o contrato financeiro decididas e regist
 ### F1 — Contratos técnicos, banco e fundação
 
 - [-] F1 em andamento em 2026-11-05, após fechamento da F0. Responsável único por contratos/schema/migração: agente `payment_inventory`, coordenado pelo agente principal. Nenhuma migração real autorizada nesta etapa.
-- [ ] Definir contratos de entrada/saída entre seleção de campanha, criação de pedido, confirmação, direitos, restituição e auditoria, incluindo códigos de erro e oferta desatualizada.
-- [ ] Definir identidades e restrições únicas para campanha, revisão, pedido, pagamento, fase/lançamento e tentativa; estabelecer a ordem comum de bloqueios para evitar deadlocks.
-- [ ] Implementar migração versionada de campanhas/revisões, snapshots dos pedidos, direitos, restituições, auditoria e estado da transição/reset. Preservar pedidos antigos sem atribuição retroativa.
-- [ ] Resolver o caminho de atualização online para restituições sem violar a unicidade atual de entrega/outbox por pedido.
-- [ ] Preparar banco isolado e fixtures de contratos com contas/pagamentos sintéticos; validar migração em base nova/existente, repetição e retomada parcial.
-- [ ] Registrar mapa de arquivos e um responsável por schema/migração e por cada componente compartilhado.
+- [x] Contratos de entrada/saída e códigos definidos em [contrato técnico](../payment-campaigns-contract.md), commit `3ef7544f`, em 2026-11-05. Revisão estática por coordenador e agentes; integração ainda não implementada.
+- [x] Identidades, restrições e ordem comum de bloqueios definidas no contrato técnico e schema v3, commit `3ef7544f`, em 2026-11-05. Concorrência real continua pendente de implementação e homologação.
+- [-] Migração v3 e retomada implementadas em `003.sql`/`CampaignSchema.php`, commit `3ef7544f`, em 2026-11-05; lint PHP e diff check passaram. Execução SQL bloqueada pelo sandbox: PDO `[2002] Operation not permitted` no socket isolado, antes de criar banco. Preservação de dados legados ainda exige validação executada.
+- [-] Caminho definido com outboxes/consumidores próprios para restituição e compensação, sem remover as unicidades originais (commit `3ef7544f`). Adaptação do consumidor Lua e teste integrado pendentes na F2/F3.
+- [-] Fixtures sintéticas de base nova/existente/parcial e replay implementadas em `payments/tests/campaign-schema.php`, commit `3ef7544f`. Comandos de validação e bloqueio registrados no contrato técnico; aguardando execução fora do sandbox ou liberação do socket isolado. Não iniciar F2 antes da evidência.
+- [x] Mapa e propriedade registrados no contrato técnico, commit `3ef7544f`, em 2026-11-05: foundation/A, B/C, E e coordenador/D; schema com responsável único.
 
 Condição de saída: contratos e schema versionados, migração validada em isolamento e fixtures disponíveis. Alterações posteriores de contrato devem ser coordenadas antes de prosseguir nas frentes dependentes. Esta fase antecede a implementação paralela; não dividir migrations concorrentes entre frentes.
 
@@ -147,7 +147,7 @@ Condição de saída: contratos e schema versionados, migração validada em iso
 - [ ] C: implementar quantidade original/final, bônus, restituição prometida, prazo/fuso, pendência e mensagem para oferta desatualizada, distinguindo dias VIP de coins.
 - [ ] D: implementar snapshot e idempotência na criação, aprovação efetiva/tardia, direitos mesmo quando entrega falhar, entregas por fase, barreira de manutenção e restituição com proteção contra duplicação.
 - [ ] E: implementar auditoria de tentativas/decisões, motivo obrigatório, consulta dos comprovantes e resolução manual pelo mesmo serviço de D; impedir crédito direto que contorne a identidade de entrega.
-- [ ] F: preparar alertas e exportação/backup; inventariar dados do reset e conferir GOD/samples em leitura quando o ambiente permitir; preparar cenários de interrupção, restauração e retomada.
+- [-] F: inventário estático, alertas, exportação/backup e matriz de ensaios preparados em [operação](../payment-campaigns-operations.md), commit `8933be88`, em 2026-11-05. Nenhum ensaio/reset/restore novo executado; IDs reais ainda não conferidos. Preparação documental antecipada permitida pela onda 0.
 - [ ] Validar cada componente no banco isolado e registrar evidências antes da integração.
 
 Condição de saída: componentes implementados e verificados localmente, sem contratos divergentes. Trabalhar em paralelo não autoriza várias frentes a editar o mesmo arquivo: reservar propriedade ou integrar essas alterações sequencialmente. Schema/contratos continuam com um único responsável. Commits incluem apenas o escopo de cada frente.
@@ -233,4 +233,4 @@ As frentes são divisões de trabalho, não exigência de seis agentes simultân
 - [x] F0: prazo de 24 horas, seleção na criação e revisão de aprovação fora do prazo aprovados por Strack em 2026-11-05; notificações atrasadas de pagamentos aprovados no prazo mantêm os direitos. Publicação do texto final continua na F5.
 - [ ] F5: escolher fuso de edição, instante real de início e identidade/marco do lançamento. A data final pode continuar vazia, conforme solicitado.
 - [x] F0: regras financeiras fechadas; Strack responsável por alertas e revisão manual, inclusive exceções julgadas sozinho.
-- [ ] F5: configurar identidade administrativa concreta, canal/prazo dos alertas e destino/retenção de backups e exportações antes da ativação.
+- [-] F5: Strack indicou sua conta nesta sessão; resolver e conferir ID sem publicar credenciais. Em 2026-11-05 aprovou alertas somente no painel por ora, sinalização imediata de falhas críticas, revisão em até 24h, backup externo diário por 30 dias e mensal por 12 meses, exportação diária da auditoria sem exclusão automática. Destino externo concreto e execução ainda pendentes.

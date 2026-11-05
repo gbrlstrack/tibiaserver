@@ -10,7 +10,7 @@ Aprovações efetivas dentro do prazo preservam o contrato mesmo com notificaç�
 
 Strack também aprovou bloquear benefícios ainda pendentes em estornos/contestações, sem débito ou punição automática; VIP entregue após a abertura começa na entrega, com os dias integrais. Strack julgará sozinho todos os casos manuais, inclusive exceções. Essa decisão substitui a proposta de segundo aprovador da revisão de riscos; autorização, justificativa, evidências e auditoria continuam obrigatórias.
 
-Permanecem pendentes o canal e tempo de resposta dos alertas, o destino e retenção das exportações/backup e a lista concreta de personagens preservados. Não presumir decisões nesses pontos.
+Decisões adicionais de Strack em 2026-11-05: alertas somente no painel por ora; sinalização imediata de falhas críticas e revisão em até 24 horas. Backup externo diário retido por 30 dias e mensal por 12 meses. Exportação diária da auditoria sem exclusão automática. Permanecem pendentes o destino externo concreto, sua configuração e a lista real de personagens preservados. Essas políticas aprovadas ainda não foram automatizadas ou ensaiadas.
 
 ## Mapa de componentes e barreiras
 
@@ -86,7 +86,7 @@ Não copiar este roteiro diretamente para produção. A execução concreta exig
 
 ## Alertas, relatórios e evidências
 
-Responsável inicial por administração, atendimento e alertas: Strack. Antes da ativação, definir canal, escalonamento e tempo de resposta concretos. Alertar aprovação sem direito, entrega atrasada, fila parada, retries esgotados, casos manuais, idade do pedido mais antigo, cursor sem avanço, API indisponível, disco/banco sem capacidade e falhas de backup/exportação.
+Responsável inicial por administração, atendimento e alertas: Strack. Canal inicial aprovado: somente painel. Exibir imediatamente falhas críticas; Strack revisa em até 24 horas. Antes da ativação, conferir funcionamento do painel e cobertura operacional desse prazo. Alertar aprovação sem direito, entrega atrasada, fila parada, retries esgotados, casos manuais, idade do pedido mais antigo, cursor sem avanço, API indisponível, disco/banco sem capacidade e falhas de backup/exportação.
 
 Relatórios devem separar ambiente, coins e dias VIP e conferir: contratado = entregue + pendente/revisão, com ajustes auditados explícitos. Toda entrega deve ter compra elegível e destino único. Saldo atual não é relatório de restituição, pois pode ter sido gasto.
 
