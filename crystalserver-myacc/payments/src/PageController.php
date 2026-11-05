@@ -24,6 +24,13 @@ final class PageController
             'idempotency' => $session['payments_idempotency'], 'sales_enabled' => $salesEnabled,
             'logged' => $accountId > 0, 'order' => null, 'orders' => [], 'error' => null,
             'redirect_url' => null];
+        if ($this->service) {
+            try { $view['catalog']=$this->service->offers(); }
+            catch (\Throwable $error) {
+                $view['sales_enabled']=false;
+                $view['error']='As ofertas estão temporariamente indisponíveis. Tente novamente mais tarde.';
+            }
+        }
         if ($accountId <= 0) {
             return $view;
         }
@@ -49,7 +56,9 @@ final class PageController
                     return $view;
                 }
                 // Account and monetary amounts are never accepted from input.
-                $order = $this->service->createOrder($accountId, $product, $key);
+                $revision = $input['offer_revision'] ?? null;
+                if ($revision !== null && (!is_string($revision) || strlen($revision)>128)) throw new \DomainException('offer_outdated');
+                $order = $this->service->createOrder($accountId, $product, $key, $revision);
                 $view['order'] = $order;
                 if ($this->checkout) {
                     try { ($this->checkout)($order['public_id']); }
@@ -76,7 +85,13 @@ final class PageController
             }
             $view['orders'] = $this->service->listOrders($accountId);
         } catch (\Throwable $error) {
-            $view['error'] = 'Não foi possível concluir a solicitação. Consulte seu histórico antes de tentar novamente.';
+            if ($error instanceof \DomainException && in_array($error->getMessage(),['offer_outdated','offer_revision_required'],true)) {
+                $view['error']='A oferta mudou ou terminou. Confira os valores atuais e confirme novamente antes de pagar.';
+                try { $view['catalog']=$this->service->offers(); $view['orders']=$this->service->listOrders($accountId); }
+                catch (\Throwable $unavailable) { $view['sales_enabled']=false; }
+            } else {
+                $view['error'] = 'Não foi possível concluir a solicitação. Consulte seu histórico antes de tentar novamente.';
+            }
         }
         return $view;
     }

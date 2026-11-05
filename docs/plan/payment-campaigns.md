@@ -142,11 +142,11 @@ Condição de saída: contratos e schema versionados, migração validada em iso
 | E — Auditoria e revisão manual | Serviço/trilha de eventos e tela própria de casos, com decisões pelo mesmo contrato de entrega de D | A, B, C, D e F após F1 | Integração de gravações com D e ações com B na F3 |
 | F — Operação e ensaios | Alertas, backup/restauração, roteiro de reset e preparação de cenários de falha em ambiente isolado | A–E após F1; inventário somente leitura pode antecipar | Ensaios completos dependem de F3; sem reset real |
 
-- [ ] A: implementar seleção transacional, estado efetivo por horário, cálculo inteiro, revisão da oferta, bloqueio de sobreposição e testes relevantes.
-- [ ] B: implementar rascunho, agendamento/ativação, pausa/retomada, encerramento manual, fim opcional, prévia de pacotes e histórico, com permissões e CSRF.
-- [ ] C: implementar quantidade original/final, bônus, restituição prometida, prazo/fuso, pendência e mensagem para oferta desatualizada, distinguindo dias VIP de coins.
-- [ ] D: implementar snapshot e idempotência na criação, aprovação efetiva/tardia, direitos mesmo quando entrega falhar, entregas por fase, barreira de manutenção e restituição com proteção contra duplicação.
-- [ ] E: implementar auditoria de tentativas/decisões, motivo obrigatório, consulta dos comprovantes e resolução manual pelo mesmo serviço de D; impedir crédito direto que contorne a identidade de entrega.
+- [-] A implementada no commit `09258e06`: motor transacional, revisões, cálculo exato, sobreposição e testes. 34 verificações puras passaram; SQL e concorrência aguardam runner externo.
+- [-] B implementada no commit `54602ce0`: administração com rascunho, período/fuso, ações, prévia, histórico, autorização e CSRF. Puros UI passaram; `campaign-admin.php` aguardando execução SQL externa.
+- [-] C implementada no commit `54602ce0` e integração do coordenador: catálogo/histórico com termos, bônus, VIP, restituição, atendimento e oferta desatualizada. 34 verificações UI puras passaram; integração SQL ainda pendente.
+- [-] D integrada pelo coordenador neste checkpoint: snapshot/idempotência, aprovação efetiva, direitos, roteamento por fase, worker e retomada. Adaptador `03581586` validado em 68 testes puros. Fluxos SQL e falhas aguardam `campaign-payments.php`; nenhuma ativação real.
+- [-] E implementada inicialmente por agente e concluída pelo coordenador: auditoria, direitos/restituições, decisões/compensações e tela própria com autorização/CSRF/idempotência. 7 verificações puras de auditoria/revisão passaram; SQL, concorrência e revisão completa ainda pendentes.
 - [-] F: inventário estático, alertas, exportação/backup e matriz de ensaios preparados em [operação](../payment-campaigns-operations.md), commit `8933be88`, em 2026-11-05. Nenhum ensaio/reset/restore novo executado; IDs reais ainda não conferidos. Preparação documental antecipada permitida pela onda 0.
 - [ ] Validar cada componente no banco isolado e registrar evidências antes da integração.
 
@@ -154,7 +154,7 @@ Condição de saída: componentes implementados e verificados localmente, sem co
 
 ### F3 — Integração sequencial dos fluxos financeiros
 
-- [ ] F3 não iniciada. Depende das frentes de F2 envolvidas em cada integração; conclusão exige A–F.
+- [-] F3 em integração inicial: A/B/C/D/E conectadas e consumidor Lua adaptado, com testes puros aprovados. Validação SQL nova, procedimentos operacionais completos e barreiras dos demais escritores ainda pendentes; F2/F3 não concluídas.
 - [ ] Integrar A + D + E: transação única de benefício, direito/entrega, evento e auditoria; conta e pedido com ordem de bloqueio consistente.
 - [ ] Integrar B + C com os serviços reais, substituir fixtures e garantir tratamento de oferta desatualizada antes de criar cobrança.
 - [ ] Integrar restituições, atualização online e casos manuais; preservar a identidade da entrega em todas as rotas.
@@ -186,7 +186,7 @@ Condição de saída: evidências revisadas e nenhum risco financeiro crítico/a
 - [ ] Conferir prévia dos pacotes e plano de contingência; registrar a decisão de ativação para a configuração concreta.
 - [ ] Ativar o beta em produção no momento autorizado, conferir primeira entrega e direitos registrados e acompanhar reconciliação/pendências. Qualquer pagamento real de homologação exige combinação específica de valor, conta e finalidade.
 
-Condição de saída: campanha real ativa conforme autorizado, monitorada e com relatório conferido. Preparação de comunicação e operação pode ocorrer em paralelo após contratos estáveis; migrations e ativação são sequenciais. A tarefa atual é documental: nenhuma dessas operações reais está autorizada por este checklist.
+Condição de saída: campanha real ativa conforme autorizado, monitorada e com relatório conferido. Preparação de comunicação e operação pode ocorrer em paralelo após contratos estáveis; migrations e ativação são sequenciais. Este checklist não autoriza por si só ativação, cobrança de homologação ou operações reais; a implementação atual permanece sem ativação.
 
 ### F6 — Encerramento, reset e restituição no lançamento
 

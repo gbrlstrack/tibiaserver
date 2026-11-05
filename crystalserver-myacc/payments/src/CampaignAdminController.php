@@ -54,15 +54,15 @@ final class CampaignAdminController
     public function handle(string $method, array $input, int $actorId, array &$session): array
     {
         $view = ['available' => false, 'error' => null, 'success' => null, 'campaigns' => [], 'campaign' => null,
-            'history' => [], 'launches' => [], 'catalog' => Catalog::all(), 'preview' => [], 'csrf' => '',
+            'campaigns_enabled' => ($this->options['campaigns_enabled'] ?? false) === true, 'history' => [], 'launches' => [], 'catalog' => Catalog::all(), 'preview' => [], 'csrf' => '',
             'action_keys' => [], 'environment' => $this->options['environment'] ?? '', 'form' => []];
         $admin = $this->options['campaign_admin_account_id'] ?? null;
         if (!is_int($admin) || $admin <= 0 || $actorId !== $admin) {
             $view['error'] = 'Acesso restrito à conta de Strack configurada para campanhas.';
             return $view;
         }
-        if (($this->options['campaigns_enabled'] ?? false) !== true) {
-            $view['error'] = 'O sistema de campanhas está desativado na configuração.';
+        if (!is_bool($this->options['campaigns_enabled'] ?? false)) {
+            $view['error'] = 'A configuração de campanhas é inválida.';
             return $view;
         }
         if (!isset($session['campaign_admin_csrf']) || !is_string($session['campaign_admin_csrf'])) $session['campaign_admin_csrf'] = bin2hex(random_bytes(32));

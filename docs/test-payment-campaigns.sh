@@ -86,3 +86,18 @@ cd -- "$repo/crystalserver-myacc"
 php payments/tests/campaign-schema.php
 php payments/tests/schema.php
 echo 'F1: ambos os testes de migração passaram.'
+
+# Component and integration suites use disposable databases of their own.
+php payments/tests/provider.php
+php payments/tests/campaign-ui.php
+php payments/tests/campaigns.php
+php payments/tests/campaign-admin.php
+php payments/tests/campaign-payments.php
+cd -- "$repo"
+if [[ -x build/vcpkg_installed/x64-linux/tools/luajit/luajit ]]; then
+    build/vcpkg_installed/x64-linux/tools/luajit/luajit tests/lua/payment_updates_test.lua
+else
+    echo 'LuaJIT indisponível: execute o teste de atualização online separadamente.' >&2
+    exit 1
+fi
+echo 'Campanhas: componentes e integração SQL passaram.'

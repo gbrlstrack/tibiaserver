@@ -4,6 +4,7 @@
 {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div><p><a href="?p=payment_campaigns">Recarregar campanhas</a></p>{% endif %}
 {% if success %}<div class="alert alert-success" role="status">{{ success }}</div>{% endif %}
 {% if available %}
+{% if not campaigns_enabled|default(true) %}<p class="alert alert-info">Campanhas podem ser preparadas, mas a aplicação a novos pedidos está desativada na configuração.</p>{% endif %}
 <p><a class="btn btn-default" href="?p=payment_campaigns">Novo rascunho</a></p>
 <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Campanha</th><th>Situação</th><th>Período e fuso</th><th>Multiplicador total</th><th>Restituição</th><th>Pedidos</th></tr></thead><tbody>
 {% for c in campaigns %}<tr><td><a href="?p=payment_campaigns&amp;id={{ c.id }}">{{ c.name }}</a><br><small>{{ c.public_id }} · revisão {{ c.current_revision }}</small></td><td>{{ c.effective_state }}</td><td>{{ c.starts_at|date('d/m/Y H:i', c.timezone) }} até {{ c.ends_at ? c.ends_at|date('d/m/Y H:i', c.timezone) : 'encerramento manual' }}<br>{{ c.timezone }}</td><td>{{ (c.multiplier / 100)|number_format(2, ',', '.') }}×</td><td>{{ c.restitution_enabled ? 'Habilitada' : 'Sem restituição' }}</td><td>{{ c.order_count }}</td></tr>

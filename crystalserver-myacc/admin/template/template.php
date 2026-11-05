@@ -89,6 +89,8 @@ defined('MYAAC') or die('Direct access not allowed!'); ?>
                     'Items' => 'items',
                     'Tools' => array(
                         'Donates' => 'pag_transactions',
+                        'Campanhas' => 'payment_campaigns',
+                        'Revisão financeira' => 'payment_reviews',
                         'Premium/VIP Updater' => 'premiumvipupdater',
                         'Notepad' => 'notepad',
                         'phpinfo' => 'phpinfo',

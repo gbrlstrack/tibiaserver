@@ -1,0 +1,48 @@
+{% autoescape 'html' %}
+<div class="box"><div class="box-header"><h3 class="box-title">Revisão financeira e operação</h3></div><div class="box-body">
+<p>Ambiente: <strong>{{ environment == 'production' ? 'Produção' : 'Teste' }}</strong>. Cada decisão exige motivo e evidência. As entregas registradas não serão repetidas.</p>
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div><p><a href="?p=payment_reviews">Recarregar e conferir pendências</a></p>{% endif %}
+{% if success %}<div class="alert alert-success" role="status">{{ success }}</div>{% endif %}
+{% if available %}
+<h4>Pendências e decisões</h4>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Caso</th><th>Pedido / conta</th><th>Pagamento</th><th>Motivo</th><th>Situação</th></tr></thead><tbody>
+{% for c in cases %}<tr><td><a href="?p=payment_reviews&amp;id={{ c.id }}">{{ c.id }}</a></td><td>{{ c.order_public_id }} / {{ c.account_id }}</td><td>{{ c.external_id }}<br>{{ c.payment_status }}</td><td>{{ c.reason }}</td><td>{{ c.state }}{% if c.resolution %} · {{ c.resolution }}{% endif %}</td></tr>{% else %}<tr><td colspan="5">Nenhum caso registrado.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if case %}
+<h4>Caso {{ case.id }}</h4><p>Conta {{ case.account_id }} · {{ case.quantity }} {{ case.product_type == 'coins' ? 'coins' : 'dias VIP' }} · R$ {{ (case.amount_cents / 100)|number_format(2, ',', '.') }}</p>
+<p>Entrega original: {{ case.original_delivery ? 'registrada' : 'pendente' }}. Direito ao lançamento: {{ case.right ? case.right.state : 'não registrado' }}. Restituição: {{ case.restitution ? 'entregue' : 'sem entrega' }}. Compensação: {{ case.compensation ? 'registrada' : 'sem lançamento' }}.</p>
+{% if case.snapshot|default(null) %}<p>Quantidade original: {{ case.snapshot.original_quantity }}. Bônus: {{ case.snapshot.bonus_quantity }}. Total contratado: {{ case.snapshot.total_quantity }}.</p>{% endif %}
+<p>Entregue no beta: {{ case.original_delivery ? case.original_delivery.quantity : 0 }}. Previsto no lançamento: {{ case.right ? case.right.quantity : 0 }}. Restituído: {{ case.restitution ? case.restitution.quantity : 0 }}. Compensação: {{ case.compensation ? case.compensation.quantity : 0 }}.</p>
+<details><summary>Evidência financeira registrada</summary><pre>{{ case.evidence_json }}</pre></details>
+{% if case.state == 'open' %}
+<form method="post" action="?p=payment_reviews">
+<input type="hidden" name="action" value="resolve"><input type="hidden" name="id" value="{{ case.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_key }}">
+<label>Decisão <select name="decision" class="form-control"><option value="keep_blocked">Manter pendente para análise</option><option value="fulfill_contract">Cumprir o contrato original, sem repetir entrega</option><option value="compensate">Registrar compensação excepcional explícita</option><option value="external_resolution">Registrar resolução externa e manter benefício original bloqueado</option></select></label>
+<p>Para compensação: informe a conta destinatária, o benefício e a quantidade. O lançamento será separado do contrato original.</p>
+<label>ID da conta destinatária <input class="form-control" name="account_id" inputmode="numeric"></label>
+<label>Benefício da compensação <select class="form-control" name="product_type"><option value="coins">Coins</option><option value="vip">Dias VIP</option></select></label>
+<label>Quantidade da compensação <input class="form-control" name="quantity" inputmode="numeric"></label>
+<label>Evidência consultada no provedor <textarea class="form-control" name="evidence" maxlength="4000" required></textarea></label>
+<label>Motivo da decisão <textarea class="form-control" name="reason" maxlength="1000" required></textarea></label>
+<p><label><input type="checkbox" name="confirm_effect" value="1" required> Conferi o pagamento e o efeito desta decisão. Compensações podem aumentar o benefício ou mudar o destinatário; compras e comprovantes originais serão preservados.</label></p>
+<button class="btn btn-primary" type="submit">Registrar decisão de Strack</button></form>
+{% endif %}
+<details><summary>Histórico de auditoria</summary>{% for event in case.audit %}<p>{{ event.created_at|date('d/m/Y H:i:s', 'UTC') }} UTC · {{ event.event_type }} · {{ event.reason }}</p>{% else %}<p>Sem eventos adicionais.</p>{% endfor %}</details>
+{% endif %}
+<hr><h4>Operação dos pagamentos</h4><p>Fase: {{ operation.phase }}. Novas vendas: {{ operation.sales_enabled ? 'permitidas' : 'suspensas' }}. Entregas: {{ operation.deliveries_enabled ? 'permitidas' : 'suspensas' }}.</p>
+{% if launch %}<p>Lançamento: {{ launch.name }} ({{ launch.public_id }}). Reset: {{ launch.reset_status }}.</p>{% endif %}
+<form method="post" action="?p=payment_reviews">
+<input type="hidden" name="action" value="phase"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_key }}"><input type="hidden" name="expected_revision" value="{{ operation.revision }}">
+<label>Ação <select class="form-control" name="phase_action">
+<option value="pause_sales">Suspender novas vendas</option><option value="resume_sales">Retomar novas vendas</option><option value="pause_deliveries">Suspender entregas</option><option value="resume_deliveries">Retomar entregas</option>
+{% if operation.phase == 'beta' %}<option value="maintenance">Entrar em manutenção financeira</option>{% endif %}
+{% if not launch and operation.phase == 'beta' %}<option value="create_launch">Cadastrar lançamento de destino</option>{% endif %}
+{% if launch and launch.reset_status == 'completed' and operation.phase == 'reset_em_manutencao' %}<option value="open_launch">Confirmar abertura após reset conferido</option>{% endif %}
+</select></label>
+{% if not launch %}<label>Identificador estável do lançamento <input class="form-control" name="public_id" maxlength="64"></label><label>Nome do lançamento <input class="form-control" name="name" maxlength="120"></label>{% endif %}
+<label>Motivo <textarea class="form-control" name="reason" maxlength="1000" required></textarea></label>
+<p><label><input type="checkbox" name="confirm_effect" value="1" required> Conferi o efeito: manutenção suspende vendas e entregas, preserva pagamentos pendentes e não executa reset. O procedimento de parada do jogo e limpeza é separado.</label></p>
+<button class="btn btn-warning" type="submit">Confirmar ação operacional</button></form>
+{% endif %}
+</div></div>
+{% endautoescape %}

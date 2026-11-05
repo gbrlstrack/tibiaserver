@@ -28,7 +28,8 @@
 </div>
 {% endfor %}
 {% macro state(order) %}
-{% if order.delivery_status == 'manual_review' or order.review_reason or (order.checkout_state == 'manual_review' and order.delivery_status != 'delivered') %}Em revisão
+{% if order.review_reason and order.support_case_state|default('') == 'resolved' and order.support_case_resolution|default('') in ['external_resolution','compensate'] %}Atendimento concluído; confira a resolução
+{% elseif order.delivery_status == 'manual_review' or order.review_reason or (order.checkout_state == 'manual_review' and order.delivery_status != 'delivered') %}Em revisão
 {% elseif order.financial_status == 'refunded' %}Pagamento reembolsado
 {% elseif order.financial_status == 'charged_back' %}Pagamento contestado
 {% elseif order.delivery_status == 'delivered' %}Benefício entregue
@@ -46,13 +47,13 @@
 {% if order.restitution_enabled|default(false) %}
 <p>Restituição contratada no lançamento: {{ order.total_quantity|default(order.quantity)|e }} {{ order.product_type == 'coins' ? 'coins' : 'dias VIP' }}. O direito depende da confirmação do pagamento elegível.</p>
 {% if order.restitution_state|default('') == 'delivered' %}<p>Restituição entregue: {{ order.restitution_quantity|default(order.quantity)|e }} {{ order.product_type == 'coins' ? 'coins' : 'dias VIP' }}{% if order.restitution_delivered_at|default(null) %}, em {{ order.restitution_delivered_at|date('d/m/Y H:i:s','UTC') }} (UTC){% endif %}.</p>
-{% elseif order.restitution_state|default('') == 'blocked' %}<p>Restituição em revisão. Acompanhe o atendimento antes de realizar outra compra.</p>
+{% elseif order.restitution_state|default('') == 'blocked' %}{% if order.support_case_state|default('') == 'resolved' and order.support_case_resolution|default('') in ['external_resolution','compensate'] %}<p>Restituição bloqueada conforme a decisão do atendimento.</p>{% else %}<p>Restituição em revisão. Acompanhe o atendimento antes de realizar outra compra.</p>{% endif %}
 {% elseif order.restitution_state|default('') == 'pending' %}<p>Direito à restituição registrado; aguardando liberação para o lançamento.</p>
 {% else %}<p>Restituição aguardando confirmação do pagamento.</p>{% endif %}
 {% if order.product_type == 'vip' %}<p>Dias VIP começam na abertura oficial ou na entrega, se posterior. Não são multiplicados; VIP comprado na Store não gera restituição de dias.</p>{% endif %}
 {% if order.benefit_starts_at|default(null) %}<p>Início do benefício: {{ order.benefit_starts_at|date('d/m/Y H:i:s','UTC') }} (UTC){% if order.benefit_expires_at|default(null) %}; vencimento: {{ order.benefit_expires_at|date('d/m/Y H:i:s','UTC') }} (UTC){% endif %}.</p>{% endif %}
 {% endif %}
-{% if order.support_case_id|default(null) %}<p>Atendimento nº {{ order.support_case_id|e }}. Não é necessário pagar novamente para acompanhar a revisão.</p>{% endif %}
+{% if order.support_case_id|default(null) %}<p>Atendimento nº {{ order.support_case_id|e }}{% if order.support_case_state|default('') == 'resolved' %} (concluído){% endif %}. Não é necessário pagar novamente para acompanhar a revisão.</p>{% endif %}
 {% endmacro %}
 {% import _self as payment %}
 {% if order %}

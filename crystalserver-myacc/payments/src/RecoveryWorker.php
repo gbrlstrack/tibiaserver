@@ -12,6 +12,19 @@ final class RecoveryWorker
     public function __construct(PDO $db, PaymentService $service, MercadoPago $provider, array $config)
     {
         $this->db=$db; $this->service=$service; $this->provider=$provider; $this->config=$config;
+        $service->setPaymentRefresher(static function(string $externalId) use ($provider,$service): void {
+            $service->applyVerifiedPayment($provider->payment($externalId));
+        });
+    }
+    private static function errorCode(\Throwable $error): string
+    {
+        if ($error instanceof \PDOException) {
+            $number=(int)($error->errorInfo[1]??0);
+            return $number===1213?'database_deadlock_retry':($number===1205?'database_lock_timeout':'database_failure');
+        }
+        $code=$error->getMessage();
+        if (($error instanceof \DomainException || str_starts_with($code,'provider_')) && preg_match('/^[a-z][a-z0-9_]{0,63}$/D',$code)) return $code;
+        return 'payment_verification_failed';
     }
     private function order(string $id): array
     {
@@ -19,6 +32,8 @@ final class RecoveryWorker
         $q=$this->db->prepare('SELECT * FROM myaac_payment_orders WHERE public_id=? AND environment=?'); $q->execute([$id,$this->config['environment']]);
         $order=$q->fetch();
         if (!$order) { throw new RuntimeException('order_not_found'); }
+        $public = $this->service->getOrder((int)$order['account_id'],$id);
+        if (isset($public['approval_deadline'])) $order['approval_deadline']=(int)$public['approval_deadline'];
         return $order;
     }
     public function checkout(string $publicId): array
@@ -78,7 +93,7 @@ final class RecoveryWorker
             catch (\Throwable $e) {
                 $retry=in_array($e->getMessage(), ['provider_transport_retry','provider_http_retry'], true) || $e instanceof \PDOException;
                 $status=$retry && $event['attempts'] < 12 ? 'pending' : 'manual_review';
-                $error=$retry ? 'provider_retry' : 'payment_verification_failed';
+                $error=self::errorCode($e);
                 $next=$now+min(3600,5*(2**min(10,(int)$event['attempts'])));
                 $result[$status==='pending'?'retry':'review']++;
             }
@@ -86,6 +101,7 @@ final class RecoveryWorker
             $done=$this->db->prepare('UPDATE myaac_payment_events SET status=?,last_error=?,next_attempt_at=?,lease_until=0,updated_at=? WHERE id=? AND attempts=? AND lease_until=?');
             $done->execute([$status,$error,$next,time(),$id,$event['attempts'],$now+60]);
         }
+        $result['resumed'] = $this->service->resumePending($limit);
         return $result;
     }
     private function deferPayment(array $order, string $id, \Throwable $error): void
@@ -97,7 +113,7 @@ final class RecoveryWorker
         // one malformed search result hide the remaining approved attempts.
         $request='reconcile-'.$order['public_id'];
         $q=$this->db->prepare("INSERT INTO myaac_payment_events(environment,external_id,request_id,status,next_attempt_at,last_error,created_at,updated_at) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM myaac_payment_events WHERE environment=? AND external_id=? AND request_id=?)");
-        $q->execute([$this->config['environment'],$id,$request,$retry?'pending':'manual_review',$now+5,$retry?'provider_retry':'payment_verification_failed',$now,$now,$this->config['environment'],$id,$request]);
+        $q->execute([$this->config['environment'],$id,$request,$retry?'pending':'manual_review',$now+5,self::errorCode($error),$now,$now,$this->config['environment'],$id,$request]);
     }
     private function expireOrders(): void
     {
@@ -164,6 +180,7 @@ final class RecoveryWorker
             } catch (\Throwable $error) { $result['retry']++; }
             $result['next_id']=(int)$order['id'];
         }
+        $result['resumed'] = $this->service->resumePending($limit);
         return $result;
     }
 }
