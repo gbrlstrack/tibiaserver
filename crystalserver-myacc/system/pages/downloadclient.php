@@ -52,8 +52,6 @@ if (empty($getpage_download)) {
                                                         Download <?= configLua('serverName') ?> Client
                                                         <br>
                                                         <span style="font-size: 10pt;">Windows Client</span></span>
-                                                        <br>
-                                                        <small>Version <?= config('client') / 100 ?></small>
                                                     </a>
                                                 </td>
                                             </tr>
