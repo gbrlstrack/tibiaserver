@@ -6,6 +6,8 @@ Confirmada em 2026-11-05. Este documento é um plano; a campanha ainda não foi 
 
 Requisitos de segurança, auditoria financeira, homologação manual e testes de falhas estão na [revisão de riscos](../beta-donate-risk-review.md). Strack exige logs suficientes para investigar e resolver casos extremos, com proteção contra prejuízo e crédito duplicado. A ativação depende da implementação e validação desses controles.
 
+O [sistema de campanhas](payment-campaigns.md) define a configuração administrativa: início/fim com fuso explícito, fim opcional para o beta, pausa e encerramento manual, multiplicador e revisão da oferta preservada em cada pedido. Não haverá necessidade de alterar código para encerrar o beta ou ajustar o multiplicador para novas compras. O encerramento da campanha não executa reset ou restituição.
+
 - Cada compra elegível de coins entrega 150% da quantidade do pacote durante o beta: quantidade original mais 50% de bônus.
 - Após o reset, a conta compradora recebe novamente esse mesmo total no lançamento.
 - Gastos durante o beta não reduzem o direito ao crédito no lançamento.
@@ -38,7 +40,7 @@ Requisitos de segurança, auditoria financeira, homologação manual e testes de
 
 ## Implementação proposta
 
-1. Definir uma campanha com identificador, período, fuso horário e regra versionada. Gravar no pedido a campanha, quantidade original, bônus e total de cada fase antes do checkout. Alterações posteriores no catálogo ou campanha não recalculam pedidos existentes.
+1. Implementar o sistema de campanhas configuráveis conforme o plano vinculado. Para o beta, configurar multiplicador 1,50× e restituição, com início definido na ativação e fim inicialmente vazio. Gravar no pedido a campanha, quantidade original, bônus e total de cada fase antes do checkout. Alterações posteriores no catálogo ou campanha não recalculam pedidos existentes.
 2. Manter o preço contratado. Aplicar o bônus apenas no benefício, preservando a validação do valor pago ao provedor. Evitar multiplicar a quantidade em mais de um ponto do fluxo.
 3. Na confirmação de um pagamento real elegível de compra do site, entregar o total do beta e registrar o direito ao lançamento de maneira atômica. Pagamentos de ambiente de teste não geram direitos reais. Operações da Store dentro do jogo não criam direitos de restituição de VIP ou itens.
 4. Vincular o direito à conta compradora e ao pedido/pagamento de origem. Transferências, recompensas e créditos administrativos não criam novos direitos; a conta que recebe coins transferidas não herda a devolução.
@@ -74,16 +76,16 @@ As entregas originais e os identificadores dos pagamentos devem sobreviver ao re
 
 ## Pendências para fechar antes da ativação
 
-- Início/fim do beta e fuso horário; regra de elegibilidade por criação ou aprovação do pagamento e prazo para aprovações tardias.
+- Instante de início e fuso horário; fim opcional confirmado, sem exigir conhecer a duração do beta. Fechar a política de aprovação dos pedidos conforme proposta do sistema de campanhas.
 - Lista real de IDs do GOD e samples, dependências da limpeza e tratamento dos estados derivados de VIP; preservar as contas já está confirmado.
 - Compras anteriores à campanha: não incluir retroativamente sem decisão explícita.
 - Fechar o instante de início dos dias VIP restituídos: proposta de abertura oficial, sem consumo durante a manutenção anterior.
 - Proposta para cancelamentos, reembolsos parciais/totais e contestações: bloquear o crédito afetado para revisão manual e registrar a decisão; manter a política existente de não debitar nem punir automaticamente após consumo.
-- Os pacotes atuais permitem cálculo inteiro exato. Se forem criados pacotes com quantidades ímpares, definir e registrar arredondamento antes de oferecê-los.
+- Validar a faixa e precisão do multiplicador e a proposta de bloquear combinações que geram fração de coin, conforme sistema de campanhas. O beta de 1,50× nos pacotes atuais gera inteiros exatos.
 
 ## Sequência de entrega e validação
 
-1. Implementar migração, campanha, cálculo e registro dos direitos em ambiente isolado.
+1. Implementar migração, serviço e painel de campanhas, cálculo exato e registro dos direitos em ambiente isolado, seguindo os critérios de aceitação do plano de campanhas.
 2. Integrar catálogo, checkout, confirmação e telas, com campanha desativada por padrão.
 3. Testar compra aprovada, compra fora do período, pagamento de teste, repetição de notificações, falha antes/depois do commit, aprovação tardia e revisão financeira.
 4. Ensaiar o reset numa cópia do banco: contas e credenciais permanecem; somente os personagens explicitamente protegidos sobrevivem; demais personagens e seus dados são removidos; VIP e saldos são zerados; comprador que gastou tudo recebe o total; destinatário de transferência não ganha direito; execução repetida/concorrente não duplica saldo; falha parcial permite retomada sem repetir o reset; conta sem personagem recebe corretamente.

@@ -2,6 +2,8 @@
 
 Revisão estática de 2026-11-05 solicitada por Strack. Contrato: [plano](plan/beta-donate.md). A campanha e sua restituição ainda não estão implementadas. Nenhum reset, migração ou teste financeiro em produção foi executado nesta revisão. A conexão com o banco real não foi validada; a existência de testes no repositório não equivale à sua execução nesta revisão.
 
+O [plano de campanhas configuráveis](plan/payment-campaigns.md) acrescenta datas, fim opcional, pausa/encerramento manual, multiplicador exato e snapshots versionados, incluindo controle de sobreposição e concorrência com criação de pedidos. Esses requisitos complementam os controles abaixo, sem substituir a validação da restituição.
+
 ## Proteções existentes observadas no código
 
 - `PaymentService::applyVerifiedPayment` bloqueia o pedido; `AccountWriter` bloqueia a conta. Alteração do benefício, entrega, histórico de coins e evento de atualização são gravados na mesma transação.
@@ -96,4 +98,4 @@ Usar banco isolado. Exigir evidências de:
 
 ## Decisões ainda abertas
 
-Período e fuso da campanha; elegibilidade por criação/aprovação e prazo de aprovação tardia; início do VIP e compensação de atraso operacional; tratamento de revisão financeira e exceções; responsáveis, alertas, tempo de atendimento e retenção/exportação da auditoria. Registrar e divulgar antes da abertura. Nenhuma compra paga deve ser descartada apenas por ter chegado uma notificação atrasada.
+Instante de início e fuso da campanha (fim opcional confirmado); política de aprovação tardia proposta no plano de campanhas; início do VIP e compensação de atraso operacional; tratamento de revisão financeira e exceções; responsáveis, alertas, tempo de atendimento e retenção/exportação da auditoria. Registrar e divulgar antes da abertura. Nenhuma compra paga deve ser descartada apenas por ter chegado uma notificação atrasada.
