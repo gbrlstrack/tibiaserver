@@ -13,8 +13,12 @@ final class RecoveryWorker
     {
         $this->db=$db; $this->service=$service; $this->provider=$provider; $this->config=$config;
         $service->setPaymentRefresher(static function(string $externalId) use ($provider,$service): void {
-            $service->applyVerifiedPayment($provider->payment($externalId));
+            $service->refreshVerifiedPayment($provider->payment($externalId));
         });
+    }
+    public static function nextCursor(array $result): int
+    {
+        return (int)$result['orders']===0?0:(int)$result['next_id'];
     }
     private static function errorCode(\Throwable $error): string
     {

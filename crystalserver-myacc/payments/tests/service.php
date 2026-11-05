@@ -35,7 +35,7 @@ rejects(fn()=>$production->applyVerifiedPayment(array_replace($payment,['environ
 $productionOrder=$production->createOrder(99001,'coins_100','test-idempotent-00001');
 check($productionOrder['environment']==='production' && $productionOrder['public_id']!==$order['public_id'],'environment scoped idempotency');
 check($service->getOrder(99001,$productionOrder['public_id'])===null,'test cannot read production');
-rejects(fn()=>$service->applyVerifiedPayment(array_replace($payment,['amount_cents'=>999])),'payment_amount_mismatch');
+rejects(fn()=>$service->applyVerifiedPayment(array_replace($payment,['external_id'=>'99001999','amount_cents'=>999])),'payment_amount_mismatch');
 rejects(fn()=>$service->applyVerifiedPayment(array_replace($payment,['receiver_id'=>'wrong'])),'receiver_mismatch');
 $service->applyVerifiedPayment(array_replace($payment,['status'=>'pending']));
 check((int)$db->query('SELECT coins_transferable FROM accounts WHERE id=99001')->fetchColumn()===0,'pending no credit');

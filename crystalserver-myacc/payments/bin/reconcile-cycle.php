@@ -22,9 +22,9 @@ try {
     $db = Runtime::database($config);
     $worker = new RecoveryWorker($db, new PaymentService($db, $config), new MercadoPago($config), $config);
     $result = $worker->reconcile(20, (int)$cursor);
-    // Retry the same segment after transient errors instead of advancing past it.
-    $next = $result['retry'] > 0 ? (int)$cursor : (int)$result['next_id'];
-    if ($result['orders'] === 0 && $result['retry'] === 0) { $next = 0; }
+    // Every order remains in the durable sweep. Advance past a failed item so
+    // one unavailable checkout cannot starve later orders; revisit on wrap.
+    $next=RecoveryWorker::nextCursor($result);
     $temporary = $path . '.tmp';
     $value = (string)$next . "\n";
     if (file_put_contents($temporary, $value) !== strlen($value) || !rename($temporary, $path)) {

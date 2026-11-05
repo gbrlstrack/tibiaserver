@@ -6,5 +6,6 @@ return [
     'environment'=>'test', 'receiver_id'=>'', 'sales_enabled'=>false,
     // Promotions affect new orders; existing snapshots retain their contract.
     'campaigns_enabled'=>false, 'campaign_admin_account_id'=>null,
+    'archive_root'=>'/home/tibiaserver/payment-campaign-artifacts',
     'access_token'=>'', 'webhook_secret'=>'', 'public_base_url'=>'https://example.invalid',
 ];

@@ -59,7 +59,7 @@ Escopo confirmado por Strack em 2026-11-05:
 - Preservar todas as contas, com os mesmos IDs, logins, senhas, e-mails e permissões.
 - Zerar o tempo VIP das contas.
 - Zerar os saldos de coins antes de conceder os créditos do lançamento.
-- Apagar todos os personagens, exceto o GOD e os personagens sample usados como modelos de criação.
+- Decisão ampliada de Strack em 2026-11-05: apagar os demais personagens/progresso e preservar GOD, GM, MOD e samples, com inventários, storages e casas integralmente; manter bans. Conferir lista explícita de IDs antes do reset.
 - Creditar os 150% de cada compra elegível na mesma conta compradora após o reset; não exigir novo cadastro nem depender da existência de um personagem.
 - Depois de zerar o VIP antigo, devolver integralmente os dias VIP comprados diretamente no site durante o beta na conta compradora, com entrega registrada separadamente da entrega original do beta. Excluir dias adquiridos com coins dentro do jogo.
 - Preservar pedidos, pagamentos, entregas do beta, histórico financeiro e direitos ao lançamento.
@@ -92,7 +92,7 @@ As entregas originais e os identificadores dos pagamentos devem sobreviver ao re
 5. Testar que notificações antigas e workers reiniciados após o reset não reentregam benefícios do beta. Conferir saldos online/offline e os limites numéricos existentes.
    Para VIP, testar tempo totalmente consumido, múltiplas compras somadas, conta sem personagem, execução repetida/concorrente, recuperação de falha, início na abertura, aprovação tardia, limites de duração e conta com VIP ilimitado. Conferir que tempo gratuito e VIP comprado com coins na Store não geram restituição de dias. Em conta com VIP das duas origens, restituir somente os dias comprados no site e as coins das compras elegíveis, sem duplicar benefícios da Store. Conferir que restituições não são perdidas por login/save do servidor.
 6. Antes da ativação, fechar pendências e publicar regras e exemplo no site.
-7. Antes do reset real, pausar operações que alteram saldos, reconciliar pagamentos e pendências, gerar relatório e backup verificado fora da VPS. Ensaiar restauração.
+7. Antes do reset real, pausar operações que alteram saldos, reconciliar pagamentos e pendências, gerar relatório e backup verificado no destino local aprovado por Strack por ora. Ensaiar restauração.
 8. Executar o reset planejado, conferir a associação das contas, simular os créditos, comparar totais com o histórico e só então executar a entrega do lançamento. Retomar serviços após conferir resultados e pagamentos tardios.
 
 ## Texto proposto para divulgação

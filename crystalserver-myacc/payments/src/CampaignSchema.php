@@ -20,9 +20,11 @@ final class CampaignSchema
             if ((int)$q->fetchColumn() === 0) {
                 $db->exec('ALTER TABLE myaac_provider_payments ADD COLUMN provider_approved_at BIGINT UNSIGNED NULL');
             }
-            $sql = preg_replace('/^--.*$/m', '', file_get_contents(dirname(__DIR__) . '/schema/003.sql'));
-            foreach (explode(';', $sql) as $statement) {
-                if (trim($statement) !== '') $db->exec($statement);
+            foreach (['003','004'] as $version) {
+                $sql = preg_replace('/^--.*$/m', '', file_get_contents(dirname(__DIR__) . '/schema/' . $version . '.sql'));
+                foreach (explode(';', $sql) as $statement) {
+                    if (trim($statement) !== '') $db->exec($statement);
+                }
             }
         } finally {
             $q = $db->prepare('SELECT RELEASE_LOCK(?)');

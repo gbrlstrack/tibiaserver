@@ -4,10 +4,20 @@
 {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div><p><a href="?p=payment_reviews">Recarregar e conferir pendências</a></p>{% endif %}
 {% if success %}<div class="alert alert-success" role="status">{{ success }}</div>{% endif %}
 {% if available %}
-<h4>Pendências e decisões</h4>
+{% if operations_report|default(null) %}
+<h4>Alertas do painel</h4><p>Atualizado em {{ operations_report.observed_at|date('d/m/Y H:i:s','UTC') }} UTC. Prazo de revisão: até 24 horas.</p>
+{% for alert in operations_report.alerts %}<div class="alert {{ alert.severity == 'critical' ? 'alert-danger' : 'alert-warning' }}"><a href="{{ alert.link }}">{{ alert.title }}</a>: {{ alert.count }}</div>{% else %}<p>Nenhum alerta detectado nesta consulta.</p>{% endfor %}
+<h4>Conferência dos direitos ao lançamento</h4><p>Quantidades separadas por benefício. Saldo atual da conta não representa o total restituído.</p>
+<table class="table table-striped"><thead><tr><th>Benefício</th><th>Contratado</th><th>Entregue</th><th>Pendente</th><th>Em revisão</th></tr></thead><tbody>
+{% for r in operations_report.rights %}<tr><td>{{ r.product_type == 'coins' ? 'Coins' : 'Dias VIP' }}</td><td>{{ r.contracted }}</td><td>{{ r.delivered }}</td><td>{{ r.pending }}</td><td>{{ r.blocked }}</td></tr>{% else %}<tr><td colspan="5">Nenhum direito registrado neste ambiente.</td></tr>{% endfor %}</tbody></table>
+{% if operations_report.verification_queue %}<details><summary>Notificações aguardando conferência técnica (50 mais antigas)</summary><table class="table"><tr><th>Evento</th><th>Pagamento</th><th>Causa</th><th>Tentativas</th></tr>{% for e in operations_report.verification_queue %}<tr><td>{{ e.id }}</td><td>{{ e.external_id }}</td><td>{{ e.last_error }}</td><td>{{ e.attempts }}</td></tr>{% endfor %}</table></details>{% endif %}
+<details><summary>Backups e exportações locais</summary><p>Destino configurável; padrão: /home/tibiaserver/payment-campaign-artifacts/. Os backups contêm dados privados. O painel exibe o registro de geração, sem abrir os arquivos.</p>{% for kind,item in operations_report.archive %}<p>{{ kind == 'archive_backup_created' ? 'Backup' : 'Exportação da auditoria' }}: {% if item %}{{ item.created_at|date('d/m/Y H:i:s','UTC') }} UTC · {{ item.metadata.restore_status|default('not_verified') }}{% else %}sem geração registrada{% endif %}</p>{% endfor %}</details>
+{% endif %}
+<h4>Pendências e decisões</h4><p>{{ case_count|default(0) }} casos · página {{ page|default(1) }}. Casos abertos mais antigos aparecem primeiro.</p>
 <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Caso</th><th>Pedido / conta</th><th>Pagamento</th><th>Motivo</th><th>Situação</th></tr></thead><tbody>
 {% for c in cases %}<tr><td><a href="?p=payment_reviews&amp;id={{ c.id }}">{{ c.id }}</a></td><td>{{ c.order_public_id }} / {{ c.account_id }}</td><td>{{ c.external_id }}<br>{{ c.payment_status }}</td><td>{{ c.reason }}</td><td>{{ c.state }}{% if c.resolution %} · {{ c.resolution }}{% endif %}</td></tr>{% else %}<tr><td colspan="5">Nenhum caso registrado.</td></tr>{% endfor %}
 </tbody></table></div>
+<p>{% if has_previous|default(false) %}<a class="btn btn-default" href="?p=payment_reviews&amp;page={{ page - 1 }}">Página anterior</a>{% endif %} {% if has_next|default(false) %}<a class="btn btn-default" href="?p=payment_reviews&amp;page={{ page + 1 }}">Próxima página</a>{% endif %}</p>
 {% if case %}
 <h4>Caso {{ case.id }}</h4><p>Conta {{ case.account_id }} · {{ case.quantity }} {{ case.product_type == 'coins' ? 'coins' : 'dias VIP' }} · R$ {{ (case.amount_cents / 100)|number_format(2, ',', '.') }}</p>
 <p>Entrega original: {{ case.original_delivery ? 'registrada' : 'pendente' }}. Direito ao lançamento: {{ case.right ? case.right.state : 'não registrado' }}. Restituição: {{ case.restitution ? 'entregue' : 'sem entrega' }}. Compensação: {{ case.compensation ? 'registrada' : 'sem lançamento' }}.</p>

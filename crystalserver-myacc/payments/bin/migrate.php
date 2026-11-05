@@ -61,7 +61,7 @@ try {
     $db->exec('INSERT IGNORE INTO myaac_payment_schema(version,applied_at) VALUES(2,UNIX_TIMESTAMP())');
     require_once dirname(__DIR__) . '/src/CampaignSchema.php';
     \Crystal\Payments\CampaignSchema::apply($db);
-    fwrite(STDOUT, "Payments schema v3 applied. Sales remain configured separately.\n");
+    fwrite(STDOUT, "Payments schema v4 applied. Sales remain configured separately.\n");
 } catch (Throwable $error) {
     // Connection exceptions can contain infrastructure information.
     fwrite(STDERR, "Payments migration failed; verify configuration, engines and schema locally.\n");

@@ -43,7 +43,7 @@ $cli=static function(string $name) use ($config): int {
 };
 $names=[];
 try {
-    foreach (['new','existing','partial'] as $scenario) {
+    foreach (['new','existing','partial','partial_v4'] as $scenario) {
         $name='payments_campaign_schema_'.$scenario.'_'.bin2hex(random_bytes(5));$names[]=$name;
         $db->exec('CREATE DATABASE `'.$name.'`; USE `'.$name.'`; '.$base);
         $db->exec("INSERT INTO accounts(id,name,coins_transferable,premdays,lastday,premdays_purchased) VALUES(1,'strack-synthetic',150,30,2000000000,60),(2,'buyer-synthetic',0,65535,0,0)");
@@ -60,14 +60,26 @@ try {
             foreach(array_slice(explode(';',$sql),0,7) as $statement) if(trim($statement)!=='') $db->exec($statement);
             $db->exec('ALTER TABLE myaac_provider_payments ADD COLUMN provider_approved_at BIGINT UNSIGNED NULL');
         }
+        if($scenario==='partial_v4') {
+            $run('003');
+            $db->exec('ALTER TABLE myaac_provider_payments ADD COLUMN provider_approved_at BIGINT UNSIGNED NULL');
+            $sql=preg_replace('/^--.*$/m','',file_get_contents(dirname(__DIR__).'/schema/004.sql'));
+            foreach(array_slice(explode(';',$sql),0,2)as $statement)if(trim($statement)!=='')$db->exec($statement);
+            $db->exec("INSERT INTO myaac_payment_recovery_cursors(environment,stream,cursor_id,updated_at)VALUES('test','original',1,1900000000)");
+            $db->exec("INSERT INTO myaac_payment_recovery_queue(environment,stream,item_id,attempts,created_at,updated_at)VALUES('test','original',1,3,1900000000,1900000000)");
+        }
         $check($cli($name)===0,'migration_'.$scenario);
         $check($cli($name)===0,'replay_'.$scenario);
-        $check((int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()===3,'version_'.$scenario);
+        $check((int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()===4,'version_'.$scenario);
         $check((int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaigns')->fetchColumn()===0,'no_activated_campaign_'.$scenario);
         $check((int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaign_order_snapshots')->fetchColumn()===0,'no_retroactive_snapshot_'.$scenario);
         $check((int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaign_environments')->fetchColumn()===2,'environments_'.$scenario);
         $check((int)$db->query('SELECT coins_transferable FROM accounts WHERE id=1')->fetchColumn()===150,'balance_preserved_'.$scenario);
         $check((int)$db->query('SELECT premdays FROM accounts WHERE id=2')->fetchColumn()===65535,'unlimited_preserved_'.$scenario);
+        if($scenario==='partial_v4') {
+            $check((int)$db->query("SELECT attempts FROM myaac_payment_recovery_queue WHERE environment='test' AND stream='original' AND item_id=1")->fetchColumn()===3,'v4_partial_preserves_retries');
+            $check((int)$db->query("SELECT cursor_id FROM myaac_payment_recovery_cursors WHERE environment='test' AND stream='original'")->fetchColumn()===1,'v4_partial_preserves_cursor');
+        }
         if($scenario!=='new') {
             $check((int)$db->query('SELECT COUNT(*) FROM myaac_payment_deliveries')->fetchColumn()===1,'delivery_preserved_'.$scenario);
             $check((int)$db->query('SELECT COUNT(*) FROM myaac_payment_outbox')->fetchColumn()===1,'outbox_preserved_'.$scenario);

@@ -52,7 +52,7 @@ final class CampaignRecoveryQueue
         if($stream==='right') {
             $ids=$this->query("SELECT r.id FROM myaac_payment_rights r JOIN myaac_payment_orders o ON o.id=r.order_id WHERE o.environment=? AND r.id>? AND r.state='pending' AND r.review_reason IS NULL ORDER BY r.id LIMIT $limit",[$this->environment,$cursor])->fetchAll(PDO::FETCH_COLUMN);
         } else {
-            $ids=$this->query("SELECT p.id FROM myaac_provider_payments p JOIN myaac_payment_orders o ON o.id=p.order_id LEFT JOIN myaac_payment_deliveries d ON d.order_id=o.id LEFT JOIN myaac_payment_campaign_order_snapshots s ON s.order_id=o.id WHERE o.environment=? AND p.id>? AND p.status='approved' AND p.refunded_cents=0 AND d.id IS NULL AND o.review_reason IS NULL AND (s.order_id IS NULL OR s.restitution_enabled=0 OR ?='beta') ORDER BY p.id LIMIT $limit",[$this->environment,$cursor,$environment['phase']])->fetchAll(PDO::FETCH_COLUMN);
+            $ids=$this->query("SELECT p.id FROM myaac_provider_payments p JOIN myaac_payment_orders o ON o.id=p.order_id LEFT JOIN myaac_payment_deliveries d ON d.order_id=o.id LEFT JOIN myaac_payment_campaign_order_snapshots s ON s.order_id=o.id WHERE o.environment=? AND p.id>? AND p.status='approved' AND p.refunded_cents=0 AND p.amount_cents=o.amount_cents AND p.currency=o.currency AND (p.review_reason IS NULL OR p.review_reason NOT IN ('payment_amount_mismatch','payment_order_mismatch')) AND d.id IS NULL AND o.review_reason IS NULL AND (s.order_id IS NULL OR s.restitution_enabled=0 OR ?='beta') ORDER BY p.id LIMIT $limit",[$this->environment,$cursor,$environment['phase']])->fetchAll(PDO::FETCH_COLUMN);
         }
         foreach($ids as $id) {
             // A formerly resolved job can become eligible again after an explicit

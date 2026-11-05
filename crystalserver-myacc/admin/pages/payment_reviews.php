@@ -10,7 +10,7 @@ try {
     $db=\Crystal\Payments\Runtime::database($options);
     $payments=new \Crystal\Payments\PaymentService($db,$options);
     $provider=new \Crystal\Payments\MercadoPago($options);
-    $options['refresh_payment']=static function(string $id)use($payments,$provider):void{$payments->applyVerifiedPayment($provider->payment($id));};
+    $options['refresh_payment']=static function(string $id)use($payments,$provider):void{$payments->refreshVerifiedPayment($provider->payment($id));};
     $options['resume_original']=static fn(int $orderId,int $paymentId):array=>$payments->resumeOriginal($orderId,$paymentId);
     $method=$_SERVER['REQUEST_METHOD']??'GET';
     $view=(new \Crystal\Payments\CampaignReviewController($db,$options))->handle($method,$method==='POST'?$_POST:$_GET,$actor,$_SESSION);

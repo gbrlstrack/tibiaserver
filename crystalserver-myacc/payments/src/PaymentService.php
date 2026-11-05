@@ -8,6 +8,7 @@ final class PaymentService
 {
     private array $options;
     private bool $campaignSchemaReady = false;
+    private bool $operationsSchemaReady = false;
     public function __construct(private PDO $db, array $options)
     {
         $this->options = $options + ['environment'=>'test','receiver_id'=>'','sales_enabled'=>false,'clock'=>static fn(): int => time()];
@@ -21,7 +22,9 @@ final class PaymentService
         $db->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
         require_once dirname(__DIR__) . '/bootstrap.php';
         $exists = $db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='myaac_payment_schema'")->fetchColumn();
-        $this->campaignSchemaReady = (bool)$exists && (int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn() >= 3;
+        $version=$exists?(int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn():0;
+        $this->campaignSchemaReady=$version>=3;
+        $this->operationsSchemaReady=$version>=4;
         if (($this->options['campaigns_enabled'] ?? false) === true && !$this->campaignSchemaReady) throw new \DomainException('campaigns_schema_missing');
     }
     private function now(): int { return (int)($this->options['clock'])(); }
@@ -135,10 +138,74 @@ final class PaymentService
             $this->recordAttempt($payment,'processed',null,$started);
             return $result;
         } catch (\Throwable $error) {
+            if ($this->operationsSchemaReady && $error instanceof \DomainException && $error->getMessage()==='payment_amount_mismatch') $this->quarantinePayment($payment);
             $code = $error instanceof \DomainException ? $error->getMessage() : ($error instanceof \PDOException ? 'database_failure' : 'infrastructure_failure');
             $this->recordAttempt($payment,'failed',$code,$started);
             throw $error;
         }
+    }
+    /** Re-query callbacks may retain a verified discrepancy for manual compensation. */
+    public function refreshVerifiedPayment(array $payment): void
+    {
+        try { $this->applyVerifiedPayment($payment); }
+        catch (\DomainException $error) {
+            if (!$this->operationsSchemaReady || $error->getMessage()!=='payment_amount_mismatch') throw $error;
+            // applyVerifiedPayment stored the observation and case atomically.
+        }
+    }
+    private function quarantinePayment(array $payment): void
+    {
+        AccountWriter::transaction($this->db,function() use($payment): void {
+            $this->lockEnvironment();
+            $order=$this->execute('SELECT * FROM myaac_payment_orders WHERE public_id=? AND environment=? FOR UPDATE',[$payment['order_public_id'],$this->options['environment']])->fetch(PDO::FETCH_ASSOC);
+            if (!$order) throw new \DomainException('order_not_found');
+            $now=(int)$this->db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn();
+            $evidence=array_intersect_key($payment,array_flip(['provider','environment','external_id','order_public_id','amount_cents','currency','status','provider_approved_at','provider_updated_at','refunded_cents']));
+            $evidence+=['expected_amount_cents'=>(int)$order['amount_cents'],'expected_currency'=>$order['currency']];
+            $json=CampaignAudit::json($evidence);$hash=hash('sha256',$json);
+            if ($this->execute('SELECT id FROM myaac_payment_observations WHERE environment=? AND evidence_hash=?',[$this->options['environment'],$hash])->fetchColumn()) return;
+            $this->execute('INSERT INTO myaac_provider_payments(provider,environment,external_id,order_id,receiver_id,amount_cents,currency,status,provider_updated_at,provider_approved_at,refunded_cents,review_reason,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id',[$payment['provider'],$payment['environment'],$payment['external_id'],$order['id'],$payment['receiver_id'],$payment['amount_cents'],$payment['currency'],$payment['status'],$payment['provider_updated_at'],$payment['provider_approved_at']??null,$payment['refunded_cents']??0,'payment_amount_mismatch',$now,$now]);
+            $stored=$this->execute('SELECT * FROM myaac_provider_payments WHERE provider=? AND environment=? AND external_id=? FOR UPDATE',[$payment['provider'],$payment['environment'],$payment['external_id']])->fetch(PDO::FETCH_ASSOC);
+            $sameOrder=(int)$stored['order_id']===(int)$order['id'];
+            if ($sameOrder && $payment['provider_updated_at']<(int)$stored['provider_updated_at']) {
+                // Another worker may have persisted newer evidence after the
+                // rejecting transaction rolled back. Preserve this old input
+                // for investigation without turning it into a current block.
+                $this->execute('INSERT INTO myaac_payment_observations(environment,provider,external_id,order_id,payment_id,reason,evidence_json,evidence_hash,observed_at) VALUES(?,?,?,?,?,?,?,?,?)',[$this->options['environment'],$payment['provider'],$payment['external_id'],$order['id'],$stored['id'],'stale_observation',$json,$hash,$now]);
+                (new CampaignAudit($this->db,$this->options['environment']))->event('payment_observation_ignored',['order_id'=>(int)$order['id'],'payment_id'=>(int)$stored['id']],[],$evidence,'newer_evidence_already_stored');
+                return;
+            }
+            if ($sameOrder && $stored['review_reason']==='payment_amount_mismatch' && $payment['provider_updated_at']>=(int)$stored['provider_updated_at'] && !(in_array($stored['status'],['refunded','charged_back'],true)&&!in_array($payment['status'],['refunded','charged_back'],true))) {
+                $this->execute('UPDATE myaac_provider_payments SET status=?,provider_updated_at=?,provider_approved_at=COALESCE(provider_approved_at,?),refunded_cents=?,updated_at=? WHERE id=?',[$payment['status'],$payment['provider_updated_at'],$payment['provider_approved_at']??null,$payment['refunded_cents']??0,$now,$stored['id']]);
+            }
+            $reason=$sameOrder?'payment_amount_mismatch':'payment_order_mismatch';
+            $this->execute('INSERT INTO myaac_payment_review_cases(environment,order_id,payment_id,reason,evidence_json,case_key,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)',[$this->options['environment'],$order['id'],$stored['id'],$reason,$json,'payment:'.$stored['id'].':'.$reason,$now,$now]);
+            $caseId=(int)$this->db->lastInsertId();
+            $case=$this->execute('SELECT * FROM myaac_payment_review_cases WHERE id=? FOR UPDATE',[$caseId])->fetch(PDO::FETCH_ASSOC);
+            $previous=json_decode($case['evidence_json'],true,512,JSON_THROW_ON_ERROR);
+            $financialKeys=array_flip(['amount_cents','currency','status','refunded_cents','provider_approved_at','order_public_id']);
+            $changed=array_intersect_key($previous,$financialKeys)!==array_intersect_key($evidence,$financialKeys);
+            $newer=$payment['provider_updated_at']>(int)($previous['provider_updated_at']??0);
+            if ($case['state']==='resolved' && $changed && $newer) {
+                $this->execute("UPDATE myaac_payment_review_cases SET state='open',resolution=NULL,resolved_by=NULL,resolved_at=NULL,evidence_json=?,updated_at=? WHERE id=?",[$json,$now,$caseId]);
+                (new CampaignAudit($this->db,$this->options['environment']))->event('review_reopened',['order_id'=>(int)$order['id'],'payment_id'=>(int)$stored['id'],'case_id'=>$caseId],$case,$evidence,'new_financial_observation');
+            } elseif ($case['state']==='open' && $newer) {
+                $this->execute('UPDATE myaac_payment_review_cases SET evidence_json=?,updated_at=? WHERE id=?',[$json,$now,$caseId]);
+            }
+            $this->execute('INSERT INTO myaac_payment_observations(environment,provider,external_id,order_id,payment_id,case_id,reason,evidence_json,evidence_hash,observed_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[$this->options['environment'],$payment['provider'],$payment['external_id'],$order['id'],$stored['id'],$caseId,$reason,$json,$hash,$now]);
+            if ($sameOrder) {
+                $this->execute('UPDATE myaac_provider_payments SET review_reason=? WHERE id=?',[$reason,$stored['id']]);
+                $this->execute("UPDATE myaac_payment_rights SET state=IF(state='delivered','delivered','blocked'),review_reason=?,updated_at=? WHERE order_id=? AND payment_id=?",[$reason,$now,$order['id'],$stored['id']]);
+                $original=$this->execute('SELECT payment_id FROM myaac_payment_deliveries WHERE order_id=?',[$order['id']])->fetchColumn();
+                $right=$this->execute('SELECT payment_id,state FROM myaac_payment_rights WHERE order_id=?',[$order['id']])->fetch(PDO::FETCH_ASSOC);
+                $delivered=$original || ($right && $right['state']==='delivered');
+                $canonical=(int)$original===(int)$stored['id'] || ($right && (int)$right['payment_id']===(int)$stored['id']);
+                // A second payment with a wrong amount needs its own decision;
+                // it must not invalidate a different legitimate purchase payment.
+                $this->execute('UPDATE myaac_payment_orders SET review_reason=?,delivery_status=?,updated_at=? WHERE id=?',[$canonical?$reason:$order['review_reason'],$delivered?'delivered':($canonical||!$right?'manual_review':$order['delivery_status']),$now,$order['id']]);
+            }
+            (new CampaignAudit($this->db,$this->options['environment']))->event('payment_quarantined',['order_id'=>(int)$order['id'],'payment_id'=>(int)$stored['id'],'case_id'=>$caseId],[],$evidence,$reason);
+        });
     }
     private function recordAttempt(array $payment,string $result,?string $code,int $started): void
     {
@@ -160,7 +227,7 @@ final class PaymentService
         foreach (['provider','environment','external_id','order_public_id','receiver_id','amount_cents','currency','status','provider_updated_at'] as $key) if (!array_key_exists($key,$payment)) throw new \DomainException('invalid_payment');
         if ($payment['provider'] !== 'mercadopago' || $payment['environment'] !== $this->options['environment'] || !is_string($payment['external_id']) || !preg_match('/^[0-9]{1,128}$/D',$payment['external_id']) || !is_string($payment['order_public_id']) || !preg_match('/^[a-f0-9]{32}$/D',$payment['order_public_id'])) throw new \DomainException('invalid_payment_identity');
         if ((string)$payment['receiver_id'] !== (string)$this->options['receiver_id'] || $this->options['receiver_id'] === '') throw new \DomainException('receiver_mismatch');
-        if (!is_int($payment['amount_cents']) || !is_int($payment['provider_updated_at']) || $payment['provider_updated_at'] < 0 || !in_array($payment['status'],['pending','approved','rejected','cancelled','refunded','charged_back'],true)) throw new \DomainException('invalid_payment');
+        if (!is_int($payment['amount_cents']) || $payment['amount_cents']<0 || $payment['amount_cents']>AccountWriter::UINT32_MAX || !is_string($payment['currency']) || !preg_match('/^[A-Z]{3}$/D',$payment['currency']) || !is_int($payment['provider_updated_at']) || $payment['provider_updated_at'] < 0 || !in_array($payment['status'],['pending','approved','rejected','cancelled','refunded','charged_back'],true)) throw new \DomainException('invalid_payment');
         $payment['provider_approved_at'] ??= null;
         if ($payment['provider_approved_at'] !== null && (!is_int($payment['provider_approved_at']) || $payment['provider_approved_at'] < 0)) throw new \DomainException('invalid_approval_date');
         $payment['refunded_cents'] ??= 0;
@@ -169,7 +236,11 @@ final class PaymentService
             $this->lockEnvironment();
             $order = $this->execute('SELECT * FROM myaac_payment_orders WHERE public_id=? AND environment=? FOR UPDATE',[$payment['order_public_id'],$this->options['environment']])->fetch(PDO::FETCH_ASSOC);
             if (!$order) throw new \DomainException('order_not_found');
-            if ((int)$order['amount_cents'] !== $payment['amount_cents'] || $order['currency'] !== $payment['currency']) throw new \DomainException('payment_amount_mismatch');
+            if ((int)$order['amount_cents'] !== $payment['amount_cents'] || $order['currency'] !== $payment['currency']) {
+                $known=$this->execute('SELECT order_id,provider_updated_at,status FROM myaac_provider_payments WHERE provider=? AND environment=? AND external_id=? FOR UPDATE',[$payment['provider'],$payment['environment'],$payment['external_id']])->fetch(PDO::FETCH_ASSOC);
+                if ($known && (int)$known['order_id']===(int)$order['id'] && ($payment['provider_updated_at']<(int)$known['provider_updated_at'] || (in_array($known['status'],['refunded','charged_back'],true)&&!in_array($payment['status'],['refunded','charged_back'],true)))) return $this->getOrder((int)$order['account_id'],$order['public_id']);
+                throw new \DomainException('payment_amount_mismatch');
+            }
             $snapshot = $this->snapshot((int)$order['id']);
             $now = $snapshot ? (int)$this->db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn() : $this->now();
             $this->execute('INSERT INTO myaac_provider_payments(provider,environment,external_id,order_id,receiver_id,amount_cents,currency,status,provider_updated_at,refunded_cents,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id',[$payment['provider'],$payment['environment'],$payment['external_id'],$order['id'],(string)$payment['receiver_id'],$payment['amount_cents'],$payment['currency'],$payment['status'],$payment['provider_updated_at'],$payment['refunded_cents'],$now,$now]);
@@ -177,6 +248,11 @@ final class PaymentService
             if ((int)$stored['order_id'] !== (int)$order['id']) throw new \DomainException('payment_order_mismatch');
             if ($payment['provider_updated_at'] < (int)$stored['provider_updated_at'] || (in_array($stored['status'],['refunded','charged_back'],true) && !in_array($payment['status'],['refunded','charged_back'],true))) return $this->getOrder((int)$order['account_id'],$order['public_id']);
             if ($payment['provider_updated_at'] === (int)$stored['provider_updated_at'] && ($payment['status'] !== $stored['status'] || $payment['refunded_cents'] !== (int)$stored['refunded_cents'])) throw new \DomainException('payment_version_conflict');
+            if (($stored['review_reason'] ?? null)==='payment_amount_mismatch') {
+                // Retain immutable evidence in observations; the canonical row
+                // reflects the newly verified amount, still requiring review.
+                $this->execute('UPDATE myaac_provider_payments SET amount_cents=?,currency=? WHERE id=?',[$payment['amount_cents'],$payment['currency'],$stored['id']]);
+            }
             $this->execute('UPDATE myaac_provider_payments SET status=?,provider_updated_at=?,refunded_cents=?,updated_at=? WHERE id=?',[$payment['status'],$payment['provider_updated_at'],$payment['refunded_cents'],$now,$stored['id']]);
             if ($this->campaignSchemaReady) {
                 $originalApproval = $stored['provider_approved_at'];

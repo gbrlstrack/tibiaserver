@@ -93,6 +93,10 @@ php payments/tests/campaign-ui.php
 php payments/tests/campaigns.php
 php payments/tests/campaign-admin.php
 php payments/tests/campaign-payments.php
+php payments/tests/campaign-recovery.php
+php payments/tests/campaign-operations.php
+php payments/tests/campaign-faults.php
+php payments/tests/campaign-archive.php
 cd -- "$repo"
 if [[ -x build/vcpkg_installed/x64-linux/tools/luajit/luajit ]]; then
     build/vcpkg_installed/x64-linux/tools/luajit/luajit tests/lua/payment_updates_test.lua

@@ -146,8 +146,8 @@ Condição de saída: contratos e schema versionados, migração validada em iso
 - [x] B implementada no commit `54602ce0` e integração `4aeb9a23`: administração com rascunho, período/fuso, ações, prévia, histórico, autorização e CSRF. Strack reportou 13 verificações SQL administrativas e 34 de UI puras aprovadas em 2026-11-05.
 - [x] C implementada nos commits `54602ce0`/`4aeb9a23` e validada por Strack em 2026-11-05: UI 34, página SQL 24 e fluxo de oferta desatualizada sem checkout passaram no runner completo sobre `9058f608`.
 - [x] D integrada nos commits `4aeb9a23`/`9058f608` e validada por Strack em 2026-11-05: 57 verificações de campanhas, regressões de pagamento/recuperação e 68 do adaptador passaram. Snapshot, direitos, barreira financeira, fases sintéticas, restituição concorrente, VIP e compensação conferidos. Não equivale ao reset integral ou homologação de cliente da F4.
-- [-] E implementada nos commits `4aeb9a23`/`9058f608`: auditoria, direitos, decisões/compensações e tela própria. Strack validou 57 verificações SQL de campanhas, incluindo decisão/replay e concorrência, além de puros de autorização/CSRF. Revisão da matriz completa e casos de divergência/retries ainda estão sendo conferidos antes de fechar a frente.
-- [-] F: inventário estático, alertas, exportação/backup e matriz de ensaios preparados em [operação](../payment-campaigns-operations.md), commit `8933be88`, em 2026-11-05. Nenhum ensaio/reset/restore novo executado; IDs reais ainda não conferidos. Preparação documental antecipada permitida pela onda 0.
+- [-] E integrada e validada inicialmente em `9058f608` (57 verificações SQL). Revisão gerou extensão v4: observações/casos para valor divergente, fila persistente (`725d2f66`), paginação/alertas e proteção do estado entregue. Implementação e puros novos concluídos; SQL novo aguarda runner externo.
+- [-] F implementada inicialmente: manifesto (`c5822e25`), backup/exportação local (`5eaf340b`), painel/relatórios e testes isolados de dump/restore. Strack confirmou preservar GOD, GM, MOD e samples com inventários/storages/casas íntegros e manter bans. Destino local `/home/tibiaserver/payment-campaign-artifacts`. SQL/restore novo ainda não executado; nenhum reset real e IDs reais não conferidos.
 - [-] Componentes financeiros A–E e integração inicial passaram no runner externo completo enviado por Strack em 2026-11-05 (`9058f608`); evidência no contrato técnico. Frente operacional F e matriz completa de falhas ainda pendentes.
 
 Condição de saída: componentes implementados e verificados localmente, sem contratos divergentes. Trabalhar em paralelo não autoriza várias frentes a editar o mesmo arquivo: reservar propriedade ou integrar essas alterações sequencialmente. Schema/contratos continuam com um único responsável. Commits incluem apenas o escopo de cada frente.
@@ -165,11 +165,11 @@ Condição de saída: fluxo integrado disponível para homologação isolada, se
 
 ### F4 — Homologação de segurança, recuperação e operação
 
-- [ ] F4 não iniciada. Depende de F3.
+- [-] F4 com cenários financeiros/recuperação preparados em paralelo; execução completa depende de F3 e do novo runner v4. PASS financeiro anterior de Strack registrado, sem equivalência a reset/restore do mundo ou cliente real.
 - [ ] Executar os critérios de aceitação abaixo e toda a matriz da revisão de riscos, com resultados registrados.
 - [ ] Validar concorrência entre entrega automática, revisão manual, encerramento/alteração e criação de pedidos, incluindo repetição após resposta perdida.
 - [ ] Validar aprovação tardia, duplicidade de pagamento real, estorno parcial/total e histórico completo de decisões.
-- [ ] Ensaiar reset e restituição completos numa cópia isolada: contas preservadas, somente GOD/samples mantidos, limpeza de dados dependentes e VIP/coins corretos.
+- [ ] Ensaiar reset e restituição completos numa cópia isolada: contas preservadas, somente GOD/GM/MOD/samples da lista explícita mantidos, limpeza de dados dependentes e VIP/coins corretos.
 - [ ] Ensaiar falha e retomada de cada etapa, falta de espaço e restauração consistente; verificar que retomada não repete reset nem restituição.
 - [ ] Validar cliente online/offline, login/save/logout/reinício e dias VIP sem perda durante manutenção.
 - [ ] Conferir relatório financeiro versus direitos/entregas, exportação da auditoria, alertas e procedimento de atendimento manual.
@@ -233,4 +233,4 @@ As frentes são divisões de trabalho, não exigência de seis agentes simultân
 - [x] F0: prazo de 24 horas, seleção na criação e revisão de aprovação fora do prazo aprovados por Strack em 2026-11-05; notificações atrasadas de pagamentos aprovados no prazo mantêm os direitos. Publicação do texto final continua na F5.
 - [ ] F5: escolher fuso de edição, instante real de início e identidade/marco do lançamento. A data final pode continuar vazia, conforme solicitado.
 - [x] F0: regras financeiras fechadas; Strack responsável por alertas e revisão manual, inclusive exceções julgadas sozinho.
-- [-] F5: Strack indicou sua conta nesta sessão; resolver e conferir ID sem publicar credenciais. Em 2026-11-05 aprovou alertas somente no painel por ora, sinalização imediata de falhas críticas, revisão em até 24h, backup externo diário por 30 dias e mensal por 12 meses, exportação diária da auditoria sem exclusão automática. Destino externo concreto e execução ainda pendentes.
+- [-] F5: Strack indicou sua conta nesta sessão; resolver e conferir ID sem publicar credenciais. Em 2026-11-05 aprovou alertas somente no painel por ora, sinalização imediata de falhas críticas, revisão em até 24h, backup externo diário por 30 dias e mensal por 12 meses, exportação diária da auditoria sem exclusão automática. Strack autorizou armazenamento LOCAL por ora em 2026-11-05; raiz preparada no código: `/home/tibiaserver/payment-campaign-artifacts`. ID administrativo concreto, agendamento e execução real ainda pendentes.

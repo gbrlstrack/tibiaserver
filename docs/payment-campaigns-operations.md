@@ -10,7 +10,7 @@ Aprovações efetivas dentro do prazo preservam o contrato mesmo com notificaç�
 
 Strack também aprovou bloquear benefícios ainda pendentes em estornos/contestações, sem débito ou punição automática; VIP entregue após a abertura começa na entrega, com os dias integrais. Strack julgará sozinho todos os casos manuais, inclusive exceções. Essa decisão substitui a proposta de segundo aprovador da revisão de riscos; autorização, justificativa, evidências e auditoria continuam obrigatórias.
 
-Decisões adicionais de Strack em 2026-11-05: alertas somente no painel por ora; sinalização imediata de falhas críticas e revisão em até 24 horas. Backup externo diário retido por 30 dias e mensal por 12 meses. Exportação diária da auditoria sem exclusão automática. Permanecem pendentes o destino externo concreto, sua configuração e a lista real de personagens preservados. Essas políticas aprovadas ainda não foram automatizadas ou ensaiadas.
+Decisões adicionais de Strack em 2026-11-05: alertas somente no painel por ora; sinalização imediata de falhas críticas e revisão em até 24 horas. Backup externo diário retido por 30 dias e mensal por 12 meses. Exportação diária da auditoria sem exclusão automática. Strack posteriormente autorizou armazenamento somente local por ora; destino padrão `/home/tibiaserver/payment-campaign-artifacts`, fora do webroot. Geração/restore real e lista real de personagens protegidos permanecem pendentes. Essas políticas aprovadas ainda não foram automatizadas ou ensaiadas.
 
 ## Mapa de componentes e barreiras
 
@@ -93,3 +93,10 @@ Relatórios devem separar ambiente, coins e dias VIP e conferir: contratado = en
 Cada ensaio registra identificador, data UTC, commit/schema, fixture, configuração sanitizada, expectativa, resultado, contagens/totais, falha injetada e comprovação de retomada. Não registrar tokens, senhas, assinatura secreta, payloads integrais ou dados pessoais desnecessários. Exportar trilha financeira para destino separado com acesso restrito e retenção definida; hash guardado apenas no mesmo banco não oferece independência.
 
 Esta preparação deriva de inspeção estática e dos documentos [beta](plan/beta-donate.md), [riscos](beta-donate-risk-review.md), [validação existente](payments-validation.md) e [operação existente](payments-operations.md). As evidências históricas desses documentos não são resultados da nova campanha.
+
+
+## Checkpoint de implementação operacional
+
+Financeiro sintético do runner `9058f608` aprovado externamente por Strack: inclui concorrência de restituição/VIP/compensação e recuperação, mas não reset integral do mundo. Nova fila v4, observações de divergências, painel, backup/exportação local e testes de falha/restore estão preparados; SQL novo ainda não executado. Consultar [contrato](payment-campaigns-contract.md) e [arquivamento](payment-campaign-archive.md).
+
+Decisão adicional confirmada por Strack: preservar GOD, GM, MOD e samples com inventários, storages e casas integralmente, além dos bans; apagar os demais personagens/progresso. Usar lista explícita de IDs validada antes da operação. O [manifesto](payment-campaign-reset-manifest.md) detalha referências sem FK, cascades que ameaçam bans, KV por personagem e checkpoints; é inventário, não comando de reset. Nenhuma tela marca limpeza como concluída sem procedimento próprio.

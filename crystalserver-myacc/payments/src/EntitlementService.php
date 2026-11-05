@@ -306,7 +306,7 @@ final class EntitlementService
     public function listCases(int $actorId, int $limit = 50, int $offset = 0): array
     {
         $this->admin($actorId); $limit = max(1, min(100, $limit)); $offset = max(0,$offset);
-        return $this->query('SELECT c.*,o.public_id AS order_public_id,o.account_id,o.product_type,o.quantity,o.amount_cents,o.currency,p.external_id,p.status AS payment_status FROM myaac_payment_review_cases c JOIN myaac_payment_orders o ON o.id=c.order_id LEFT JOIN myaac_provider_payments p ON p.id=c.payment_id WHERE c.environment=? ORDER BY (c.state=\'open\') DESC,c.id ASC LIMIT ' . $limit . ' OFFSET ' . $offset, [$this->environment])->fetchAll(PDO::FETCH_ASSOC);
+        return $this->query('SELECT c.*,o.public_id AS order_public_id,o.account_id,o.product_type,o.quantity,o.amount_cents,o.currency,p.external_id,p.status AS payment_status FROM myaac_payment_review_cases c JOIN myaac_payment_orders o ON o.id=c.order_id LEFT JOIN myaac_provider_payments p ON p.id=c.payment_id WHERE c.environment=? ORDER BY (c.state=\'open\') DESC,c.created_at ASC,c.id ASC LIMIT ' . $limit . ' OFFSET ' . $offset, [$this->environment])->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function countCases(int $actorId): int
@@ -418,7 +418,7 @@ final class EntitlementService
             catch (\DomainException $error) { ++$result[in_array($error->getMessage(), ['launch_not_ready', 'delivery_paused'], true) ? 'pending' : 'review']; }
             catch (\Throwable $error) { ++$result['pending']; }
         }
-        $rows = $this->query("SELECT o.id,p.id AS payment_id,p.external_id FROM myaac_payment_orders o JOIN myaac_provider_payments p ON p.order_id=o.id LEFT JOIN myaac_payment_deliveries d ON d.order_id=o.id LEFT JOIN myaac_payment_campaign_order_snapshots s ON s.order_id=o.id WHERE o.environment=? AND p.status='approved' AND p.refunded_cents=0 AND d.id IS NULL AND o.review_reason IS NULL AND (s.order_id IS NULL OR s.restitution_enabled=0 OR ?='beta') ORDER BY o.id,p.id LIMIT $limit", [$this->environment, $environment['phase']])->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $this->query("SELECT o.id,p.id AS payment_id,p.external_id FROM myaac_payment_orders o JOIN myaac_provider_payments p ON p.order_id=o.id LEFT JOIN myaac_payment_deliveries d ON d.order_id=o.id LEFT JOIN myaac_payment_campaign_order_snapshots s ON s.order_id=o.id WHERE o.environment=? AND p.status='approved' AND p.refunded_cents=0 AND p.amount_cents=o.amount_cents AND p.currency=o.currency AND (p.review_reason IS NULL OR p.review_reason NOT IN ('payment_amount_mismatch','payment_order_mismatch')) AND d.id IS NULL AND o.review_reason IS NULL AND (s.order_id IS NULL OR s.restitution_enabled=0 OR ?='beta') ORDER BY o.id,p.id LIMIT $limit", [$this->environment, $environment['phase']])->fetchAll(PDO::FETCH_ASSOC);
         foreach ($rows as $row) {
             try {
                 $this->refresh($row['external_id']);

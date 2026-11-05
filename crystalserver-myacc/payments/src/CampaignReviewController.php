@@ -20,7 +20,7 @@ final class CampaignReviewController
     public function handle(string $method,array $input,int $actorId,array &$session): array
     {
         $view=['available'=>false,'error'=>null,'success'=>null,'cases'=>[],'case'=>null,'operation'=>[],
-            'launch'=>null,'csrf'=>'','action_key'=>'','environment'=>$this->options['environment']??'test'];
+            'operations_report'=>null,'case_count'=>0,'page'=>1,'has_previous'=>false,'has_next'=>false,'launch'=>null,'csrf'=>'','action_key'=>'','environment'=>$this->options['environment']??'test'];
         $admin=$this->options['campaign_admin_account_id']??null;
         if(!is_int($admin)||$admin<=0||$actorId!==$admin){$view['error']='Acesso restrito à conta de Strack configurada para revisão.';return $view;}
         if(!isset($session['campaign_review_csrf'])||!is_string($session['campaign_review_csrf']))$session['campaign_review_csrf']=bin2hex(random_bytes(32));
@@ -44,7 +44,12 @@ final class CampaignReviewController
                 } else throw new \DomainException('invalid_review_input');
                 $view['success']='Decisão registrada com auditoria. Confira o comprovante e as pendências abaixo.';
             } elseif($method!=='GET')throw new \DomainException('invalid_review_input');
-            $view['cases']=$service->listCases($actorId);
+            $requestedPage=self::number($input['page']??'1');
+            $view['case_count']=$service->countCases($actorId);
+            $view['page']=min($requestedPage,max(1,intdiv($view['case_count']+49,50)));
+            $view['has_previous']=$view['page']>1;$view['has_next']=$view['page']*50<$view['case_count'];
+            $view['cases']=$service->listCases($actorId,50,($view['page']-1)*50);
+            $view['operations_report']=(new CampaignOperations($this->db,$this->options))->report($actorId);
             if($id){$view['case']=$service->getCase($id,$actorId);if(!$view['case'])throw new \DomainException('review_case_not_found');}
             $q=$this->db->prepare('SELECT * FROM myaac_payment_campaign_environments WHERE environment=?');$q->execute([$this->options['environment']]);$view['operation']=$q->fetch(PDO::FETCH_ASSOC)?:[];
             if($view['operation']['launch_id']??null){$q=$this->db->prepare('SELECT public_id,name,opened_at,reset_status FROM myaac_payment_launches WHERE id=? AND environment=?');$q->execute([$view['operation']['launch_id'],$this->options['environment']]);$view['launch']=$q->fetch(PDO::FETCH_ASSOC)?:null;}
