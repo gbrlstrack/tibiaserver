@@ -66,15 +66,16 @@ final class EntitlementService
         return (bool)$this->query("SELECT id FROM myaac_payment_review_cases WHERE environment=? AND payment_id=? AND reason=? AND state='resolved' AND resolution='fulfill_contract'", [$this->environment, $paymentId, $reason])->fetchColumn();
     }
 
-    private function openCase(array $order, array $payment, string $reason, ?int $rightId, int $now, bool $reopen = false): int
+    private function openCase(array $order, array $payment, string $reason, ?int $rightId, int $now, bool $reopen = false, array $extraEvidence = []): int
     {
         $this->transactionRequired();
         $evidence = ['provider' => $payment['provider'], 'external_id' => $payment['external_id'], 'status' => $payment['status'], 'amount_cents' => (int)$payment['amount_cents'], 'refunded_cents' => (int)$payment['refunded_cents'], 'provider_approved_at' => $payment['provider_approved_at'] ?? null, 'provider_updated_at' => (int)$payment['provider_updated_at'], 'observed_at' => $now];
+        $evidence += $extraEvidence;
         $key = 'payment:' . $payment['id'] . ':' . $reason;
         $this->query('INSERT INTO myaac_payment_review_cases(environment,order_id,payment_id,right_id,reason,evidence_json,case_key,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)', [$this->environment, $order['id'], $payment['id'], $rightId, $reason, CampaignAudit::json($evidence), $key, $now, $now]);
         $case = $this->query('SELECT * FROM myaac_payment_review_cases WHERE environment=? AND case_key=? FOR UPDATE', [$this->environment, $key])->fetch(PDO::FETCH_ASSOC);
         $previous = json_decode($case['evidence_json'], true, 512, JSON_THROW_ON_ERROR);
-        if ($reopen && $case['state'] === 'resolved' && (int)($previous['provider_updated_at'] ?? 0) !== (int)$payment['provider_updated_at']) {
+        if ($reopen && $case['state'] === 'resolved' && ($reason === 'recovery_retries_exhausted' || (int)($previous['provider_updated_at'] ?? 0) !== (int)$payment['provider_updated_at'])) {
             $this->query("UPDATE myaac_payment_review_cases SET state='open',resolution=NULL,resolved_by=NULL,resolved_at=NULL,evidence_json=?,updated_at=? WHERE id=?", [CampaignAudit::json($evidence), $now, $case['id']]);
             $this->audit->event('review_reopened', $this->context($order, (int)$payment['id'], $rightId, (int)$case['id']), $case, $evidence, $reason);
         } elseif ((int)$case['created_at'] === $now && $previous === CampaignAudit::filtered($evidence)) {
@@ -97,14 +98,16 @@ final class EntitlementService
         $out = ['allow_original' => true, 'financial_status' => null, 'delivery_status' => null, 'review_reason' => null, 'right_id' => null];
         $paid = $stored['status'] === 'approved' || (int)$stored['refunded_cents'] > 0 || in_array($stored['status'], ['refunded', 'charged_back'], true);
         $right = $this->query('SELECT * FROM myaac_payment_rights WHERE order_id=? ORDER BY id LIMIT 1 FOR UPDATE', [$order['id']])->fetch(PDO::FETCH_ASSOC);
-        $first = $this->query("SELECT MIN(id) FROM myaac_provider_payments WHERE order_id=? AND (status IN ('approved','refunded','charged_back') OR refunded_cents>0)", [$order['id']])->fetchColumn();
+        $alreadyDelivered = $originalDelivery || ($right && $right['state'] === 'delivered');
+        $first = $this->query("SELECT MIN(id) FROM myaac_provider_payments WHERE order_id=? AND (review_reason IS NULL OR review_reason NOT IN ('payment_amount_mismatch','payment_order_mismatch')) AND (status IN ('approved','refunded','charged_back') OR refunded_cents>0)", [$order['id']])->fetchColumn();
         $excess = $paid && (($right && (int)$right['payment_id'] !== (int)$stored['id']) || ($originalDelivery && (int)$originalDelivery['payment_id'] !== (int)$stored['id']) || ($first && (int)$first !== (int)$stored['id']));
         if ($excess) {
             $this->openCase($order, $stored, 'excess_payment', null, $now);
-            return array_replace($out, ['allow_original' => false, 'review_reason' => 'excess_payment', 'delivery_status' => $originalDelivery ? 'delivered' : 'manual_review']);
+            return array_replace($out, ['allow_original' => false, 'review_reason' => 'excess_payment', 'delivery_status' => $alreadyDelivered ? 'delivered' : 'manual_review']);
         }
         $reason = null;
         if ((int)$stored['refunded_cents'] > 0 || in_array($stored['status'], ['refunded', 'charged_back'], true)) $reason = 'financial_review';
+        elseif (($stored['review_reason'] ?? null) === 'payment_amount_mismatch' && !$this->authorizedCase((int)$stored['id'], 'payment_amount_mismatch')) $reason = 'payment_amount_mismatch';
         elseif ($stored['status'] === 'approved' && !empty($payment['approval_conflict']) && !$this->authorizedCase((int)$stored['id'], 'approval_date_conflict')) $reason = 'approval_date_conflict';
         elseif ($stored['status'] === 'approved' && $snapshot) {
             $approved = $stored['provider_approved_at'] ?? null;
@@ -126,10 +129,10 @@ final class EntitlementService
         if ($reason !== null) {
             if ($right) $this->query("UPDATE myaac_payment_rights SET state=IF(state='delivered','delivered','blocked'),review_reason=?,updated_at=? WHERE id=?", [$reason, $now, $right['id']]);
             $this->openCase($order, $stored, $reason, $right ? (int)$right['id'] : null, $now, $reason === 'financial_review');
-            return array_replace($out, ['allow_original' => false, 'financial_status' => $stored['status'], 'delivery_status' => $originalDelivery ? 'delivered' : 'manual_review', 'review_reason' => $reason]);
+            return array_replace($out, ['allow_original' => false, 'financial_status' => $stored['status'], 'delivery_status' => $alreadyDelivered ? 'delivered' : 'manual_review', 'review_reason' => $reason]);
         }
         if ($right && $right['state'] === 'blocked') {
-            return array_replace($out, ['allow_original' => false, 'delivery_status' => $originalDelivery ? 'delivered' : 'manual_review', 'review_reason' => $right['review_reason'] ?? 'financial_review']);
+            return array_replace($out, ['allow_original' => false, 'delivery_status' => $alreadyDelivered ? 'delivered' : 'manual_review', 'review_reason' => $right['review_reason'] ?? 'financial_review']);
         }
         if ($originalDelivery) return $out;
         if ((int)$environment['deliveries_enabled'] !== 1 || $environment['phase'] === 'reset_em_manutencao') return array_replace($out, ['allow_original' => false, 'financial_status' => $stored['status'], 'delivery_status' => $stored['status'] === 'approved' ? 'pending' : null]);
@@ -170,7 +173,7 @@ final class EntitlementService
     private function action(string $key, string $action, string $hash, int $actorId): ?array
     {
         if (!preg_match('/^[A-Za-z0-9_-]{16,128}$/D', $key)) throw new \DomainException('invalid_action_key');
-        $row = $this->query('SELECT * FROM myaac_payment_actions WHERE environment=? AND action_key=?', [$this->environment, $key])->fetch(PDO::FETCH_ASSOC);
+        $row = $this->query('SELECT * FROM myaac_payment_actions WHERE environment=? AND action_key=?' . ($this->db->inTransaction() ? ' FOR UPDATE' : ''), [$this->environment, $key])->fetch(PDO::FETCH_ASSOC);
         if (!$row) return null;
         if ((int)$row['actor_id'] !== $actorId || $row['action'] !== $action || !hash_equals($row['request_hash'], $hash)) throw new \DomainException('action_conflict');
         return json_decode($row['result_json'], true, 512, JSON_THROW_ON_ERROR);
@@ -267,19 +270,26 @@ final class EntitlementService
     {
         if ($actorId !== null) $this->admin($actorId);
         $this->reason($reason);
+        $hash = $this->actionHash('restitute', ['right_id' => $rightId], $actorId ?? 0, $reason);
+        if ($actorId !== null) {
+            if ($actionKey === null) throw new \DomainException('invalid_action_key');
+            if ($cached = $this->action($actionKey, 'restitute', $hash, $actorId)) return $cached;
+        }
         $identity = $this->rightIdentity($rightId);
         $existing = $this->query('SELECT * FROM myaac_payment_restitutions WHERE right_id=?', [$rightId])->fetch(PDO::FETCH_ASSOC);
-        if ($existing) return $existing;
-        $this->refresh($identity['external_id']);
+        if ($existing && $actorId === null) return $existing;
+        // A receipt is already financial evidence of a committed delivery.
+        // Admin requests still persist their action identity under the lock.
+        if (!$existing) $this->refresh($identity['external_id']);
         try {
-        return AccountWriter::transaction($this->db, function () use ($rightId, $actorId, $reason, $actionKey): array {
+        return AccountWriter::transaction($this->db, function () use ($rightId, $actorId, $reason, $actionKey, $hash): array {
             [$environment, $launch, $order, $payment, $right] = $this->lockedRight($rightId);
-            $hash = $this->actionHash('restitute', ['right_id' => $rightId], $actorId ?? 0, $reason);
             if ($actorId !== null) {
                 if ($actionKey === null) throw new \DomainException('invalid_action_key');
                 if ($cached = $this->action($actionKey, 'restitute', $hash, $actorId)) return $cached;
             }
             $receipt = $this->deliverLocked($environment, $launch, $order, $payment, $right, $actorId, $reason);
+            if ($actorId !== null) $this->audit->event('restitution_confirmed',$this->context($order,(int)$payment['id'],(int)$right['id']),[],['receipt_id'=>(int)$receipt['id']],$reason,$actorId);
             return $actorId === null ? $receipt : $this->saveAction($actionKey, 'restitute', $hash, $actorId, $receipt);
         });
         } catch (\DomainException $error) {
@@ -293,10 +303,16 @@ final class EntitlementService
         }
     }
 
-    public function listCases(int $actorId, int $limit = 50): array
+    public function listCases(int $actorId, int $limit = 50, int $offset = 0): array
     {
-        $this->admin($actorId); $limit = max(1, min(100, $limit));
-        return $this->query('SELECT c.*,o.public_id AS order_public_id,o.account_id,o.product_type,o.quantity,o.amount_cents,o.currency,p.external_id,p.status AS payment_status FROM myaac_payment_review_cases c JOIN myaac_payment_orders o ON o.id=c.order_id LEFT JOIN myaac_provider_payments p ON p.id=c.payment_id WHERE c.environment=? ORDER BY (c.state=\'open\') DESC,c.id DESC LIMIT ' . $limit, [$this->environment])->fetchAll(PDO::FETCH_ASSOC);
+        $this->admin($actorId); $limit = max(1, min(100, $limit)); $offset = max(0,$offset);
+        return $this->query('SELECT c.*,o.public_id AS order_public_id,o.account_id,o.product_type,o.quantity,o.amount_cents,o.currency,p.external_id,p.status AS payment_status FROM myaac_payment_review_cases c JOIN myaac_payment_orders o ON o.id=c.order_id LEFT JOIN myaac_provider_payments p ON p.id=c.payment_id WHERE c.environment=? ORDER BY (c.state=\'open\') DESC,c.id ASC LIMIT ' . $limit . ' OFFSET ' . $offset, [$this->environment])->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countCases(int $actorId): int
+    {
+        $this->admin($actorId);
+        return (int)$this->query('SELECT COUNT(*) FROM myaac_payment_review_cases WHERE environment=?',[$this->environment])->fetchColumn();
     }
 
     public function getCase(int $id, int $actorId): ?array
@@ -387,6 +403,12 @@ final class EntitlementService
     /** Durable scans recover maintenance approvals even after webhook work is marked done. */
     public function resumePending(int $limit = 50): array
     {
+        $queue = new CampaignRecoveryQueue($this->db,$this->environment);
+        return $queue->available() ? $this->resumeQueued($queue,$limit) : $this->resumeLegacy($limit);
+    }
+
+    private function resumeLegacy(int $limit): array
+    {
         $limit = max(1, min(100, $limit)); $environment = $this->environment(false);
         $result = ['original' => 0, 'restituted' => 0, 'pending' => 0, 'review' => 0];
         if ($environment['phase'] === 'reset_em_manutencao' || (int)$environment['deliveries_enabled'] !== 1) return $result;
@@ -404,6 +426,71 @@ final class EntitlementService
                 ($this->options['resume_original'])((int)$row['id'], (int)$row['payment_id']); ++$result['original'];
             } catch (\DomainException $error) { ++$result['review']; }
             catch (\Throwable $error) { ++$result['pending']; }
+        }
+        return $result;
+    }
+
+    private function recoveryExhausted(array $job,string $code): bool
+    {
+        $this->transactionRequired();$this->environment();$now=$this->now();
+        if ($job['stream']==='right') {
+            [,,$order,$payment,$right]=$this->lockedRight($job['item_id']);
+        } else {
+            $identity=$this->query('SELECT order_id FROM myaac_provider_payments WHERE id=?',[$job['item_id']])->fetchColumn();
+            if (!$identity) throw new \DomainException('payment_not_found');
+            $rightIdentity=$this->query('SELECT id,launch_id FROM myaac_payment_rights WHERE order_id=?',[$identity])->fetch(PDO::FETCH_ASSOC);
+            if ($rightIdentity) $this->query('SELECT id FROM myaac_payment_launches WHERE id=? FOR UPDATE',[$rightIdentity['launch_id']])->fetchColumn();
+            $order=$this->query('SELECT * FROM myaac_payment_orders WHERE id=? AND environment=? FOR UPDATE',[$identity,$this->environment])->fetch(PDO::FETCH_ASSOC);
+            $payment=$this->query('SELECT * FROM myaac_provider_payments WHERE id=? AND order_id=? FOR UPDATE',[$job['item_id'],$identity])->fetch(PDO::FETCH_ASSOC);
+            $right=$rightIdentity?$this->query('SELECT * FROM myaac_payment_rights WHERE id=? FOR UPDATE',[$rightIdentity['id']])->fetch(PDO::FETCH_ASSOC):null;
+            if (!$order || !$payment) throw new \DomainException('payment_not_found');
+        }
+        $originalDelivered=(bool)$this->query('SELECT id FROM myaac_payment_deliveries WHERE order_id=? FOR UPDATE',[$order['id']])->fetchColumn();
+        $delivered=($right&&$right['state']==='delivered') || ($job['stream']==='original'&&$originalDelivered);
+        // A late failed worker must not turn a concurrently completed benefit
+        // into an unresolved financial case after its lease was reclaimed.
+        if ($delivered) return false;
+        if ($right) $this->query("UPDATE myaac_payment_rights SET state='blocked',review_reason='recovery_retries_exhausted',updated_at=? WHERE id=?",[$now,$right['id']]);
+        $this->query("UPDATE myaac_payment_orders SET delivery_status=?,review_reason='recovery_retries_exhausted',updated_at=? WHERE id=?",[$originalDelivered?'delivered':'manual_review',$now,$order['id']]);
+        $caseId=$this->openCase($order,$payment,'recovery_retries_exhausted',$right?(int)$right['id']:null,$now,true,[
+            'recovery_stream'=>$job['stream'],'recovery_item_id'=>$job['item_id'],'recovery_attempts'=>$job['attempts'],'error_code'=>$code
+        ]);
+        $this->audit->event('recovery_exhausted',$this->context($order,(int)$payment['id'],$right?(int)$right['id']:null,$caseId),[],['error_code'=>$code,'attempts'=>$job['attempts']],'recovery_retries_exhausted');
+        return true;
+    }
+
+    private function resumeQueued(CampaignRecoveryQueue $queue,int $limit): array
+    {
+        if ($this->db->inTransaction()) throw new \LogicException('provider_call_inside_transaction');
+        $result=['original'=>0,'restituted'=>0,'pending'=>0,'review'=>0];
+        foreach($queue->claim($limit) as $job) {
+            $code=null;
+            try {
+                if(!empty($job['force_exhausted']))throw new \DomainException('recovery_lease_expired');
+                if($job['stream']==='right') {
+                    $this->deliverRight($job['item_id']);++$result['restituted'];
+                } else {
+                    $identity=$this->query('SELECT p.order_id,p.external_id FROM myaac_provider_payments p JOIN myaac_payment_orders o ON o.id=p.order_id WHERE p.id=? AND o.environment=?',[$job['item_id'],$this->environment])->fetch(PDO::FETCH_ASSOC);
+                    if(!$identity)throw new \DomainException('payment_not_found');
+                    $this->refresh($identity['external_id']);
+                    if(!is_callable($this->options['resume_original']??null))throw new \DomainException('original_delivery_unavailable');
+                    $order=($this->options['resume_original'])((int)$identity['order_id'],$job['item_id']);
+                    if(($order['delivery_status']??null)==='delivered')++$result['original'];
+                    elseif(!empty($order['review_reason']))++$result['review'];
+                    else throw new \DomainException('delivery_paused');
+                }
+            } catch(\Throwable $error) {
+                $code=CampaignRecoveryQueue::errorCode($error);
+                if($code==='right_blocked') {++$result['review'];$code=null;}
+                else ++$result['pending'];
+            }
+            AccountWriter::transaction($this->db,function()use($queue,$job,$code,&$result):void {
+                $this->environment();
+                $finished=$queue->finish($job,$code,$code===null?null:fn():bool=>$this->recoveryExhausted($job,$code));
+                if($finished['exhausted']) ++$result['review'];
+            });
+            try {$this->audit->attempt('recovery_'.$job['stream'],$job['stream'].':'.$job['item_id'].':'.$job['attempts'],$code===null?'processed':'failed',$code,0);}
+            catch(\Throwable $unavailable) {error_log('payment_recovery_attempt_record_failed');}
         }
         return $result;
     }
