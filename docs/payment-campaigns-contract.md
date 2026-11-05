@@ -1,0 +1,103 @@
+# Contrato técnico de campanhas v1
+
+F0 decidido por Strack em 2026-11-05. Este contrato orienta F1–F3 e não autoriza migração, ativação ou reset em produção. Schema de pagamentos v3; PHP 8.1; namespace `Crystal\Payments` e bootstrap existente.
+
+## Regras financeiras
+
+Coins: multiplicador inteiro em centésimos de 100 a 1000; nenhuma fração de coin é aceita na ativação. VIP conserva dias originais. Preço/moeda são os do catálogo. Restituição conserva o total contratado, sem multiplicá-lo novamente. Nenhuma inclusão retroativa de pedido antigo.
+
+Novos pedidos recebem snapshot, inclusive sem campanha. Limite inclusivo: `provider_approved_at <= approval_deadline*1000`; não arredondar a data de aprovação. `policy_version=1`, `approval_seconds=86400`, `approval_deadline=created_at+86400`; aprovação efetiva dentro do prazo conserva contrato mesmo com notificação posterior. Aprovação fora do prazo ou data efetiva ausente abre revisão; nunca descartar dinheiro recebido. Pedidos legados, identificados pela ausência de snapshot, conservam política anterior de aprovação tardia. `provider_approved_at` é UNIX em milissegundos, separado de `provider_updated_at` em milissegundos. Preservar aprovação original nas atualizações subsequentes.
+
+Preferências Mercado Pago podem usar `expires=true`, `expiration_date_from` e `expiration_date_to` ISO8601 conforme [documentação oficial](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/additional-settings/term-of-preference). Expiração local ou da preferência não comprova ausência de cobrança; reconciliação continua.
+
+Estorno parcial/total ou contestação bloqueia benefícios pendentes, preserva compras e entregas anteriores e abre revisão. Nenhum débito/punição automática. Excedentes reais são casos próprios. Strack decide sozinho, inclusive exceções; esta decisão substitui a proposta anterior de dupla aprovação independente.
+
+VIP restituído inicia na abertura oficial ou no instante da entrega se posterior. Nunca consumir dias durante manutenção, reiniciar contagem em retry ou estender novamente uma entrega registrada. Instante `benefit_starts_at` e vencimento constam do comprovante.
+
+## Autoridade e configuração
+
+Config externa: `campaigns_enabled` boolean estrito, padrão false; `campaign_admin_account_id` inteiro positivo, sem valor padrão presumido. Só a conta de Strack configurada pode consultar administração, alterar campanha, revisar ou transicionar fase. Ausência/valor inválido recusa administração. Conta vem da sessão; motivo e chave idempotente obrigatórios em POST com CSRF validado pelo controller e autorização repetida no serviço. Canais/prazos de alerta, retenção/exportação, IDs reais e datas ficam para F5.
+
+## Contratos do motor — frente A
+
+`CampaignService(PDO $db,array $options)` recebe environment (`test`/`production`), `campaign_admin_account_id`, `campaigns_enabled=false` (boolean estrito), `allow_internal_offer=false`. Sem relógio PHP de negócio: usar `SELECT UNIX_TIMESTAMP()` na transação depois do lock de ambiente. Testes controlam datas sintéticas no banco.
+
+- `offers(): array`: catálogo enriquecido; chama `offer` por produto sob leitura consistente.
+- `offer(string $productId): array`: retorna campos originais do catálogo mais `original_quantity`, `multiplier`, `bonus_quantity`, `total_quantity`, `campaign_id`/`campaign_revision`/`campaign_name` nullable, `restitution_enabled` bool, `launch_id` nullable, `approval_seconds`, `policy_version=1`, `offer_revision` string, `starts_at`/`ends_at` nullable e `timezone`.
+- `selectForOrder(string $productId,?string $expectedRevision): array`: exige transação e lock de ambiente; retorna a mesma oferta acrescida de `created_at` e `approval_deadline`. Compara revisão e intervalo inclusivo/exclusivo no momento do pedido. Revisão nula somente quando `allow_internal_offer===true`; browser sempre envia revisão com feature ativa. Colisão inesperada recusa pedido.
+- `save(?int $id,array $input,int $actorId,string $reason,string $actionKey,?int $expectedRevision): array`: salva configuração como revisão imutável. Input: public_id, name, environment, starts_at UTC segundos, ends_at nullable, timezone IANA, multiplier inteiro, restitution_enabled bool, launch_id nullable, products array de IDs. Estado inicial draft. Para edição exigir revisão atual.
+- `transition(int $id,string $action,int $actorId,string $reason,string $actionKey,int $expectedRevision): array`: `enable`, `pause`, `resume`, `close`. Revisiona ação, ambiente e auditoria atomicamente; `close` final, repetição mesma chave retorna resultado original.
+- `list(int $actorId): array`, `get(int $id,int $actorId): ?array`, `history(int $id,int $actorId): array`: consulta administrativa autenticada pelo serviço/controller. Arrays retornam configuração e produtos, estado persistido e efetivo, quantidade de pedidos.
+
+Alterações de estado também incrementam `current_revision` com cópia completa da configuração. Revisões de ofertas incluem revisão do ambiente e campanha, catálogo, produto e termos; devem mudar ao alterar período/estado/produtos/multiplicador. Expiração temporal é revalidada mesmo sem incremento de revisão. Campanha sem fim reserva intervalo infinito. Enabled e paused reservam intervalo por produto/ambiente; closed libera futuro. Configurações financeiras fixas após primeiro snapshot: environment, restitution_enabled e launch_id. Não reabrir campanha expirada ou closed. Repetição idempotente é resolvida antes de verificar revisão antiga.
+
+## Integração de pedidos — frente D
+
+`PaymentService::createOrder(int $accountId,string $productId,string $key,?string $offerRevision=null): array` mantém compatibilidade quando feature desligada; com feature ativa obtém motor e exige revisão de browser. Somente serviços internos explicitamente configurados podem omiti-la. Repetir chave retorna pedido original e snapshot antes de avaliar oferta atual. `quantity` do pedido é total final. Inserir snapshot 1:1 no mesmo commit da criação; nunca reescrever. Pedido mantém preço, moeda, tipo/produto e conta originais.
+
+`applyVerifiedPayment(array $payment): array` recebe adicional `provider_approved_at` nullable; novo contrato exige data em approved. Criar direito de restituição a partir do pagamento elegível mesmo se crédito original falhar. Aprovação sem data cria direito blocked com provider_approved_at null e caso obrigatório; nunca inventar timestamp zero. Validar lançamento e campanha no mesmo ambiente sob lock. Pagamento excedente não cria segundo direito. Right `quantity` = quantidade final do snapshot. Ambiente test usa somente direitos/lançamentos sintéticos test; nunca entrega a destino production.
+
+Fase de ambiente `beta`, `reset_em_manutencao`, `lancamento`. Beta entrega original e registra direito; manutenção persiste aprovação/direito e entrega pendente; lançamento encaminha compra beta ao direito/destino sem criar entrega beta sobre base limpa. Somente `campaign_environments.phase` governa roteamento; lançamento não tem fase concorrente. Estado comercial e `sales_enabled` são independentes de `deliveries_enabled` e fase. Flag global externa de vendas também deve permitir venda; desligar campanha não desliga pagamentos.
+
+`EntitlementService::observe(array $order,array $payment,array $stored,array $snapshot,?array $originalDelivery,int $now): array` é o contrato da frente E chamado por D sob transação, após persistir/travar pagamento e antes do ramo de entrega original. Retorna `allow_original` bool, `review_reason` nullable e overrides nullable `financial_status`/`delivery_status`. Produz direito antes da concessão e decide manutenção, lançamento, atraso, estorno e excedentes. Pedido sem snapshot usa array vazio e conserva legado. Serviço E implementa `deliverRight(int $rightId,...): array` e `resolveCase` com mesma rotina transacional; nenhuma outra frente escreve saldo. Deve revalidar estado financeiro, direito, reset concluído e abertura antes de creditar. Unique por direito conserva idempotência entre runs/operadores. Falha cria pendência; retorno após resposta perdida consulta comprovante existente.
+
+## Auditoria e revisão — frente E
+
+`CampaignAudit`/`CampaignReviewService` compartilham PDO e transação de D. Nomes de métodos internos podem ser coordenados antes de implementação, mantendo contratos: evento append-only obrigatório no mesmo commit do benefício; tentativa operacional persistida por conexão independente após rollback; `openCase` idempotente por pagamento/motivo; `resolveCase` autorizado, motivo obrigatório, chave de ação e hash do conteúdo. A resolução chama rotina financeira compartilhada, nunca edição de saldo. Exceção é lançamento em `myaac_payment_compensations` único por caso, com evidência e destinatário explícitos, sem editar direito ou reabrir restituição. Gera seu próprio evento online. Serviço E expõe `resumePending` com varredura durável de direitos/pendências de manutenção, mesmo após evento do provedor marcado done. Estado open/resolved; falha técnica mantém open. Evidências são JSON filtrado, sem tokens/payload integral.
+
+Ações usam `(environment,action_key)` único, actor/action/request_hash e result_json. Hash diferente com a mesma chave gera `action_conflict`; hash igual devolve resposta persistida sem repetir efeitos. Auditoria nunca é atualizada/apagada pela aplicação. Tentativa é uma linha por resultado, correlacionada; não declarar entrega confirmada antes do commit. Revisão guarda as evidências anteriores e posteriores na auditoria.
+
+## Schema e identidades
+
+Migração `003.sql` e `CampaignSchema::apply(PDO)` não alteram nem apagam unicidades de entrega/outbox originais. Migração é manual CLI, DDL retomável, marker v3 ao final. Novas tabelas não criam campanha ativa ou snapshot retroativo.
+
+| Tabela | Identidade e campos relevantes |
+| --- | --- |
+| `myaac_payment_launches` | id, unique(environment,public_id), name, opened_at nullable, reset_status, reset_completed_at, revision, created_at/updated_at |
+| `myaac_payment_reset_steps` | id, unique(launch_id,step_key), state pending/running/completed, manifest_hash, actor_id, reason, started_at/completed_at, result_json, created_at/updated_at; checkpoint durável de etapas futuras |
+| `myaac_payment_campaign_environments` | environment PK; phase, revision, launch_id nullable, sales_enabled, deliveries_enabled, updated_at; lock comum por ambiente; duas linhas padrão sem campanha |
+| `myaac_payment_campaigns` | id, public_id, name, environment, state, current_revision, closed_at, created_by, created_at/updated_at; unique(environment,public_id) |
+| `myaac_payment_campaign_revisions` | PK(campaign_id,revision); starts_at/ends_at, timezone, multiplier, restitution_enabled, launch_id, approval_seconds, created_by, reason, created_at |
+| `myaac_payment_campaign_products` | PK(campaign_id,revision,product_id), FK revisão composta |
+| `myaac_payment_campaign_order_snapshots` | order_id PK; campaign_id/campaign_revision/campaign_name nullable, offer_revision, original_quantity, multiplier, bonus_quantity, total_quantity, restitution_enabled, launch_id nullable, approval_seconds, approval_deadline, policy_version, created_at |
+| `myaac_provider_payments` | campo adicional nullable provider_approved_at; dados anteriores preservados |
+| `myaac_payment_rights` | id, unique(order_id,launch_id), payment_id, account_id, product_type, quantity, state pending/blocked/delivered, review_reason, provider_approved_at, financial_version, created_at/updated_at |
+| `myaac_payment_restitutions` | id, unique(right_id), account_id, product_type, quantity, balance_before/after, premium_before_json/after_json nullable, benefit_starts_at/expires_at nullable, actor_type/id, delivered_at |
+| `myaac_payment_restitution_outbox` | id monotônico próprio, unique(restitution_id), account_id, event_type, created_at |
+| `myaac_payment_restitution_consumers` | world_id PK, last_event_id, updated_at; cursor separado do original |
+| `myaac_payment_review_cases` | id, environment, order_id, payment_id/right_id nullable, reason, state, evidence_json, resolution/resolved_by/resolved_at nullable, created_at/updated_at, case_key; unique(environment,case_key), unique(payment_id,reason) |
+| `myaac_payment_actions` | id, environment, action_key, actor_id, action, request_hash, result_json, created_at; unique(environment,action_key) |
+| `myaac_payment_audit` | id, environment, event_type, actor_type/id, campaign_id/order_id/payment_id/right_id/case_id nullable, correlation_id, reason, before_json/after_json, created_at |
+| `myaac_payment_compensations` | id, unique(case_id), account_id, product_type, quantity, balance_before/after, premium_before_json/after_json, benefit_starts_at/expires_at, actor_id, reason, evidence_json, created_at |
+| `myaac_payment_compensation_outbox` | id, unique(compensation_id), account_id, event_type, created_at |
+| `myaac_payment_compensation_consumers` | world_id PK, last_event_id, updated_at |
+| `myaac_payment_attempts` | id, environment, correlation_id, origin, order_public_id/external_id nullable, result, error_code, duration_ms, created_at |
+
+IDs financeiros BIGINT UNSIGNED, contas INT UNSIGNED; quantidades INT UNSIGNED; timestamps UNIX UTC segundos, aprovação e versão do provedor milissegundos. FK RESTRICT preserva histórico. Sem ON DELETE CASCADE. Launch é identidade estável, nunca ID de execução. Reset `not_started`, `running`, `completed`, com marca de conclusão antes de qualquer restituição; etapa futura operacional não é executada pela migração.
+
+## Ordem de locks e erros
+
+Todas as novas operações financeiras/campanhas: ambiente → lançamento/campanhas em ID crescente → pedido → pagamento → direito/caso em ID crescente → conta(s) em ID crescente. Leitura inicial para localizar ambiente é permitida, mas após lock revalidar identidade. Criadores serializam no ambiente antes de travar conta para idempotência. Não chamar API externa mantendo locks. Ordem é obrigatória também em revisão manual, transição e restituição; autores de escritores existentes devem coordenar barreira de manutenção na F3.
+
+Códigos sanitizados: `campaigns_disabled`, `campaign_admin_forbidden`, `invalid_campaign`, `invalid_multiplier`, `fractional_coins`, `invalid_period`, `invalid_timezone`, `unknown_product`, `campaign_not_found`, `campaign_revision_conflict`, `campaign_closed`, `campaign_expired`, `campaign_overlap`, `campaign_selection_conflict`, `campaign_contract_locked`, `offer_revision_required`, `offer_outdated`, `transaction_required`, `action_conflict`, `invalid_action_key`, `reason_required`, `approval_date_missing`, `approval_after_deadline`, `launch_not_ready`, `delivery_paused`, `right_blocked`, `financial_review`, `excess_payment`. Erros não revelam credenciais. Oferta desatualizada retorna catálogo atual sem criar cobrança e exige nova confirmação.
+
+## Propriedade e validação
+
+F1 (execução SQL pendente): agente foundation é dono de schema/003, CampaignSchema, migrate, campaign-schema e deste contrato. F2: mesmo agente foundation possui A/CampaignService e testes próprios; outro agente possui B/C controllers/templates comprador e administração, sem PageController; agente E possui EntitlementService, auditoria/revisão/restituição e tela própria; root D possui PaymentService/PageController/RecoveryWorker/MercadoPago, consumidor Lua, operação e shared files. Ninguém altera schema/contratos sem avisar dependentes.
+
+Fixtures/teste F1 em `payments/tests/campaign-schema.php`: valida DSN exato de socket isolado e banco sintético antes de abrir PDO; cria bancos próprios aleatórios, contas sintéticas, cenário legado v2 com entrega/outbox, retomada v3 parcial, repetição e FKs/uniquidades. Não carrega configuração MyAAC ou produção. Evidências de execução são registradas separadamente; existência de teste não comprova execução.
+
+## Evidência F1 em 2026-11-05 — parcial
+
+Schema, contrato e fixtures escritos; lint PHP passou em CampaignSchema, migrate, campaign-schema e schema existente; `git diff --check` passou. Inspeção estática confirmou FK RESTRICT e preservação dos índices originais, sem alteração de contas ou snapshots retroativos.
+
+Execução de `php crystalserver-myacc/payments/tests/campaign-schema.php` neste sandbox falhou antes de criar qualquer banco: PDO MySQL `SQLSTATE[HY000] [2002] Operation not permitted` ao abrir o socket isolado. Root reproduziu o mesmo bloqueio. Socket/config existem e DSN foi conferido sem imprimir credenciais. Não há evidência de SQL/migração executada nesta fase; F1 permanece parcial e F2 depende dessa validação.
+
+Com acesso permitido ao socket isolado, executar no diretório do repositório:
+
+```sh
+php crystalserver-myacc/payments/tests/campaign-schema.php
+php crystalserver-myacc/payments/tests/schema.php
+```
+
+O primeiro cria e remove apenas bancos sintéticos aleatórios pelo socket `/tmp/crystal-payments-test/mysql.sock`; o segundo usa o teste legado de migração com expectativa atualizada para versão 3. Nenhum deles carrega configuração real. Não executar migração no banco de produção para contornar esse bloqueio.

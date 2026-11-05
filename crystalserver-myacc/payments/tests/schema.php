@@ -37,7 +37,7 @@ foreach(['empty','representative','partial','bad_engine'] as $scenario) {
     }
     if($apply($name)!==0 || $apply($name)!==0) throw new RuntimeException('migration_failed_'.$scenario);
     $db->exec('USE `'.$name.'`');
-    if((int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()!==2) throw new RuntimeException('schema_version');
+    if((int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()!==3) throw new RuntimeException('schema_version');
     if($scenario==='representative') {
         $rows=$db->query('SELECT coins_transferable,premdays,lastday,premdays_purchased FROM accounts ORDER BY id')->fetchAll(PDO::FETCH_NUM);
         if(array_map('intval',$rows[0])!==[100,30,2000000001,90] || array_map('intval',$rows[1])!==[999,65535,0,0]) throw new RuntimeException('existing_accounts_changed');
