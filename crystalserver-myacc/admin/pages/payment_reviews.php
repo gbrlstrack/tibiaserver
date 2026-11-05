@@ -6,6 +6,7 @@ require_once dirname(__DIR__,2).'/payments/bootstrap.php';
 try {
     $options=\Crystal\Payments\Runtime::config();
     $actor=isset($account_logged)?(int)$account_logged->getId():0;
+    if(!is_int($options['campaign_admin_account_id']??null)||$options['campaign_admin_account_id']<=0){http_response_code(503);echo 'O acesso à revisão financeira ainda não foi configurado. É necessário vincular o ID da conta autorizada na configuração privada.';return;}
     if(!is_int($options['campaign_admin_account_id']??null)||$actor<=0||$actor!==$options['campaign_admin_account_id']){http_response_code(403);echo 'Acesso restrito à conta de Strack configurada para revisão.';return;}
     $db=\Crystal\Payments\Runtime::database($options);
     $payments=new \Crystal\Payments\PaymentService($db,$options);

@@ -14,7 +14,14 @@ final class Runtime
         if ($real === false || str_starts_with($real, $webroot . DIRECTORY_SEPARATOR)) {
             throw new RuntimeException('payment_config_inside_webroot');
         }
-        $config = require $real;
+        $handle=fopen($real,'rb');
+        if(!$handle)throw new RuntimeException('payment_config_invalid');
+        try {
+            if(!flock($handle,LOCK_SH))throw new RuntimeException('payment_config_invalid');
+            // CLI configuration changes must also be visible to PHP-FPM.
+            if(function_exists('opcache_invalidate'))opcache_invalidate($real,true);
+            $config=require $real;
+        } finally {flock($handle,LOCK_UN);fclose($handle);}
         if (!is_array($config) || !in_array($config['environment'] ?? '', ['test', 'production'], true)) {
             throw new RuntimeException('payment_config_invalid');
         }

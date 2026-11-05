@@ -182,3 +182,14 @@ Coordenador e agente A confirmaram estaticamente a causa: `array_replace($stored
 Correção: depois dos UPDATEs, reler a linha canônica pelo ID obtido do banco, sob `FOR UPDATE`; não mesclar metadados da entrada sobre o registro interno. O raw continua separado somente para flags verificadas pelo servidor, como conflito de aprovação. A regressão de recuperação agora injeta IDs/revisão/timestamps adulterados e exige caso vinculado ao pagamento real, entrega/comprovante preservados e nenhum crédito extra. A suíte operacional também testa que `review_reason=null` enviado junto à correção de valor não contorna uma quarentena que ainda exige decisão explícita.
 
 Lint dos três arquivos e testes puros direcionados (6 recuperação, 3 operação, 7 pagamentos) passaram. Correção SQL e demais suítes aguardam nova execução externa do mesmo runner. Não atribuir PASS antecipado a recuperação/arquivamento/F4.
+
+
+## Configuração do acesso administrativo
+
+Strack reportou bloqueio mesmo autenticado na conta indicada. A inspeção da configuração privada confirmou `campaign_admin_account_id` ausente; o ID real ainda não foi consultado pelo agente porque a conexão ao banco real é bloqueada neste ambiente. Não presumir ID por nome/e-mail ou liberar autorização somente pelo endereço da sessão.
+
+Preparado CLI `payments/bin/configure-campaign-admin.php email-da-conta`: consulta somente o ID no banco configurado, exige correspondência única e grava exclusivamente a autorização por ID na configuração privada externa ao Git/webroot. Não muda flags de campanhas/vendas, não migra banco nem concede benefícios. Faz backup 0600 da configuração anterior e mantém inode/modo/ACL do original. Só reescreve configuração literal, recusando código dinâmico para não congelar variáveis/segredos de ambiente; hash impede sobrescrever uma configuração concorrente. Runtime usa lock compartilhado e invalida o OPcache da configuração durante a leitura, inclusive no PHP-FPM; atualização usa lock exclusivo.
+
+Executar na VPS como proprietário do arquivo privado; `PAYMENT_CONFIG_FILE` seleciona o arquivo, com padrão `/home/tibiaserver/payments.php`. A conta vem do lookup `accounts.email`, não de um ID recebido do navegador. Não incluir o arquivo privado ou seu backup em commits. O painel distingue configuração de acesso ausente (503) de conta autenticada sem autorização (403).
+
+Validação: 15 verificações locais de arquivos/privacidade/flags/hash/lock/atualização do cache passaram, também com OPcache CLI habilitado e validação de timestamps desativada; UI pura 34 e lints passaram. Nenhuma configuração real foi alterada pelo agente nem lookup de identidade declarado como concluído. O CLI informa separadamente se o schema de campanhas ainda não estiver instalado.

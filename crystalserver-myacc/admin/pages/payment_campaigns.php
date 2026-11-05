@@ -7,6 +7,11 @@ try {
     $campaignConfig = \Crystal\Payments\Runtime::config();
     $actorId = isset($account_logged) ? (int)$account_logged->getId() : 0;
     // Authorize before connecting or reading campaign data, including GET requests.
+    if (!is_int($campaignConfig['campaign_admin_account_id'] ?? null) || $campaignConfig['campaign_admin_account_id'] <= 0) {
+        http_response_code(503);
+        echo 'O acesso administrativo às campanhas ainda não foi configurado. É necessário vincular o ID da conta autorizada na configuração privada.';
+        return;
+    }
     if (!is_int($campaignConfig['campaign_admin_account_id'] ?? null) || $actorId <= 0 || $actorId !== $campaignConfig['campaign_admin_account_id']) {
         http_response_code(403);
         echo 'Acesso restrito à conta de Strack configurada para campanhas.';

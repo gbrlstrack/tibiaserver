@@ -90,6 +90,7 @@ echo 'F1: ambos os testes de migração passaram.'
 # Component and integration suites use disposable databases of their own.
 php payments/tests/provider.php
 php payments/tests/campaign-ui.php
+php payments/tests/campaign-access.php
 php payments/tests/campaigns.php
 php payments/tests/campaign-admin.php
 php payments/tests/campaign-payments.php
