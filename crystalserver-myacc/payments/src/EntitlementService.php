@@ -198,8 +198,10 @@ final class EntitlementService
 
     private function lockedRight(int $rightId): array
     {
-        $identity = $this->rightIdentity($rightId);
+        // Serialize before any consistent read can establish an older InnoDB
+        // snapshot. A waiter must see the previous owner's committed receipt.
         $environment = $this->environment();
+        $identity = $this->rightIdentity($rightId);
         $launch = $this->query('SELECT * FROM myaac_payment_launches WHERE id=? AND environment=? FOR UPDATE', [$identity['launch_id'], $this->environment])->fetch(PDO::FETCH_ASSOC);
         if (!$launch) throw new \DomainException('launch_environment_mismatch');
         $order = $this->query('SELECT * FROM myaac_payment_orders WHERE id=? AND environment=? FOR UPDATE', [$identity['order_id'], $this->environment])->fetch(PDO::FETCH_ASSOC);
@@ -224,7 +226,8 @@ final class EntitlementService
     /** Called only with environment, launch, order, payment and right already locked. */
     private function deliverLocked(array $environment, array $launch, array $order, array $payment, array $right, ?int $actorId, string $reason): array
     {
-        $existing = $this->query('SELECT * FROM myaac_payment_restitutions WHERE right_id=?', [$right['id']])->fetch(PDO::FETCH_ASSOC);
+        // Use a current read even if an enclosing transaction already has a read view.
+        $existing = $this->query('SELECT * FROM myaac_payment_restitutions WHERE right_id=? FOR UPDATE', [$right['id']])->fetch(PDO::FETCH_ASSOC);
         if ($existing) return $existing;
         $now = $this->now();
         if ($environment['phase'] !== 'lancamento' || (int)$environment['deliveries_enabled'] !== 1 || (int)$environment['launch_id'] !== (int)$launch['id'] || $launch['reset_status'] !== 'completed' || $launch['reset_completed_at'] === null || $launch['opened_at'] === null || (int)$launch['opened_at'] > $now) throw new \DomainException('launch_not_ready');

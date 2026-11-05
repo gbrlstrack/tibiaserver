@@ -133,19 +133,70 @@ INSERT INTO accounts(id,name) VALUES(1,'synthetic-strack'),(2,'coins-buyer'),(3,
     $entitlements()->phaseTransition('open_launch',[],1,'synthetic opening',$key(),$revision);
     $rightId=(int)$db->query('SELECT id FROM myaac_payment_rights WHERE order_id='.(int)$parallel['id'])->fetchColumn();
     if(!function_exists('pcntl_fork'))throw new RuntimeException('pcntl_required_for_concurrency');
+    $raceDir='/tmp/crystal-payments-test/'.$name.'-race';
+    if(!mkdir($raceDir,0700))throw new RuntimeException('race_directory_failed');
+    // Hold the shared lock until BOTH public deliverRight calls are waiting.
+    // In the old implementation both transactions opened their read view
+    // before this lock, so the second waiter could not see the first receipt.
+    $coordinator=$connect($fixtureDsn);$coordinator->beginTransaction();
+    $coordinator->query("SELECT * FROM myaac_payment_campaign_environments WHERE environment='test' FOR UPDATE")->fetch();
     $children=[];
     for($i=0;$i<2;$i++){
-        $pid=pcntl_fork();if($pid===-1)throw new RuntimeException('fork_failed');
-        if($pid===0){try{$child=$connect($fixtureDsn);$childService=new PaymentService($child,$options);$childRefresh=static function(string $id)use($childService,$payments):void{$childService->applyVerifiedPayment($payments[$id]);};(new EntitlementService($child,$options+['refresh_payment'=>$childRefresh]))->deliverRight($rightId);exit(0);}catch(Throwable $e){fwrite(STDERR,'concurrent_restitution_failed:'.$e->getMessage()."\n");exit(1);}}
+        $pid=pcntl_fork();
+        if($pid===-1){$coordinator->rollBack();foreach($children as $startedChild)pcntl_waitpid($startedChild,$ignored);throw new RuntimeException('fork_failed');}
+        if($pid===0){
+            try {
+                $child=$connect($fixtureDsn);
+                file_put_contents($raceDir.'/connection-'.$i,(string)$child->query('SELECT CONNECTION_ID()')->fetchColumn());
+                // The synthetic provider reconfirms this unchanged payment.
+                // No local transaction in this callback may consume the race barrier.
+                $childRefresh=static function(string $id)use($parallelPayment):void {
+                    if($id!==$parallelPayment['external_id'])throw new RuntimeException('unexpected_synthetic_payment');
+                };
+                $childEntitlements=new EntitlementService($child,$options+['refresh_payment'=>$childRefresh]);
+                $receipt=$childEntitlements->deliverRight($rightId);
+                for($repeat=0;$repeat<100;$repeat++) {
+                    if($childEntitlements->deliverRight($rightId)!==$receipt)throw new RuntimeException('receipt_changed_on_replay');
+                }
+                file_put_contents($raceDir.'/receipt-'.$i,json_encode($receipt,JSON_THROW_ON_ERROR));
+                exit(0);
+            } catch(Throwable $e) {
+                $code=preg_match('/^[a-z][a-z0-9_]{0,63}$/D',$e->getMessage())?$e->getMessage():'database_or_concurrency_failure';
+                fwrite(STDERR,'concurrent_restitution_failed:'.$code."\n");exit(1);
+            }
+        }
         $children[]=$pid;
     }
-    foreach($children as $pid){pcntl_waitpid($pid,$status);verify(pcntl_wifexited($status)&&pcntl_wexitstatus($status)===0,'concurrent_restitution_process');}
+    $bothWaiting=false;$deadline=microtime(true)+10;
+    try {
+        $observer=$connect($fixtureDsn);
+        while(microtime(true)<$deadline) {
+            if(is_file($raceDir.'/connection-0')&&is_file($raceDir.'/connection-1')) {
+                $ids=[(int)file_get_contents($raceDir.'/connection-0'),(int)file_get_contents($raceDir.'/connection-1')];
+                $q=$observer->prepare("SELECT COUNT(*) FROM information_schema.INNODB_TRX WHERE trx_mysql_thread_id IN (?,?) AND trx_state='LOCK WAIT'");$q->execute($ids);
+                if((int)$q->fetchColumn()===2){$bothWaiting=true;break;}
+            }
+            usleep(10000);
+        }
+    } finally {
+        // Release both contenders before reaping, even if observation fails.
+        $coordinator->commit();
+        $outcomes=[];
+        foreach($children as $pid){pcntl_waitpid($pid,$status);$outcomes[]=pcntl_wifexited($status)&&pcntl_wexitstatus($status)===0;}
+    }
+    verify($bothWaiting,'both_restitution_transactions_waited_on_environment');
+    foreach($outcomes as $ok)verify($ok,'concurrent_restitution_process');
+    $receipts=[];
+    for($i=0;$i<2;$i++){$file=$raceDir.'/receipt-'.$i;verify(is_file($file),'concurrent_receipt_recorded');$receipts[]=json_decode(file_get_contents($file),true,512,JSON_THROW_ON_ERROR);}
+    verify($receipts[0]===$receipts[1],'concurrent_restitution_same_receipt');
     $db=$connect($fixtureDsn);$service=new PaymentService($db,$options);$service->setPaymentRefresher($refresh);
     // Rebind closures after forked PDO descriptors are closed.
     $entitlements=static fn():EntitlementService=>new EntitlementService($db,$options+['refresh_payment'=>$refresh,'resume_original'=>fn(int $orderId,int $paymentId):array=>$service->resumeOriginal($orderId,$paymentId)]);
     verify((int)$db->query('SELECT coins_transferable FROM accounts WHERE id=6')->fetchColumn()===150,'concurrent_restitution_once');
     $service->resumePending(100);
     verify((int)$db->query('SELECT COUNT(*) FROM myaac_payment_restitutions WHERE right_id='.$rightId)->fetchColumn()===1,'unique_restitution_identity');
+    verify((int)$db->query('SELECT COUNT(*) FROM myaac_payment_restitution_outbox WHERE restitution_id='.(int)$receipts[0]['id'])->fetchColumn()===1,'concurrent_restitution_one_notification');
+    verify((int)$db->query('SELECT COUNT(*) FROM myaac_payment_review_cases WHERE right_id='.$rightId)->fetchColumn()===0,'concurrency_is_not_financial_review');
     verify((int)$db->query('SELECT COUNT(*) FROM myaac_payment_deliveries WHERE order_id='.(int)$held['id'])->fetchColumn()===0,'held_beta_payment_never_credited_as_beta_after_reset');
     verify($service->getOrder(2,$held['public_id'])['restitution_state']==='delivered','maintenance_approval_recovered_at_launch');
     verify((int)$db->query('SELECT premdays_purchased FROM accounts WHERE id=3')->fetchColumn()===30,'vip_restituted_once');
@@ -165,6 +216,8 @@ INSERT INTO accounts(id,name) VALUES(1,'synthetic-strack'),(2,'coins-buyer'),(3,
     verify((int)$db->query("SELECT COUNT(*) FROM myaac_payment_rights WHERE state='blocked'")->fetchColumn()>=3,'late_refund_overflow_remain_visible');
     echo "PASS: $checks campaign payment checks: legacy regressions, snapshots, deadlines, review, rollback, maintenance, launch, concurrent restitution, VIP and compensation.\n";
 } finally {
+    if(isset($coordinator)&&$coordinator->inTransaction())$coordinator->rollBack();
+    if(isset($raceDir)&&is_dir($raceDir)){foreach(glob($raceDir.'/*')?:[]as $file)unlink($file);rmdir($raceDir);}
     if(is_file($privateConfig))unlink($privateConfig);
     $cleanup=$connect($dsn);$cleanup->exec('DROP DATABASE `'.$name.'`');
 }

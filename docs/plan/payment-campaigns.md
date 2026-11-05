@@ -142,8 +142,8 @@ Condição de saída: contratos e schema versionados, migração validada em iso
 | E — Auditoria e revisão manual | Serviço/trilha de eventos e tela própria de casos, com decisões pelo mesmo contrato de entrega de D | A, B, C, D e F após F1 | Integração de gravações com D e ações com B na F3 |
 | F — Operação e ensaios | Alertas, backup/restauração, roteiro de reset e preparação de cenários de falha em ambiente isolado | A–E após F1; inventário somente leitura pode antecipar | Ensaios completos dependem de F3; sem reset real |
 
-- [-] A implementada no commit `09258e06`: motor transacional, revisões, cálculo exato, sobreposição e testes. 34 verificações puras passaram; SQL e concorrência aguardam runner externo.
-- [-] B implementada no commit `54602ce0`: administração com rascunho, período/fuso, ações, prévia, histórico, autorização e CSRF. Puros UI passaram; `campaign-admin.php` aguardando execução SQL externa.
+- [x] A implementada no commit `09258e06` e validada externamente por Strack em 2026-11-05: 77 verificações incluindo cálculo, datas, autorização, sobreposição, idempotência, revisão da oferta, snapshots e ciclo de vida passaram. Integração financeira tem pendência de concorrência própria em D/E.
+- [x] B implementada no commit `54602ce0` e integração `4aeb9a23`: administração com rascunho, período/fuso, ações, prévia, histórico, autorização e CSRF. Strack reportou 13 verificações SQL administrativas e 34 de UI puras aprovadas em 2026-11-05.
 - [-] C implementada no commit `54602ce0` e integração do coordenador: catálogo/histórico com termos, bônus, VIP, restituição, atendimento e oferta desatualizada. 34 verificações UI puras passaram; integração SQL ainda pendente.
 - [-] D integrada pelo coordenador neste checkpoint: snapshot/idempotência, aprovação efetiva, direitos, roteamento por fase, worker e retomada. Adaptador `03581586` validado em 68 testes puros. Fluxos SQL e falhas aguardam `campaign-payments.php`; nenhuma ativação real.
 - [-] E implementada inicialmente por agente e concluída pelo coordenador: auditoria, direitos/restituições, decisões/compensações e tela própria com autorização/CSRF/idempotência. 7 verificações puras de auditoria/revisão passaram; SQL, concorrência e revisão completa ainda pendentes.
@@ -154,7 +154,7 @@ Condição de saída: componentes implementados e verificados localmente, sem co
 
 ### F3 — Integração sequencial dos fluxos financeiros
 
-- [-] F3 em integração inicial: A/B/C/D/E conectadas e consumidor Lua adaptado, com testes puros aprovados. Validação SQL nova, procedimentos operacionais completos e barreiras dos demais escritores ainda pendentes; F2/F3 não concluídas.
+- [-] F3 em integração inicial: A/B/C/D/E conectadas e consumidor Lua adaptado, com testes puros aprovados. Strack executou SQL: motor/admin/regressões passaram, mas restituição concorrente falhou com `right_blocked`. Correção de read view/bloqueios preparada e regressão determinística ampliada, aguardando nova execução. Procedimentos completos e barreiras dos demais escritores ainda pendentes; F2/F3 não concluídas.
 - [ ] Integrar A + D + E: transação única de benefício, direito/entrega, evento e auditoria; conta e pedido com ordem de bloqueio consistente.
 - [ ] Integrar B + C com os serviços reais, substituir fixtures e garantir tratamento de oferta desatualizada antes de criar cobrança.
 - [ ] Integrar restituições, atualização online e casos manuais; preservar a identidade da entrega em todas as rotas.
