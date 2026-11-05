@@ -2,7 +2,7 @@
 
 ## Escopo e estado
 
-Planejamento de 2026-11-05, ainda sem implementação ou ativação. Strack solicitou campanhas configuráveis com datas de início/fim, encerramento manual para erros, possibilidade de beta sem data de término conhecida e multiplicador. Este plano amplia o [beta](beta-donate.md) e incorpora os controles da [revisão de riscos](../beta-donate-risk-review.md).
+Execução iniciada em 2026-11-05: fundação implementada e validada em isolamento; campanha ainda sem ativação. Strack solicitou campanhas configuráveis com datas de início/fim, encerramento manual para erros, possibilidade de beta sem data de término conhecida e multiplicador. Este plano amplia o [beta](beta-donate.md) e incorpora os controles da [revisão de riscos](../beta-donate-risk-review.md).
 
 Requisitos confirmados:
 
@@ -23,7 +23,7 @@ As regras financeiras da F0 foram aprovadas por Strack em 2026-11-05. Os contrat
 
 `[-]` é a convenção textual de andamento deste plano; alguns visualizadores Markdown não a exibem como caixa interativa. Alterar o marcador no arquivo ao atualizar o progresso.
 
-Na execução iniciada em 2026-11-05, planejamento, inspeção estática e decisões da F0 estão concluídos; F1 está em andamento. Não há implementação, migração, homologação ou ativação da campanha concluídas. Uma fase com itens concluídos e pendentes fica em andamento; só marcar a fase inteira como concluída após atender sua condição de saída. Registrar em cada conclusão a data, o commit e a evidência de validação; testes previstos não contam como executados.
+Na execução iniciada em 2026-11-05, planejamento, inspeção estática e decisões da F0 estão concluídos; F1 concluída com evidência externa de Strack; F2 em andamento. Não há implementação, migração, homologação ou ativação da campanha concluídas. Uma fase com itens concluídos e pendentes fica em andamento; só marcar a fase inteira como concluída após atender sua condição de saída. Registrar em cada conclusão a data, o commit e a evidência de validação; testes previstos não contam como executados.
 
 ## Configuração e exemplo para o beta
 
@@ -119,19 +119,19 @@ Condição de saída: regras que afetam o contrato financeiro decididas e regist
 
 ### F1 — Contratos técnicos, banco e fundação
 
-- [-] F1 em andamento em 2026-11-05, após fechamento da F0. Responsável único por contratos/schema/migração: agente `payment_inventory`, coordenado pelo agente principal. Nenhuma migração real autorizada nesta etapa.
+- [x] F1 concluída em 2026-11-05. Strack executou o runner `e9e00515` fora do sandbox e enviou PASS de 43 verificações de campanhas e da regressão de migração. Fundação: commit `3ef7544f`; evidência completa no contrato técnico. Nenhuma migração de produção.
 - [x] Contratos de entrada/saída e códigos definidos em [contrato técnico](../payment-campaigns-contract.md), commit `3ef7544f`, em 2026-11-05. Revisão estática por coordenador e agentes; integração ainda não implementada.
 - [x] Identidades, restrições e ordem comum de bloqueios definidas no contrato técnico e schema v3, commit `3ef7544f`, em 2026-11-05. Concorrência real continua pendente de implementação e homologação.
-- [-] Migração v3 e retomada implementadas em `003.sql`/`CampaignSchema.php`, commit `3ef7544f`, em 2026-11-05; lint PHP e diff check passaram. Execução SQL bloqueada pelo sandbox: PDO `[2002] Operation not permitted` no socket isolado, antes de criar banco. Preservação de dados legados ainda exige validação executada.
-- [-] Caminho definido com outboxes/consumidores próprios para restituição e compensação, sem remover as unicidades originais (commit `3ef7544f`). Adaptação do consumidor Lua e teste integrado pendentes na F2/F3.
-- [-] Fixtures sintéticas de base nova/existente/parcial e replay implementadas em `payments/tests/campaign-schema.php`, commit `3ef7544f`. Tentativa externa reportada por Strack: `Connection refused`; servidor isolado parado. Runner `docs/test-payment-campaigns.sh` preparado para iniciar a fixture e executar ambos os testes fora do sandbox, que bloqueia o bind do socket. Comandos e evidências no contrato técnico. Não iniciar F2 antes da validação executada.
+- [x] Migração v3, retomada e preservação de legados validadas nos testes sintéticos executados por Strack, em 2026-11-05; commit `3ef7544f`, runner `e9e00515`. Lint e diff check também passaram.
+- [x] Contrato/schema de atualização online definidos com outboxes/consumidores próprios para restituição e compensação, preservando unicidades originais; fixture validada por Strack em 2026-11-05 (commits `3ef7544f`, `e9e00515`). Implementação e teste do consumidor ficam na F2/F3.
+- [x] Fixtures de base nova/existente/parcial, replay, identidades e FK passaram: 43 verificações no teste de campanhas e regressão de migração incluindo rejeição de engine insegura. Execução externa reportada por Strack em 2026-11-05, runner `e9e00515`; nenhum teste SQL executado dentro do sandbox.
 - [x] Mapa e propriedade registrados no contrato técnico, commit `3ef7544f`, em 2026-11-05: foundation/A, B/C, E e coordenador/D; schema com responsável único.
 
 Condição de saída: contratos e schema versionados, migração validada em isolamento e fixtures disponíveis. Alterações posteriores de contrato devem ser coordenadas antes de prosseguir nas frentes dependentes. Esta fase antecede a implementação paralela; não dividir migrations concorrentes entre frentes.
 
 ### F2 — Implementação em frentes paralelas
 
-- [ ] F2 não iniciada. As frentes A–F podem começar em paralelo após F1; testes de integração reais continuam dependentes das entregas.
+- [-] F2 iniciada em 2026-11-05 após evidência F1: agentes A (motor), B/C (interfaces), E (direitos/auditoria/revisão) e coordenador D (pagamentos/integração). Testes SQL novos ainda exigem execução externa por restrição do sandbox.
 
 | Frente | Responsabilidade e limite | Pode executar em paralelo com | Integração necessária |
 | --- | --- | --- | --- |

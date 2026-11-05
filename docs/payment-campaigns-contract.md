@@ -83,7 +83,7 @@ Códigos sanitizados: `campaigns_disabled`, `campaign_admin_forbidden`, `invalid
 
 ## Propriedade e validação
 
-F1 (execução SQL pendente): agente foundation é dono de schema/003, CampaignSchema, migrate, campaign-schema e deste contrato. F2: mesmo agente foundation possui A/CampaignService e testes próprios; outro agente possui B/C controllers/templates comprador e administração, sem PageController; agente E possui EntitlementService, auditoria/revisão/restituição e tela própria; root D possui PaymentService/PageController/RecoveryWorker/MercadoPago, consumidor Lua, operação e shared files. Ninguém altera schema/contratos sem avisar dependentes.
+F1 (validada externamente por Strack em 2026-11-05): agente foundation é dono de schema/003, CampaignSchema, migrate, campaign-schema e deste contrato. F2: mesmo agente foundation possui A/CampaignService e testes próprios; outro agente possui B/C controllers/templates comprador e administração, sem PageController; agente E possui EntitlementService, auditoria/revisão/restituição e tela própria; root D possui PaymentService/PageController/RecoveryWorker/MercadoPago, consumidor Lua, operação e shared files. Ninguém altera schema/contratos sem avisar dependentes.
 
 Fixtures/teste F1 em `payments/tests/campaign-schema.php`: valida DSN exato de socket isolado e banco sintético antes de abrir PDO; cria bancos próprios aleatórios, contas sintéticas, cenário legado v2 com entrega/outbox, retomada v3 parcial, repetição e FKs/uniquidades. Não carrega configuração MyAAC ou produção. Evidências de execução são registradas separadamente; existência de teste não comprova execução.
 
@@ -111,3 +111,10 @@ bash /home/tibiaserver/crystalserver/docs/test-payment-campaigns.sh
 ```
 
 O runner valida a configuração sintética, datadir e rede TCP desabilitada; inicia apenas o banco isolado quando necessário e encerra somente o processo que iniciou. Não inicializa/recria a fixture nem carrega configuração real. Pode ser chamado como `tibiaserver` ou como root, que delega a esse usuário. `bash -n` e `git diff --check` passaram; execução completa continua pendente de acesso externo ao socket.
+
+
+## Fechamento da F1 — evidência externa de Strack
+
+Em 2026-11-05, Strack executou `docs/test-payment-campaigns.sh` no terminal da VPS, fora do sandbox, e enviou a saída completa: `PASS: 43 campaign schema checks: fresh/existing/partial/replay, immutable legacy, identities, FK preservation and synthetic financial fixtures.` O teste legado também concluiu: `Migration checks passed: empty core schema, representative synthetic accounts, partial DDL recovery, replay and unsafe engine rejection.` O runner terminou com `F1: ambos os testes de migração passaram.`
+
+Essa execução valida a fundação dos commits `3ef7544f` e `e9e00515` em bancos sintéticos; o coordenador não executou SQL pelo sandbox. F1 concluída e frentes F2 liberadas. O bloqueio de sockets do sandbox permanece, portanto novos testes SQL exigem execução externa e evidência própria. Nenhuma migração/campanha/reset real foi executada por esses testes.
