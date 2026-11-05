@@ -101,3 +101,13 @@ php crystalserver-myacc/payments/tests/schema.php
 ```
 
 O primeiro cria e remove apenas bancos sintéticos aleatórios pelo socket `/tmp/crystal-payments-test/mysql.sock`; o segundo usa o teste legado de migração com expectativa atualizada para versão 3. Nenhum deles carrega configuração real. Não executar migração no banco de produção para contornar esse bloqueio.
+
+Na tentativa externa seguinte, Strack reportou `Connection refused` nos dois testes. A inspeção encontrou socket/PID antigos e nenhum servidor de testes atendendo. A tentativa de iniciar MariaDB isolado pelo agente falhou no bind do socket com `Operation not permitted`, em `/tmp/crystal-payments-test/campaign-mysql.log`. Isso não é resultado de migração nem valida o schema.
+
+Para iniciar a fixture existente e executar ambos os testes fora do sandbox:
+
+```sh
+bash /home/tibiaserver/crystalserver/docs/test-payment-campaigns.sh
+```
+
+O runner valida a configuração sintética, datadir e rede TCP desabilitada; inicia apenas o banco isolado quando necessário e encerra somente o processo que iniciou. Não inicializa/recria a fixture nem carrega configuração real. Pode ser chamado como `tibiaserver` ou como root, que delega a esse usuário. `bash -n` e `git diff --check` passaram; execução completa continua pendente de acesso externo ao socket.
