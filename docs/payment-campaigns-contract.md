@@ -171,3 +171,14 @@ Arquivamento local implementado em `5eaf340b`; detalhes em [backup e auditoria](
 Novas suítes SQL preparadas: `campaign-recovery.php` (fila/equidade/exaustão/replay/paginação/refund), `campaign-operations.php` (quarentena, decisão, alertas/paginação/invariantes e reconciliador com item problemático), `campaign-faults.php` (`b0aa1567`: commit sem resposta, rollback e corrida manual/automática/webhook, limites de horário e campanha sem restituição), `campaign-archive.php` (dump/restore em bancos próprios, 24 tabelas não vazias incluindo livros, filas, observações e reset). Runner inclui todas. Banco/instância são sintéticos; nenhum reset de mundo ou restauração real executados.
 
 Validação local: 176 verificações PHP puras passaram, incluindo 7 verificações de isolamento da suíte de falhas que NÃO executam os cenários financeiros. Lint PHP, `bash -n` e diff check passaram. Migração v4, novos cenários SQL e restore AINDA aguardam execução externa por Strack. O PASS anterior continua válido para seu código histórico; não comprova estas alterações novas. F2/F3/F4 não estão integralmente concluídas.
+
+
+## Runner v4 — falha de identidade interna e correção
+
+Em 2026-11-05, Strack enviou saída sobre `b71ada17`: migração de campanhas 58 e regressão de schema passaram; provedor 68, UI 34, motor 77, administração 13, serviço legado/concorrência, página 24, recovery 15, reconciliação de 606 tentativas e campanhas 57 passaram. O runner parou em `campaign-recovery.php` com `excess_preserves_launch_delivery`. Os cenários posteriores de operações, falhas financeiras e dump/restore NÃO foram executados nessa rodada.
+
+Coordenador e agente A confirmaram estaticamente a causa: `array_replace($stored,$payment)` permitia que um array interno carregado de `SELECT p.*`, reaproveitado para outro `external_id`, substituísse o ID novo persistido pelo ID antigo. A comparação com o pagamento do direito deixava de reconhecer o excedente. A mesma construção podia sobrescrever em memória `order_id`, `review_reason` e metadados, contrariando a autoridade da identidade persistida.
+
+Correção: depois dos UPDATEs, reler a linha canônica pelo ID obtido do banco, sob `FOR UPDATE`; não mesclar metadados da entrada sobre o registro interno. O raw continua separado somente para flags verificadas pelo servidor, como conflito de aprovação. A regressão de recuperação agora injeta IDs/revisão/timestamps adulterados e exige caso vinculado ao pagamento real, entrega/comprovante preservados e nenhum crédito extra. A suíte operacional também testa que `review_reason=null` enviado junto à correção de valor não contorna uma quarentena que ainda exige decisão explícita.
+
+Lint dos três arquivos e testes puros direcionados (6 recuperação, 3 operação, 7 pagamentos) passaram. Correção SQL e demais suítes aguardam nova execução externa do mesmo runner. Não atribuir PASS antecipado a recuperação/arquivamento/F4.

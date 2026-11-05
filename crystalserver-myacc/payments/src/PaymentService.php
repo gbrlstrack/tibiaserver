@@ -260,7 +260,10 @@ final class PaymentService
                 $payment['provider_approved_at'] = $originalApproval !== null ? (int)$originalApproval : $payment['provider_approved_at'];
                 $this->execute('UPDATE myaac_provider_payments SET provider_approved_at=COALESCE(provider_approved_at,?) WHERE id=?',[$payment['provider_approved_at'],$stored['id']]);
             }
-            $stored = array_replace($stored,$payment);
+            // Input may be an internal SQL snapshot with id/order_id/review fields.
+            // Only the locked database row defines those identities and decisions.
+            $stored = $this->execute('SELECT * FROM myaac_provider_payments WHERE id=? FOR UPDATE',[(int)$stored['id']])->fetch(PDO::FETCH_ASSOC);
+            if (!$stored) throw new \DomainException('payment_not_found');
             $delivery = $this->execute('SELECT * FROM myaac_payment_deliveries WHERE order_id=?',[$order['id']])->fetch(PDO::FETCH_ASSOC);
             if ($this->campaignSchemaReady) {
                 $decision = $this->entitlements()->observe($order,$payment,$stored,$snapshot,$delivery ?: null,$now);

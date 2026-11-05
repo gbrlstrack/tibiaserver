@@ -96,9 +96,20 @@ INSERT INTO accounts(id,name) VALUES(1,'synthetic-strack'),(2,'poison-original')
     check($result['delivery_status']==='delivered'&&$result['review_reason']==='financial_review','partial_refund_preserves_launch_receipt');
     check((int)$db->query('SELECT coins_transferable FROM accounts WHERE id=5')->fetchColumn()===150,'partial_refund_no_debit');
     check($e->deliverRight(4)===$receipt,'partial_refund_replay_same_receipt');
+    // SQL snapshots are accepted as internal inputs, but their old/forged
+    // database metadata must never override the newly persisted payment.
     $excess=$partial;$excess['external_id']='9999';$excess['refunded_cents']=0;$excess['provider_updated_at']++;
+    $excess['id']=999999;$excess['order_id']=999998;$excess['review_reason']='approval_date_missing';
+    $excess['created_at']=0;$excess['updated_at']=0;
     $result=$service->applyVerifiedPayment($excess);
     check($result['delivery_status']==='delivered'&&$result['review_reason']==='excess_payment','excess_preserves_launch_delivery');
+    $persisted=$db->query("SELECT * FROM myaac_provider_payments WHERE environment='test' AND external_id='9999'")->fetch(PDO::FETCH_ASSOC);
+    check((int)$persisted['id']!==$excess['id']&&(int)$persisted['order_id']===4,'incoming_database_ids_never_replace_payment_identity');
+    check((int)$persisted['created_at']>0&&(int)$persisted['updated_at']>0,'incoming_timestamps_never_replace_persisted_metadata');
+    $extraCase=$db->query("SELECT * FROM myaac_payment_review_cases WHERE payment_id=".(int)$persisted['id']." AND reason='excess_payment'")->fetch(PDO::FETCH_ASSOC);
+    check((bool)$extraCase&&(int)$extraCase['order_id']===4,'excess_case_uses_real_persisted_payment');
+    check((int)$db->query('SELECT refunded_cents FROM myaac_provider_payments WHERE id=4')->fetchColumn()===1,'extra_input_does_not_rewrite_original_refund');
+    check((int)$db->query('SELECT coins_transferable FROM accounts WHERE id=5')->fetchColumn()===150,'excess_input_never_creates_another_credit');
     check((int)$db->query('SELECT COUNT(*) FROM myaac_payment_restitutions WHERE right_id=4')->fetchColumn()===1,'refund_and_excess_do_not_repeat_receipt');
     // An original beta receipt does not count as a completed launch job.
     for($i=1;$i<12;$i++){
