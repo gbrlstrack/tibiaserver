@@ -4,6 +4,8 @@
 
 Confirmada em 2026-11-05. Este documento é um plano; a campanha ainda não foi implementada ou ativada.
 
+Requisitos de segurança, auditoria financeira, homologação manual e testes de falhas estão na [revisão de riscos](../beta-donate-risk-review.md). Strack exige logs suficientes para investigar e resolver casos extremos, com proteção contra prejuízo e crédito duplicado. A ativação depende da implementação e validação desses controles.
+
 - Cada compra elegível de coins entrega 150% da quantidade do pacote durante o beta: quantidade original mais 50% de bônus.
 - Após o reset, a conta compradora recebe novamente esse mesmo total no lançamento.
 - Gastos durante o beta não reduzem o direito ao crédito no lançamento.
