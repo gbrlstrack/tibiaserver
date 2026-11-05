@@ -69,7 +69,7 @@ Nunca gravar tokens, senhas, dados de cartão, assinatura secreta ou payloads in
 - Caso com número, conta, pedido, pagamento, evidência consultada no provedor e motivo da abertura. Print isolado do jogador não autoriza crédito.
 - Tela mostra o que foi comprado, entregue no beta, previsto no lançamento, efetivamente restituído e o que está pendente ou estornado.
 - Ações autenticadas e autorizadas no servidor, com proteção CSRF, motivo obrigatório, chave única e bloqueio do direito; mesma rotina transacional da entrega automática.
-- Registrar admin, decisão, justificativa, evidências, valores anteriores/posteriores e horário. Para exceção que aumenta o benefício contratado ou muda destinatário, exigir aprovação independente registrada antes da aplicação.
+- Registrar admin, decisão, justificativa, evidências, valores anteriores/posteriores e horário. Decisão de Strack em 2026-11-05: ele julgará sozinho os casos, inclusive exceções que aumentem o benefício contratado ou mudem destinatário. Essa decisão substitui a proposta anterior de aprovação independente. Exigir sua autorização explícita, motivo, evidências e lançamento compensatório próprio, sem reabrir a identidade original nem duplicar a restituição.
 - Se já entregue, exibir o comprovante interno em vez de oferecer outra entrega. Correção adicional é um lançamento compensatório explícito, com limite e autorização próprios, sem reabrir a compra original.
 - Falha técnica não encerra caso como resolvido. O jogador vê pendência e número de atendimento, não precisa pagar novamente.
 

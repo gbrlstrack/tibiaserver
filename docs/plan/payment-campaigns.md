@@ -13,7 +13,7 @@ Requisitos confirmados:
 - Beta: restituição após reset da quantidade de coins já multiplicada e de 100% dos dias VIP comprados diretamente no site. VIP da Store continua excluído.
 - Alterações/encerramento da campanha não apagam direitos de compras existentes.
 
-As decisões técnicas abaixo são propostas para implementação. Não existem datas reais de beta ou lançamento configuradas por este documento.
+As regras financeiras da F0 foram aprovadas por Strack em 2026-11-05. Os contratos técnicos serão consolidados na F1. Não existem datas reais de beta ou lançamento configuradas por este documento.
 
 ## Acompanhamento e legenda
 
@@ -23,7 +23,7 @@ As decisões técnicas abaixo são propostas para implementação. Não existem 
 
 `[-]` é a convenção textual de andamento deste plano; alguns visualizadores Markdown não a exibem como caixa interativa. Alterar o marcador no arquivo ao atualizar o progresso.
 
-Na execução iniciada em 2026-11-05, planejamento, inspeção estática e parte das decisões da F0 estão concluídos. Não há implementação, migração, homologação ou ativação da campanha concluídas. Uma fase com itens concluídos e pendentes fica em andamento; só marcar a fase inteira como concluída após atender sua condição de saída. Registrar em cada conclusão a data, o commit e a evidência de validação; testes previstos não contam como executados.
+Na execução iniciada em 2026-11-05, planejamento, inspeção estática e decisões da F0 estão concluídos; F1 está em andamento. Não há implementação, migração, homologação ou ativação da campanha concluídas. Uma fase com itens concluídos e pendentes fica em andamento; só marcar a fase inteira como concluída após atender sua condição de saída. Registrar em cada conclusão a data, o commit e a evidência de validação; testes previstos não contam como executados.
 
 ## Configuração e exemplo para o beta
 
@@ -106,20 +106,20 @@ Separar o estado da promoção (aceitar novos pedidos) da fase do jogo/restitui�
 
 ### F0 — Planejamento e fechamento das regras
 
-- [-] F0 em andamento: documentação produzida; decisões abaixo ainda pendentes.
+- [x] F0 concluída em 2026-11-05: regras financeiras aprovadas explicitamente por Strack nesta sessão. Evidência documental: commit `800cdb60` e commit que introduz o fechamento abaixo; nenhuma implementação ou ativação é atestada pela F0.
 - [x] Registrar regras confirmadas de coins, VIP do site, preservação das contas e exceções do reset. Evidência: [plano do beta](beta-donate.md), commits `3d4866dc`, `028a004f`, `b1a526c4` e `f7dfc4c5`.
 - [x] Inspecionar o fluxo existente e documentar riscos, auditoria e homologação manual. Evidência: [revisão estática](../beta-donate-risk-review.md), commit `f560fad5`; não inclui testes de produção.
 - [x] Especificar campanhas com datas, fim opcional, pausa/encerramento e multiplicador. Evidência: este plano, commit `e62bd4c1`.
 - [x] Organizar fases, dependências, marcadores e frentes paralelas. Evidência: esta revisão documental de 2026-11-05.
 - [x] Fechar faixa do multiplicador e tratamento de frações. Strack aprovou em 2026-11-05: 1,00×–10,00×, duas casas decimais e bloqueio de combinações que gerem fração. Evidência: resposta explícita nesta sessão; registro no commit que introduz esta atualização.
-- [-] Elegibilidade e prazo aprovados por Strack em 2026-11-05: seleção na criação, aprovação em até 24 horas, notificação atrasada preserva aprovação no prazo e aprovação fora do prazo segue para revisão com termos originais. Evidência: resposta explícita nesta sessão; registro no commit que introduz esta atualização. Tratamento de estornos e exceções ainda aguarda resposta.
-- [ ] Definir regra de início do VIP restituído, permissões administrativas e responsáveis por atendimento/alertas.
+- [x] Elegibilidade e prazo aprovados por Strack em 2026-11-05: seleção na criação, aprovação em até 24 horas, notificação atrasada preserva aprovação no prazo e aprovação fora do prazo segue para revisão com termos originais. Evidência: resposta explícita nesta sessão; registro no commit que introduz esta atualização. Estornos parciais/totais e contestações bloqueiam benefícios pendentes para revisão, sem débito nem punição automática. Strack decide sozinho os casos, inclusive exceções; exigir motivo, evidência e auditoria, sem segunda aprovação.
+- [x] VIP restituído contado desde a abertura oficial; se aprovação ou restituição ocorrer depois, dias integrais a partir da entrega, sem perda por atraso. Administração de campanhas, homologação, atendimento e alertas inicialmente sob responsabilidade exclusiva de Strack. Sua identidade será configurada por ID de conta e validada antes da ativação, sem presumir ID por nome. Evidência: respostas explícitas de Strack em 2026-11-05; commit que introduz esta atualização.
 
 Condição de saída: regras que afetam o contrato financeiro decididas e registradas. Datas reais e fuso de operação podem ser escolhidos na F5; não é necessário conhecer o fim do beta. A ausência desses valores não bloqueia desenvolver e testar com configurações sintéticas.
 
 ### F1 — Contratos técnicos, banco e fundação
 
-- [ ] F1 não iniciada. Depende de F0 para consolidar o contrato financeiro.
+- [-] F1 em andamento em 2026-11-05, após fechamento da F0. Responsável único por contratos/schema/migração: agente `payment_inventory`, coordenado pelo agente principal. Nenhuma migração real autorizada nesta etapa.
 - [ ] Definir contratos de entrada/saída entre seleção de campanha, criação de pedido, confirmação, direitos, restituição e auditoria, incluindo códigos de erro e oferta desatualizada.
 - [ ] Definir identidades e restrições únicas para campanha, revisão, pedido, pagamento, fase/lançamento e tentativa; estabelecer a ordem comum de bloqueios para evitar deadlocks.
 - [ ] Implementar migração versionada de campanhas/revisões, snapshots dos pedidos, direitos, restituições, auditoria e estado da transição/reset. Preservar pedidos antigos sem atribuição retroativa.
@@ -232,4 +232,5 @@ As frentes são divisões de trabalho, não exigência de seis agentes simultân
 - [x] F0: limite operacional e rejeição de frações aprovados por Strack em 2026-11-05, conforme registro da F0.
 - [x] F0: prazo de 24 horas, seleção na criação e revisão de aprovação fora do prazo aprovados por Strack em 2026-11-05; notificações atrasadas de pagamentos aprovados no prazo mantêm os direitos. Publicação do texto final continua na F5.
 - [ ] F5: escolher fuso de edição, instante real de início e identidade/marco do lançamento. A data final pode continuar vazia, conforme solicitado.
-- [ ] F0/F5: fechar as pendências financeiras/operacionais restantes do plano do beta e responsáveis pelos alertas/revisão manual.
+- [x] F0: regras financeiras fechadas; Strack responsável por alertas e revisão manual, inclusive exceções julgadas sozinho.
+- [ ] F5: configurar identidade administrativa concreta, canal/prazo dos alertas e destino/retenção de backups e exportações antes da ativação.

@@ -79,8 +79,8 @@ As entregas originais e os identificadores dos pagamentos devem sobreviver ao re
 - Instante de início e fuso horário; fim opcional confirmado, sem exigir conhecer a duração do beta. Fechar a política de aprovação dos pedidos conforme proposta do sistema de campanhas.
 - Lista real de IDs do GOD e samples, dependências da limpeza e tratamento dos estados derivados de VIP; preservar as contas já está confirmado.
 - Compras anteriores à campanha: não incluir retroativamente sem decisão explícita.
-- Fechar o instante de início dos dias VIP restituídos: proposta de abertura oficial, sem consumo durante a manutenção anterior.
-- Proposta para cancelamentos, reembolsos parciais/totais e contestações: bloquear o crédito afetado para revisão manual e registrar a decisão; manter a política existente de não debitar nem punir automaticamente após consumo.
+- Regra aprovada em 2026-11-05: VIP restituído começa na abertura oficial; aprovação ou restituição posterior concede dias integrais a partir da entrega, sem perda por atraso operacional.
+- Regra aprovada em 2026-11-05 para cancelamentos, reembolsos parciais/totais e contestações: bloquear o crédito afetado pendente para revisão manual e registrar a decisão; manter a política existente de não debitar nem punir automaticamente após consumo.
 - Validar a faixa e precisão do multiplicador e a proposta de bloquear combinações que geram fração de coin, conforme sistema de campanhas. O beta de 1,50× nos pacotes atuais gera inteiros exatos.
 
 ## Sequência de entrega e validação
