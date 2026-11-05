@@ -76,6 +76,27 @@ foreach ([429,500,503,0] as $status) {
 $failure=new MercadoPago($config,static fn()=>['status'=>401,'body'=>['message'=>'secret provider response']]);
 rejects(static fn()=>$failure->payment('456'),'provider_http_rejected');
 rejects(static fn()=>$adapter->request('GET','https://evil.invalid'),'provider_path_invalid');
+// Approval time is independent from the provider observation version.
+check($adapter->normalize($raw)['provider_approved_at']===null);
+$approval='2026-10-07T10:00:00.123Z';
+$approvalMs=(int)(new DateTimeImmutable($approval))->format('U')*1000+123;
+check($adapter->normalize(array_replace($raw,['date_approved'=>$approval]))['provider_approved_at']===$approvalMs);
+check($adapter->normalize(array_replace($raw,['date_approved'=>'2026-10-07T10:00:00.123001Z']))['provider_approved_at']===$approvalMs+1);
+check($adapter->normalize(array_replace($raw,['date_approved'=>'2026-10-07T07:00:00.123-03:00']))['provider_approved_at']===$approvalMs);
+foreach(['yesterday','2026-02-30T00:00:00Z',[],false] as $bad) {
+    rejects(fn()=>$adapter->normalize(array_replace($raw,['date_approved'=>$bad])),'provider_approval_invalid');
+}
+$captured=null;
+$preferences=new MercadoPago($config+['public_base_url'=>'https://example.invalid'],function($method,$path,$body) use (&$captured):array {
+    $captured=$body; return ['status'=>200,'body'=>['id'=>'synthetic']];
+});
+$contract=['public_id'=>str_repeat('b',32),'product_id'=>'coins_100','product_type'=>'coins','quantity'=>150,'amount_cents'=>1000,'created_at'=>1800000000,'approval_deadline'=>1800086400];
+$preferences->createPreference($contract);
+check($captured['expires']===true && $captured['expiration_date_to']===gmdate('Y-m-d\TH:i:s\Z',1800086400));
+check($captured['items'][0]['unit_price']===10 && str_contains($captured['items'][0]['title'],'150'));
+unset($contract['approval_deadline']);
+$preferences->createPreference($contract);
+check(!isset($captured['expires']));
 $manifest='id:456;request-id:req-123;ts:1742505638683;';
 $signature='ts=1742505638683,v1=' . hash_hmac('sha256',$manifest,'testsecret');
 Webhook::verify('456','req-123',$signature,'testsecret'); check(true);

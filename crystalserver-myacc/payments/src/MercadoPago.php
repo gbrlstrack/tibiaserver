@@ -94,18 +94,26 @@ final class MercadoPago
         $statuses = ['pending'=>'pending', 'in_process'=>'pending', 'authorized'=>'pending', 'in_mediation'=>'charged_back',
             'approved'=>'approved', 'rejected'=>'rejected', 'cancelled'=>'cancelled', 'refunded'=>'refunded', 'charged_back'=>'charged_back'];
         if (!isset($statuses[$raw['status'] ?? ''])) { throw new RuntimeException('provider_status_unknown'); }
-        $date = $raw['date_last_updated'] ?? '';
-        if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/D', $date)) {
-            throw new RuntimeException('provider_version_invalid');
-        }
-        try { $time = new DateTimeImmutable($date); } catch (\Throwable $e) { throw new RuntimeException('provider_version_invalid'); }
-        $warnings=DateTimeImmutable::getLastErrors();
-        if ($warnings && ($warnings['warning_count'] || $warnings['error_count'])) { throw new RuntimeException('provider_version_invalid'); }
+        $updatedAt = self::timestamp($raw['date_last_updated'] ?? null,'provider_version_invalid');
+        $approvedAt = isset($raw['date_approved']) ? self::timestamp($raw['date_approved'],'provider_approval_invalid',true) : null;
         return ['provider'=>'mercadopago', 'environment'=>$this->config['environment'], 'external_id'=>$id,
             'order_public_id'=>$reference, 'receiver_id'=>(string)$raw['collector_id'],
             'amount_cents'=>self::cents($raw['transaction_amount'] ?? null), 'currency'=>'BRL', 'status'=>$statuses[$raw['status']],
             'refunded_cents'=>self::cents($raw['transaction_amount_refunded'] ?? 0),
-            'provider_updated_at'=>(int)$time->format('U') * 1000 + (int)$time->format('v')];
+            'provider_updated_at'=>$updatedAt, 'provider_approved_at'=>$approvedAt];
+    }
+    private static function timestamp(mixed $date,string $code,bool $ceil = false): int
+    {
+        if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/D',$date)) throw new RuntimeException($code);
+        try { $time = new DateTimeImmutable($date); } catch (\Throwable $error) { throw new RuntimeException($code); }
+        $warnings = DateTimeImmutable::getLastErrors();
+        if ($warnings && ($warnings['warning_count'] || $warnings['error_count'])) throw new RuntimeException($code);
+        $seconds = (int)$time->format('U');
+        if ($seconds < 0) throw new RuntimeException($code);
+        $micros = (int)$time->format('u');
+        // Approval fractions beyond a millisecond must not move an overdue
+        // payment back onto the inclusive deadline through truncation.
+        return $seconds*1000 + intdiv($micros,1000) + ($ceil && $micros%1000 ? 1 : 0);
     }
     public function createPreference(array $order): array
     {
@@ -116,11 +124,17 @@ final class MercadoPago
         $title = $order['product_type'] === 'coins'
             ? $quantity . ' Coins transferíveis — StrackOT'
             : $quantity . ' dias de VIP — StrackOT';
-        return $this->request('POST', '/checkout/preferences', ['external_reference'=>$order['public_id'],
+        $body = ['external_reference'=>$order['public_id'],
             'items'=>[['id'=>$order['product_id'], 'title'=>$title, 'quantity'=>1, 'currency_id'=>'BRL',
                 'unit_price'=>$order['amount_cents'] / 100]],
             'back_urls'=>['success'=>$return, 'pending'=>$return, 'failure'=>$return],
-            'notification_url'=>$base . '/payments/webhook.php', 'auto_return'=>'approved']);
+            'notification_url'=>$base . '/payments/webhook.php', 'auto_return'=>'approved'];
+        if (isset($order['approval_deadline'])) {
+            $body['expires'] = true;
+            $body['expiration_date_from'] = gmdate('Y-m-d\TH:i:s\Z',(int)$order['created_at']);
+            $body['expiration_date_to'] = gmdate('Y-m-d\TH:i:s\Z',(int)$order['approval_deadline']);
+        }
+        return $this->request('POST','/checkout/preferences',$body);
     }
     public function preferences(string $reference, int $offset = 0): array
     {
