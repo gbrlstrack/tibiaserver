@@ -23,7 +23,7 @@ As decisões técnicas abaixo são propostas para implementação. Não existem 
 
 `[-]` é a convenção textual de andamento deste plano; alguns visualizadores Markdown não a exibem como caixa interativa. Alterar o marcador no arquivo ao atualizar o progresso.
 
-Na revisão atual, somente o planejamento e a inspeção estática existentes estão concluídos. Não há implementação, migração, homologação ou ativação da campanha concluídas. Uma fase com itens concluídos e pendentes fica em andamento; só marcar a fase inteira como concluída após atender sua condição de saída. Registrar em cada conclusão a data, o commit e a evidência de validação; testes previstos não contam como executados.
+Na execução iniciada em 2026-11-05, planejamento, inspeção estática e parte das decisões da F0 estão concluídos. Não há implementação, migração, homologação ou ativação da campanha concluídas. Uma fase com itens concluídos e pendentes fica em andamento; só marcar a fase inteira como concluída após atender sua condição de saída. Registrar em cada conclusão a data, o commit e a evidência de validação; testes previstos não contam como executados.
 
 ## Configuração e exemplo para o beta
 
@@ -38,7 +38,7 @@ Na revisão atual, somente o planejamento e a inspeção estática existentes es
 | Multiplicador de coins | Total entregue dividido pela quantidade original; sem alterar preço ou dias VIP | 1,50× |
 | Restituição no lançamento | Opção separada do multiplicador, definida antes da primeira compra | Habilitada |
 | Lançamento de destino | Identidade estável da restituição, distinta da campanha e de cada execução | Abertura oficial após o beta |
-| Prazo de aprovação do pedido | Política versionada, registrada no pedido e divulgada | Proposta inicial de 24 horas, a confirmar |
+| Prazo de aprovação do pedido | Política versionada, registrada no pedido e divulgada | 24 horas, confirmado por Strack em 2026-11-05 |
 
 Campanhas futuras podem multiplicar coins sem criar restituição. Incluir VIP numa campanha beta significa registrar a restituição dos dias contratados; não multiplicá-los. Uma promoção de dias VIP exigiria ampliação explícita do contrato.
 
@@ -77,17 +77,17 @@ Permissões verificadas no servidor para visualizar, criar/editar, ativar/pausar
 
 - Campo com rótulo explícito: **Multiplicador de coins (total)**. Exemplo ao lado: `1,50× → pacote de 1.000 entrega 1.500; bônus 500; preço inalterado`.
 - Representar exatamente como inteiro em centésimos, por exemplo `150/100`, com precisão de duas casas. Não usar float para calcular coins ou aceitar percentual enviado pelo navegador.
-- Proposta de faixa operacional inicial: 1,00× a 10,00×; confirmar o limite antes da implementação. Rejeitar zero, negativos, formato ambíguo, valores fora da faixa, mais de duas casas e entradas não numéricas. Exibir o bônus derivado, sem um segundo campo de percentual independente.
-- Validar limites numéricos, quantidade do pacote e crédito final. Antes de ativar, apresentar a tabela completa de pacotes e quantidades. Proposta para frações: impedir ativação de combinação pacote/multiplicador que produza fração de coin, em vez de arredondar silenciosamente. Os pacotes atuais e 1,50× geram inteiros exatos.
+- Faixa operacional aprovada por Strack em 2026-11-05: 1,00× a 10,00×. Rejeitar zero, negativos, formato ambíguo, valores fora da faixa, mais de duas casas e entradas não numéricas. Exibir o bônus derivado, sem um segundo campo de percentual independente.
+- Validar limites numéricos, quantidade do pacote e crédito final. Antes de ativar, apresentar a tabela completa de pacotes e quantidades. Regra para frações aprovada por Strack em 2026-11-05: impedir ativação de combinação pacote/multiplicador que produza fração de coin, em vez de arredondar silenciosamente. Os pacotes atuais e 1,50× geram inteiros exatos.
 - Após a primeira compra, ambiente, política de restituição e lançamento de destino ficam fixos. Datas futuras permitidas, produtos e multiplicador mudam por nova revisão para pedidos futuros, com histórico. As revisões anteriores permanecem consultáveis.
 - Pedido registra ID/revisão da campanha, pacote e quantidade originais, multiplicador exato, bônus, total contratado, preço/moeda, restituição prometida e prazo de aprovação. O webhook não consulta a campanha atual para recalcular esse pedido.
 - Repetir a criação com a mesma chave idempotente retorna o pedido original, mesmo que a campanha já tenha terminado. Uma tentativa nova usa a oferta vigente e não reutiliza regras de pedido antigo.
 
 ## Elegibilidade e pagamentos após o encerramento
 
-Proposta: selecionar a campanha ao criar o pedido no servidor, enquanto ela aceita novas adesões. O pagamento real aprovado confirma o direito; a chegada do webhook não determina a campanha. Isso protege pagamentos iniciados legitimamente antes do encerramento e evita usar indisponibilidade de notificação para retirar a oferta.
+Regra aprovada por Strack em 2026-11-05: selecionar a campanha ao criar o pedido no servidor, enquanto ela aceita novas adesões. O pagamento real aprovado confirma o direito; a chegada do webhook não determina a campanha. Isso protege pagamentos iniciados legitimamente antes do encerramento e evita usar indisponibilidade de notificação para retirar a oferta.
 
-Gravar um prazo de aprovação por pedido, proposto inicialmente em 24 horas da criação, sem encurtá-lo por encerramento manual posterior. Preferências/links devem ter expiração compatível quando o provedor permitir. Antes de implementar essa integração, validar o suporte do provedor e definir a política pública. Expiração local não comprova que o provedor deixou de aceitar dinheiro.
+Gravar um prazo de aprovação por pedido, confirmado em 24 horas da criação, sem encurtá-lo por encerramento manual posterior. Preferências/links devem ter expiração compatível quando o provedor permitir. Antes de implementar essa integração, validar o suporte do provedor e definir a política pública. Expiração local não comprova que o provedor deixou de aceitar dinheiro.
 
 Consultar a data de aprovação efetiva no provedor, além da data de última atualização já tratada hoje. Se a aprovação ocorreu dentro do prazo e a notificação chegou dias depois, cumprir o contrato original. Se o pagamento ocorreu fora do prazo, encaminhar para revisão com os termos e valores originais: não ignorar a cobrança, retirar silenciosamente o bônus ou obrigar nova compra. Decisão e eventual compensação devem ser explícitas e auditadas.
 
@@ -111,8 +111,8 @@ Separar o estado da promoção (aceitar novos pedidos) da fase do jogo/restitui�
 - [x] Inspecionar o fluxo existente e documentar riscos, auditoria e homologação manual. Evidência: [revisão estática](../beta-donate-risk-review.md), commit `f560fad5`; não inclui testes de produção.
 - [x] Especificar campanhas com datas, fim opcional, pausa/encerramento e multiplicador. Evidência: este plano, commit `e62bd4c1`.
 - [x] Organizar fases, dependências, marcadores e frentes paralelas. Evidência: esta revisão documental de 2026-11-05.
-- [ ] Fechar faixa do multiplicador e tratamento de frações.
-- [ ] Fechar elegibilidade, prazo de aprovação, aprovações tardias e política de revisão financeira.
+- [x] Fechar faixa do multiplicador e tratamento de frações. Strack aprovou em 2026-11-05: 1,00×–10,00×, duas casas decimais e bloqueio de combinações que gerem fração. Evidência: resposta explícita nesta sessão; registro no commit que introduz esta atualização.
+- [-] Elegibilidade e prazo aprovados por Strack em 2026-11-05: seleção na criação, aprovação em até 24 horas, notificação atrasada preserva aprovação no prazo e aprovação fora do prazo segue para revisão com termos originais. Evidência: resposta explícita nesta sessão; registro no commit que introduz esta atualização. Tratamento de estornos e exceções ainda aguarda resposta.
 - [ ] Definir regra de início do VIP restituído, permissões administrativas e responsáveis por atendimento/alertas.
 
 Condição de saída: regras que afetam o contrato financeiro decididas e registradas. Datas reais e fuso de operação podem ser escolhidos na F5; não é necessário conhecer o fim do beta. A ausência desses valores não bloqueia desenvolver e testar com configurações sintéticas.
@@ -229,7 +229,7 @@ As frentes são divisões de trabalho, não exigência de seis agentes simultân
 
 ## Pontos a fechar antes da implementação/ativação
 
-- [ ] F0: aprovar limite operacional do multiplicador e rejeição de frações como propostos.
-- [ ] F0: definir política pública e prazo de aprovação; proposta de 24 horas, sem prejudicar notificações atrasadas de pagamentos aprovados no prazo.
+- [x] F0: limite operacional e rejeição de frações aprovados por Strack em 2026-11-05, conforme registro da F0.
+- [x] F0: prazo de 24 horas, seleção na criação e revisão de aprovação fora do prazo aprovados por Strack em 2026-11-05; notificações atrasadas de pagamentos aprovados no prazo mantêm os direitos. Publicação do texto final continua na F5.
 - [ ] F5: escolher fuso de edição, instante real de início e identidade/marco do lançamento. A data final pode continuar vazia, conforme solicitado.
 - [ ] F0/F5: fechar as pendências financeiras/operacionais restantes do plano do beta e responsáveis pelos alertas/revisão manual.
