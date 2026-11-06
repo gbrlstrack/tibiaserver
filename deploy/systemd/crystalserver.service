@@ -1,0 +1,22 @@
+[Unit]
+Description=StrackOT game server
+Wants=network-online.target mariadb.service
+After=network-online.target mariadb.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=tibiaserver
+Group=tibiaserver
+WorkingDirectory=/home/tibiaserver/crystalserver
+ExecStart=/home/tibiaserver/crystalserver/crystalserver
+Restart=always
+RestartSec=10s
+KillSignal=SIGTERM
+TimeoutStopSec=300s
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=crystalserver
+
+[Install]
+WantedBy=multi-user.target
