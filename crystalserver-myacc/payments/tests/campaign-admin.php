@@ -36,7 +36,7 @@ INSERT INTO accounts(id,name) VALUES(1,'synthetic-strack'),(2,'synthetic-player'
     $view=$controller->handle('GET',[],1,$session);
     $check($view['available'] && count($view['launches'])===1,'authorized read');
     $post=['action'=>'save','csrf'=>$view['csrf'],'action_key'=>hash('sha256','save'),'id'=>'','expected_revision'=>'','public_id'=>'synthetic-beta','name'=>'Synthetic beta','environment'=>'production',
-        'timezone'=>'UTC','starts_at'=>gmdate('Y-m-d\TH:i',$now-120),'ends_at'=>'','multiplier'=>'1,50','restitution_enabled'=>'1','launch_id'=>'1','products'=>['coins_100','vip_30'],'reason'=>'Synthetic test'];
+        'timezone'=>'UTC','starts_at'=>(new DateTimeImmutable('@'.($now-120)))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('Y-m-d\TH:i'),'ends_at'=>'','multiplier'=>'1,50','restitution_enabled'=>'1','launch_id'=>'1','products'=>['coins_100','vip_30'],'reason'=>'Synthetic test'];
     $denied=$controller->handle('POST',$post,2,$session);
     $check(!$denied['available'] && (int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaigns')->fetchColumn()===0,'foreign actor no mutation');
     $bad=$controller->handle('POST',array_replace($post,['csrf'=>'forged']),1,$session);
@@ -44,6 +44,7 @@ INSERT INTO accounts(id,name) VALUES(1,'synthetic-strack'),(2,'synthetic-player'
     $saved=$controller->handle('POST',$post,1,$session);
     $check($saved['success']!==null && $saved['campaign']['state']==='draft' && $saved['campaign']['environment']==='test','draft uses runtime environment');
     $check($saved['campaign']['multiplier']===150 && $saved['campaign']['ends_at']===null,'exact multiplier and open end');
+    $check($saved['campaign']['timezone']==='America/Sao_Paulo' && $saved['campaign']['starts_at']===$now-120-($now%60) && $saved['form']['starts_at']===$post['starts_at'],'Brasilia fixed server-side despite submitted UTC; edit preserves instant');
     $repeat=$controller->handle('POST',$post,1,$session);
     $check($repeat['campaign']['id']===$saved['campaign']['id'] && (int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaigns')->fetchColumn()===1,'repeat original save');
     $action=['action'=>'enable','csrf'=>$view['csrf'],'action_key'=>hash('sha256','enable'),'id'=>(string)$saved['campaign']['id'],'expected_revision'=>'1','reason'=>'Synthetic enable'];

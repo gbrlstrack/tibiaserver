@@ -9,6 +9,8 @@ use PDO;
 
 final class CampaignAdminController
 {
+    private const TIMEZONE = 'America/Sao_Paulo';
+
     public function __construct(private PDO $db, private array $options) {}
 
     public static function multiplier(string $value): int
@@ -81,7 +83,7 @@ final class CampaignAdminController
                 if (!preg_match('/^[a-f0-9]{64}$/D', $key)) throw new DomainException('invalid_action_key');
                 $revision = isset($input['expected_revision']) && $input['expected_revision'] !== '' ? self::positive($input['expected_revision']) : null;
                 if ($action === 'save') {
-                    $timezone = self::text($input, 'timezone');
+                    $timezone = self::TIMEZONE;
                     $products = $input['products'] ?? [];
                     if (!is_array($products) || !array_is_list($products) || count($products) > count(Catalog::all())) throw new DomainException('invalid_campaign');
                     foreach ($products as $product) if (!is_string($product)) throw new DomainException('invalid_campaign');
@@ -109,7 +111,7 @@ final class CampaignAdminController
             $view['launches'] = $service->listLaunches($actorId);
             $view['available'] = true;
             $c = $view['campaign'];
-            $zone = $c['timezone'] ?? 'UTC';
+            $zone = self::TIMEZONE;
             $view['form'] = ['id' => $c['id'] ?? '', 'expected_revision' => $c['current_revision'] ?? '',
                 'public_id' => $c['public_id'] ?? '', 'name' => $c['name'] ?? '', 'timezone' => $zone,
                 'starts_at' => isset($c['starts_at']) ? (new DateTimeImmutable('@'.$c['starts_at']))->setTimezone(new DateTimeZone($zone))->format('Y-m-d\TH:i') : '',

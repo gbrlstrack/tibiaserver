@@ -66,4 +66,6 @@ $admin=array_replace($admin,['available'=>true,'error'=>null,'campaign'=>$campai
 $html=$twig->render('admin.payment-campaigns.html.twig',$admin);
 $check(str_contains($html,'name="confirm_effect"') && str_contains($html,'name="expected_revision"'),'admin action confirmation/revision');
 $check(str_contains($html,'Salvar e conferir prévia') && !str_contains($html,'Beta <script>'),'admin draft and escaping');
+$check(str_contains($html,'Datas e horários de Brasília.') && !str_contains($html,'name="timezone"'), 'fixed Brasilia notice without timezone input');
+$check(str_contains($html,'05/11/2026 09:30 até'), 'existing UTC campaign displayed in Brasilia without shifting instant');
 echo "Campaign UI pure checks: $checks passed; no database connection.\n";
