@@ -207,3 +207,8 @@ Strack também executou o configurador de acesso e o agente confirmou o ID autor
 Após o vínculo real do administrador, o configurador confirmou ausência do schema de campanhas em produção. Preparado `payments/bin/install-campaign-panel.php` em dois modos separados: `--prepare` gera backup privado e plano recente sem migrar; `--apply` valida o plano/arquivo/configuração, mantém campanhas desativadas e chama o migrador testado. Detalhes em [instalação do painel](payment-campaign-panel-install.md). Nenhuma execução real ou decisão de instalação foi presumida.
 
 O arquivador admite opt-in estrito de backup pré-schema (`f03c3c58`) somente quando a tabela de auditoria está comprovadamente ausente (erro MySQL 1146/42S02), retornando `audit_pending`. Permissões/conexão continuam obrigatórias e exportação sem auditoria continua recusada. O instalador registra o evento adiado depois da migração. Novos testes sintéticos de bootstrap/instalação foram preparados em `campaign-archive.php`; SQL desses novos caminhos ainda pendente, sem invalidar a evidência histórica de 52 verificações do arquivamento anterior.
+
+
+## Homologação do instalador e backup real — 2026-11-06
+
+Strack confirmou runner completo aprovado, agora incluindo 15 testes de acesso e 66 de arquivamento/instalação sintética. Executou `--prepare`: banco real v2, alvo v4, administrador ID 2, campanhas desativadas, nenhuma migração/reset. Backup de 362325 bytes criado às 00:57:29 UTC; o agente conferiu SHA256 e modo 0600 do plano/dump. Caminhos e hash em [validação](payment-campaigns-validation.md). Restore real permanece não verificado; aplicação real depende da decisão explícita seguinte e da validade de uma hora do plano.
