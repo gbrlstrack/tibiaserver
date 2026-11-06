@@ -20,7 +20,11 @@ try {
     $controller = new \Crystal\Payments\CampaignAdminController(\Crystal\Payments\Runtime::database($campaignConfig), $campaignConfig);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $view = $controller->handle($method, $method === 'POST' ? $_POST : $_GET, $actorId, $_SESSION);
-    $twig->display('admin.payment-campaigns.html.twig', $view);
+    // Production Twig does not refresh compiled templates. Keep this admin view current
+    // without changing the shared cache policy for the rest of the site.
+    $campaignTwig = clone $twig;
+    $campaignTwig->setCache(false);
+    $campaignTwig->display('admin.payment-campaigns.html.twig', $view);
 } catch (\Throwable $error) {
     echo 'Campanhas indisponíveis. Verifique a configuração e a instalação.';
 }
