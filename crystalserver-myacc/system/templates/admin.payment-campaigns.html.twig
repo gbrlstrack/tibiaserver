@@ -1,3 +1,19 @@
+{% macro help(id, label, description) %}
+<span class="campaign-help">
+<button type="button" class="campaign-help-button" aria-label="Ajuda: {{ label }}" aria-describedby="{{ id }}">?</button>
+<span class="campaign-help-tooltip" id="{{ id }}" role="tooltip">{{ description }}</span>
+</span>
+{% endmacro %}
+{% import _self as fields %}
+<style>
+.campaign-label { position: relative; display: block; margin-bottom: 6px; }
+.campaign-label > label { margin-bottom: 0; }
+.campaign-help { display: inline-block; margin-left: 5px; vertical-align: middle; }
+.campaign-help-button { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 1px solid #657580; border-radius: 50%; background: #fff; color: #405362; font-size: 13px; font-weight: bold; line-height: 1; cursor: help; }
+.campaign-help-button:focus { outline: 2px solid #2374ab; outline-offset: 2px; }
+.campaign-help-tooltip { position: absolute; top: 100%; left: 0; z-index: 1000; display: none; width: 340px; max-width: 100%; padding: 10px 12px; border-radius: 4px; background: #253746; color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.2); font-size: 13px; font-weight: normal; line-height: 1.5; text-align: left; }
+.campaign-help:hover .campaign-help-tooltip, .campaign-help:focus-within .campaign-help-tooltip { display: block; }
+</style>
 {% autoescape 'html' %}
 <div class="box"><div class="box-header"><h3 class="box-title">Campanhas de compras</h3></div><div class="box-body">
 <p>Ambiente: <strong>{{ environment == 'production' ? 'Produção' : 'Teste' }}</strong>. Pausar ou encerrar uma campanha faz os novos pedidos seguirem o catálogo normal. Compras anteriores mantêm seus direitos. Pagamentos continuam em processamento.</p>
@@ -13,19 +29,19 @@
 <h4>{{ campaign ? 'Editar campanha' : 'Criar rascunho' }}</h4>
 <form method="post" action="?p=payment_campaigns">
 <input type="hidden" name="action" value="save"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_keys.save }}"><input type="hidden" name="id" value="{{ form.id }}"><input type="hidden" name="expected_revision" value="{{ form.expected_revision }}">
-<div class="form-group"><label for="campaign-public-id">Identificador estável</label><input class="form-control" id="campaign-public-id" name="public_id" value="{{ form.public_id }}" maxlength="64" required{% if campaign %} readonly{% endif %}></div>
-<div class="form-group"><label for="campaign-name">Nome exibido ao comprador</label><input class="form-control" id="campaign-name" name="name" value="{{ form.name }}" maxlength="120" required></div>
+<div class="form-group"><div class="campaign-label"><label for="campaign-public-id">Código único da campanha</label> {{ fields.help('campaign-public-id-help', 'Código único da campanha', 'Use um código como beta-2026, com letras sem acentos, números, hífen ou sublinhado, sem espaços. Ele identifica a campanha e não pode ser alterado depois de criada.') }}</div><input class="form-control" id="campaign-public-id" name="public_id" value="{{ form.public_id }}" maxlength="64" required{% if campaign %} readonly{% endif %}></div>
+<div class="form-group"><div class="campaign-label"><label for="campaign-name">Nome da campanha para o comprador</label> {{ fields.help('campaign-name-help', 'Nome da campanha para o comprador', 'Este nome aparece na oferta apresentada ao jogador. Exemplo: Bônus de compras do Beta.') }}</div><input class="form-control" id="campaign-name" name="name" value="{{ form.name }}" maxlength="120" required></div>
 <p class="help-block">Datas e horários de Brasília.</p>
-<div class="form-group"><label for="campaign-start">Início inclusivo</label><input class="form-control" id="campaign-start" type="datetime-local" name="starts_at" value="{{ form.starts_at }}" required></div>
-<div class="form-group"><label for="campaign-end">Fim exclusivo (opcional)</label><input class="form-control" id="campaign-end" type="datetime-local" name="ends_at" value="{{ form.ends_at }}"><p class="help-block">Em branco, permanece disponível até encerramento manual.</p></div>
-<div class="form-group"><label for="campaign-multiplier">Multiplicador de coins (total)</label><input class="form-control" id="campaign-multiplier" name="multiplier" value="{{ form.multiplier }}" inputmode="decimal" required><p class="help-block">1,50× → pacote de 1.000 entrega 1.500; bônus 500; preço inalterado. Faixa: 1,00× a 10,00×. Dias VIP não são multiplicados.</p></div>
-<fieldset id="campaign-products"><legend>Pacotes participantes</legend>
+<div class="form-group"><div class="campaign-label"><label for="campaign-start">Data e hora de início</label> {{ fields.help('campaign-start-help', 'Data e hora de início', 'Use o horário de Brasília. Pedidos criados exatamente neste horário ou depois dele podem participar, desde que a campanha esteja habilitada e dentro do período.') }}</div><input class="form-control" id="campaign-start" type="datetime-local" name="starts_at" value="{{ form.starts_at }}" required></div>
+<div class="form-group"><div class="campaign-label"><label for="campaign-end">Data e hora de término (opcional)</label> {{ fields.help('campaign-end-help', 'Data e hora de término (opcional)', 'Use o horário de Brasília. Pedidos criados a partir deste horário ficam fora da campanha. Deixe em branco para encerrar manualmente.') }}</div><input class="form-control" id="campaign-end" type="datetime-local" name="ends_at" value="{{ form.ends_at }}"><p class="help-block">Em branco, permanece disponível até encerramento manual.</p></div>
+<div class="form-group"><div class="campaign-label"><label for="campaign-multiplier">Multiplicador da quantidade de coins</label> {{ fields.help('campaign-multiplier-help', 'Multiplicador da quantidade de coins', 'Define o total de coins pelo mesmo preço: 1,00 mantém a quantidade; 1,50 acrescenta 50%; 2,00 dobra. Aceita de 1,00 a 10,00, com até duas casas decimais. Não pode gerar fração de coin e não multiplica dias VIP.') }}</div><input class="form-control" id="campaign-multiplier" name="multiplier" value="{{ form.multiplier }}" inputmode="decimal" required><p class="help-block">1,50× → pacote de 1.000 entrega 1.500; bônus 500; preço inalterado. Faixa: 1,00× a 10,00×. Dias VIP não são multiplicados.</p></div>
+<fieldset id="campaign-products"><legend class="campaign-label">Pacotes incluídos na campanha {{ fields.help('campaign-products-help', 'Pacotes incluídos na campanha', 'Marque os pacotes que receberão as regras desta campanha. Os desmarcados seguem o catálogo normal. Selecione pelo menos um. Coins e VIP têm seleções independentes.') }}</legend>
 <div class="row">
 {% for type, title in {'coins':'Coins', 'vip':'VIP'} %}
 <div class="col-sm-6"><div class="panel panel-default" data-campaign-product-group>
 <div class="panel-heading"><h5 class="panel-title">{{ title }}</h5></div>
 <div class="panel-body">
-<div class="checkbox"><label><input type="checkbox" id="campaign-products-all-{{ type }}" data-campaign-select-all> Marcar todos — {{ title }}</label></div>
+<div class="checkbox campaign-label"><label><input type="checkbox" id="campaign-products-all-{{ type }}" data-campaign-select-all> Marcar todos — {{ title }}</label> {{ fields.help('campaign-products-all-' ~ type ~ '-help', 'Marcar todos — ' ~ title, 'Marca ou desmarca todos os pacotes desta área, sem alterar a seleção da outra área.') }}</div>
 {% for p in catalog %}{% if p.product_type == type %}
 <label style="display:block"><input type="checkbox" name="products[]" value="{{ p.product_id }}"{% if p.product_id in form.products %} checked{% endif %}> {{ p.quantity }} {{ type == 'coins' ? 'coins' : 'dias VIP' }} — R$ {{ (p.amount_cents / 100)|number_format(2, ',', '.') }}</label>
 {% endif %}{% endfor %}
@@ -54,9 +70,9 @@
     });
 })();
 </script>
-<div class="checkbox"><label><input type="checkbox" name="restitution_enabled" value="1"{% if form.restitution_enabled %} checked{% endif %}> Restituir o benefício contratado no lançamento: total de coins ou 100% dos dias VIP comprados no site.</label></div>
-<div class="form-group"><label for="campaign-launch">Lançamento de destino</label><select id="campaign-launch" class="form-control" name="launch_id"><option value="">Sem lançamento</option>{% for launch in launches %}<option value="{{ launch.id }}"{% if launch.id == form.launch_id %} selected{% endif %}>{{ launch.name }} ({{ launch.public_id }})</option>{% endfor %}</select><p class="help-block">A restituição exige um lançamento estável previamente cadastrado. Ambiente, restituição e lançamento ficam fixos após a primeira compra.</p></div>
-<div class="form-group"><label for="campaign-save-reason">Motivo da alteração</label><textarea id="campaign-save-reason" class="form-control" name="reason" maxlength="1000" required></textarea></div>
+<div class="checkbox campaign-label"><label><input type="checkbox" name="restitution_enabled" value="1"{% if form.restitution_enabled %} checked{% endif %}> Restituir compras no lançamento oficial</label> {{ fields.help('campaign-restitution-help', 'Restituir compras no lançamento oficial', 'Registra o direito de receber novamente no lançamento vinculado o total de coins contratado, incluindo o bônus, ou 100% dos dias VIP comprados. A entrega depende da situação financeira da compra e da liberação do lançamento. A promessa e o lançamento ficam fixos após a primeira compra.') }}</div>
+<div class="form-group"><div class="campaign-label"><label for="campaign-launch">Lançamento que receberá a restituição</label> {{ fields.help('campaign-launch-help', 'Lançamento que receberá a restituição', 'Selecione o lançamento oficial ao qual pertence o direito de restituição. Ele precisa estar cadastrado antes e é obrigatório quando a restituição estiver marcada. Não é a data de início da campanha.') }}</div><select id="campaign-launch" class="form-control" name="launch_id"><option value="">Sem lançamento</option>{% for launch in launches %}<option value="{{ launch.id }}"{% if launch.id == form.launch_id %} selected{% endif %}>{{ launch.name }} ({{ launch.public_id }})</option>{% endfor %}</select><p class="help-block">A restituição exige um lançamento estável previamente cadastrado. Ambiente, restituição e lançamento ficam fixos após a primeira compra.</p></div>
+<div class="form-group"><div class="campaign-label"><label for="campaign-save-reason">Justificativa para o histórico</label> {{ fields.help('campaign-save-reason-help', 'Justificativa para o histórico', 'Explique por que está criando ou alterando a campanha. O texto fica registrado na auditoria para consulta posterior. Exemplo: Criação da campanha de compras do beta.') }}</div><textarea id="campaign-save-reason" class="form-control" name="reason" maxlength="1000" required></textarea></div>
 <button type="submit" class="btn btn-primary">Salvar e conferir prévia</button>
 </form>
 {% if campaign %}
@@ -69,8 +85,8 @@
 {% for action in allowed %}<form method="post" action="?p=payment_campaigns" style="margin-bottom:16px;padding:12px;border:1px solid #ddd">
 <input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_keys[action] }}"><input type="hidden" name="id" value="{{ campaign.id }}"><input type="hidden" name="expected_revision" value="{{ campaign.current_revision }}">
 <p><strong>{{ labels[action] }}</strong>. {% if action in ['enable','resume'] %}Novos pedidos poderão receber esta oferta dentro do período configurado.{% else %}Novos pedidos passam ao catálogo normal. Os pagamentos continuam e as compras anteriores mantêm seus direitos.{% endif %}{% if action == 'close' %} O encerramento é definitivo.{% endif %}</p>
-<label>Motivo <input class="form-control" name="reason" maxlength="1000" required></label><br>
-<label><input type="checkbox" name="confirm_effect" value="1" required> Conferi a prévia e confirmo esse efeito sobre novos pedidos.</label><br><button type="submit" class="btn btn-default">{{ labels[action] }}</button></form>{% endfor %}
+<div class="form-group"><div class="campaign-label"><label for="campaign-action-reason-{{ action }}">Justificativa para esta ação</label> {{ fields.help('campaign-action-reason-' ~ action ~ '-help', 'Justificativa para esta ação', 'Registre por que está executando esta ação. O motivo será preservado no histórico da campanha.') }}</div><input id="campaign-action-reason-{{ action }}" class="form-control" name="reason" maxlength="1000" required></div>
+<div class="campaign-label"><label><input type="checkbox" name="confirm_effect" value="1" required> Conferi a prévia e confirmo esse efeito sobre novos pedidos.</label> {{ fields.help('campaign-action-confirm-' ~ action ~ '-help', 'Confirmar efeito da ação', 'Confirme após revisar os pacotes, quantidades e período. A ação afeta novos pedidos; os contratos dos pedidos anteriores permanecem preservados.') }}</div><button type="submit" class="btn btn-default">{{ labels[action] }}</button></form>{% endfor %}
 <h4>Histórico preservado</h4><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Revisão</th><th>Autor</th><th>Data (Brasília)</th><th>Motivo</th><th>Regra</th></tr></thead><tbody>{% for h in history %}<tr><td>{{ h.revision }}</td><td>{{ h.created_by }}</td><td>{{ h.created_at|date('d/m/Y H:i:s','America/Sao_Paulo') }}</td><td>{{ h.reason }}</td><td>{{ (h.multiplier / 100)|number_format(2, ',', '.') }}×; {{ h.starts_at|date('d/m/Y H:i','America/Sao_Paulo') }} até {{ h.ends_at ? h.ends_at|date('d/m/Y H:i','America/Sao_Paulo') : 'sem fim' }} (Brasília)</td></tr>{% else %}<tr><td colspan="5">Sem revisões.</td></tr>{% endfor %}</tbody></table></div>
 {% endif %}{% endif %}
 </div></div>
