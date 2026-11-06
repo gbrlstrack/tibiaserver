@@ -72,6 +72,15 @@ CREATE TABLE coins_transactions(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,accou
 INSERT INTO accounts(id,name,coins_transferable) VALUES(1,'synthetic-strack',150);
 INSERT INTO coins_transactions(account_id,type,coin_type,amount,description) VALUES(1,1,3,150,'Synthetic paid delivery');");
     foreach(['001','002'] as $version){$sql=preg_replace('/^--.*$/m','',file_get_contents(dirname(__DIR__).'/schema/'.$version.'.sql'));foreach(explode(';',$sql) as $statement)if(trim($statement)!=='')$db->exec($statement);}
+    $bootstrapConfig=array_replace($config,['environment'=>'test','archive_root'=>$root.'/bootstrap',
+        'db_dsn'=>str_replace('dbname=payments_test','dbname='.$source,$dsn),'archive_bootstrap_without_audit'=>true]);
+    $bootstrap=new CampaignArchive($db,$bootstrapConfig);
+    $beforeSchemaBackup=$bootstrap->backup();
+    $bootstrapFile=$beforeSchemaBackup['daily']['path'].'/database.sql';
+    $check($beforeSchemaBackup['audit_pending']===true && is_file($bootstrapFile),'explicit bootstrap backup publishes before audit schema');
+    $check(hash_file('sha256',$bootstrapFile)===$beforeSchemaBackup['daily']['files'][0]['sha256'],'bootstrap backup SHA256 matches');
+    $check((int)$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='myaac_payment_audit'")->fetchColumn()===0 && (int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()===2,'bootstrap backup creates no audit table or migration');
+    $reject(fn()=>$bootstrap->exportAudit(),'archive_audit_missing');
     CampaignSchema::apply($db);
     if(is_file(dirname(__DIR__).'/schema/004.sql')) {
         $sql=preg_replace('/^--.*$/m','',file_get_contents(dirname(__DIR__).'/schema/004.sql'));
@@ -110,13 +119,16 @@ INSERT INTO myaac_payment_observations(environment,provider,external_id,order_id
     if(is_file(dirname(__DIR__).'/schema/004.sql'))array_push($restoredTables,'myaac_payment_recovery_cursors','myaac_payment_recovery_queue','myaac_payment_observations');
     $baseline=[];foreach($restoredTables as $table)$baseline[$table]=hash('sha256',json_encode($db->query('SELECT * FROM `'.$table.'` ORDER BY 1')->fetchAll(PDO::FETCH_ASSOC),JSON_THROW_ON_ERROR));
     $archive=new CampaignArchive($db,$testConfig);$backup=$archive->backup();
+    $check($backup['audit_pending']===false,'default backup audit remains mandatory');
     $daily=$backup['daily'];$check(is_file($daily['path'].'/database.sql')&&$backup['monthly']!==null,'daily and first monthly created');
     $check($daily['restore_status']==='not_verified' && hash_file('sha256',$daily['path'].'/database.sql')===$daily['files'][0]['sha256'],'dump hash recorded without restore claim');
     $check((fileperms($daily['path'].'/database.sql')&0777)===0600 && !file_exists($daily['path'].'/client.cnf'),'private dump and removed credentials');
     $export=$archive->exportAudit();$jsonl=file_get_contents($export['path'].'/audit.jsonl');
     $check(!str_contains($jsonl,'do-not-export')&&!str_contains($jsonl,'hidden')&&!str_contains($jsonl,'synthetic-secret-token')&&!str_contains($jsonl,'private-production'),'export removes nested/config secrets and other environment');
     $check($export['tables']['myaac_payment_audit']['count']===2&&$export['tables']['myaac_payment_audit']['last_id']===3&&str_contains($jsonl,'150'),'snapshot export count/lastid and benefit');
-    $second=$archive->backup();$check($second['daily']['id']!==$daily['id']&&$second['monthly']===null,'unique daily artifacts and one monthly');
+    // The opt-in must not suppress recording once the audit table exists.
+    $existingSchemaArchive=new CampaignArchive($db,array_replace($testConfig,['archive_bootstrap_without_audit'=>true]));
+    $second=$existingSchemaArchive->backup();$check($second['daily']['id']!==$daily['id']&&$second['monthly']===null&&$second['audit_pending']===false,'unique daily artifacts, one monthly and existing audit never skipped');
     $check((int)$db->query("SELECT COUNT(*) FROM myaac_payment_audit WHERE event_type IN ('archive_backup_created','archive_audit_created')")->fetchColumn()===3,'published metadata recorded for private-root web report');
     $credential=$root.'/restore-client.cnf';
     $quote=static fn(string $value):string=>'"'.str_replace(['\\','"'],['\\\\','\\"'],$value).'"';

@@ -132,14 +132,24 @@ final class CampaignArchive
         return [$parts['dbname'],implode("\n",$lines)."\n"];
     }
 
-    private function record(string $event,array $artifact): void
+    private function record(string $event,array $artifact): bool
     {
+        if ($event==='archive_backup_created' && ($this->options['archive_bootstrap_without_audit']??false)===true) {
+            try {
+                // A permission error is not evidence that the table is absent.
+                $this->db->query('SELECT 1 FROM myaac_payment_audit LIMIT 0');
+            } catch (\PDOException $error) {
+                if (($error->errorInfo[0]??null)==='42S02' && (int)($error->errorInfo[1]??0)===1146) return false;
+                throw $error;
+            }
+        }
         // Files are already published. A logging failure must never delete a valid artifact.
         AccountWriter::transaction($this->db,function() use($event,$artifact):void {
             (new CampaignAudit($this->db,$this->environment))->event($event,[],[],[
                 'path'=>$artifact['path'],'sha256'=>$artifact['files'][0]['sha256'],'bytes'=>$artifact['files'][0]['bytes'],
                 'artifact_id'=>$artifact['id'],'restore_status'=>'not_verified'], 'Local artifact published; restore not verified');
         });
+        return true;
     }
 
     public function backup(): array
@@ -175,8 +185,8 @@ final class CampaignArchive
                     $monthly=$this->publish($monthStage,$monthFinal,$monthId,'database_backup','database.sql',array_intersect_key($daily,array_flip(['database','snapshot','tables','nontransactional_tables','limitations']))+['source_daily_id'=>$daily['id']]);
                 } catch (\Throwable $error) { $this->removeStage($monthStage);throw $error; }
             }
-            $this->record('archive_backup_created',$daily);
-            return ['daily'=>$daily,'monthly'=>$monthly,'restore_status'=>'not_verified'];
+            $recorded=$this->record('archive_backup_created',$daily);
+            return ['daily'=>$daily,'monthly'=>$monthly,'restore_status'=>'not_verified','audit_pending'=>!$recorded];
         });
     }
 
