@@ -30,3 +30,8 @@ Depois da ativação, recarregar a página de compras para visualizar a nova ofe
 ## Evidência
 
 O diagnóstico produtivo foi enviado por Strack. A preparação e verificações locais não equivalem a execução financeira real. Os novos testes SQL precisam passar na VPS pelo runner, que é obrigatório no próprio roteiro antes da aplicação. A conclusão real depende dos recibos enviados após a execução; ainda não foi registrada nesta preparação.
+
+
+Preparação concluída nos commits `28289d74` (ativação) e `3c091ee2` (compensação/guard/runner). O roteiro privado foi conferido com `bash -n`, modo 0600, configuração produtiva removida do ambiente durante os testes. Lint e verificações locais passaram: 11 de argumentos/autorização do complemento, 10 de publicação privada da flag, 15 de acesso, 42 de interface e 7 puras de integração de campanhas. Os novos cenários SQL ainda não foram executados pelo agente; o runner os exige antes de qualquer efeito do roteiro real.
+
+O helper de ativação recusa outras campanhas habilitadas/pausadas, alteração concorrente da configuração/revisão, promessa já contratada incompatível e destino já aberto ou com reset iniciado. O complemento exige identidade, valor, aprovação sem estorno e versão atual do pagamento no provedor, revalidada sob os mesmos locks da concessão. Uma compensação concluída retorna seu comprovante original nas repetições, inclusive se houver atualização financeira posterior; não há débito automático.
