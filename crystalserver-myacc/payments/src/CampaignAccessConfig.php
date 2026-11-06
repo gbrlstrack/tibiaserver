@@ -73,4 +73,56 @@ final class CampaignAccessConfig
             return ['account_id'=>$accountId,'changed'=>true,'backup'=>$backup];
         }finally{flock($handle,LOCK_UN);fclose($handle);}
     }
+
+    /** Only publishes campaigns_enabled=true; callback owns DB preparation and locking. */
+    public static function enableCampaigns(string $path,int $accountId,string $expectedHash,callable $work): array
+    {
+        $real=realpath($path);$webroot=realpath(dirname(__DIR__,2));
+        if(!$real||!is_file($real)||($webroot&&($real===$webroot||str_starts_with($real,$webroot.'/'))))throw new \DomainException('payment_config_invalid');
+        clearstatcache(true,$real);
+        if((fileperms($real)&0007)!==0)throw new \DomainException('private_config_required');
+        if(function_exists('posix_geteuid')&&posix_geteuid()!==0&&fileowner($real)!==posix_geteuid())throw new \DomainException('config_owner_required');
+        $handle=fopen($real,'r+');if(!$handle)throw new \RuntimeException('config_unwritable');
+        $published=false;$changed=false;$backup=null;$source='';
+        try{
+            if(!flock($handle,LOCK_EX))throw new \RuntimeException('config_lock_failed');
+            $stat=fstat($handle);$current=stat($real);
+            if(!$stat||!$current||$stat['ino']!==$current['ino']||$stat['dev']!==$current['dev'])throw new \DomainException('configuration_changed');
+            $source=stream_get_contents($handle);
+            if(!is_string($source)||!hash_equals($expectedHash,hash('sha256',$source)))throw new \DomainException('configuration_changed');
+            if(!self::literal($source))throw new \DomainException('configuration_requires_manual_edit');
+            if(function_exists('opcache_invalidate'))opcache_invalidate($real,true);
+            $config=require $real;
+            if(!is_array($config)||!self::serializable($config))throw new \DomainException('configuration_requires_manual_edit');
+            if($accountId<=0||($config['campaign_admin_account_id']??null)!==$accountId)throw new \DomainException('campaign_admin_forbidden');
+            if(!is_bool($config['campaigns_enabled']??false))throw new \DomainException('invalid_configuration');
+            $changed=($config['campaigns_enabled']??false)!==true;
+            if($changed){
+                $backup=$real.'.campaign-activation-backup-'.gmdate('YmdHis').'-'.bin2hex(random_bytes(4));
+                $old=umask(0077);try{$copy=fopen($backup,'xb');}finally{umask($old);}
+                if(!$copy)throw new \RuntimeException('config_backup_failed');
+                try{if(!chmod($backup,0600))throw new \RuntimeException('config_backup_failed');self::write($copy,$source);}finally{fclose($copy);}
+            }
+            $updated=$config;$updated['campaigns_enabled']=true;
+            $contents="<?php\n// Private payment configuration. Do not publish or commit.\nreturn ".var_export($updated,true).";\n";
+            $publish=static function() use($handle,$real,$stat,$contents,$changed,&$published):void{
+                if($published)throw new \LogicException('configuration_already_published');
+                clearstatcache(true,$real);$current=stat($real);
+                if(!$current||$current['ino']!==$stat['ino']||$current['dev']!==$stat['dev'])throw new \DomainException('configuration_changed');
+                // Mark before writing so even a partial write is restored by the catch below.
+                $published=true;
+                if($changed)self::write($handle,$contents);
+                if(function_exists('opcache_invalidate'))opcache_invalidate($real,true);
+            };
+            $result=$work($config,$publish);
+            if(!$published)throw new \LogicException('configuration_not_published');
+            return ['changed'=>$changed,'backup'=>$backup,'configuration_sha256'=>hash('sha256',$changed?$contents:$source),'result'=>$result];
+        }catch(\Throwable $error){
+            if($published&&$changed){
+                self::write($handle,$source);
+                if(function_exists('opcache_invalidate'))opcache_invalidate($real,true);
+            }
+            throw $error;
+        }finally{flock($handle,LOCK_UN);fclose($handle);}
+    }
 }
