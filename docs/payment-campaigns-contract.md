@@ -212,3 +212,8 @@ O arquivador admite opt-in estrito de backup pré-schema (`f03c3c58`) somente qu
 ## Homologação do instalador e backup real — 2026-11-06
 
 Strack confirmou runner completo aprovado, agora incluindo 15 testes de acesso e 66 de arquivamento/instalação sintética. Executou `--prepare`: banco real v2, alvo v4, administrador ID 2, campanhas desativadas, nenhuma migração/reset. Backup de 362325 bytes criado às 00:57:29 UTC; o agente conferiu SHA256 e modo 0600 do plano/dump. Caminhos e hash em [validação](payment-campaigns-validation.md). Restore real permanece não verificado; aplicação real depende da decisão explícita seguinte e da validade de uma hora do plano.
+
+
+## Instalação administrativa real concluída — 2026-11-06
+
+Strack autorizou instalar o painel e executou `install-campaign-panel.php --apply` na VPS. Saída confirmou `installed=true`, schema v4, administrador ID 2, campanhas desativadas, vendas habilitadas e nenhum reset. Backup utilizado: `20261106T005729Z-6fde46397ad71b77`. O instalador concluiu suas verificações e auditoria; confirmação visual da navegação autenticada permanece pendente. Nenhuma ativação de promoção ou conclusão integral de F4/F5 decorre desta instalação.

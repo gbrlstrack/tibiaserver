@@ -42,13 +42,19 @@ Strack executou `install-campaign-panel.php --prepare` em 2026-11-06 às 00:57:2
 - Plano: `/home/tibiaserver/payment-campaign-artifacts/panel-install/latest.json`; plano/dump com modo 0600.
 - Auditoria adiada até existir o schema; restauração real continua `not_verified`.
 
-Nenhum artefato privado entra no Git. A instalação real continua aguardando decisão explícita de Strack. O plano vence após uma hora; a validação do instalador continua obrigatória no momento da aplicação.
+Nenhum artefato privado entra no Git. O plano vence após uma hora; a validação do instalador continua obrigatória no momento da aplicação.
+
+## Instalação real concluída
+
+Após autorizar “Vamos instalar o painel”, Strack executou `install-campaign-panel.php --apply` na VPS e enviou sucesso em 2026-11-06: `Payments schema v4 applied`, `installed=true`, `schema_version=4`, `admin_account_id=2`, `campaigns_enabled=false`, `sales_enabled=true`, `reset=false`. Foi utilizado o backup real identificado acima. O sucesso do instalador inclui as verificações programadas de versão, contagens sem redução, leitura administrativa e registro transacional da instalação/auditoria adiada. Essa evidência vem da execução externa; a tentativa do agente havia falhado na conexão antes de DDL.
+
+A instalação administrativa está concluída. A navegação autenticada pelo navegador de Strack ainda precisa de confirmação; restauração real e ativação de campanha continuam fora desta conclusão.
 
 ## Pendências antes da ativação
 
 - Reset integral de mundo/personagens, preservando a lista real de GOD/GM/MOD/samples, seus itens/storages/casas e bans. O manifesto existe; a limpeza completa não foi executada.
 - Conferir todos os escritores e saves, cliente real, login/logout/Store/reinício e VIP no ambiente representativo.
 - Ensaiar falta de espaço e recuperação/restore representativos, além das falhas transacionais já testadas.
-- Instalação controlada com campanhas desativadas, supervisão/agendamento, regras públicas e configuração concreta de período/fuso/lançamento. O backup real foi preparado; sua restauração representativa ainda precisa de ensaio.
+- Confirmação da navegação administrativa, supervisão/agendamento, regras públicas e configuração concreta de período/fuso/lançamento. O backup real foi preparado; sua restauração representativa ainda precisa de ensaio.
 
 O PASS financeiro não encerra sozinho F3/F4, não autoriza reset e não ativa promoção. O [plano](plan/payment-campaigns.md) mantém essas pendências separadas.
