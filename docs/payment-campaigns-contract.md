@@ -193,3 +193,10 @@ Preparado CLI `payments/bin/configure-campaign-admin.php email-da-conta`: consul
 Executar na VPS como proprietário do arquivo privado; `PAYMENT_CONFIG_FILE` seleciona o arquivo, com padrão `/home/tibiaserver/payments.php`. A conta vem do lookup `accounts.email`, não de um ID recebido do navegador. Não incluir o arquivo privado ou seu backup em commits. O painel distingue configuração de acesso ausente (503) de conta autenticada sem autorização (403).
 
 Validação: 15 verificações locais de arquivos/privacidade/flags/hash/lock/atualização do cache passaram, também com OPcache CLI habilitado e validação de timestamps desativada; UI pura 34 e lints passaram. Nenhuma configuração real foi alterada pelo agente nem lookup de identidade declarado como concluído. O CLI informa separadamente se o schema de campanhas ainda não estiver instalado.
+
+
+## Runner v4 completo — evidência externa de 2026-11-06
+
+Strack enviou PASS de todas as suítes alcançadas: schema 58, provedor 68, UI 34, motor 77, administração 13, serviço legado, página 24, recovery 15, reconciliação de 606 tentativas, campanhas 57, fila/recovery 47, operação 36, falhas financeiras 140, arquivamento/dump/restore 52 e Lua. A correção `778f001e` foi validada nos cenários de excedente e metadados internos; fila, quarentena, alertas, resposta perdida após commit, rollback e restauração financeira sintética passaram. Detalhes e limites em [evidências de validação](payment-campaigns-validation.md).
+
+Strack também executou o configurador de acesso e o agente confirmou o ID autorizado persistido na configuração privada. O comando indicou que o schema de campanhas ainda não foi instalado no banco real. Flags de vendas e campanhas não foram alteradas, e não ocorreu migração real. O acesso passou a estar vinculado; abrir o módulo requer instalação controlada separada. Os 15 testes locais de configuração não apareceram na saída externa do runner e são registrados somente como evidência local.

@@ -1,0 +1,41 @@
+# Validação de campanhas de compras
+
+Evidência externa recebida de Strack em 2026-11-06. Ele executou `docs/test-payment-campaigns.sh` no terminal da VPS, fora do sandbox. O runner concluiu `Campanhas: componentes e integração SQL passaram.` A rodada inclui a correção de identidade de pagamento `778f001e` e a extensão operacional v4 `b71ada17`.
+
+| Suíte / cenário | Resultado enviado |
+| --- | --- |
+| Migração de campanhas, incluindo retomada da v4 | 58 verificações aprovadas |
+| Regressão de migração, contas legadas e engine insegura | Aprovada |
+| Adaptador Mercado Pago | 68 verificações aprovadas |
+| UI pura | 34 verificações aprovadas |
+| Motor de campanhas | 77 verificações aprovadas |
+| Administração SQL | 13 verificações aprovadas |
+| Serviço legado, ledger e entrega/consumo concorrentes | Aprovados |
+| Página do comprador / Twig | 24 verificações aprovadas |
+| Recovery SQL | 15 verificações aprovadas |
+| Reconciliação paginada e preservação de revisão | Aprovada, com 606 tentativas sintéticas |
+| Pagamentos de campanhas | 57 verificações aprovadas |
+| Fila, equidade, retries, leases, autorização e estornos | 47 verificações aprovadas |
+| Quarentena, compensação, paginação, alertas e reconciliação | 36 verificações aprovadas |
+| Commit sem resposta, rollback, corrida manual/automática/webhook e limites de horário | 140 verificações aprovadas |
+| Arquivamento local, dump/restore financeiro, FK e exportação filtrada | 52 verificações aprovadas |
+| Consumidor Lua | Aprovado: três fontes/cursors, BIGINT exato, lotes capturados, isolamento de falhas, schema antigo, sessões, replay e VIP |
+
+A evidência é do terminal de Strack; o agente não executou SQL pelo sandbox. Os testes usam configurações e bancos sintéticos próprios, sem cobrança, reset de produção ou ativação de campanha. A restauração compara dados financeiros sintéticos e não comprova recuperação integral de um mundo real.
+
+## Acesso administrativo
+
+A inspeção anterior confirmou falta de `campaign_admin_account_id`. Strack executou `configure-campaign-admin.php` em 2026-11-06, recebeu vínculo por ID único e o agente confirmou esse inteiro na configuração privada. Nenhum ID foi presumido ou autorizado apenas pelo e-mail da sessão. A cópia anterior ficou no arquivo privado adjacente, sem entrar no Git. Flags de vendas/campanhas permaneceram iguais.
+
+O comando informou schema de campanhas ainda ausente no banco real. Portanto autorização da conta e instalação do módulo são etapas distintas. Nenhuma migração real foi executada por esses testes ou pelo configurador de acesso.
+
+A saída externa do runner não incluiu a linha da suíte `campaign-access.php`. Esse componente foi verificado localmente em 15 testes de arquivo/privacidade/flags/lock/cache, inclusive com OPcache habilitado sem validação de timestamps. Não atribuir a esses 15 testes uma execução externa que não apareceu na saída enviada.
+
+## Pendências antes da ativação
+
+- Reset integral de mundo/personagens, preservando a lista real de GOD/GM/MOD/samples, seus itens/storages/casas e bans. O manifesto existe; a limpeza completa não foi executada.
+- Conferir todos os escritores e saves, cliente real, login/logout/Store/reinício e VIP no ambiente representativo.
+- Ensaiar falta de espaço e recuperação/restore representativos, além das falhas transacionais já testadas.
+- Preparar backup real, instalação controlada com campanhas desativadas, supervisão/agendamento, regras públicas e configuração concreta de período/fuso/lançamento.
+
+O PASS financeiro não encerra sozinho F3/F4, não autoriza reset e não ativa promoção. O [plano](plan/payment-campaigns.md) mantém essas pendências separadas.
