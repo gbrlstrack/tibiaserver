@@ -77,6 +77,24 @@ INSERT INTO accounts(id,name) VALUES(1,'synthetic-strack'),(2,'synthetic-buyer')
     $check($unselected['total_quantity']===300&&!$unselected['restitution_enabled'],'unselected catalog unchanged');
     $revision=$activeReport['campaign']['current_revision'];$again=$active->apply($path,hash_file('sha256',$path),$revision);
     $check(!$again['changed']&&(int)$db->query('SELECT COUNT(*) FROM myaac_payment_launches')->fetchColumn()===1&&$active->check()['campaign']['current_revision']===$revision,'successful activation replay does not revise or duplicate destination');
+    // Reuse an operator-created destination by stable ID; never rename or replace it.
+    $reuseConfig=$enabled;$reuseConfig['campaigns_enabled']=false;$save($path,$reuseConfig);
+    $reuseService=new CampaignService($db,$reuseConfig);
+    $withoutPromise=$reuseService->save($campaign['id'],$input,1,'Synthetic existing-destination preparation','synthetic-reuse-prepare',$revision);
+    $q=$db->prepare('UPDATE myaac_payment_launches SET public_id=?,name=? WHERE id=?');
+    $q->execute(['existing-beta-destination','Synthetic existing official destination',$launch['id']]);
+    $defaultDestination=new CampaignActivation($db,$reuseConfig);
+    $check(in_array('other_launch_configured',$defaultDestination->check()['blockers'],true),'unselected existing identity remains blocked');
+    $reuse=new CampaignActivation($db,$reuseConfig,(int)$launch['id']);$reuseReport=$reuse->check();
+    $check($reuseReport['ready_to_apply']&&!$reuseReport['database_ready']&&$reuseReport['proposed']['launch_public_id']==='existing-beta-destination','explicit configured destination is eligible without renaming');
+    $reused=$reuse->apply($path,hash_file('sha256',$path),$withoutPromise['current_revision']);
+    $existing=$db->query('SELECT * FROM myaac_payment_launches')->fetch();$afterReuse=require $path;
+    $check($reused['result']['active']&&(int)$reused['result']['launch_id']===(int)$launch['id']&&(int)$db->query('SELECT COUNT(*) FROM myaac_payment_launches')->fetchColumn()===1&&$existing['public_id']==='existing-beta-destination'&&$existing['name']==='Synthetic existing official destination','activation preserves existing destination identity and count');
+    $reusedOffer=(new CampaignService($db,$afterReuse))->offer('coins_100');
+    $check($reusedOffer['total_quantity']===200&&$reusedOffer['restitution_enabled']&&$reusedOffer['launch_id']===(int)$launch['id'],'reused destination receives future contractual rights');
+    $missing=new CampaignActivation($db,$afterReuse,(int)$launch['id']+999);
+    $check(in_array('selected_launch_missing',$missing->check()['blockers'],true),'missing explicit destination is blocked instead of created');
+    $reject(fn()=>$missing->apply($path,hash_file('sha256',$path),(new CampaignActivation($db,$afterReuse,(int)$launch['id']))->check()['campaign']['current_revision']),'selected_launch_missing');
     // A separate environment in the same synthetic database tests immutable promises.
     $production=array_replace($config,['environment'=>'production']);$prodPath=$root.'/production-fixture.php';$save($prodPath,$production);$prod=new CampaignService($db,$production);
     $p=$prod->save(null,array_replace($input,['environment'=>'production']),1,'Synthetic locked setup','synthetic-prod-create',null);$prod->transition($p['id'],'enable',1,'Synthetic locked enable','synthetic-prod-enable',1);

@@ -2,7 +2,7 @@
 
 Em 2026-11-06, Strack confirmou o diagnóstico e autorizou duas ações distintas:
 
-- Novas compras da campanha `beta-2026`: 2× coins, preço preservado, restituição do total contratado no destino `lancamento-oficial` / `Lançamento oficial`. Os pacotes participantes atuais são preservados; VIP participante mantém a quantidade de dias e recebe a promessa de restituição.
+- Novas compras da campanha `beta-2026`: 2× coins, preço preservado, restituição do total contratado no lançamento oficial já cadastrado, ID 1, nome `Devolução do beta para o lançamento`. Os pacotes participantes atuais são preservados; VIP participante mantém a quantidade de dias e recebe a promessa de restituição.
 - Compra normal anterior de R$ 10 da conta ID 2: complemento aditivo de 100 coins por compensação auditada. A entrega original de 100, seu pedido e seu pagamento permanecem intactos. Isso não cria retroativamente um snapshot ou direito de restituição para a compra antiga.
 
 ## Execução privada na VPS
@@ -42,3 +42,10 @@ O helper de ativação recusa outras campanhas habilitadas/pausadas, alteração
 Strack executou o roteiro na VPS: todas as suítes passaram, incluindo 237 verificações do complemento (rollback, concorrência, 200 repetições e resposta perdida) e 30 de ativação, além de 15 de administração e 42 de interface. A etapa seguinte recusou `other_launch_configured`: o ambiente produtivo já tinha `launch_id=1`, enquanto a busca pelo código esperado `lancamento-oficial` não encontrou destino. A campanha continuava revisão 2, apenas os oito pacotes de coins participantes, restituição desligada e flag geral falsa.
 
 O roteiro parou ANTES do complemento e da ativação: essa execução não concedeu os 100 coins nem publicou a configuração. O cadastro já existente precisa ser identificado antes de definir o vínculo correto; não remover ou renomear o destino sem conferir seu uso. A consulta `activate-beta-campaign.php --check --summary` agora apresenta o lançamento configurado e os disponíveis, além de contagens de direitos e etapas de reset, sem alterar dados. Esse acréscimo é diagnóstico e não remove o bloqueio.
+
+
+## Reutilização do destino já cadastrado
+
+A consulta externa identificou o lançamento ID 1, nome `Devolução do beta para o lançamento`, vinculado ao ambiente produtivo, sem abertura, reset, direitos ou etapas de reset. O bloqueio era apenas a expectativa de outro código. O helper aceita agora `--launch-id=ID` para reutilizar explicitamente o destino já vinculado ao mesmo ambiente, preservando seu nome e código; não cria um destino alternativo nem troca a identidade existente. IDs ausentes, de outro ambiente ou diferentes do vínculo atual continuam recusados. Os demais controles de pagamento, promessa, fase, reset e concorrência permanecem obrigatórios.
+
+O roteiro privado está fixado em `--launch-id=1` tanto na consulta como na aplicação. Não precisa alterar os comandos operacionais documentados acima. Foram preparados cenários SQL para cadastro existente com nome/código diferentes, preservação do ID, oferta real com restituição e recusa de ID ausente. Lint, dez verificações puras da ativação e onze do complemento passaram localmente; o cenário SQL novo será executado pelo próprio roteiro antes dos efeitos reais. Nenhuma aplicação produtiva foi presumida.

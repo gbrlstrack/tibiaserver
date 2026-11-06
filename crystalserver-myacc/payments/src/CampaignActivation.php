@@ -11,11 +11,12 @@ final class CampaignActivation
     public const LAUNCH_NAME='Lançamento oficial';
     private int $actor;
     private string $environment;
-    public function __construct(private PDO $db,private array $options)
+    public function __construct(private PDO $db,private array $options,private ?int $launchId=null)
     {
         $this->actor=$options['campaign_admin_account_id']??0;$this->environment=$options['environment']??'';
         if($this->actor<=0||!is_int($options['campaign_admin_account_id']??null)||!in_array($this->environment,['test','production'],true)||!is_bool($options['campaigns_enabled']??false))throw new \DomainException('invalid_configuration');
         if(isset($options['before_activation_publish'])&&($this->environment!=='test'||!is_callable($options['before_activation_publish'])))throw new \DomainException('invalid_configuration');
+        if($this->launchId!==null&&$this->launchId<=0)throw new \DomainException('invalid_activation_request');
         $db->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     }
     private function query(string $sql,array $values=[]): \PDOStatement
@@ -41,14 +42,15 @@ final class CampaignActivation
         if(!in_array($target['state'],['draft','enabled','paused'],true)||$target['starts_at']>(int)$this->db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn()||$target['ends_at']!==null)$blockers[]='beta_period_or_state_changed';
         $launches=$service->listLaunches($this->actor);$launch=null;$configuredLaunch=null;
         foreach($launches as $row){
-            if($row['public_id']===self::LAUNCH)$launch=$row;
+            if($this->launchId!==null?(int)$row['id']===$this->launchId:$row['public_id']===self::LAUNCH)$launch=$row;
             if($env['launch_id']!==null&&(int)$row['id']===(int)$env['launch_id'])$configuredLaunch=$row;
         }
         if($configuredLaunch){
             $configuredLaunch['rights_count']=(int)$this->query('SELECT COUNT(*) FROM myaac_payment_rights WHERE launch_id=?',[$configuredLaunch['id']])->fetchColumn();
             $configuredLaunch['reset_steps_count']=(int)$this->query('SELECT COUNT(*) FROM myaac_payment_reset_steps WHERE launch_id=?',[$configuredLaunch['id']])->fetchColumn();
         }
-        if($launch&&($launch['name']!==self::LAUNCH_NAME||$launch['opened_at']!==null||$launch['reset_status']!=='not_started'||$launch['reset_completed_at']!==null))$blockers[]='launch_contract_changed';
+        if($this->launchId!==null&&!$launch)$blockers[]='selected_launch_missing';
+        if($launch&&(($this->launchId===null&&$launch['name']!==self::LAUNCH_NAME)||$launch['opened_at']!==null||$launch['reset_status']!=='not_started'||$launch['reset_completed_at']!==null))$blockers[]='launch_contract_changed';
         if($env['launch_id']!==null&&(!$launch||(int)$env['launch_id']!==(int)$launch['id']))$blockers[]='other_launch_configured';
         if($launch&&$env['launch_id']===null)$blockers[]='launch_not_linked_to_environment';
         if($launch&&(int)$this->query('SELECT COUNT(*) FROM myaac_payment_reset_steps WHERE launch_id=?',[$launch['id']])->fetchColumn()>0)$blockers[]='reset_already_prepared';
@@ -59,7 +61,7 @@ final class CampaignActivation
         $packages=[];
         foreach(Catalog::all() as $p){$selected=in_array($p['product_id'],$target['products'],true);$math=CampaignMath::quantity($p['quantity'],$selected?200:100,$p['product_type']);$packages[]=$p+$math+['selected'=>$selected,'restitution_enabled'=>$selected];}
         return ['environment'=>$this->environment,'campaigns_enabled'=>($options['campaigns_enabled']??false)===true,'operation'=>$env,'campaign'=>$target,
-            'proposed'=>['multiplier'=>200,'restitution_enabled'=>true,'launch_public_id'=>self::LAUNCH,'launch_name'=>self::LAUNCH_NAME,'products'=>$target['products']],
+            'proposed'=>['multiplier'=>200,'restitution_enabled'=>true,'launch_id'=>$launch['id']??$this->launchId,'launch_public_id'=>$launch['public_id']??($this->launchId===null?self::LAUNCH:null),'launch_name'=>$launch['name']??($this->launchId===null?self::LAUNCH_NAME:null),'products'=>$target['products']],
             'launch'=>$launch,'configured_launch'=>$configuredLaunch,'available_launches'=>$launches,'other_reserved_campaigns'=>$others,'packages'=>$packages,'blockers'=>array_values(array_unique($blockers)),
             'database_ready'=>(bool)$ready,'ready_to_apply'=>!$blockers,'active'=>(bool)$ready&&!$blockers&&($options['campaigns_enabled']??false)===true,'reset'=>false,'opens_launch'=>false];
     }
@@ -91,6 +93,7 @@ final class CampaignActivation
                     }
                     $launch=$report['launch'];
                     if(!$launch){
+                        if($this->launchId!==null)throw new \DomainException('selected_launch_missing');
                         (new EntitlementService($this->db,$config))->phaseTransition('create_launch',['public_id'=>self::LAUNCH,'name'=>self::LAUNCH_NAME],$this->actor,'Configure official restitution destination only; do not open or reset',$prefix.'-launch',(int)$report['operation']['revision']);
                         $report=$this->inspect($config);$launch=$report['launch'];
                     }
