@@ -81,6 +81,37 @@ INSERT INTO coins_transactions(account_id,type,coin_type,amount,description) VAL
     $check(hash_file('sha256',$bootstrapFile)===$beforeSchemaBackup['daily']['files'][0]['sha256'],'bootstrap backup SHA256 matches');
     $check((int)$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='myaac_payment_audit'")->fetchColumn()===0 && (int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()===2,'bootstrap backup creates no audit table or migration');
     $reject(fn()=>$bootstrap->exportAudit(),'archive_audit_missing');
+    // Exercise the operator workflow against this disposable v2 database.
+    $installConfig=array_replace($config,['environment'=>'test','archive_root'=>$root.'/installer',
+        'db_dsn'=>str_replace('dbname=payments_test','dbname='.$source,$dsn),'campaign_admin_account_id'=>1,'campaigns_enabled'=>false]);
+    $installConfigPath=$root.'/installer-config.php';
+    file_put_contents($installConfigPath,'<?php return '.var_export($installConfig,true).';');chmod($installConfigPath,0600);
+    $installHash=hash_file('sha256',$installConfigPath);
+    $runInstall=static function(string $mode)use($installConfigPath):array{
+        $env=getenv();$env['PAYMENT_CONFIG_FILE']=$installConfigPath;
+        $process=proc_open([PHP_BINARY,dirname(__DIR__).'/bin/install-campaign-panel.php',$mode],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,null,$env);
+        if(!is_resource($process))throw new RuntimeException('installer_test_start_failed');
+        fclose($pipes[0]);$stdout=stream_get_contents($pipes[1]);$stderr=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);
+        return [proc_close($process),$stdout,$stderr];
+    };
+    [$code,$stdout]=$runInstall('--prepare');
+    $check($code===0,'panel preparation CLI succeeds');
+    $prepared=json_decode($stdout,true,32,JSON_THROW_ON_ERROR);
+    $check($code===0&&$prepared['prepared']&&$prepared['migration_applied']===false,'panel preparation creates backup without migration');
+    $check((int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()===2,'panel preparation keeps schema v2');
+    $receipt=json_decode(file_get_contents($prepared['plan']),true,32,JSON_THROW_ON_ERROR);
+    $dumpBytes=file_get_contents($receipt['backup_file']);file_put_contents($receipt['backup_file'],'synthetic corruption');
+    [$code]=$runInstall('--apply');
+    $check($code===1&&(int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()===2,'panel installer refuses corrupt backup before DDL');
+    file_put_contents($receipt['backup_file'],$dumpBytes);
+    [$code,$stdout]=$runInstall('--apply');
+    $check($code===0&&str_contains($stdout,'"installed": true')&&(int)$db->query('SELECT MAX(version) FROM myaac_payment_schema')->fetchColumn()===4,'panel installer applies tested schema after verified backup');
+    $check(hash_file('sha256',$installConfigPath)===$installHash&&(int)$db->query('SELECT coins_transferable FROM accounts WHERE id=1')->fetchColumn()===150,'panel installer preserves flags config and account balance');
+    $check((int)$db->query("SELECT COUNT(*) FROM myaac_payment_audit WHERE event_type='archive_backup_created'")->fetchColumn()===1,'pre-migration backup gets deferred audit after installation');
+    $check((int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaigns')->fetchColumn()===0,'panel installation never activates a campaign');
+    $check(glob($root.'/installer/panel-install/.migration-config-*')===[],'temporary migration credentials removed');
+    // Keep the independent archive/export fixture IDs and expected counts stable. Synthetic database only.
+    $db->exec('DELETE FROM myaac_payment_audit; ALTER TABLE myaac_payment_audit AUTO_INCREMENT=1');
     CampaignSchema::apply($db);
     if(is_file(dirname(__DIR__).'/schema/004.sql')) {
         $sql=preg_replace('/^--.*$/m','',file_get_contents(dirname(__DIR__).'/schema/004.sql'));
