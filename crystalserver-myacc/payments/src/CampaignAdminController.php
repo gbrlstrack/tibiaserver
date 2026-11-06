@@ -102,6 +102,7 @@ final class CampaignAdminController
                 } else throw new DomainException('invalid_campaign');
                 $id = (int)$saved['id'];
                 $view['success'] = 'Ação registrada. Os contratos de pedidos anteriores foram preservados.';
+                if (in_array($action, ['enable','resume'], true) && ($this->options['campaigns_enabled'] ?? false) !== true) $view['success'] .= ' A aplicação geral continua desativada: novos pedidos recebem o catálogo normal, sem bônus ou restituição da campanha.';
             } elseif ($method !== 'GET') throw new DomainException('invalid_campaign');
             $view = $this->populate($view, $service, $id, $actorId);
         } catch (DomainException $error) {

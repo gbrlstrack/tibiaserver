@@ -222,3 +222,10 @@ Strack autorizou instalar o painel e executou `install-campaign-panel.php --appl
 ## Destino da restituição e validação do formulário — 2026-11-06
 
 Strack confirmou tentativa de salvar `beta-2026`, multiplicador 2,00, restituição marcada e lançamento vazio. Essa combinação era recusada com mensagem genérica. O formulário passa a exigir destino quando há restituição, explicar o cadastro na Revisão financeira e preservar os campos após essa validação. Strack aprovou a identidade de destino `lancamento-oficial`, nome `Lançamento oficial`; aprovação da identidade não significa que o cadastro já tenha sido executado nem autoriza abertura/reset. O cadastro usa a ação operacional existente `create_launch`, sem data de abertura e sem executar entrega.
+
+
+## Diagnóstico de compra com multiplicador não aplicado — 2026-11-06
+
+Strack relatou compra de R$ 10 com 100 coins recebidos enquanto a campanha estava habilitada no painel em 2,00×. A leitura local da configuração privada confirmou `environment=production`, `campaigns_enabled=false`, `sales_enabled=true`. Esse estado faz `PaymentService::createOrder` usar o catálogo normal sem snapshot de campanha; é um achado da configuração atual, não substitui conferir o registro do pedido real. O sandbox recusou a conexão SQL (2002); contrato, entrega e eventual diferença da compra relatada ainda precisam de inspeção externa.
+
+O painel passa a destacar que habilitar uma campanha não libera a configuração geral, inclusive na situação da tabela e na confirmação da ação. Preparado `payments/bin/inspect-campaign-order.php` para consultar apenas um pedido por código ou ID do provedor, em transação READ ONLY: contrato, pagamentos locais, entrega, direitos, revisões e compensações. A configuração atual e as campanhas atuais são identificadas separadamente do snapshot histórico. O comando não consulta o provedor, não concede benefício e não ativa campanhas. Não foi presumido crédito pendente nem alterado contrato anterior; diagnóstico SQL externo permanece necessário.

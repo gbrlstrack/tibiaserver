@@ -74,4 +74,10 @@ $check(str_contains($missingLaunch['error'],'Para restituir as compras, selecion
 $emptyLaunchHtml=$twig->render('admin.payment-campaigns.html.twig',array_replace($admin,['launches'=>[]]));
 $check(str_contains($emptyLaunchHtml,'?p=payment_reviews#payment-operation') && str_contains($emptyLaunchHtml,'Ainda não há lançamento'), 'empty destination list points to registration');
 $check(str_contains($emptyLaunchHtml,'launch.required = restitution.checked') && str_contains($emptyLaunchHtml,'setCustomValidity'), 'browser requires destination only for restitution');
+$admin['campaign']['effective_state']='active';
+$disabledCampaignHtml=$twig->render('admin.payment-campaigns.html.twig',array_replace($admin,['campaigns'=>[$admin['campaign']],'campaigns_enabled'=>false]));
+$check(str_contains($disabledCampaignHtml,'Bônus e restituição de novos pedidos estão DESATIVADOS.') && str_contains($disabledCampaignHtml,'Preparada — aplicação às compras desativada') && !str_contains($disabledCampaignHtml,'<td>active</td>'), 'global disable cannot present campaign as applying to purchases');
+$check(str_contains($disabledCampaignHtml,'Esta ação prepara a campanha, mas bônus e restituição continuarão desativados'), 'activation explains global disable');
+$enabledCampaignHtml=$twig->render('admin.payment-campaigns.html.twig',array_replace($admin,['campaigns'=>[$admin['campaign']],'campaigns_enabled'=>true]));
+$check(str_contains($enabledCampaignHtml,'<td>active</td>') && !str_contains($enabledCampaignHtml,'estão DESATIVADOS.'), 'enabled feature retains active campaign presentation');
 echo "Campaign UI pure checks: $checks passed; no database connection.\n";
