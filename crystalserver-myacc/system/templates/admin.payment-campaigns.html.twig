@@ -19,7 +19,39 @@
 <div class="form-group"><label for="campaign-start">Início inclusivo</label><input class="form-control" id="campaign-start" type="datetime-local" name="starts_at" value="{{ form.starts_at }}" required></div>
 <div class="form-group"><label for="campaign-end">Fim exclusivo (opcional)</label><input class="form-control" id="campaign-end" type="datetime-local" name="ends_at" value="{{ form.ends_at }}"><p class="help-block">Em branco, permanece disponível até encerramento manual.</p></div>
 <div class="form-group"><label for="campaign-multiplier">Multiplicador de coins (total)</label><input class="form-control" id="campaign-multiplier" name="multiplier" value="{{ form.multiplier }}" inputmode="decimal" required><p class="help-block">1,50× → pacote de 1.000 entrega 1.500; bônus 500; preço inalterado. Faixa: 1,00× a 10,00×. Dias VIP não são multiplicados.</p></div>
-<fieldset><legend>Pacotes participantes</legend>{% for p in catalog %}<label style="display:block"><input type="checkbox" name="products[]" value="{{ p.product_id }}"{% if p.product_id in form.products %} checked{% endif %}> {{ p.quantity }} {{ p.product_type == 'coins' ? 'coins' : 'dias VIP' }} — R$ {{ (p.amount_cents / 100)|number_format(2, ',', '.') }}</label>{% endfor %}</fieldset>
+<fieldset id="campaign-products"><legend>Pacotes participantes</legend>
+<div class="checkbox"><label><input type="checkbox" id="campaign-products-all"> Marcar todos</label></div>
+<div class="row">
+{% for type, title in {'coins':'Coins', 'vip':'VIP'} %}
+<div class="col-sm-6"><div class="panel panel-default">
+<div class="panel-heading"><h5 class="panel-title">{{ title }}</h5></div>
+<div class="panel-body">
+{% for p in catalog %}{% if p.product_type == type %}
+<label style="display:block"><input type="checkbox" name="products[]" value="{{ p.product_id }}"{% if p.product_id in form.products %} checked{% endif %}> {{ p.quantity }} {{ type == 'coins' ? 'coins' : 'dias VIP' }} — R$ {{ (p.amount_cents / 100)|number_format(2, ',', '.') }}</label>
+{% endif %}{% endfor %}
+</div></div></div>
+{% endfor %}
+</div>
+</fieldset>
+<script>
+(function () {
+    var fieldset = document.getElementById('campaign-products');
+    var all = document.getElementById('campaign-products-all');
+    var products = fieldset.querySelectorAll('input[name="products[]"]');
+    function syncSelection() {
+        var selected = 0;
+        products.forEach(function (product) { if (product.checked) selected++; });
+        all.checked = products.length > 0 && selected === products.length;
+        all.indeterminate = selected > 0 && selected < products.length;
+    }
+    all.addEventListener('change', function () {
+        products.forEach(function (product) { product.checked = all.checked; });
+        syncSelection();
+    });
+    products.forEach(function (product) { product.addEventListener('change', syncSelection); });
+    syncSelection();
+})();
+</script>
 <div class="checkbox"><label><input type="checkbox" name="restitution_enabled" value="1"{% if form.restitution_enabled %} checked{% endif %}> Restituir o benefício contratado no lançamento: total de coins ou 100% dos dias VIP comprados no site.</label></div>
 <div class="form-group"><label for="campaign-launch">Lançamento de destino</label><select id="campaign-launch" class="form-control" name="launch_id"><option value="">Sem lançamento</option>{% for launch in launches %}<option value="{{ launch.id }}"{% if launch.id == form.launch_id %} selected{% endif %}>{{ launch.name }} ({{ launch.public_id }})</option>{% endfor %}</select><p class="help-block">A restituição exige um lançamento estável previamente cadastrado. Ambiente, restituição e lançamento ficam fixos após a primeira compra.</p></div>
 <div class="form-group"><label for="campaign-save-reason">Motivo da alteração</label><textarea id="campaign-save-reason" class="form-control" name="reason" maxlength="1000" required></textarea></div>
