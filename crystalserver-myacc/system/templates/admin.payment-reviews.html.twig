@@ -39,7 +39,7 @@
 {% endif %}
 <details><summary>Histórico de auditoria</summary>{% for event in case.audit %}<p>{{ event.created_at|date('d/m/Y H:i:s', 'UTC') }} UTC · {{ event.event_type }} · {{ event.reason }}</p>{% else %}<p>Sem eventos adicionais.</p>{% endfor %}</details>
 {% endif %}
-<hr><h4>Operação dos pagamentos</h4><p>Fase: {{ operation.phase }}. Novas vendas: {{ operation.sales_enabled ? 'permitidas' : 'suspensas' }}. Entregas: {{ operation.deliveries_enabled ? 'permitidas' : 'suspensas' }}.</p>
+<hr><h4 id="payment-operation">Operação dos pagamentos</h4><p>Fase: {{ operation.phase }}. Novas vendas: {{ operation.sales_enabled ? 'permitidas' : 'suspensas' }}. Entregas: {{ operation.deliveries_enabled ? 'permitidas' : 'suspensas' }}.</p>
 {% if launch %}<p>Lançamento: {{ launch.name }} ({{ launch.public_id }}). Reset: {{ launch.reset_status }}.</p>{% endif %}
 <form method="post" action="?p=payment_reviews">
 <input type="hidden" name="action" value="phase"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_key }}"><input type="hidden" name="expected_revision" value="{{ operation.revision }}">

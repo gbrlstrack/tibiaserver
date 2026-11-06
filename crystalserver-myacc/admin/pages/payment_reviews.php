@@ -15,5 +15,7 @@ try {
     $options['resume_original']=static fn(int $orderId,int $paymentId):array=>$payments->resumeOriginal($orderId,$paymentId);
     $method=$_SERVER['REQUEST_METHOD']??'GET';
     $view=(new \Crystal\Payments\CampaignReviewController($db,$options))->handle($method,$method==='POST'?$_POST:$_GET,$actor,$_SESSION);
-    $twig->display('admin.payment-reviews.html.twig',$view);
+    $reviewTwig=clone $twig;
+    $reviewTwig->setCache(false);
+    $reviewTwig->display('admin.payment-reviews.html.twig',$view);
 } catch(Throwable $error) {echo 'Revisão indisponível. Verifique a configuração e a instalação.';}

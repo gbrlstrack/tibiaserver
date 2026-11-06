@@ -21,7 +21,7 @@ $reject(fn()=>CampaignAdminController::localTime('2026-11-01T01:30','America/New
 $reject(fn()=>CampaignAdminController::localTime('2026-02-30T12:00','UTC'),'invalid_period');
 $reject(fn()=>CampaignAdminController::localTime('2026-11-05T12:00','invalid'),'invalid_timezone');
 // A PDO double that cannot open a connection or execute SQL: denial must happen first.
-$db = new class extends PDO { public function __construct() {} };
+$db = new class extends PDO { public function __construct() {} public function setAttribute(int $attribute, mixed $value): bool { return true; } };
 $session = [];
 $controller = new CampaignAdminController($db,['environment'=>'test','campaigns_enabled'=>true,'campaign_admin_account_id'=>99]);
 $check($controller->handle('GET',[],1,$session)['available'] === false && $session === [], 'unauthorized GET denied before SQL/session');
@@ -68,4 +68,10 @@ $check(str_contains($html,'name="confirm_effect"') && str_contains($html,'name="
 $check(str_contains($html,'Salvar e conferir prévia') && !str_contains($html,'Beta <script>'),'admin draft and escaping');
 $check(str_contains($html,'Datas e horários de Brasília.') && !str_contains($html,'name="timezone"'), 'fixed Brasilia notice without timezone input');
 $check(str_contains($html,'05/11/2026 09:30 até'), 'existing UTC campaign displayed in Brasilia without shifting instant');
+$missingLaunchSession = ['campaign_admin_csrf'=>'synthetic-csrf'];
+$missingLaunch = $controller->handle('POST',['action'=>'save','csrf'=>'synthetic-csrf','action_key'=>str_repeat('a',64),'reason'=>'Synthetic beta','products'=>['coins_100'],'restitution_enabled'=>'1','launch_id'=>''],99,$missingLaunchSession);
+$check(str_contains($missingLaunch['error'],'Para restituir as compras, selecione um lançamento de destino.'), 'missing restitution launch has actionable message');
+$emptyLaunchHtml=$twig->render('admin.payment-campaigns.html.twig',array_replace($admin,['launches'=>[]]));
+$check(str_contains($emptyLaunchHtml,'?p=payment_reviews#payment-operation') && str_contains($emptyLaunchHtml,'Ainda não há lançamento'), 'empty destination list points to registration');
+$check(str_contains($emptyLaunchHtml,'launch.required = restitution.checked') && str_contains($emptyLaunchHtml,'setCustomValidity'), 'browser requires destination only for restitution');
 echo "Campaign UI pure checks: $checks passed; no database connection.\n";

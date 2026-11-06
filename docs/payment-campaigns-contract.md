@@ -217,3 +217,8 @@ Strack confirmou runner completo aprovado, agora incluindo 15 testes de acesso e
 ## Instalação administrativa real concluída — 2026-11-06
 
 Strack autorizou instalar o painel e executou `install-campaign-panel.php --apply` na VPS. Saída confirmou `installed=true`, schema v4, administrador ID 2, campanhas desativadas, vendas habilitadas e nenhum reset. Backup utilizado: `20261106T005729Z-6fde46397ad71b77`. O instalador concluiu suas verificações e auditoria; confirmação visual da navegação autenticada permanece pendente. Nenhuma ativação de promoção ou conclusão integral de F4/F5 decorre desta instalação.
+
+
+## Destino da restituição e validação do formulário — 2026-11-06
+
+Strack confirmou tentativa de salvar `beta-2026`, multiplicador 2,00, restituição marcada e lançamento vazio. Essa combinação era recusada com mensagem genérica. O formulário passa a exigir destino quando há restituição, explicar o cadastro na Revisão financeira e preservar os campos após essa validação. Strack aprovou a identidade de destino `lancamento-oficial`, nome `Lançamento oficial`; aprovação da identidade não significa que o cadastro já tenha sido executado nem autoriza abertura/reset. O cadastro usa a ação operacional existente `create_launch`, sem data de abertura e sem executar entrega.

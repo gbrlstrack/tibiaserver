@@ -95,13 +95,29 @@
     });
 })();
 </script>
-<div class="checkbox campaign-label"><label><input type="checkbox" name="restitution_enabled" value="1"{% if form.restitution_enabled %} checked{% endif %}> Restituir compras no lançamento oficial</label> {{ fields.help('campaign-restitution-help', 'Restituir compras no lançamento oficial', 'Registra o direito de receber novamente no lançamento vinculado o total de coins contratado, incluindo o bônus, ou 100% dos dias VIP comprados. A entrega depende da situação financeira da compra e da liberação do lançamento. A promessa e o lançamento ficam fixos após a primeira compra.') }}</div>
+<div class="checkbox campaign-label"><label><input type="checkbox" id="campaign-restitution" name="restitution_enabled" value="1"{% if form.restitution_enabled %} checked{% endif %}> Restituir compras no lançamento oficial</label> {{ fields.help('campaign-restitution-help', 'Restituir compras no lançamento oficial', 'Registra o direito de receber novamente no lançamento vinculado o total de coins contratado, incluindo o bônus, ou 100% dos dias VIP comprados. A entrega depende da situação financeira da compra e da liberação do lançamento. A promessa e o lançamento ficam fixos após a primeira compra.') }}</div>
+{% if launches is empty %}
+<p class="alert alert-info">Ainda não há lançamento de destino cadastrado. Para oferecer restituição, <a href="?p=payment_reviews#payment-operation" target="_blank" rel="noopener">cadastre o lançamento em Revisão financeira</a> e depois recarregue esta página.</p>
+{% endif %}
 <div class="campaign-fields campaign-details">
 <div class="form-group"><div class="campaign-label"><label for="campaign-launch">Lançamento que receberá a restituição</label> {{ fields.help('campaign-launch-help', 'Lançamento que receberá a restituição', 'Selecione o lançamento oficial ao qual pertence o direito de restituição. Ele precisa estar cadastrado antes e é obrigatório quando a restituição estiver marcada. Não é a data de início da campanha.') }}</div><select id="campaign-launch" class="form-control" name="launch_id"><option value="">Sem lançamento</option>{% for launch in launches %}<option value="{{ launch.id }}"{% if launch.id == form.launch_id %} selected{% endif %}>{{ launch.name }} ({{ launch.public_id }})</option>{% endfor %}</select><p class="help-block">A restituição exige um lançamento estável previamente cadastrado. Ambiente, restituição e lançamento ficam fixos após a primeira compra.</p></div>
-<div class="form-group"><div class="campaign-label"><label for="campaign-save-reason">Justificativa para o histórico</label> {{ fields.help('campaign-save-reason-help', 'Justificativa para o histórico', 'Explique por que está criando ou alterando a campanha. O texto fica registrado na auditoria para consulta posterior. Exemplo: Criação da campanha de compras do beta.') }}</div><textarea id="campaign-save-reason" class="form-control" name="reason" maxlength="1000" rows="2" required></textarea></div>
+<div class="form-group"><div class="campaign-label"><label for="campaign-save-reason">Justificativa para o histórico</label> {{ fields.help('campaign-save-reason-help', 'Justificativa para o histórico', 'Explique por que está criando ou alterando a campanha. O texto fica registrado na auditoria para consulta posterior. Exemplo: Criação da campanha de compras do beta.') }}</div><textarea id="campaign-save-reason" class="form-control" name="reason" maxlength="1000" rows="2" required>{{ form.reason|default('') }}</textarea></div>
 </div>
 <button type="submit" class="btn btn-primary">Salvar e conferir prévia</button>
 </form>
+<script>
+(function () {
+    var restitution = document.getElementById('campaign-restitution');
+    var launch = document.getElementById('campaign-launch');
+    function validateLaunch() {
+        launch.required = restitution.checked;
+        launch.setCustomValidity(restitution.checked && !launch.value ? 'Selecione um lançamento de destino. Se a lista estiver vazia, cadastre-o em Revisão financeira.' : '');
+    }
+    restitution.addEventListener('change', validateLaunch);
+    launch.addEventListener('change', validateLaunch);
+    validateLaunch();
+})();
+</script>
 {% if campaign %}
 <h4>Prévia da revisão {{ campaign.current_revision }}</h4><p>Confira todos os pacotes antes de ativar. Salvar alterações produz uma nova revisão para novos pedidos.</p>
 <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Participa</th><th>Pacote original</th><th>Bônus</th><th>Total entregue</th><th>Preço</th></tr></thead><tbody>{% for p in preview %}<tr><td>{{ p.selected ? 'Sim' : 'Não' }}</td><td>{{ p.quantity }} {{ p.product_type == 'coins' ? 'coins' : 'dias VIP' }}</td><td>{{ p.selected ? p.bonus_quantity : 0 }}</td><td>{% if p.selected and p.fractional %}Inválido: fração de coin{% else %}{{ p.selected ? p.final_quantity : p.quantity }}{% endif %}</td><td>R$ {{ (p.amount_cents / 100)|number_format(2, ',', '.') }}</td></tr>{% endfor %}</tbody></table></div>

@@ -41,6 +41,8 @@ INSERT INTO accounts(id,name) VALUES(1,'synthetic-strack'),(2,'synthetic-player'
     $check(!$denied['available'] && (int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaigns')->fetchColumn()===0,'foreign actor no mutation');
     $bad=$controller->handle('POST',array_replace($post,['csrf'=>'forged']),1,$session);
     $check($bad['error']!==null && (int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaigns')->fetchColumn()===0,'CSRF no mutation');
+    $missingLaunch=$controller->handle('POST',array_replace($post,['launch_id'=>'']),1,$session);
+    $check($missingLaunch['available'] && str_contains($missingLaunch['error'],'selecione um lançamento') && $missingLaunch['form']['public_id']===$post['public_id'] && $missingLaunch['form']['multiplier']===$post['multiplier'] && $missingLaunch['form']['products']===$post['products'] && $missingLaunch['form']['reason']===$post['reason'] && (int)$db->query('SELECT COUNT(*) FROM myaac_payment_campaigns')->fetchColumn()===0,'missing launch preserves form with no campaign write');
     $saved=$controller->handle('POST',$post,1,$session);
     $check($saved['success']!==null && $saved['campaign']['state']==='draft' && $saved['campaign']['environment']==='test','draft uses runtime environment');
     $check($saved['campaign']['multiplier']===150 && $saved['campaign']['ends_at']===null,'exact multiplier and open end');
