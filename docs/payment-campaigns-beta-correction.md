@@ -49,3 +49,15 @@ O roteiro parou ANTES do complemento e da ativação: essa execução não conce
 A consulta externa identificou o lançamento ID 1, nome `Devolução do beta para o lançamento`, vinculado ao ambiente produtivo, sem abertura, reset, direitos ou etapas de reset. O bloqueio era apenas a expectativa de outro código. O helper aceita agora `--launch-id=ID` para reutilizar explicitamente o destino já vinculado ao mesmo ambiente, preservando seu nome e código; não cria um destino alternativo nem troca a identidade existente. IDs ausentes, de outro ambiente ou diferentes do vínculo atual continuam recusados. Os demais controles de pagamento, promessa, fase, reset e concorrência permanecem obrigatórios.
 
 O roteiro privado está fixado em `--launch-id=1` tanto na consulta como na aplicação. Não precisa alterar os comandos operacionais documentados acima. Foram preparados cenários SQL para cadastro existente com nome/código diferentes, preservação do ID, oferta real com restituição e recusa de ID ausente. Lint, dez verificações puras da ativação e onze do complemento passaram localmente; o cenário SQL novo será executado pelo próprio roteiro antes dos efeitos reais. Nenhuma aplicação produtiva foi presumida.
+
+
+## Conclusão externa da correção — 2026-11-06
+
+Strack reenviou a execução completa com sucesso: 237 verificações de bônus e 36 de ativação, além de todas as suítes anteriores e Lua. O preflight aceitou o lançamento ID 1 já cadastrado, sem bloqueios. Os recibos produtivos confirmaram:
+
+- Compensação ID 1, caso ID 1 resolvido por `compensate`, conta ID 2, 100 coins adicionais; saldo de 200 para 300. A compra original continua em 100 e totaliza 200 coins com o complemento separado. Não foram criados snapshot ou direito retroativo ao lançamento.
+- Campanha `beta-2026`, revisão 3, multiplicador 200, habilitada, restituição ligada ao lançamento ID 1. Oito pacotes de coins participam; os quatro pacotes VIP continuam fora da campanha.
+- Flag global `campaigns_enabled=true`, vendas habilitadas, sem abertura ou reset.
+- Backup privado da configuração anterior: `/home/tibiaserver/payments.php.campaign-activation-backup-20261106054509-6d2912c5`. O agente confirmou existência, modo 0600, flags atuais e hash da configuração igual ao recibo, sem consultar SQL pelo sandbox.
+
+A compensação e a ativação autorizadas estão concluídas. A exibição no cliente online e a primeira compra futura com snapshot/direito ainda não foram demonstradas por esse recibo; não se presume nova cobrança de teste nem conclusão integral dos ensaios de mundo/reset da F4.

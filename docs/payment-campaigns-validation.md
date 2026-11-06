@@ -63,3 +63,10 @@ O PASS financeiro não encerra sozinho F3/F4, não autoriza reset e não ativa p
 ## Homologação externa da correção do beta
 
 Strack enviou rodada completa do runner acionado pelo roteiro privado. Todas as suítes passaram; novas evidências: 237 verificações de compensação de bônus, 30 de ativação, administração com 15 e interface com 42. Nenhuma ativação/compensação produtiva decorreu do PASS: o preflight real posterior bloqueou `other_launch_configured`, com destino atual ID 1 e identidade esperada ainda não encontrada. Detalhes e consulta somente leitura em [correção do beta](payment-campaigns-beta-correction.md).
+
+
+## Correção aplicada e campanha liberada
+
+Na rodada externa seguinte, todas as suítes voltaram a passar, com 36 verificações de ativação cobrindo reutilização do destino já existente. Strack enviou recibos de compensação única de 100 coins (saldo 200→300, conta ID 2) e ativação da campanha `beta-2026` revisão 3 com 2×, restituição e lançamento ID 1. Inspetor final confirmou flag geral/vendas habilitadas, entrega antiga de 100 preservada, uma compensação de 100 e caso resolvido, sem direito retroativo. O agente conferiu localmente flags, hash da configuração e backup privado 0600. A execução financeira foi feita por Strack na VPS; nenhum SQL produtivo foi executado pelo sandbox.
+
+A conclusão é dessas duas ações autorizadas. VIP continua fora da seleção, e mundo/reset/primeiro pedido futuro com snapshot não são considerados homologados por esse recibo. Ver [comprovantes e limites](payment-campaigns-beta-correction.md).

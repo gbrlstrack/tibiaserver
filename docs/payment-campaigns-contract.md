@@ -243,3 +243,6 @@ Preparação da correção aprovada concluída: helper de ativação `28289d74`,
 
 
 A consulta real do bloqueio confirmou lançamento existente ID 1, nome `Devolução do beta para o lançamento`, com objetivo de restituir o beta na abertura oficial, sem direitos/reset/abertura. O destino já cadastrado pelo usuário será preservado em vez de substituído pela sugestão anterior de código. Adicionado argumento explícito `--launch-id` no helper de ativação; o roteiro privado fixa ID 1 e conserva todas as restrições anteriores. Esse ajuste não concede os 100 coins nem publica a flag por si só: o roteiro ainda precisa concluir os testes e a aplicação autorizada na VPS.
+
+
+Conclusão real recebida de Strack: runner completo aprovado, bônus 237 e ativação 36 verificações; complemento único de 100 coins concedido pelo caso/compensação ID 1, saldo 200→300, pedido antigo preservado em 100 sem direito retroativo. Campanha `beta-2026` revisão 3 ativa em 2× com restituição no destino ID 1 já existente, apenas oito pacotes de coins; VIP fora. Flag geral e vendas habilitadas. Backup da configuração anterior privado 0600 conferido; nenhum reset ou abertura executado. Detalhes em [correção do beta](payment-campaigns-beta-correction.md). Os recibos concluem essas ações, sem concluir automaticamente a homologação de mundo/reset ou a primeira compra futura com contrato de campanha.

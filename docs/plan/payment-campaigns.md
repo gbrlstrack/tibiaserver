@@ -179,14 +179,14 @@ Condição de saída: evidências revisadas e nenhum risco financeiro crítico/a
 
 ### F5 — Preparação e ativação controlada do beta
 
-- [ ] F5 não iniciada. Depende de F4; configurar datas reais não substitui homologação.
-- [ ] Definir início real e fuso; manter fim vazio caso o beta continue sem duração prevista. Confirmar destinatário/identidade do lançamento.
+- [-] F5 parcialmente executada por autorização expressa de Strack: campanha de coins ativada em 2026-11-06 após testes isolados e compensação auditada da compra anterior. Pendências de mundo/reset da F4 permanecem abertas; a liberação financeira não comprova esses ensaios.
+- [x] Início da campanha configurado, horário de Brasília fixado, fim vazio e destino oficial ID 1 já cadastrado preservado; revisão 3 ativa em 2× com restituição para os oito pacotes de coins selecionados. VIP não participa dessa configuração.
 - [ ] Publicar regras finais de coins, VIP, prazo de aprovação, pendências financeiras e restituição no site.
 - [ ] Preparar backup verificado, permissões, alertas, workers e configuração; aplicar migração com campanha desativada e preservar compras existentes.
 - [ ] Conferir prévia dos pacotes e plano de contingência; registrar a decisão de ativação para a configuração concreta.
-- [ ] Ativar o beta em produção no momento autorizado, conferir primeira entrega e direitos registrados e acompanhar reconciliação/pendências. Qualquer pagamento real de homologação exige combinação específica de valor, conta e finalidade.
+- [-] Campanha ativada em produção por Strack na configuração autorizada; complemento anterior de 100 coins auditado e conferido. Primeira entrega futura com snapshot/direito e acompanhamento operacional ainda aguardam evidência. Qualquer pagamento real de homologação exige combinação específica de valor, conta e finalidade.
 
-Condição de saída: campanha real ativa conforme autorizado, monitorada e com relatório conferido. Preparação de comunicação e operação pode ocorrer em paralelo após contratos estáveis; migrations e ativação são sequenciais. Este checklist não autoriza por si só ativação, cobrança de homologação ou operações reais; a implementação atual permanece sem ativação.
+Condição de saída: campanha real ativa conforme autorizado, monitorada e com relatório conferido. Preparação de comunicação e operação pode ocorrer em paralelo após contratos estáveis; migrations e ativação são sequenciais. Este checklist não autoriza por si só ativação, cobrança de homologação ou operações reais; a ativação de coins autorizada está registrada em [correção do beta](../payment-campaigns-beta-correction.md), sem encerrar as demais pendências.
 
 ### F6 — Encerramento, reset e restituição no lançamento
 
