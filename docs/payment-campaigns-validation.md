@@ -58,3 +58,8 @@ A instalação administrativa está concluída. A navegação autenticada pelo n
 - Confirmação da navegação administrativa, supervisão/agendamento, regras públicas e configuração concreta de período/fuso/lançamento. O backup real foi preparado; sua restauração representativa ainda precisa de ensaio.
 
 O PASS financeiro não encerra sozinho F3/F4, não autoriza reset e não ativa promoção. O [plano](plan/payment-campaigns.md) mantém essas pendências separadas.
+
+
+## Homologação externa da correção do beta
+
+Strack enviou rodada completa do runner acionado pelo roteiro privado. Todas as suítes passaram; novas evidências: 237 verificações de compensação de bônus, 30 de ativação, administração com 15 e interface com 42. Nenhuma ativação/compensação produtiva decorreu do PASS: o preflight real posterior bloqueou `other_launch_configured`, com destino atual ID 1 e identidade esperada ainda não encontrada. Detalhes e consulta somente leitura em [correção do beta](payment-campaigns-beta-correction.md).

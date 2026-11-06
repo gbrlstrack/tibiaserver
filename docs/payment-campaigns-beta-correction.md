@@ -35,3 +35,10 @@ O diagnóstico produtivo foi enviado por Strack. A preparação e verificações
 Preparação concluída nos commits `28289d74` (ativação) e `3c091ee2` (compensação/guard/runner). O roteiro privado foi conferido com `bash -n`, modo 0600, configuração produtiva removida do ambiente durante os testes. Lint e verificações locais passaram: 11 de argumentos/autorização do complemento, 10 de publicação privada da flag, 15 de acesso, 42 de interface e 7 puras de integração de campanhas. Os novos cenários SQL ainda não foram executados pelo agente; o runner os exige antes de qualquer efeito do roteiro real.
 
 O helper de ativação recusa outras campanhas habilitadas/pausadas, alteração concorrente da configuração/revisão, promessa já contratada incompatível e destino já aberto ou com reset iniciado. O complemento exige identidade, valor, aprovação sem estorno e versão atual do pagamento no provedor, revalidada sob os mesmos locks da concessão. Uma compensação concluída retorna seu comprovante original nas repetições, inclusive se houver atualização financeira posterior; não há débito automático.
+
+
+## Rodada externa e bloqueio encontrado
+
+Strack executou o roteiro na VPS: todas as suítes passaram, incluindo 237 verificações do complemento (rollback, concorrência, 200 repetições e resposta perdida) e 30 de ativação, além de 15 de administração e 42 de interface. A etapa seguinte recusou `other_launch_configured`: o ambiente produtivo já tinha `launch_id=1`, enquanto a busca pelo código esperado `lancamento-oficial` não encontrou destino. A campanha continuava revisão 2, apenas os oito pacotes de coins participantes, restituição desligada e flag geral falsa.
+
+O roteiro parou ANTES do complemento e da ativação: essa execução não concedeu os 100 coins nem publicou a configuração. O cadastro já existente precisa ser identificado antes de definir o vínculo correto; não remover ou renomear o destino sem conferir seu uso. A consulta `activate-beta-campaign.php --check --summary` agora apresenta o lançamento configurado e os disponíveis, além de contagens de direitos e etapas de reset, sem alterar dados. Esse acréscimo é diagnóstico e não remove o bloqueio.

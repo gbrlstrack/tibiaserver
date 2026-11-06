@@ -39,8 +39,15 @@ final class CampaignActivation
         if($others)$blockers[]='other_reserved_campaigns';
         if(!in_array('coins_100',$target['products'],true))$blockers[]='required_product_missing';
         if(!in_array($target['state'],['draft','enabled','paused'],true)||$target['starts_at']>(int)$this->db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn()||$target['ends_at']!==null)$blockers[]='beta_period_or_state_changed';
-        $launches=$service->listLaunches($this->actor);$launch=null;
-        foreach($launches as $row)if($row['public_id']===self::LAUNCH)$launch=$row;
+        $launches=$service->listLaunches($this->actor);$launch=null;$configuredLaunch=null;
+        foreach($launches as $row){
+            if($row['public_id']===self::LAUNCH)$launch=$row;
+            if($env['launch_id']!==null&&(int)$row['id']===(int)$env['launch_id'])$configuredLaunch=$row;
+        }
+        if($configuredLaunch){
+            $configuredLaunch['rights_count']=(int)$this->query('SELECT COUNT(*) FROM myaac_payment_rights WHERE launch_id=?',[$configuredLaunch['id']])->fetchColumn();
+            $configuredLaunch['reset_steps_count']=(int)$this->query('SELECT COUNT(*) FROM myaac_payment_reset_steps WHERE launch_id=?',[$configuredLaunch['id']])->fetchColumn();
+        }
         if($launch&&($launch['name']!==self::LAUNCH_NAME||$launch['opened_at']!==null||$launch['reset_status']!=='not_started'||$launch['reset_completed_at']!==null))$blockers[]='launch_contract_changed';
         if($env['launch_id']!==null&&(!$launch||(int)$env['launch_id']!==(int)$launch['id']))$blockers[]='other_launch_configured';
         if($launch&&$env['launch_id']===null)$blockers[]='launch_not_linked_to_environment';
@@ -53,7 +60,7 @@ final class CampaignActivation
         foreach(Catalog::all() as $p){$selected=in_array($p['product_id'],$target['products'],true);$math=CampaignMath::quantity($p['quantity'],$selected?200:100,$p['product_type']);$packages[]=$p+$math+['selected'=>$selected,'restitution_enabled'=>$selected];}
         return ['environment'=>$this->environment,'campaigns_enabled'=>($options['campaigns_enabled']??false)===true,'operation'=>$env,'campaign'=>$target,
             'proposed'=>['multiplier'=>200,'restitution_enabled'=>true,'launch_public_id'=>self::LAUNCH,'launch_name'=>self::LAUNCH_NAME,'products'=>$target['products']],
-            'launch'=>$launch,'other_reserved_campaigns'=>$others,'packages'=>$packages,'blockers'=>array_values(array_unique($blockers)),
+            'launch'=>$launch,'configured_launch'=>$configuredLaunch,'available_launches'=>$launches,'other_reserved_campaigns'=>$others,'packages'=>$packages,'blockers'=>array_values(array_unique($blockers)),
             'database_ready'=>(bool)$ready,'ready_to_apply'=>!$blockers,'active'=>(bool)$ready&&!$blockers&&($options['campaigns_enabled']??false)===true,'reset'=>false,'opens_launch'=>false];
     }
     public function check(): array
