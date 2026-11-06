@@ -385,6 +385,10 @@ final class EntitlementService
                 $accountId = $input['account_id'] ?? null; $type = $input['product_type'] ?? null; $quantity = $input['quantity'] ?? null;
                 if (!is_int($accountId) || $accountId <= 0 || !in_array($type, ['coins', 'vip'], true) || !is_int($quantity) || $quantity <= 0 || $quantity > AccountWriter::UINT32_MAX) throw new \DomainException('invalid_compensation');
                 if ($environment['phase'] === 'lancamento' && $launch && ($launch['opened_at'] === null || (int)$launch['opened_at'] > $now)) throw new \DomainException('launch_not_ready');
+                if (isset($this->options['compensation_guard'])) {
+                    if (!is_callable($this->options['compensation_guard'])) throw new \DomainException('invalid_compensation_guard');
+                    ($this->options['compensation_guard'])($order,$payment,$right?:null,$case,$input);
+                }
                 $grant = $this->grant($order, $accountId, $type, $quantity, $now, 'Manual compensation case ' . $id);
                 $this->query('INSERT INTO myaac_payment_compensations(case_id,account_id,product_type,quantity,balance_before,balance_after,premium_before_json,premium_after_json,benefit_starts_at,benefit_expires_at,actor_id,reason,evidence_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$id, $accountId, $type, $quantity, $grant['balance_before'], $grant['balance_after'], $grant['premium_before_json'], $grant['premium_after_json'], $grant['benefit_starts_at'], $grant['benefit_expires_at'], $actorId, $reason, CampaignAudit::json(['evidence' => $input['evidence']]), $now]);
                 $compensationId = (int)$this->db->lastInsertId();
