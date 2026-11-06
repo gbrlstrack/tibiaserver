@@ -1,0 +1,32 @@
+# Correção aprovada da campanha beta
+
+Em 2026-11-06, Strack confirmou o diagnóstico e autorizou duas ações distintas:
+
+- Novas compras da campanha `beta-2026`: 2× coins, preço preservado, restituição do total contratado no destino `lancamento-oficial` / `Lançamento oficial`. Os pacotes participantes atuais são preservados; VIP participante mantém a quantidade de dias e recebe a promessa de restituição.
+- Compra normal anterior de R$ 10 da conta ID 2: complemento aditivo de 100 coins por compensação auditada. A entrega original de 100, seu pedido e seu pagamento permanecem intactos. Isso não cria retroativamente um snapshot ou direito de restituição para a compra antiga.
+
+## Execução privada na VPS
+
+Os identificadores do pedido e pagamento ficaram apenas no roteiro privado, modo 0600, fora do Git:
+
+```sh
+bash /home/tibiaserver/payment-campaign-artifacts/beta-correction-20261106.sh --check
+```
+
+Essa opção consulta o pedido, confere o pagamento atual por GET no provedor e apresenta a configuração prevista. Não altera a campanha, o saldo ou o contrato.
+
+A execução já autorizada usa:
+
+```sh
+bash /home/tibiaserver/payment-campaign-artifacts/beta-correction-20261106.sh --apply
+```
+
+O roteiro executa primeiro a suíte completa no banco temporário, sem herdar a configuração produtiva. Qualquer falha interrompe o fluxo antes dos efeitos reais. Depois confere os bloqueios da ativação, concede o complemento pela compensação existente e configura o destino/promessa da campanha antes de publicar a flag geral. Uma cópia privada da configuração anterior é preservada. Não abre o lançamento, não executa reset nem altera a permissão de vendas.
+
+Compensação e ativação são etapas separadas: se a segunda falhar, a primeira pode já ter sido concluída. A mesma solicitação pode ser repetida sem duplicar o complemento; o recibo existente identifica o crédito. Não executar concessões alternativas ou alterar os termos do pedido para contornar uma falha. Conferir os resultados antes de qualquer ajuste adicional.
+
+Depois da ativação, recarregar a página de compras para visualizar a nova oferta. Pedidos e links de pagamento antigos conservam seus termos. O pacote participante de 100 coins deve mostrar total de 200 e restituição; essa conferência não exige criar ou pagar outro pedido.
+
+## Evidência
+
+O diagnóstico produtivo foi enviado por Strack. A preparação e verificações locais não equivalem a execução financeira real. Os novos testes SQL precisam passar na VPS pelo runner, que é obrigatório no próprio roteiro antes da aplicação. A conclusão real depende dos recibos enviados após a execução; ainda não foi registrada nesta preparação.
