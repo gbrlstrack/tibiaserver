@@ -6,14 +6,12 @@ Em 2026-11-07, a apresentação da compra foi simplificada: os cartões destacam
 quantidade original, selo do multiplicador da campanha (como ×2 ou ×1,5),
 total em “Você recebe”, preço e botão Comprar. O selo e o total bonificado
 aparecem somente em pacotes de coins com bônus; os dias VIP não são
-multiplicados. Regras, período e
-prazo de aprovação ficam em detalhes expansíveis por pacote; o aviso de
-restituição permanece visível quando aplicável. Os detalhes contratuais do
-pedido continuam acessíveis ao consultar o histórico, agora mais compacto.
+multiplicados. A seção “Detalhes do pacote” foi removida dos cartões.
+Os detalhes contratuais do pedido continuam acessíveis ao consultar o
+histórico. Os ícones de coins ocupam uma área centralizada de 80 × 80 pixels;
+os cartões usam espaçamentos uniformes e alinham preços e botões por linha.
 Campos de sessão, idempotência e revisão de oferta foram preservados.
-Validação: 42 verificações de interface Twig e prévia no Chromium em larguras
-de 1280, 768 e 390 pixels, incluindo abertura dos detalhes e ausência de
-rolagem horizontal na prévia do catálogo.
+Validação: verificações de interface Twig e prévia do catálogo no Chromium.
 
 Em 2026-11-07, compras com campanha ativa eram recusadas com a mensagem
 "A oferta mudou ou terminou" porque o Twig de produção conservava um
