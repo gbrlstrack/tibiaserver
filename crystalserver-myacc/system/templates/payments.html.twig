@@ -1,28 +1,54 @@
 <style>
-.payment-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.payment-card{border:1px solid #b7a48e;border-radius:5px;padding:14px;background:#fff7e7}.payment-card button{width:100%;padding:8px}.payment-message{padding:12px;background:#fff7e7;border:1px solid #b7a48e;margin:12px 0}.payment-history{width:100%;border-collapse:collapse}.payment-history td,.payment-history th{padding:8px;text-align:left;border-bottom:1px solid #b7a48e}.payment-scroll{overflow-x:auto}
+.payment-store{color:#493728;line-height:1.5}.payment-store *{box-sizing:border-box}
+.payment-store .payment-intro{margin:0 0 24px;color:#746250}.payment-store h3{margin:26px 0 12px}
+.payment-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:start}
+.payment-store .payment-card{display:flex;flex-direction:column;min-width:0;margin:0;border:1px solid #cbb99b;border-top:3px solid #a5844e;border-radius:7px;padding:20px 16px 12px;background:linear-gradient(#fffaf0,#f5ead6);text-align:center;box-shadow:0 2px 4px #3b29100a}
+.payment-card .payment-quantity{font-size:27px;line-height:1.2;color:#503712;font-variant-numeric:tabular-nums}
+.payment-card .payment-unit{font-size:13px;color:#746250;margin:3px 0 0}
+.payment-card .payment-perks{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:10px 0;font-size:12px}
+.payment-card .payment-bonus{display:inline-block;border-radius:12px;background:#e4ebd4;color:#405321;padding:2px 9px;font-weight:bold}
+.payment-card .payment-restitution{color:#746250}.payment-card .payment-price{font-size:21px;font-weight:bold;margin:4px 0 16px;white-space:nowrap}
+.payment-card button{width:100%;padding:10px 8px;border:1px solid #654921;border-radius:4px;background:linear-gradient(#876533,#65471f);color:#fff8e9;font:inherit;font-weight:bold;cursor:pointer}
+.payment-card button:hover:not(:disabled){background:#583c1a}.payment-card button:disabled{opacity:.5;cursor:not-allowed}
+.payment-card button:focus-visible,.payment-details summary:focus-visible{outline:3px solid #94702e;outline-offset:3px}
+.payment-details{font-size:12px;color:#746250;text-align:left}.payment-details summary{cursor:pointer;padding:10px 0 2px;text-align:center;text-decoration:underline;text-underline-offset:3px}
+.payment-details[open] summary{margin-bottom:10px}.payment-details p{margin:8px 0;overflow-wrap:anywhere}
+.payment-message{padding:16px;background:#fff7e7;border:1px solid #b7a48e;border-radius:5px;margin:16px 0}.payment-history{width:100%;border-collapse:collapse;font-size:13px}.payment-history td,.payment-history th{padding:10px 8px;text-align:left;border-bottom:1px solid #d4c5af}.payment-history th{color:#746250}.payment-scroll{overflow-x:auto}
+@media(max-width:480px){.payment-catalog{grid-template-columns:1fr}.payment-store .payment-card{padding:18px}.payment-card .payment-perks{min-height:0;margin:8px 0}.payment-card .payment-quantity{font-size:30px}}
 </style>
+<div class="payment-store">
 <h2>Coins e VIP</h2>
-<p>Coins transferíveis para a Store e tempo VIP para sua conta. VIP ativo recebe os novos dias somados ao tempo restante.</p>
+<p class="payment-intro">Escolha seu pacote e pague com segurança pelo Mercado Pago.</p>
 {% if not logged %}<p><a href="{{ login_link|e }}">Entre na sua conta</a> para comprar e consultar seus pedidos.</p>{% endif %}
 {% if not sales_enabled %}<div class="payment-message">As compras estão temporariamente indisponíveis.</div>{% endif %}
 {% if error %}<div class="payment-message" role="alert">{{ error|e }}</div>{% endif %}
 {% for type in ['coins','vip'] %}
 <h3>{{ type == 'coins' ? 'Coins transferíveis' : 'Tempo VIP' }}</h3>
+{% if type == 'vip' %}<p class="payment-intro">Os dias são somados ao seu VIP atual.</p>{% endif %}
 <div class="payment-catalog">
 {% for product in catalog %}{% if product.product_type == type %}
 <form class="payment-card" method="post" action="{{ payments_link|e }}">
-  <strong>{{ product.total_quantity|default(product.quantity)|e }} {{ type == 'coins' ? 'coins' : 'dias de VIP' }}</strong>
-  {% if product.campaign_name|default('') %}<p>{{ product.campaign_name|e }}</p>{% endif %}
-  {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<p>Pacote original: {{ product.original_quantity|e }} coins<br>Bônus: {{ product.bonus_quantity|e }} coins<br>Total: {{ product.total_quantity|e }} coins ({{ (product.multiplier / 100)|number_format(2, ',', '.') }}×)</p>{% endif %}
-  {% if product.restitution_enabled|default(false) %}<p>Após o reset, restituição de {{ product.total_quantity|default(product.quantity)|e }} {{ type == 'coins' ? 'coins' : 'dias VIP' }} no lançamento, mediante pagamento elegível aprovado. {% if type == 'vip' %}VIP da Store não participa.{% endif %}</p>{% endif %}
-  {% if product.approval_seconds|default(0) > 0 %}<p>Prazo para aprovação: {{ (product.approval_seconds / 3600)|number_format(0) }} horas após criar o pedido. Pagamentos aprovados depois seguem para revisão.</p>{% endif %}
-  {% if product.starts_at|default(null) %}<p>Campanha: {{ product.starts_at|date('d/m/Y H:i',product.timezone|default('UTC')) }} até {{ product.ends_at|default(null) ? product.ends_at|date('d/m/Y H:i',product.timezone|default('UTC')) : 'encerramento manual' }} ({{ product.timezone|default('UTC')|e }}).</p>{% endif %}
-  <p>R$ {{ (product.amount_cents / 100)|number_format(2, ',', '.') }}</p>
+  <strong class="payment-quantity">{{ product.total_quantity|default(product.quantity)|number_format(0, ',', '.') }}</strong>
+  <span class="payment-unit">{{ type == 'coins' ? 'coins transferíveis' : 'dias de VIP' }}</span>
+  <div class="payment-perks">
+    {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span class="payment-bonus">+{{ product.bonus_quantity|number_format(0, ',', '.') }} de bônus incluídos</span>{% endif %}
+    {% if product.restitution_enabled|default(false) %}<span class="payment-restitution">Restituição no lançamento</span>{% endif %}
+  </div>
+  <p class="payment-price">R$ {{ (product.amount_cents / 100)|number_format(2, ',', '.') }}</p>
   <input type="hidden" name="csrf" value="{{ csrf|e }}">
   <input type="hidden" name="idempotency_key" value="{{ idempotency|e }}">
   <input type="hidden" name="product_id" value="{{ product.product_id|e }}">
   {% if product.offer_revision|default('') %}<input type="hidden" name="offer_revision" value="{{ product.offer_revision|e }}">{% endif %}
-  <button type="submit" {% if not logged or not sales_enabled %}disabled{% endif %}>Comprar este pacote</button>
+  <button type="submit" {% if not logged or not sales_enabled %}disabled{% endif %}>Comprar</button>
+  <details class="payment-details">
+  <summary>Detalhes do pacote</summary>
+  {% if product.campaign_name|default('') %}<p>Campanha: {{ product.campaign_name|e }}</p>{% endif %}
+  {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<p>Pacote original: {{ product.original_quantity|number_format(0, ',', '.') }} coins + {{ product.bonus_quantity|number_format(0, ',', '.') }} de bônus. O total acima já inclui o bônus.</p>{% endif %}
+  {% if product.restitution_enabled|default(false) %}<p>Após o reset, restituição de {{ product.total_quantity|default(product.quantity)|e }} {{ type == 'coins' ? 'coins' : 'dias VIP' }} no lançamento, mediante pagamento elegível aprovado. {% if type == 'vip' %}VIP da Store não participa.{% endif %}</p>{% endif %}
+  {% if product.approval_seconds|default(0) > 0 %}<p>Prazo para aprovação: {{ (product.approval_seconds / 3600)|number_format(0) }} horas após criar o pedido. Pagamentos aprovados depois seguem para revisão.</p>{% endif %}
+  {% if product.starts_at|default(null) %}<p>Campanha: {{ product.starts_at|date('d/m/Y H:i',product.timezone|default('UTC')) }} até {{ product.ends_at|default(null) ? product.ends_at|date('d/m/Y H:i',product.timezone|default('UTC')) : 'encerramento manual' }} ({{ product.timezone|default('UTC')|e }}).</p>{% endif %}
+  {% if type == 'coins' %}<p>Coins transferíveis para usar na Store.</p>{% else %}<p>Os dias são somados ao seu VIP atual.</p>{% endif %}
+  </details>
 </form>
 {% endif %}{% endfor %}
 </div>
@@ -62,7 +88,7 @@
   <p><strong>{{ order.quantity|e }} {{ order.product_type == 'coins' ? 'coins' : 'dias de VIP' }}</strong> — R$ {{ (order.amount_cents / 100)|number_format(2, ',', '.') }}</p>
   <p>Identificador: <code>{{ order.public_id|e }}</code></p>
   <p>{{ payment.state(order) }}</p>
-  {{ payment.terms(order) }}
+  <details class="payment-details"><summary>Detalhes do pedido</summary>{{ payment.terms(order) }}</details>
   {% if order.checkout_state == 'ready' and order.checkout_url and order.delivery_status != 'delivered' and order.financial_status in ['created','pending'] %}
   <p><a href="{{ order.checkout_url|e }}" rel="noopener noreferrer">Continuar para o pagamento seguro</a></p>
   {% elseif order.checkout_state in ['creating','uncertain'] %}<p>Estamos verificando a abertura do checkout. Acompanhe este pedido antes de iniciar outra compra.</p>{% endif %}
@@ -74,10 +100,11 @@
 <div class="payment-scroll"><table class="payment-history">
 <thead><tr><th>Pacote</th><th>Preço</th><th>Situação</th><th>Pedido</th></tr></thead>
 <tbody>{% for item in orders %}<tr>
-<td>{{ item.quantity|e }} {{ item.product_type == 'coins' ? 'coins' : 'dias de VIP' }}{% if item.campaign_name|default('') %}<br><small>{{ item.campaign_name|e }}{% if item.product_type == 'coins' %} · original {{ item.original_quantity|default(item.quantity)|e }} + bônus {{ item.bonus_quantity|default(0)|e }}{% endif %}</small>{% endif %}{% if item.restitution_enabled|default(false) %}<br><small>Restituição: {{ item.restitution_state|default('aguardando pagamento')|e }}</small>{% endif %}</td>
+<td>{{ item.quantity|number_format(0, ',', '.') }} {{ item.product_type == 'coins' ? 'coins' : 'dias de VIP' }}</td>
 <td>R$ {{ (item.amount_cents / 100)|number_format(2, ',', '.') }}</td>
 <td>{{ payment.state(item) }}</td>
 <td><a href="{{ payments_link|e }}{{ '?' in payments_link ? '&amp;' : '?' }}order={{ item.public_id|e }}">Consultar</a></td>
 </tr>{% else %}<tr><td colspan="4">Você ainda não tem pedidos.</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endif %}
+</div>

@@ -2,6 +2,16 @@
 
 ## Estado atual
 
+Em 2026-11-07, a apresentação da compra foi simplificada: os cartões destacam
+quantidade final, bônus incluído, preço e botão Comprar. Regras, período e
+prazo de aprovação ficam em detalhes expansíveis por pacote; o aviso de
+restituição permanece visível quando aplicável. Os detalhes contratuais do
+pedido continuam acessíveis ao consultar o histórico, agora mais compacto.
+Campos de sessão, idempotência e revisão de oferta foram preservados.
+Validação: 42 verificações de interface Twig e prévia no Chromium em larguras
+de 1280, 768 e 390 pixels, incluindo abertura dos detalhes e ausência de
+rolagem horizontal na prévia do catálogo.
+
 Em 2026-11-07, compras com campanha ativa eram recusadas com a mensagem
 "A oferta mudou ou terminou" porque o Twig de produção conservava um
 formulário compilado anterior às campanhas, sem o campo `offer_revision`.
