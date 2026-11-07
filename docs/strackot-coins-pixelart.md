@@ -36,3 +36,19 @@ Esta entrega contém os assets na cópia local. Não modifica o catálogo,
 checkout, preços, saldos, bônus ou templates da página de compra. A aplicação
 das imagens na página e a publicação no ambiente principal
 `/home/tibiaserver/crystalserver` não foram executadas nesta ação.
+
+## Integração nos cards de payments — 2026-11-07
+
+O template `system/templates/payments.html.twig` agora apresenta as artes
+acima do título em cada um dos oito cards de coins, com as faixas da tabela.
+A área tem altura fixa de 160 px, largura limitada ao card e `object-fit:
+contain`, preservando a proporção e a transparência em telas estreitas.
+As imagens são decorativas (`alt=""`), pois a quantidade já está no título.
+Os cards VIP e o processamento das compras permanecem com seu comportamento
+anterior. Esta integração está na cópia local; não foi publicada no servidor.
+
+Validação: renderização real com PHP/Twig e variáveis estritas, usando o
+catálogo existente e dados sintéticos. Conferidos os oito mapeamentos,
+existência dos PNGs, quatro cards VIP sem imagem, campos dos formulários e
+botões habilitados/desabilitados. `git diff --check` passou. Não houve acesso
+ao banco nem criação de pedidos. A aparência no navegador não foi verificada.

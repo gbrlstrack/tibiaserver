@@ -1,5 +1,6 @@
 <style>
 .payment-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.payment-card{border:1px solid #b7a48e;border-radius:5px;padding:14px;background:#fff7e7}.payment-card button{width:100%;padding:8px}.payment-message{padding:12px;background:#fff7e7;border:1px solid #b7a48e;margin:12px 0}.payment-history{width:100%;border-collapse:collapse}.payment-history td,.payment-history th{padding:8px;text-align:left;border-bottom:1px solid #b7a48e}.payment-scroll{overflow-x:auto}
+.payment-coin-art{display:block;width:100%;height:160px;object-fit:contain;object-position:center bottom;image-rendering:pixelated;margin:0 0 12px}
 </style>
 <h2>Coins e VIP</h2>
 <p>Coins transferíveis para a Store e tempo VIP para sua conta. VIP ativo recebe os novos dias somados ao tempo restante.</p>
@@ -11,6 +12,15 @@
 <div class="payment-catalog">
 {% for product in catalog %}{% if product.product_type == type %}
 <form class="payment-card" method="post" action="{{ payments_link|e }}">
+  {% if type == 'coins' %}
+    {% if product.quantity >= 27500 %}{% set coin_art = '06-hoard' %}
+    {% elseif product.quantity >= 10900 %}{% set coin_art = '05-treasure' %}
+    {% elseif product.quantity >= 3200 %}{% set coin_art = '04-abundant' %}
+    {% elseif product.quantity >= 1000 %}{% set coin_art = '03-large' %}
+    {% elseif product.quantity >= 300 %}{% set coin_art = '02-medium' %}
+    {% else %}{% set coin_art = '01-small' %}{% endif %}
+    <img class="payment-coin-art" src="templates/tibiacom/images/coins/strackot/coins-{{ coin_art }}.png" alt="" width="160" height="160" decoding="async">
+  {% endif %}
   <strong>{{ product.quantity|e }} {{ type == 'coins' ? 'coins' : 'dias de VIP' }}</strong>
   <p>R$ {{ (product.amount_cents / 100)|number_format(2, ',', '.') }}</p>
   <input type="hidden" name="csrf" value="{{ csrf|e }}">
