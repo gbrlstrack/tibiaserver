@@ -14,6 +14,10 @@ Sem bônus ou restituição, a área de benefícios não é renderizada. Com
 campanha, sua altura acompanha o conteúdo, sem reservar um espaço mínimo.
 Campos de sessão, idempotência e revisão de oferta foram preservados.
 Validação: verificações de interface Twig e prévia do catálogo no Chromium.
+O catálogo possui abas Coins e VIP no topo, com troca por clique ou teclado.
+Coins abre por padrão; ao consultar um pedido VIP, a aba VIP fica selecionada.
+Histórico e consulta do pedido ficam disponíveis abaixo das duas abas. Sem
+JavaScript, os dois catálogos continuam acessíveis na página.
 
 Em 2026-11-07, compras com campanha ativa eram recusadas com a mensagem
 "A oferta mudou ou terminou" porque o Twig de produção conservava um
