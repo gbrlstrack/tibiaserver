@@ -1,5 +1,28 @@
 # Reinício automático do StrackOT
 
+## Inicialização manual no screen
+
+Para iniciar diretamente em uma sessão separada:
+
+```bash
+cd /home/tibiaserver/crystalserver
+./start-screen.sh
+```
+
+O script usa a sessão `tibia`, executa `./crystalserver` no diretório correto
+e registra a saída em `logs/screen-server.log`. Recusa iniciar se encontrar
+o processo do jogo, a sessão `tibia` ou o serviço systemd ativo. Um lock
+mantido pelo executável também impede duas partidas simultâneas pelo script.
+Requer `screen`, `flock`, `pgrep`, `config.lua` e o binário executável.
+
+Use `screen -r tibia` para acompanhar e Ctrl+A, depois D, para sair mantendo
+o processo. Dentro do screen, Ctrl+C solicita o encerramento com salvamento.
+O script não usa `start.sh` e não reinicia o jogo automaticamente depois da
+parada; a sessão termina junto com o processo. A mensagem de inicialização
+confirma o envio ao screen, não a conclusão do carregamento do jogo.
+
+## Operação como serviço
+
 O serviço `deploy/systemd/crystalserver.service` executa o jogo como
 `tibiaserver`, no diretório `/home/tibiaserver/crystalserver`. O systemd aguarda
 o processo terminar e tenta iniciá-lo novamente após 10 segundos, inclusive
