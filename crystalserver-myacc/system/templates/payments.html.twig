@@ -16,6 +16,7 @@
 .payment-details[open] summary{margin-bottom:10px}.payment-details p{margin:8px 0;overflow-wrap:anywhere}
 .payment-message{padding:16px;background:#fff7e7;border:1px solid #b7a48e;border-radius:5px;margin:16px 0}.payment-history{width:100%;border-collapse:collapse;font-size:13px}.payment-history td,.payment-history th{padding:10px 8px;text-align:left;border-bottom:1px solid #d4c5af}.payment-history th{color:#746250}.payment-scroll{overflow-x:auto}
 @media(max-width:480px){.payment-catalog{grid-template-columns:1fr}.payment-store .payment-card{padding:18px}.payment-card .payment-perks{min-height:0;margin:8px 0}.payment-card .payment-quantity{font-size:30px}}
+.payment-coin-art{display:block;width:100%;height:160px;object-fit:contain;object-position:center bottom;image-rendering:pixelated;margin:0 0 12px}
 </style>
 <div class="payment-store">
 <h2>Coins e VIP</h2>
@@ -29,6 +30,15 @@
 <div class="payment-catalog">
 {% for product in catalog %}{% if product.product_type == type %}
 <form class="payment-card" method="post" action="{{ payments_link|e }}">
+  {% if type == 'coins' %}
+    {% if product.quantity >= 27500 %}{% set coin_art = '06-hoard' %}
+    {% elseif product.quantity >= 10900 %}{% set coin_art = '05-treasure' %}
+    {% elseif product.quantity >= 3200 %}{% set coin_art = '04-abundant' %}
+    {% elseif product.quantity >= 1000 %}{% set coin_art = '03-large' %}
+    {% elseif product.quantity >= 300 %}{% set coin_art = '02-medium' %}
+    {% else %}{% set coin_art = '01-small' %}{% endif %}
+    <img class="payment-coin-art" src="templates/tibiacom/images/coins/strackot/coins-{{ coin_art }}.png" alt="" width="160" height="160" decoding="async">
+  {% endif %}
   <div class="payment-heading">
     <strong class="payment-quantity">{{ product.original_quantity|default(product.quantity)|number_format(0, ',', '.') }}</strong>
     {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span class="payment-bonus" aria-label="Multiplicador da campanha">×{{ (product.multiplier / 100)|number_format(product.multiplier % 100 == 0 ? 0 : (product.multiplier % 10 == 0 ? 1 : 2), ',', '.') }}</span>{% endif %}
