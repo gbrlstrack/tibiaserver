@@ -3,6 +3,13 @@ set -Eeuo pipefail
 
 server_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 session_name=tibia
+service_mode=false
+if [[ $# -eq 1 && $1 == --service ]]; then
+    service_mode=true
+elif [[ $# -ne 0 ]]; then
+    echo 'Strack, use: ./start-screen.sh [--service]' >&2
+    exit 1
+fi
 cd -- "$server_dir"
 
 for required_command in screen flock pgrep; do
@@ -17,7 +24,7 @@ if [[ ! -x ./crystalserver || ! -f ./config.lua ]]; then
     exit 1
 fi
 
-if command -v systemctl >/dev/null; then
+if [[ $service_mode == false ]] && command -v systemctl >/dev/null; then
     service_state=$(systemctl show crystalserver.service --property=ActiveState --value 2>/dev/null || true)
     case "$service_state" in
         active|activating|reloading)
@@ -42,7 +49,12 @@ fi
 mkdir -p logs
 # Keep the lock for the server's lifetime, including simultaneous launcher calls.
 # Run the binary directly so a normal shutdown does not trigger an automatic restart.
-screen -L -Logfile "$server_dir/logs/screen-server.log" -dmS "$session_name" \
+if [[ $service_mode == true ]]; then
+    # -D -m keeps screen in the foreground so systemd tracks its lifetime.
+    exec screen -c /dev/null -L -Logfile "$server_dir/logs/screen-server.log" -D -m -S "$session_name" \
+        flock -n -F "$server_dir/logs/server-screen.lock" "$server_dir/crystalserver"
+fi
+screen -c /dev/null -L -Logfile "$server_dir/logs/screen-server.log" -dmS "$session_name" \
     flock -n -F "$server_dir/logs/server-screen.lock" "$server_dir/crystalserver"
 
 echo 'Strack, inicialização enviada para o screen tibia.'
