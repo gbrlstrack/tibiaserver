@@ -4,6 +4,7 @@
 .payment-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:start}
 .payment-store .payment-card{display:flex;flex-direction:column;min-width:0;margin:0;border:1px solid #cbb99b;border-top:3px solid #a5844e;border-radius:7px;padding:20px 16px 12px;background:linear-gradient(#fffaf0,#f5ead6);text-align:center;box-shadow:0 2px 4px #3b29100a}
 .payment-card .payment-quantity{font-size:27px;line-height:1.2;color:#503712;font-variant-numeric:tabular-nums}
+.payment-card .payment-heading{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .payment-card .payment-unit{font-size:13px;color:#746250;margin:3px 0 0}
 .payment-card .payment-perks{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:10px 0;font-size:12px}
 .payment-card .payment-bonus{display:inline-block;border-radius:12px;background:#e4ebd4;color:#405321;padding:2px 9px;font-weight:bold}
@@ -28,10 +29,13 @@
 <div class="payment-catalog">
 {% for product in catalog %}{% if product.product_type == type %}
 <form class="payment-card" method="post" action="{{ payments_link|e }}">
-  <strong class="payment-quantity">{{ product.total_quantity|default(product.quantity)|number_format(0, ',', '.') }}</strong>
+  <div class="payment-heading">
+    <strong class="payment-quantity">{{ product.original_quantity|default(product.quantity)|number_format(0, ',', '.') }}</strong>
+    {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span class="payment-bonus" aria-label="Multiplicador da campanha">×{{ (product.multiplier / 100)|number_format(product.multiplier % 100 == 0 ? 0 : (product.multiplier % 10 == 0 ? 1 : 2), ',', '.') }}</span>{% endif %}
+  </div>
   <span class="payment-unit">{{ type == 'coins' ? 'coins transferíveis' : 'dias de VIP' }}</span>
   <div class="payment-perks">
-    {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span class="payment-bonus">+{{ product.bonus_quantity|number_format(0, ',', '.') }} de bônus incluídos</span>{% endif %}
+    {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span>Você recebe <strong>{{ product.total_quantity|number_format(0, ',', '.') }} coins</strong></span>{% endif %}
     {% if product.restitution_enabled|default(false) %}<span class="payment-restitution">Restituição no lançamento</span>{% endif %}
   </div>
   <p class="payment-price">R$ {{ (product.amount_cents / 100)|number_format(2, ',', '.') }}</p>
@@ -43,7 +47,7 @@
   <details class="payment-details">
   <summary>Detalhes do pacote</summary>
   {% if product.campaign_name|default('') %}<p>Campanha: {{ product.campaign_name|e }}</p>{% endif %}
-  {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<p>Pacote original: {{ product.original_quantity|number_format(0, ',', '.') }} coins + {{ product.bonus_quantity|number_format(0, ',', '.') }} de bônus. O total acima já inclui o bônus.</p>{% endif %}
+  {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<p>Pacote original: {{ product.original_quantity|number_format(0, ',', '.') }} coins + {{ product.bonus_quantity|number_format(0, ',', '.') }} de bônus. O total em “Você recebe” já inclui o bônus.</p>{% endif %}
   {% if product.restitution_enabled|default(false) %}<p>Após o reset, restituição de {{ product.total_quantity|default(product.quantity)|e }} {{ type == 'coins' ? 'coins' : 'dias VIP' }} no lançamento, mediante pagamento elegível aprovado. {% if type == 'vip' %}VIP da Store não participa.{% endif %}</p>{% endif %}
   {% if product.approval_seconds|default(0) > 0 %}<p>Prazo para aprovação: {{ (product.approval_seconds / 3600)|number_format(0) }} horas após criar o pedido. Pagamentos aprovados depois seguem para revisão.</p>{% endif %}
   {% if product.starts_at|default(null) %}<p>Campanha: {{ product.starts_at|date('d/m/Y H:i',product.timezone|default('UTC')) }} até {{ product.ends_at|default(null) ? product.ends_at|date('d/m/Y H:i',product.timezone|default('UTC')) : 'encerramento manual' }} ({{ product.timezone|default('UTC')|e }}).</p>{% endif %}

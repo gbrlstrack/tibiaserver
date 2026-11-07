@@ -3,7 +3,10 @@
 ## Estado atual
 
 Em 2026-11-07, a apresentação da compra foi simplificada: os cartões destacam
-quantidade final, bônus incluído, preço e botão Comprar. Regras, período e
+quantidade original, selo do multiplicador da campanha (como ×2 ou ×1,5),
+total em “Você recebe”, preço e botão Comprar. O selo e o total bonificado
+aparecem somente em pacotes de coins com bônus; os dias VIP não são
+multiplicados. Regras, período e
 prazo de aprovação ficam em detalhes expansíveis por pacote; o aviso de
 restituição permanece visível quando aplicável. Os detalhes contratuais do
 pedido continuam acessíveis ao consultar o histórico, agora mais compacto.
