@@ -1,7 +1,8 @@
 # Posturas de vocação
 
 As spells de postura selecionam um modo permanente, sem duração para renovar.
-Usar a mesma spell mantém a postura escolhida. Escolher outra do mesmo grupo
+Usar a mesma spell mantém a postura escolhida, exceto nas auras de
+enfraquecimento do Sorcerer: repeti-las desliga a aura. Escolher outra do mesmo grupo
 substitui a anterior e remove seus atributos. Mana, níveis, cooldowns e valores
 dos bônus foram preservados.
 
@@ -16,6 +17,9 @@ dos bônus foram preservados.
 
 O Sorcerer mantém uma escolha em cada um dos seus dois grupos. Repetir a postura
 elemental ativa também preserva a conversão preparada para a próxima magia.
+As auras de enfraquecimento usam `Stances.toggleCrippling`, enquanto a
+restauração de login continua usando a seleção sem alternância. Detalhes dos
+comandos e da aplicação por dano estão em `docs/sorcerer-debuff-auras.md`.
 Os atributos usam condições de buff com duração `-1`; as virtudes do Monk usam o
 estado permanente nativo, que já controla seus bônus, aura e indicador no cliente.
 As três virtudes agora pertencem também ao grupo de cooldown de posturas.

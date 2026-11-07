@@ -190,17 +190,67 @@ p.virtue = VIRTUE_JUSTICE
 Stances.restore(p)
 assert(p.primary == STANCE_NONE and p.elemental == STANCE_NONE and p.virtue == VIRTUE_NONE)
 assert(countConditions(p) == 0 and p.saved.primary == STANCE_NONE and p.saved.elemental == STANCE_NONE)
+-- Crippling auras toggle independently of the elemental group and persist off.
+for _, aura in ipairs({ STANCE_SAP_STRENGTH, STANCE_EXPOSE_WEAKNESS }) do
+	p = newPlayer(VOCATION.BASE_ID.SORCERER)
+	assert(Stances.selectElemental(p, STANCE_MASTER_OF_FLAMES))
+	assert(Stances.toggleCrippling(p, aura) and p.primary == aura)
+	local other = aura == STANCE_SAP_STRENGTH and STANCE_EXPOSE_WEAKNESS or STANCE_SAP_STRENGTH
+	assert(Stances.toggleCrippling(p, other) and p.primary == other)
+	assert(p.elemental == STANCE_MASTER_OF_FLAMES)
+	assert(Stances.toggleCrippling(p, other) and p.primary == STANCE_NONE)
+	assert(p.saved.primary == STANCE_NONE and p.saved.elemental == STANCE_MASTER_OF_FLAMES)
+	local restored = newPlayer(VOCATION.BASE_ID.SORCERER, p.saved)
+	Stances.restore(restored)
+	assert(restored.primary == STANCE_NONE and restored.elemental == STANCE_MASTER_OF_FLAMES)
+	assert(Stances.toggleCrippling(p, aura) and p.primary == aura)
+	checks = checks + 1
+end
+p = newPlayer(VOCATION.BASE_ID.KNIGHT)
+assert(not Stances.toggleCrippling(p, STANCE_SAP_STRENGTH) and p.primary == STANCE_NONE)
+assert(not Stances.toggleCrippling(p, STANCE_PROTECTOR) and p.primary == STANCE_NONE)
+-- Each elemental posture must coexist with either aura in both switch directions.
+for _, element in ipairs(elements) do
+	for _, aura in ipairs({ STANCE_SAP_STRENGTH, STANCE_EXPOSE_WEAKNESS }) do
+		p = newPlayer(VOCATION.BASE_ID.SORCERER)
+		assert(Stances.toggleCrippling(p, aura))
+		assert(Stances.selectElemental(p, element))
+		assert(p.primary == aura and p.elemental == element)
+		local other = aura == STANCE_SAP_STRENGTH and STANCE_EXPOSE_WEAKNESS or STANCE_SAP_STRENGTH
+		assert(Stances.toggleCrippling(p, other))
+		assert(p.primary == other and p.elemental == element)
+		for _, nextElement in ipairs(elements) do
+			assert(Stances.selectElemental(p, nextElement))
+			assert(p.primary == other and p.elemental == nextElement, 'Elemental switch disabled aura')
+		end
+		assert(Stances.selectElemental(p, element))
+		local restored = newPlayer(VOCATION.BASE_ID.SORCERER, p.saved)
+		Stances.restore(restored)
+		assert(restored.primary == other and restored.elemental == element)
+		assert(Stances.toggleCrippling(p, other))
+		assert(p.primary == STANCE_NONE and p.elemental == element)
+		checks = checks + 1
+	end
+end
 -- Check all real spell callbacks delegate to the selection lifecycle.
 local registered
 function Spell()
 	registered = setmetatable({}, { __index = function() return function() end end })
+	function registered:words(value) self.incantation = value end
 	return registered
 end
 for _, case in ipairs(cases) do
 	dofile('data/scripts/spells/support/' .. case[1] .. '.lua')
 	p = newPlayer(case[2])
 	assert(registered.onCastSpell(p, {}))
-	assert(registered.onCastSpell(p, {}) and p.primary == case[3])
+	assert(p.primary == case[3])
+	assert(registered.onCastSpell(p, {}))
+	if case[2] == VOCATION.BASE_ID.SORCERER then
+		assert(p.primary == STANCE_NONE, 'Recasting aura must disable it')
+		assert(registered.incantation == (case[3] == STANCE_SAP_STRENGTH and 'exori kor tempo' or 'exori moe tempo'))
+	else
+		assert(p.primary == case[3])
+	end
 end
 for i, name in ipairs({ 'master_of_flames', 'master_of_thunder', 'master_of_decay' }) do
 	dofile('data/scripts/spells/support/' .. name .. '.lua')

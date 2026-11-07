@@ -8266,6 +8266,11 @@ bool Game::combatChangeHealth(const std::shared_ptr<Creature> &attacker, const s
 		}
 
 		target->drainHealth(attacker, realDamage);
+		// Apply the selected Sorcerer debuff only after actual health damage.
+		// This also covers attributed damage-over-time, which bypasses CombatHealthFunc.
+		if (realDamage > 0) {
+			Combat::applyCripplingStanceAura(attackerPlayer, target);
+		}
 		if (realDamage > 0 && targetMonster) {
 			if (attackerPlayer && attackerPlayer->getPlayer()) {
 				attackerPlayer->updateImpactTracker(damage.secondary.type, damage.secondary.value);

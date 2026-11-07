@@ -2,11 +2,11 @@ local spell = Spell("instant")
 
 function spell.onCastSpell(creature, variant)
 	local player = creature:getPlayer()
-	return player and Stances.selectPrimary(player, STANCE_EXPOSE_WEAKNESS) or false
+	return player and Stances.toggleCrippling(player, STANCE_EXPOSE_WEAKNESS) or false
 end
 
 spell:name("Aura of Exposed Weakness")
-spell:words("exori kor tempo")
+spell:words("exori moe tempo")
 spell:group("support", "crippling")
 spell:vocation("sorcerer;true", "master sorcerer;true")
 spell:id(312)

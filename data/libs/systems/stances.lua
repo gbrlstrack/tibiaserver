@@ -114,6 +114,21 @@ function Stances.selectPrimary(player, stance, showEffect)
 	return select(player, stance, primary, "getStance", "setStance", showEffect)
 end
 
+function Stances.toggleCrippling(player, stance)
+	if (stance ~= STANCE_SAP_STRENGTH and stance ~= STANCE_EXPOSE_WEAKNESS)
+		or player:getVocation():getBaseId() ~= VOCATION.BASE_ID.SORCERER then
+		return false
+	end
+	if player:getStance() == stance then
+		if not player:setStance(stance) then
+			return false
+		end
+		player:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return true
+	end
+	return Stances.selectPrimary(player, stance)
+end
+
 function Stances.selectElemental(player, stance, showEffect)
 	return select(player, stance, elemental, "getElementalStance", "setElementalStance", showEffect)
 end

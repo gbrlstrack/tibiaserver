@@ -160,8 +160,9 @@ static void applyElementalStance(const std::shared_ptr<Player> &player, CombatDa
 // is active receives a refreshing debuff condition (fixed subId -> re-hits refresh, never stack).
 // Sap Strength: the target deals -10% damage. Expose Weakness: the target takes +8% elemental
 // damage from EVERY attacker (modelled as negative absorb on the target).
-static void applyCripplingStanceAura(const std::shared_ptr<Player> &attackerPlayer, const std::shared_ptr<Creature> &target) {
-	if (!attackerPlayer || !target || !target->isAlive()) {
+void Combat::applyCripplingStanceAura(const std::shared_ptr<Player> &attackerPlayer, const std::shared_ptr<Creature> &target) {
+	if (!attackerPlayer || !target || attackerPlayer == target || !target->isAlive() || !target->isAttackable()
+	    || !attackerPlayer->getVocation() || attackerPlayer->getVocation()->getBaseId() != VOCATION_SORCERER) {
 		return;
 	}
 
@@ -930,14 +931,6 @@ void Combat::CombatHealthFunc(const std::shared_ptr<Creature> &caster, const std
 	if (g_game().combatChangeHealth(caster, target, damage)) {
 		CombatConditionFunc(caster, target, params, &damage);
 		CombatDispelFunc(caster, target, params, nullptr);
-
-		// Vocation Adjustment: Sorcerer crippling-stance auras debuff every enemy the player damages
-		// (spells, runes AND auto-attacks). Only on aggressive, non-healing hits that actually dealt
-		// damage (skip immune / fully-blocked / fully-absorbed hits); covers PvP targets too since this
-		// runs before the monster-only early-return below.
-		if (attackerPlayer && params.aggressive && damage.primary.type != COMBAT_HEALING && (damage.primary.value != 0 || damage.secondary.value != 0)) {
-			applyCripplingStanceAura(attackerPlayer, target);
-		}
 
 		if (!targetMonster || !attackerPlayer) {
 			return;

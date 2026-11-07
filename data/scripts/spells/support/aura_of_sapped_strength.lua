@@ -2,11 +2,11 @@ local spell = Spell("instant")
 
 function spell.onCastSpell(creature, variant)
 	local player = creature:getPlayer()
-	return player and Stances.selectPrimary(player, STANCE_SAP_STRENGTH) or false
+	return player and Stances.toggleCrippling(player, STANCE_SAP_STRENGTH) or false
 end
 
 spell:name("Aura of Sapped Strength")
-spell:words("exori moe tempo")
+spell:words("exori kor tempo")
 spell:group("support", "crippling")
 spell:vocation("sorcerer;true", "master sorcerer;true")
 spell:id(311)
