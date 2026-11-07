@@ -6,7 +6,7 @@
 .payment-card .payment-quantity{font-size:27px;line-height:1.2;color:#503712;font-variant-numeric:tabular-nums}
 .payment-card .payment-heading{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:34px}
 .payment-card .payment-unit{font-size:13px;color:#746250;margin:3px 0 0}
-.payment-card .payment-perks{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:10px 0;font-size:12px}
+.payment-card .payment-perks{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 0;font-size:12px}
 .payment-card .payment-bonus{display:inline-block;border-radius:12px;background:#e4ebd4;color:#405321;padding:2px 9px;font-weight:bold}
 .payment-card .payment-restitution{color:#746250}.payment-card .payment-price{font-size:21px;font-weight:bold;margin: auto 0 16px;padding-top:4px;white-space:nowrap}
 .payment-card button{width:100%;padding:10px 8px;border:1px solid #654921;border-radius:4px;background:linear-gradient(#876533,#65471f);color:#fff8e9;font:inherit;font-weight:bold;cursor:pointer}
@@ -44,10 +44,12 @@
     {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span class="payment-bonus" aria-label="Multiplicador da campanha">×{{ (product.multiplier / 100)|number_format(product.multiplier % 100 == 0 ? 0 : (product.multiplier % 10 == 0 ? 1 : 2), ',', '.') }}</span>{% endif %}
   </div>
   <span class="payment-unit">{{ type == 'coins' ? 'coins transferíveis' : 'dias de VIP' }}</span>
+  {% if (type == 'coins' and product.bonus_quantity|default(0) > 0) or product.restitution_enabled|default(false) %}
   <div class="payment-perks">
     {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span>Você recebe <strong>{{ product.total_quantity|number_format(0, ',', '.') }} coins</strong></span>{% endif %}
     {% if product.restitution_enabled|default(false) %}<span class="payment-restitution">Restituição no lançamento</span>{% endif %}
   </div>
+  {% endif %}
   <p class="payment-price">R$ {{ (product.amount_cents / 100)|number_format(2, ',', '.') }}</p>
   <input type="hidden" name="csrf" value="{{ csrf|e }}">
   <input type="hidden" name="idempotency_key" value="{{ idempotency|e }}">

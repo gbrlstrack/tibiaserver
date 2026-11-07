@@ -10,6 +10,8 @@ multiplicados. A seção “Detalhes do pacote” foi removida dos cartões.
 Os detalhes contratuais do pedido continuam acessíveis ao consultar o
 histórico. Os ícones de coins ocupam uma área centralizada de 80 × 80 pixels;
 os cartões usam espaçamentos uniformes e alinham preços e botões por linha.
+Sem bônus ou restituição, a área de benefícios não é renderizada. Com
+campanha, sua altura acompanha o conteúdo, sem reservar um espaço mínimo.
 Campos de sessão, idempotência e revisão de oferta foram preservados.
 Validação: verificações de interface Twig e prévia do catálogo no Chromium.
 
