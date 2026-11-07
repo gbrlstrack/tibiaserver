@@ -15,6 +15,7 @@ campanha, sua altura acompanha o conteúdo, sem reservar um espaço mínimo.
 Campos de sessão, idempotência e revisão de oferta foram preservados.
 Validação: verificações de interface Twig e prévia do catálogo no Chromium.
 O catálogo possui abas Coins e VIP no topo, com troca por clique ou teclado.
+As abas abrem a tela diretamente, sem título ou frase de introdução acima.
 Coins abre por padrão; ao consultar um pedido VIP, a aba VIP fica selecionada.
 Histórico e consulta do pedido ficam disponíveis abaixo das duas abas. Sem
 JavaScript, os dois catálogos continuam acessíveis na página.
