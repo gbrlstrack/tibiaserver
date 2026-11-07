@@ -2,6 +2,17 @@
 
 ## Estado atual
 
+Em 2026-11-07, compras com campanha ativa eram recusadas com a mensagem
+"A oferta mudou ou terminou" porque o Twig de produção conservava um
+formulário compilado anterior às campanhas, sem o campo `offer_revision`.
+A página de pagamentos agora habilita a verificação de atualização dos
+templates antes de renderizar, inclusive pela entrada `donate`. A consulta
+HTTPS pública confirmou 12 formulários com a revisão da oferta e a exibição
+do bônus. A validação obrigatória da revisão foi preservada. O teste de
+integração cobre o envio da revisão extraída do HTML, a criação do pedido com
+bônus e a recusa de uma oferta antiga após mudança da campanha. A consulta
+pública não criou pedido nem cobrança real.
+
 Em 2026-10-26, os novos checkouts passaram a enviar nomes legiveis ao
 Mercado Pago, como `100 Coins transferíveis — StrackOT` e
 `30 dias de VIP — StrackOT`, com separador de milhares nos pacotes maiores.

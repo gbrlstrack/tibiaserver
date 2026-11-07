@@ -110,6 +110,12 @@ INSERT INTO accounts(id,name) VALUES(1,'synthetic-strack'),(2,'coins-buyer'),(3,
     $refundPayment=$paid($refunded);$apply($refundPayment);
     $refundPayment=array_replace($refundPayment,['status'=>'refunded','refunded_cents'=>1000,'provider_updated_at'=>$refundPayment['provider_updated_at']+1]);
     verify($apply($refundPayment)['review_reason']==='financial_review','refund_blocks_right_without_debit');
+    $session=[];$checkoutCalls=0;$page=new PageController($service,function()use(&$checkoutCalls):void{++$checkoutCalls;});
+    $view=$page->view(2,[],'GET',$session,true);
+    $form=$twig->render('payments.html.twig',$view+['payments_link'=>'/?subtopic=payments','login_link'=>'/?accountmanagement']);
+    verify(preg_match('/name="offer_revision" value="([a-f0-9]{64})"/',$form,$revisionField)===1,'campaign_form_has_offer_revision');
+    $fresh=$page->view(2,['csrf'=>$view['csrf'],'idempotency_key'=>$view['idempotency'],'product_id'=>'coins_100','offer_revision'=>$revisionField[1]],'POST',$session,true);
+    verify($fresh['error']===null && $fresh['order']['quantity']===150 && $checkoutCalls===1,'current_form_creates_campaign_order');
     $campaign=$engine->save($campaign['id'],array_replace($input,['multiplier'=>200]),1,'new contracts only',$key(),$campaign['current_revision']);
     verify($service->createOrder(2,'coins_100',$idempotency,'stale')['quantity']===150,'idempotency_preserves_old_terms');
     denied(fn()=>$service->createOrder(2,'coins_100',$key(),$offer['offer_revision']),'offer_outdated');

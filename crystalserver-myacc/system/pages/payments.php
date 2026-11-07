@@ -32,4 +32,7 @@ if ($view['redirect_url'] !== null) {
     header('Location: ' . $view['redirect_url'], true, 303);
     exit;
 }
+// Production Twig caches survive deployments. Refresh the purchase form when
+// its contract fields change, including the required campaign offer revision.
+$twig->enableAutoReload();
 echo $twig->render('payments.html.twig', $view);
