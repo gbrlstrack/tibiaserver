@@ -21,7 +21,7 @@
 .payment-details[open] summary{margin-bottom:10px}.payment-details p{margin:8px 0;overflow-wrap:anywhere}
 .payment-message{padding:16px;background:#fff7e7;border:1px solid #b7a48e;border-radius:5px;margin:16px 0}.payment-history{width:100%;border-collapse:collapse;font-size:13px}.payment-history td,.payment-history th{padding:10px 8px;text-align:left;border-bottom:1px solid #d4c5af}.payment-history th{color:#746250}.payment-scroll{overflow-x:auto}
 @media(max-width:480px){.payment-catalog{grid-template-columns:1fr}.payment-store .payment-card{padding:16px}.payment-card .payment-quantity{font-size:30px}}
-.payment-card .payment-coin-art{display:block;flex-shrink:0;width:80px;height:80px;object-fit:contain;object-position:center;image-rendering:auto;margin:0 auto 12px}
+.payment-card .payment-package-art{display:block;flex-shrink:0;width:80px;height:80px;object-fit:contain;object-position:center;image-rendering:auto;margin:0 auto 12px}
 </style>
 <div class="payment-store">
 <div class="payment-tabs" role="tablist" aria-label="Tipo de compra" hidden>
@@ -45,7 +45,9 @@
     {% elseif product.quantity >= 1000 %}{% set coin_art = '03-large' %}
     {% elseif product.quantity >= 300 %}{% set coin_art = '02-medium' %}
     {% else %}{% set coin_art = '01-small' %}{% endif %}
-    <img class="payment-coin-art" src="templates/tibiacom/images/coins/strackot/coins-{{ coin_art }}.png" alt="" width="80" height="80" decoding="async">
+    <img class="payment-package-art payment-coin-art" src="templates/tibiacom/images/coins/strackot/coins-{{ coin_art }}.png" alt="" width="80" height="80" decoding="async">
+  {% else %}
+    <img class="payment-package-art payment-vip-art" src="templates/tibiacom/images/vip/strackot/vip-time-hourglass.png" alt="" width="80" height="80" decoding="async">
   {% endif %}
   <div class="payment-heading">
     <strong class="payment-quantity">{{ product.original_quantity|default(product.quantity)|number_format(0, ',', '.') }}</strong>
