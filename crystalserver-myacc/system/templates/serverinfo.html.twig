@@ -35,15 +35,22 @@
 .server-info { width: 100%; }
 .server-info-heading { text-align: center; }
 .server-info-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 0 0 20px; }
-.server-info .server-info-panel { box-sizing: border-box; width: 100%; margin-bottom: 18px; }
+.server-info-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; margin-bottom: 18px; }
+.server-info-column { display: grid; gap: 18px; min-width: 0; }
+.server-info .server-info-panel { box-sizing: border-box; width: 100%; min-width: 0; }
+.server-info .server-info-panel .CaptionContainer, .server-info .server-info-panel .CaptionContainer .CaptionInnerContainer { height: auto; }
 .server-info .CaptionContainer h2.Text { margin: 0; font-size: 12px; }
 .server-info .server-info-panel-body { box-sizing: border-box; padding: 8px; }
+.server-info .server-info-panel .TableContentContainer { height: auto; margin: 0; }
 .server-info .server-info-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
 .server-info .server-info-table th, .server-info .server-info-table td { padding: 8px 10px; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
 .server-info .server-info-table th[scope="row"] { width: 44%; }
 .server-info .server-info-stages th, .server-info .server-info-stages td { text-align: center; }
 .server-info .server-info-stages thead { background: #d4c0a1; }
 .server-info-note { margin: 0; text-align: center; }
+@media (max-width: 1000px) {
+  .server-info-row { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 <div class="server-info">
   {% include 'world.select.html.twig' %}
@@ -54,6 +61,7 @@
     <a href="{{ getLink('rules') }}">Server Rules</a>
   </nav>
 
+  <div class="server-info-row">
   {{ info.panel('Server Info', [], [
     ['World type', (world.type is defined and world.type) ? getWorldType(world.type) : config.lua.worldType|upper],
     ['Protection level', protectionLevel],
@@ -66,8 +74,10 @@
   {% endif %}
   {% set rates = rates|merge([['Loot', 'x' ~ rateLoot], ['Spawn', 'x' ~ rateSpawn]]) %}
   {{ info.panel('Rates', [], rates) }}
+  </div>
 
   {% if rateUseStages %}
+    {% set stagePanels = [] %}
     {% for stage in [
       {'title':'Experience rates by level', 'headers':['From level', 'To level', 'Multiplier'], 'values':rateStages.experienceStages|default([])},
       {'title':'Skill rates by level', 'headers':['From skill', 'To skill', 'Multiplier'], 'values':rateStages.skillsStages|default([])},
@@ -77,10 +87,18 @@
       {% for rate in stage.values %}
         {% set stageRows = stageRows|merge([[rate.minlevel, rate.maxlevel|default('—'), 'x' ~ rate.multiplier]]) %}
       {% endfor %}
-      {{ info.panel(stage.title, stage.headers, stageRows) }}
+      {% set stagePanels = stagePanels|merge([info.panel(stage.title, stage.headers, stageRows)]) %}
     {% endfor %}
+    <div class="server-info-row">
+      {{ stagePanels.0 }}
+      <div class="server-info-column">
+        {{ stagePanels.1 }}
+        {{ stagePanels.2 }}
+      </div>
+    </div>
   {% endif %}
 
+  <div class="server-info-row">
   {% set housing = [['House rent', houseRent], ['Level to create guild', config.guild_need_level > 0 ? config.guild_need_level : 'No level requirement']] %}
   {% if houseLevel %}{% set housing = housing|merge([['Level to buy house', houseLevel]]) %}{% endif %}
   {% if houseOld %}{% set housing = housing|merge([['Inactive houses', 'Houses with inactive owners are cleaned after 30 days.']]) %}{% endif %}
@@ -99,5 +117,6 @@
     ]) %}
   {% endif %}
   {{ info.panel('Frags & Skull system', [], combat) }}
+  </div>
   <p class="server-info-note">Please report rule violations (Botters, players breaking rules etc) with CTRL + R.</p>
 </div>
