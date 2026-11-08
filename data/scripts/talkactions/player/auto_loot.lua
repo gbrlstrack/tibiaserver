@@ -1,6 +1,17 @@
 local feature = TalkAction("!autoloot")
 
 function feature.onSay(player, words, param)
+	local status = player.getAutoLootStatus and player:getAutoLootStatus()
+	local hasPouch
+	if status then
+		hasPouch = status.hasPouch
+	else
+		hasPouch = player:getItemById(23721, true) ~= nil
+	end
+	if not hasPouch then
+		player:sendCancelMessage("You must carry a Loot Pouch from the Store to use !autoloot.")
+		return true
+	end
 	-- Older executables used features.autoloot; the pouch implementation does not.
 	-- Check the running engine instead of reporting success from config.lua alone.
 	if not player.getAutoLootStatus then
@@ -12,7 +23,6 @@ function feature.onSay(player, words, param)
 		return true
 	end
 
-	local status = player:getAutoLootStatus()
 	local message = string.format(
 		"AutoLoot (engine): %s. Config: %s. Loot Pouch detected: %s. Quick Loot filter: %s (%d entries).",
 		status.enabled and "enabled" or "disabled",

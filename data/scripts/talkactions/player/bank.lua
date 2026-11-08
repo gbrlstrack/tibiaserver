@@ -6,6 +6,18 @@ if not config.enabled then
 	return
 end
 
+local function hasBankingLicense(player)
+	if player:hasFeature(Features.BankingLicense) then
+		return true
+	end
+	player:sendCancelMessage("Purchase the Banking License in the Store to use this command.")
+	return false
+end
+
+local function validAmount(amount)
+	return amount and isValidMoney(amount) and amount == math.floor(amount)
+end
+
 local balance = TalkAction("!balance")
 
 function balance.onSay(player, words, param)
@@ -20,15 +32,18 @@ balance:register()
 local deposit = TalkAction("!deposit")
 
 function deposit.onSay(player, words, param)
+	if not hasBankingLicense(player) then
+		return true
+	end
 	local amount
 	if param == "all" then
 		amount = player:getMoney()
 	else
 		amount = tonumber(param)
-		if not amount or amount <= 0 and isValidMoney(amount) then
-			player:sendCancelMessage("Invalid amount.")
-			return true
-		end
+	end
+	if not validAmount(amount) then
+		player:sendCancelMessage("Invalid amount.")
+		return true
 	end
 
 	if not Bank.deposit(player, amount) then
@@ -47,9 +62,12 @@ deposit:register()
 local withdraw = TalkAction("!withdraw")
 
 function withdraw.onSay(player, words, param)
+	if not hasBankingLicense(player) then
+		return true
+	end
 	local amount = tonumber(param)
 
-	if not amount or amount <= 0 and isValidMoney(amount) then
+	if not validAmount(amount) then
 		player:sendCancelMessage("Invalid amount.")
 		return true
 	end
@@ -93,9 +111,12 @@ withdraw:register()
 local transfer = TalkAction("!transfer")
 
 function transfer.onSay(player, words, param)
+	if not hasBankingLicense(player) then
+		return true
+	end
 	local split = param:split(",")
 	local amount = tonumber(split[2])
-	if not amount or amount <= 0 and isValidMoney(amount) then
+	if not validAmount(amount) then
 		player:sendCancelMessage("Invalid amount.")
 		return true
 	end

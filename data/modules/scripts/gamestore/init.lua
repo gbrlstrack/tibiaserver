@@ -36,6 +36,7 @@ GameStore.OfferTypes = {
 	OFFER_TYPE_ITEM_BED = 26,
 	OFFER_TYPE_ITEM_UNIQUE = 27,
 	OFFER_TYPE_WEEKLYTASKEXPANSION = 28,
+	OFFER_TYPE_BANKING_LICENSE = 29,
 }
 
 GameStore.SubActions = {
@@ -485,6 +486,11 @@ function parseBuyStoreOffer(playerId, msg)
 	local pcallOk, pcallError = pcall(function()
 		if offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE then
 			GameStore.processItemPurchase(player, offer.itemtype, offer.count or 1, offer.movable, offer.setOwner)
+		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE then
+			-- Validate here; grant access only after makeCoinTransaction succeeds below.
+			if offer.disabled or player:hasFeature(Features.BankingLicense) then
+				error({ code = 1, message = "Banking License is unavailable or already unlocked for this character." })
+			end
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS then
 			GameStore.processInstantRewardAccess(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARMS then
@@ -559,6 +565,9 @@ function parseBuyStoreOffer(playerId, msg)
 	if configure ~= GameStore.ConfigureOffers.SHOW_CONFIGURE then
 		if offer.type ~= GameStore.OfferTypes.OFFER_TYPE_PREMIUM and not player:makeCoinTransaction(offer) then
 			return player:showInfoModal("Error", "Purchase transaction error")
+		end
+		if offer.type == GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE then
+			player:setFeature(Features.BankingLicense, true)
 		end
 
 		local message = string.format("You have purchased %s for %d coins.", offer.name, offerPrice)
@@ -701,7 +710,12 @@ function Player.canBuyOffer(self, offer)
 	end
 
 	if disabled ~= 1 then
-		if offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE then
+		if offer.type == GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE then
+			if self:hasFeature(Features.BankingLicense) then
+				disabled = 1
+				disabledReason = "You already have the Banking License on this character."
+			end
+		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE then
 			local item = self:getItemById(offer.itemtype, true)
 			if item then
 				disabled = 1

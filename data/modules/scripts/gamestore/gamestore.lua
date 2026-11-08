@@ -6533,6 +6533,14 @@ GameStore.Categories = {
 		state = GameStore.States.STATE_NONE,
 		offers = {
 			{
+				icons = { "Hireling_Banker.png" },
+				name = "Banking License",
+				price = 100,
+				id = 65004,
+				description = "<i>Permanently unlocks remote banking commands for this character.</i>\n\n{character}\n{once}\n{activated}\n{info} !deposit amount or !deposit all\n{info} !withdraw amount\n{info} !transfer name, amount\n{info} activated immediately after purchase; no physical item is delivered",
+				type = GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE,
+			},
+			{
 				icons = { "Prey_Bonus_Reroll.png" },
 				name = "Prey Wildcard",
 				price = 25,
