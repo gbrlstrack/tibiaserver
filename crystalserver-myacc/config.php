@@ -86,8 +86,8 @@ $config = array(
 	'show_filters' => true,
 
 	// images
-	'outfit_images_url' => './outfit/animoutfit.php', // set to animoutfit.php for animated outfit
-	'item_images_url' => 'images/items/', // set to images/items if you host your own items in images folder
+	'outfit_images_url' => 'https://outfit-images.ots.me/latest_walk/animoutfit.php', // animated outfits; override in config.local.php for a local renderer
+	'item_images_url' => 'https://item-images.ots.me/latest_otbr_anim/', // item sprites; empty inventory slots remain local
 
 	// account
 	'account_management' => true, // disable if you're using other method to manage users (fe. tfs account manager)
