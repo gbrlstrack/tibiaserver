@@ -93,4 +93,36 @@ commands[1].onSay(player(1, 1))
 check(#sent == before + 21)
 commands[1].onSay(tester)
 check(sent[#sent] == '{"version":1,"kind":"open","requestId":"open"}')
+local monsters, creatureReads = {}, 0
+Game.getMonsterTypes = function() creatureReads = creatureReads + 1; return monsters end
+local function creatureRequest(page, pageSize)
+	return protocol.decodeRequest(json.encode({version = 1, kind = 'creatures', requestId = 'creatures-1', page = page, pageSize = pageSize or 100}))
+end
+check(creatureRequest(1) ~= nil and creatureRequest(1, 20) == nil)
+registry = {action('/m', 6)}
+check(protocol.respond(player(4, 4), creatureRequest(1)))
+decoded = json.decode(sent[#sent])
+check(decoded.allowed == false and #decoded.creatures == 0 and creatureReads == 0)
+check(protocol.respond(player(1, 1), creatureRequest(1)))
+check(json.decode(sent[#sent]).allowed == false and creatureReads == 0)
+for index = 1, 201 do
+	local name = string.format('Monster %03d', index)
+	monsters[name] = {name = function() return name end}
+end
+monsters.duplicate = {name = function() return 'Monster 001' end}
+check(protocol.respond(player(6, 6), creatureRequest(1)))
+decoded = json.decode(sent[#sent])
+check(decoded.kind == 'creatures' and decoded.allowed and decoded.pages == 3 and #decoded.creatures == 100)
+check(decoded.creatures[1] == 'Monster 001' and decoded.creatures[100] == 'Monster 100')
+check(protocol.respond(player(7, 7), creatureRequest(3)))
+decoded = json.decode(sent[#sent])
+check(#decoded.creatures == 1 and decoded.creatures[1] == 'Monster 201')
+check(protocol.respond(player(6, 6), creatureRequest(4)) == false)
+registry = {} -- Removing/restricting /m revokes this endpoint too.
+check(protocol.respond(player(6, 6), creatureRequest(1)))
+check(json.decode(sent[#sent]).allowed == false)
+registry = {action('/monster, /m', 4)} -- Alias permission comes from the actual registered command.
+monsters = { escaped = {name = function() return 'Dragão "boss"\\test' end} }
+check(protocol.respond(player(4, 4), creatureRequest(1)))
+check(json.decode(sent[#sent]).creatures[1] == 'Dragão "boss"\\test')
 print('admin_panel_test: ' .. checks .. ' checks passed')

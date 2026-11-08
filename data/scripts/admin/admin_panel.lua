@@ -1,5 +1,5 @@
 -- Administrative UI discovery only. Commands still execute through normal speech.
-local protocol = { opcode = 173, version = 1, pageSize = 20, maxResponse = 6000 }
+local protocol = { opcode = 173, version = 1, pageSize = 20, creaturePageSize = 100, maxResponse = 6000 }
 local buckets = {}
 local excluded = { ['/paineladm'] = true, ['!paineladm'] = true }
 
@@ -48,9 +48,10 @@ function protocol.decodeRequest(buffer)
 	if pos <= #buffer then return nil end
 	local keys = { version = true, requestId = true, kind = true, page = true, pageSize = true }
 	for key in pairs(fields) do if not keys[key] then return nil end end
-	if fields.version ~= 1 or fields.kind ~= 'catalog' or type(fields.requestId) ~= 'string'
+	local pageSize = fields.kind == 'creatures' and protocol.creaturePageSize or protocol.pageSize
+	if fields.version ~= 1 or (fields.kind ~= 'catalog' and fields.kind ~= 'creatures') or type(fields.requestId) ~= 'string'
 		or #fields.requestId == 0 or #fields.requestId > 64 or type(fields.page) ~= 'number'
-		or fields.page < 1 or fields.page > 10000 or (fields.pageSize ~= nil and fields.pageSize ~= 20) then return nil end
+		or fields.page < 1 or fields.page > 10000 or (fields.pageSize ~= nil and fields.pageSize ~= pageSize) then return nil end
 	return fields
 end
 
@@ -85,23 +86,48 @@ function protocol.catalog(player)
 	return actions
 end
 
+function protocol.creatures(player)
+	local allowed = false
+	for _, action in ipairs(protocol.catalog(player)) do
+		for _, alias in ipairs(action.aliases) do if alias == '/m' then allowed = true end end
+	end
+	local names, seen = {}, {}
+	if allowed then
+		for _, monsterType in pairs(Game.getMonsterTypes()) do
+			local name = monsterType:name()
+			if type(name) == 'string' and name ~= '' and not seen[name] then
+				names[#names + 1], seen[name] = name, true
+			end
+		end
+	end
+	table.sort(names)
+	return names, allowed
+end
+
 function protocol.respond(player, request)
 	local group = player:getGroup()
 	local allowed = group:getId() >= 2
 	local actions = protocol.catalog(player)
-	local pages = math.max(1, math.ceil(#actions / protocol.pageSize))
+	local pageSize = protocol.pageSize
+	local isCreatures = request.kind == 'creatures'
+	if isCreatures then actions, allowed = protocol.creatures(player); pageSize = protocol.creaturePageSize end
+	local pages = math.max(1, math.ceil(#actions / pageSize))
 	if request.page > pages then return false end
 	local encoded = {}
-	for index = (request.page - 1) * protocol.pageSize + 1, math.min(request.page * protocol.pageSize, #actions) do
-		local action, aliases = actions[index], {}
-		for _, alias in ipairs(action.aliases) do aliases[#aliases + 1] = quote(alias) end
-		encoded[#encoded + 1] = '{"id":' .. quote(action.id) .. ',"words":' .. quote(action.words)
-			.. ',"aliases":[' .. table.concat(aliases, ',') .. '],"description":' .. quote(action.description)
-			.. ',"minGroup":' .. action.minGroup .. '}'
+	for index = (request.page - 1) * pageSize + 1, math.min(request.page * pageSize, #actions) do
+		if isCreatures then encoded[#encoded + 1] = quote(actions[index])
+		else
+			local action, aliases = actions[index], {}
+			for _, alias in ipairs(action.aliases) do aliases[#aliases + 1] = quote(alias) end
+			encoded[#encoded + 1] = '{"id":' .. quote(action.id) .. ',"words":' .. quote(action.words)
+				.. ',"aliases":[' .. table.concat(aliases, ',') .. '],"description":' .. quote(action.description)
+				.. ',"minGroup":' .. action.minGroup .. '}'
+		end
 	end
-	local response = '{"version":1,"kind":"catalog","requestId":' .. quote(request.requestId)
+	local response = '{"version":1,"kind":' .. quote(request.kind) .. ',"requestId":' .. quote(request.requestId)
 		.. ',"allowed":' .. tostring(allowed) .. ',"groupId":' .. group:getId() .. ',"groupName":' .. quote(group:getName())
-		.. ',"page":' .. request.page .. ',"pages":' .. pages .. ',"actions":[' .. table.concat(encoded, ',') .. ']}'
+		.. ',"page":' .. request.page .. ',"pages":' .. pages .. ',' .. quote(isCreatures and 'creatures' or 'actions')
+		.. ':[' .. table.concat(encoded, ',') .. ']}'
 	if #response > protocol.maxResponse then return false end -- Fail closed; never send a truncated catalog.
 	return player:sendExtendedOpcode(protocol.opcode, response)
 end
