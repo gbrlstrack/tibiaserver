@@ -51,7 +51,17 @@ to retry.` somente em Useful Things. O teste foi ampliado para executar
 `sendShowStoreOffers` sobre a categoria completa e conferir todos os campos
 da resposta, incluindo o certificado, preço, aparência e bloqueio de recompra,
 com e sem a licença no inventário. Ambos os cenários passaram localmente.
-Isso não reproduz nem comprova a causa no servidor em execução. A leitura do
-log remoto não foi possível por recusa de autenticação SSH. É necessário o
-trecho de erro Lua do console ao abrir a categoria para confirmar a causa;
-nenhuma correção especulativa ou publicação foi feita nesta investigação.
+O diagnóstico adicionado ao cliente confirmou `reason=timeout` em Useful
+Things após duas tentativas, enquanto Home e outras categorias receberam
+respostas. A inspeção do binding nativo identificou um erro na nova lib:
+`Item:getContainer()` retorna userdata sem metatable, e a lib tentava chamar
+`getItems(true)` nesse retorno. O mock antigo devolvia uma tabela com métodos
+e escondia essa incompatibilidade. Com um retorno equivalente ao nativo, o
+teste reproduziu `attempt to index local 'container' (a userdata value)`.
+
+A lib agora usa `item:isContainer()` e `item:getItems(true)` no objeto de
+`getSlotItem()`, que recebe a metatable correta pelo motor. O teste corrigido
+passou, inclusive a resposta completa de Useful Things. Não exige recompilar:
+publicar `data/libs/systems/banking_license.lua` e reiniciar o servidor.
+O acesso SSH remoto foi recusado; não houve publicação nem confirmação em
+jogo após a correção.

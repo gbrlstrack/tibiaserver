@@ -16,9 +16,10 @@ function Player:getBankingLicense()
 			if matches(item) then
 				return item
 			end
-			local container = item:getContainer()
-			if container then
-				for _, child in ipairs(container:getItems(true)) do
+			-- getSlotItem already assigns the Container metatable. getContainer()
+			-- returns raw userdata in this engine, so do not call methods on it.
+			if item:isContainer() then
+				for _, child in ipairs(item:getItems(true)) do
 					if matches(child) then
 						return child
 					end

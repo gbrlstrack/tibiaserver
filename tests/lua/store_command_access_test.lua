@@ -23,7 +23,10 @@ local function newItem(id, children)
 	function item:getCustomAttribute(key) return self.custom[key] end
 	function item:setOwner(owner) self.owner = owner:getGuid() end
 	function item:getOwnerId() return self.owner end
-	function item:getContainer() return self.children and self or nil end
+	-- The native getContainer binding returns userdata without a Container
+	-- metatable. Inventory items already carry the correct metatable instead.
+	function item:getContainer() return self.children and newproxy() or false end
+	function item:isContainer() return self.children ~= nil end
 	function item:getMaxCapacity() return self.capacity or 20 end
 	function item:getItems(recursive)
 		local result = {}
