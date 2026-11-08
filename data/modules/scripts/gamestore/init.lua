@@ -102,6 +102,7 @@ function convertType(type)
 		[GameStore.OfferTypes.OFFER_TYPE_HIRELING] = GameStore.ConverType.SHOW_HIRELING,
 		[GameStore.OfferTypes.OFFER_TYPE_ITEM_BED] = GameStore.ConverType.SHOW_NONE,
 		[GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE] = GameStore.ConverType.SHOW_ITEM,
+		[GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE] = GameStore.ConverType.SHOW_ITEM,
 	}
 
 	if not types[type] then
@@ -483,14 +484,15 @@ function parseBuyStoreOffer(playerId, msg)
 	-- Use pcall to catch unhandled errors and send an alert to the user because the client expects it at all times; (OTClient will unlock UI)
 	-- Handled errors are thrown to indicate that the purchase has failed;
 	-- Handled errors have a code index and unhandled errors do not
+	local bankingLicenseItem
 	local pcallOk, pcallError = pcall(function()
 		if offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE then
 			GameStore.processItemPurchase(player, offer.itemtype, offer.count or 1, offer.movable, offer.setOwner)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE then
-			-- Validate here; grant access only after makeCoinTransaction succeeds below.
-			if offer.disabled or player:hasFeature(Features.BankingLicense) then
-				error({ code = 1, message = "Banking License is unavailable or already unlocked for this character." })
+			if offer.disabled or player:getBankingLicense() then
+				error({ code = 1, message = "Banking License is unavailable or you already carry your certificate." })
 			end
+			bankingLicenseItem = GameStore.prepareBankingLicensePurchase(player)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS then
 			GameStore.processInstantRewardAccess(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARMS then
@@ -564,10 +566,14 @@ function parseBuyStoreOffer(playerId, msg)
 	local configure = useOfferConfigure(offer.type)
 	if configure ~= GameStore.ConfigureOffers.SHOW_CONFIGURE then
 		if offer.type ~= GameStore.OfferTypes.OFFER_TYPE_PREMIUM and not player:makeCoinTransaction(offer) then
+			if bankingLicenseItem then
+				bankingLicenseItem:remove()
+			end
 			return player:showInfoModal("Error", "Purchase transaction error")
 		end
-		if offer.type == GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE then
-			player:setFeature(Features.BankingLicense, true)
+		if bankingLicenseItem then
+			-- Only paid certificates grant access to banking commands.
+			bankingLicenseItem:setCustomAttribute(BankingLicense.attribute, 1)
 		end
 
 		local message = string.format("You have purchased %s for %d coins.", offer.name, offerPrice)
@@ -711,7 +717,7 @@ function Player.canBuyOffer(self, offer)
 
 	if disabled ~= 1 then
 		if offer.type == GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE then
-			if self:hasFeature(Features.BankingLicense) then
+			if self:getBankingLicense() then
 				disabled = 1
 				disabledReason = "You already have the Banking License on this character."
 			end
@@ -1630,6 +1636,27 @@ function GameStore.processItemPurchase(player, offerId, offerCount, movable, set
 	for t = 1, offerCount do
 		player:addItemStoreInbox(offerId, offerCount or 1, movable, setOwner)
 	end
+end
+
+function GameStore.prepareBankingLicensePurchase(player)
+	local canReceive, errorMsg = player:canReceiveStoreItems(BankingLicense.itemId, 1)
+	if not canReceive then
+		error({ code = 1, message = errorMsg })
+	end
+	local item = Game.createItem(BankingLicense.itemId, 1)
+	if not item then
+		error({ code = 1, message = "Could not create your Banking License. Your purchase has been cancelled." })
+	end
+	item:setAttribute(ITEM_ATTRIBUTE_NAME, "banking license")
+	item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "Your personal Banking License. Carry it in your backpack or Store Inbox to use !deposit, !withdraw and !transfer. This item cannot be traded.")
+	item:setOwner(player)
+	item:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
+	local inbox = player:getStoreInbox()
+	if not inbox or inbox:addItemEx(item, INDEX_WHEREEVER) ~= RETURNVALUE_NOERROR then
+		item:remove()
+		error({ code = 1, message = "Could not deliver your Banking License to the Store Inbox. Your purchase has been cancelled." })
+	end
+	return item
 end
 
 function GameStore.processChargesPurchase(player, offerId, name, charges, movable, setOwner)

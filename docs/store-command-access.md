@@ -4,19 +4,28 @@
   Inbox. Usa `getAutoLootStatus().hasPouch`, a mesma verificação do motor.
   Executáveis antigos usam a busca recursiva pelo item como fallback.
 - **Banking License**, em **Extras > Useful Things**, custa **100 coins**.
-  A compra ativa permanentemente `features.bankingLicense` no KV do
-  personagem. É uma licença virtual: não entrega item físico e não exige uso,
-  espaço na mochila ou relog. Não libera outros personagens da conta.
+  A compra entrega um certificado físico chamado `banking license` no Store
+  Inbox. O personagem deve carregar esse item (equipado, em mochila, inclusive
+  dentro de outras mochilas, ou no Store Inbox). Não exige uso nem tem cargas.
+  Guardar o item fora do inventário remove o acesso aos comandos.
 - `!deposit amount`, `!deposit all`, `!withdraw amount` e
   `!transfer name, amount` exigem essa licença. `!balance` continua livre;
   operações feitas pelos NPCs bancários continuam com as regras existentes.
-- A licença só é ativada após a confirmação de `makeCoinTransaction`.
-  Recompra é bloqueada tanto na exibição quanto no processamento da compra.
+- O certificado é vinculado ao personagem comprador e protegido pelas regras
+  de item de Store. Não pode ser negociado nem usado por outro personagem.
+  A marca interna que libera os comandos só é ativada após a confirmação de
+  `makeCoinTransaction`. Se o pagamento falhar, o item preparado é removido.
+  Criação/entrega sem sucesso não cobra coins. A compra exige espaço no Store
+  Inbox e capacidade. Recompra é bloqueada enquanto carrega seu certificado.
+- O antigo KV `features.bankingLicense` não libera comandos sem o item físico.
 - Valores bancários devem ser inteiros positivos abaixo de 2^53.
 
-Implementação: tipo de oferta interno 29, ID de oferta 65004, ícone existente
-`Hireling_Banker.png`. A apresentação usa o formato normal de serviço da
-Store, sem mudança no protocolo nem recompilação do cliente.
+Implementação: tipo de oferta interno 29, ID de oferta 65004. A Store usa a
+apresentação de item (`SHOW_ITEM`) com a aparência existente do certificado
+6498. Nome e descrição são atributos da instância comprada; os certificados
+de quests permanecem intactos e não liberam os comandos. A verificação exige
+o atributo customizado `store.bankingLicense = 1` e o GUID do proprietário.
+Não há mudança no protocolo nem recompilação do servidor ou cliente.
 
 Validação offline, a partir da raiz do repositório:
 
@@ -24,9 +33,13 @@ Validação offline, a partir da raiz do repositório:
 luajit tests/lua/store_command_access_test.lua
 ```
 
-O teste cobre os comandos bloqueados e liberados, compra por 100 coins,
-saldo insuficiente, falha no pagamento, oferta desativada, recompra,
-persistência por personagem, valores inválidos e Loot Pouch com API atual
-e fallback legado. A compra real e a apresentação no cliente precisam de
-validação em jogo. Aplicar em produção exige publicar os scripts e reiniciar
-o servidor; a referência do site é atualizada separadamente.
+O teste cobre comandos bloqueados e liberados, compra por 100 coins, entrega
+do certificado, saldo insuficiente, falha no pagamento com remoção do item,
+Store Inbox cheio, falha de criação/entrega, oferta desativada, recompra,
+vínculo ao proprietário, certificado comum de quest, remoção do inventário,
+mochilas aninhadas, valores inválidos e Loot Pouch com API atual e fallback
+legado. A compra real e a apresentação no cliente precisam de validação em
+jogo. Aplicar em produção exige publicar os scripts (incluindo a nova lib e
+`data/libs/systems/load.lua`) e reiniciar o servidor. Depois, fechar e reabrir
+a Store em Extras > Useful Things; a referência do site é publicada
+separadamente. Commits locais não atualizam automaticamente o servidor.

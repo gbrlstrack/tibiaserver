@@ -7,10 +7,10 @@ if not config.enabled then
 end
 
 local function hasBankingLicense(player)
-	if player:hasFeature(Features.BankingLicense) then
+	if player:getBankingLicense() then
 		return true
 	end
-	player:sendCancelMessage("Purchase the Banking License in the Store to use this command.")
+	player:sendCancelMessage("You must carry your Banking License from the Store to use this command (backpack or Store Inbox).")
 	return false
 end
 

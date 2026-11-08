@@ -1,6 +1,5 @@
 Features = {
 	AutoLoot = "autoloot",
-	BankingLicense = "bankingLicense",
 	ChainSystem = "chainSystem",
 	MutePlayer = "mutePlayer",
 }

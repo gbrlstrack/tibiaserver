@@ -6537,7 +6537,9 @@ GameStore.Categories = {
 				name = "Banking License",
 				price = 100,
 				id = 65004,
-				description = "<i>Permanently unlocks remote banking commands for this character.</i>\n\n{character}\n{once}\n{activated}\n{info} !deposit amount or !deposit all\n{info} !withdraw amount\n{info} !transfer name, amount\n{info} activated immediately after purchase; no physical item is delivered",
+				itemtype = BankingLicense.itemId,
+				count = 1,
+				description = "<i>A personal Banking License certificate that grants remote banking while you carry it.</i>\n\n{character}\n{storeinbox}\n{info} !deposit amount or !deposit all\n{info} !withdraw amount\n{info} !transfer name, amount\n{info} keep it in your backpack or Store Inbox; no activation or charges required\n{info} bound to the purchasing character; cannot be traded",
 				type = GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE,
 			},
 			{
