@@ -225,3 +225,72 @@ player.legacyPouch = {}
 say('!autoloot')
 assert(not player.cancel and player.text:find('Recompile and restart'))
 print('PASS: physical certificate delivery, payment rollback, ownership, carried access, duplicate checks, amounts and Loot Pouch')
+
+-- Exercise the complete category response, not just the purchase dispatcher.
+local packets = {}
+function NetworkMessage()
+	local message = { fields = {} }
+	local function add(self, kind, value)
+		self.fields[#self.fields + 1] = { kind, value }
+	end
+	function message:addByte(value) add(self, 'byte', value or 0) end
+	function message:addU16(value) add(self, 'u16', value or 0) end
+	function message:addU32(value) add(self, 'u32', value or 0) end
+	function message:addString(value) assert(type(value) == 'string'); add(self, 'string', value) end
+	function message:sendToPlayer() packets[#packets + 1] = self.fields end
+	function message:delete() end
+	return message
+end
+function player:getClient() return { version = 1530 } end
+function player:sendButtonIndication() end
+function player:getCollectionTokens() return 0 end
+function player:getPreyCards() return 0 end
+function player:charmExpansion() return false end
+function player:weeklyTaskExpansion() return false end
+function player:preyThirdSlot() return false end
+function player:getItemById() return nil end
+local category = assert(GameStore.getCategoryByName('Useful Things'))
+for _, ownsLicense in ipairs({ false, true }) do
+	certificate.custom[BankingLicense.attribute] = ownsLicense and 1 or nil
+	packets = {}
+	sendShowStoreOffers(1, category)
+	local fields = assert(packets[#packets])
+	local cursor = 0
+	local function take(kind)
+		cursor = cursor + 1
+		local field = assert(fields[cursor], 'Truncated Store response')
+		assert(field[1] == kind, 'Misaligned Store response at field ' .. cursor)
+		return field[2]
+	end
+	assert(take('byte') == GameStore.SendingPackets.S_StoreOffers)
+	assert(take('string') == 'Useful Things')
+	take('u32'); take('byte'); take('byte'); take('u16')
+	for _ = 1, take('u16') do take('string') end
+	local found = false
+	for _ = 1, take('u16') do
+		local name = take('string')
+		for _ = 1, take('byte') do
+			local id, amount, price = take('u32'), take('u16'), take('u32')
+			take('byte') -- Coin type.
+			local disabled = take('byte')
+			if disabled == 1 then take('byte'); take('u16') end
+			if id == offer.id then
+				found = true
+				assert(name == 'Banking License' and amount == 1 and price == 100)
+				assert(disabled == (ownsLicense and 1 or 0))
+			end
+			assert(take('byte') == GameStore.States.STATE_NONE)
+		end
+		local presentation = take('byte')
+		if presentation == GameStore.ConverType.SHOW_ITEM then
+			local id = take('u16')
+			if name == 'Banking License' then assert(id == BankingLicense.itemId) end
+		else
+			assert(presentation == GameStore.ConverType.SHOW_NONE)
+			take('string')
+		end
+		take('byte'); take('u16'); take('u16'); take('u32'); take('byte'); take('u16')
+	end
+	assert(found and cursor == #fields, 'Incomplete Useful Things response')
+end
+print('PASS: complete Useful Things response with and without the physical Banking License')

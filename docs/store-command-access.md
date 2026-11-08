@@ -43,3 +43,15 @@ jogo. Aplicar em produção exige publicar os scripts (incluindo a nova lib e
 `data/libs/systems/load.lua`) e reiniciar o servidor. Depois, fechar e reabrir
 a Store em Extras > Useful Things; a referência do site é publicada
 separadamente. Commits locais não atualizam automaticamente o servidor.
+
+## Diagnóstico de carregamento de Useful Things
+
+Em 08/11/2026, Strack relatou `Could not load offers. Select this category
+to retry.` somente em Useful Things. O teste foi ampliado para executar
+`sendShowStoreOffers` sobre a categoria completa e conferir todos os campos
+da resposta, incluindo o certificado, preço, aparência e bloqueio de recompra,
+com e sem a licença no inventário. Ambos os cenários passaram localmente.
+Isso não reproduz nem comprova a causa no servidor em execução. A leitura do
+log remoto não foi possível por recusa de autenticação SSH. É necessário o
+trecho de erro Lua do console ao abrir a categoria para confirmar a causa;
+nenhuma correção especulativa ou publicação foi feita nesta investigação.
