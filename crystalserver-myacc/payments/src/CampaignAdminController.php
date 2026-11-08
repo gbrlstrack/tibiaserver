@@ -56,6 +56,7 @@ final class CampaignAdminController
     public function handle(string $method, array $input, int $actorId, array &$session): array
     {
         $view = ['available' => false, 'error' => null, 'success' => null, 'campaigns' => [], 'campaign' => null,
+            'editor_open' => $method === 'POST' || ($input['new'] ?? null) === '1',
             'campaigns_enabled' => ($this->options['campaigns_enabled'] ?? false) === true, 'history' => [], 'launches' => [], 'catalog' => Catalog::all(), 'preview' => [], 'csrf' => '',
             'action_keys' => [], 'environment' => $this->options['environment'] ?? '', 'form' => []];
         $admin = $this->options['campaign_admin_account_id'] ?? null;

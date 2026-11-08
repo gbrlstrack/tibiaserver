@@ -40,12 +40,13 @@
 {% if success %}<div class="alert alert-success" role="status">{{ success }}</div>{% endif %}
 {% if available %}
 {% if not (campaigns_enabled is not defined or campaigns_enabled) %}<p class="alert alert-warning"><strong>Bônus e restituição de novos pedidos estão DESATIVADOS.</strong> A configuração geral ainda está desligada: mesmo uma campanha habilitada neste painel não altera as compras. Novos pedidos recebem as quantidades normais, sem registrar restituição da campanha.</p>{% endif %}
-<p><a class="btn btn-default" href="?p=payment_campaigns">Novo rascunho</a></p>
+<p><a class="btn btn-primary" href="?p=payment_campaigns&amp;new=1#campaign-editor">Nova campanha</a></p>
 <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Campanha</th><th>Situação</th><th>Período e fuso</th><th>Multiplicador total</th><th>Restituição</th><th>Pedidos</th></tr></thead><tbody>
 {% for c in campaigns %}<tr><td><a href="?p=payment_campaigns&amp;id={{ c.id }}">{{ c.name }}</a><br><small>{{ c.public_id }} · revisão {{ c.current_revision }}</small></td><td>{% if not (campaigns_enabled is not defined or campaigns_enabled) and c.effective_state in ['active','scheduled'] %}Preparada — aplicação às compras desativada{% else %}{{ c.effective_state }}{% endif %}</td><td>{{ c.starts_at|date('d/m/Y H:i', 'America/Sao_Paulo') }} até {{ c.ends_at ? c.ends_at|date('d/m/Y H:i', 'America/Sao_Paulo') : 'encerramento manual' }}<br>Horário de Brasília</td><td>{{ (c.multiplier / 100)|number_format(2, ',', '.') }}×</td><td>{{ c.restitution_enabled ? 'Habilitada' : 'Sem restituição' }}</td><td>{{ c.order_count }}</td></tr>
 {% else %}<tr><td colspan="6">Nenhuma campanha neste ambiente.</td></tr>{% endfor %}
 </tbody></table></div>
-<h4>{{ campaign ? 'Editar campanha' : 'Criar rascunho' }}</h4>
+{% if campaign or editor_open|default(false) %}
+<h4 id="campaign-editor">{{ campaign ? 'Editar campanha' : 'Nova campanha' }}</h4>
 <form class="campaign-editor" method="post" action="?p=payment_campaigns">
 <input type="hidden" name="action" value="save"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_keys.save }}"><input type="hidden" name="id" value="{{ form.id }}"><input type="hidden" name="expected_revision" value="{{ form.expected_revision }}">
 <div class="campaign-fields campaign-identity">
@@ -104,6 +105,7 @@
 <div class="form-group"><div class="campaign-label"><label for="campaign-save-reason">Justificativa para o histórico</label> {{ fields.help('campaign-save-reason-help', 'Justificativa para o histórico', 'Explique por que está criando ou alterando a campanha. O texto fica registrado na auditoria para consulta posterior. Exemplo: Criação da campanha de compras do beta.') }}</div><textarea id="campaign-save-reason" class="form-control" name="reason" maxlength="1000" rows="2" required>{{ form.reason|default('') }}</textarea></div>
 </div>
 <button type="submit" class="btn btn-primary">Salvar e conferir prévia</button>
+<a class="btn btn-default" href="?p=payment_campaigns">Voltar à lista</a>
 </form>
 <script>
 (function () {
@@ -118,6 +120,7 @@
     validateLaunch();
 })();
 </script>
+{% endif %}
 {% if campaign %}
 <h4>Prévia da revisão {{ campaign.current_revision }}</h4><p>Confira todos os pacotes antes de ativar. Salvar alterações produz uma nova revisão para novos pedidos.</p>
 <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Participa</th><th>Pacote original</th><th>Bônus</th><th>Total entregue</th><th>Preço</th></tr></thead><tbody>{% for p in preview %}<tr><td>{{ p.selected ? 'Sim' : 'Não' }}</td><td>{{ p.quantity }} {{ p.product_type == 'coins' ? 'coins' : 'dias VIP' }}</td><td>{{ p.selected ? p.bonus_quantity : 0 }}</td><td>{% if p.selected and p.fractional %}Inválido: fração de coin{% else %}{{ p.selected ? p.final_quantity : p.quantity }}{% endif %}</td><td>R$ {{ (p.amount_cents / 100)|number_format(2, ',', '.') }}</td></tr>{% endfor %}</tbody></table></div>
