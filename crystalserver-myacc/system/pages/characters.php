@@ -443,20 +443,10 @@ WHERE killers.death_id = '" . $death['id'] . "' ORDER BY killers.final_hit DESC,
         }
     }
 
-    // Percent experience
-    class Functions
-    {
-        public static function getExpForLevel($lv)
-        {
-            $lv--;
-            $lv = (string)$lv;
-            return bcdiv(bcadd(bcsub(bcmul(bcmul(bcmul("50", $lv), $lv), $lv), bcmul(bcmul("150", $lv), $lv)), bcmul("400", $lv)), "3", 0);
-        }
-    }
-
-    $expCurrent = Functions::getExpForLevel($player->getLevel());
-    $expNext = Functions::getExpForLevel($player->getLevel() + 1);
-    $expLeft = bcsub($expNext, $player->getExperience(), 0);
+    // Use the shared level formula without requiring the optional BCMath extension.
+    $expCurrent = OTS_Toolbox::experienceForLevel($player->getLevel());
+    $expNext = OTS_Toolbox::experienceForLevel($player->getLevel() + 1);
+    $expLeft = $expNext - $player->getExperience();
     $expLeftPercent = max(0, min(100, ($player->getExperience() - $expCurrent) / ($expNext - $expCurrent) * 100));
     $expLeftPercent = number_format($expLeftPercent, '2', '.', '');
 
