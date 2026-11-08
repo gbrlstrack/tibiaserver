@@ -469,7 +469,10 @@ WHERE killers.death_id = '" . $death['id'] . "' ORDER BY killers.final_hit DESC,
     }
     $listAchievement[] = $insertAchievement ?? [];
 
-    $twig->display('characters.html.twig', array(
+    // Refresh this view when its template changes, including in production.
+    $characterTwig = clone $twig;
+    $characterTwig->enableAutoReload();
+    $characterTwig->display('characters.html.twig', array(
         'outfit' => $outfit ?? null,
         'player' => $player,
         'achievementPoints' => $achievementPoints,
