@@ -13,6 +13,8 @@ TalkAction = function(...)
 end
 Game = { getTalkActions = function() return registry end }
 local protocol = dofile('data/scripts/admin/admin_panel.lua')
+-- Exercise both wire directions using the actual client JSON implementation.
+dofile('../CrystalOTC/modules/corelib/json.lua')
 local sent, registered = {}, {}
 local function player(id, groupId)
 	return {
@@ -31,6 +33,7 @@ local function check(value) assert(value); checks = checks + 1 end
 local function request(id, page) return '{"version":1,"requestId":"' .. (id or 'adm100-1') .. '","kind":"catalog","page":' .. (page or 1) .. ',"pageSize":20}' end
 local valid = protocol.decodeRequest(request())
 check(valid and valid.page == 1 and valid.requestId == 'adm100-1')
+check(protocol.decodeRequest(json.encode({version = 1, kind = 'catalog', requestId = 'adm100-2', page = 1, pageSize = 20})).requestId == 'adm100-2')
 check(protocol.decodeRequest(' \n' .. request() .. ' \t') ~= nil)
 for _, bad in ipairs({ '', '[]', '{}', request() .. '{}', request():gsub('"page":1', '"page":0'),
 	request():gsub('"page":1', '"page":1.5'), request():gsub('"page":1', '"page":-1'), request():gsub('"page":1', '"page":01'),
@@ -52,6 +55,7 @@ local gm = protocol.catalog(player(4, 4))
 check(gm[1].id == '!position' and gm[2].aliases[2] == '/go' and gm[2].minGroup == 4)
 check(protocol.respond(player(1, 1), valid))
 check(sent[#sent]:find('"allowed":false', 1, true) and sent[#sent]:find('"actions":[]', 1, true))
+check(json.decode(sent[#sent]).allowed == false and #json.decode(sent[#sent]).actions == 0)
 check(protocol.respond(player(2, 2), valid))
 check(sent[#sent]:find('"allowed":true', 1, true))
 registry = {}
@@ -59,6 +63,9 @@ for index = 1, 41 do registry[index] = action(string.format('/a%03d', index), 4,
 check(protocol.respond(player(4, 4), protocol.decodeRequest(request('page1', 1))))
 check(sent[#sent]:find('"pages":3', 1, true) and sent[#sent]:find('/a020', 1, true) and not sent[#sent]:find('/a021', 1, true))
 check(sent[#sent]:find('quote\\" slash\\\\ control\\u000a', 1, true))
+local decoded = json.decode(sent[#sent])
+check(decoded.groupName == 'group "4' and decoded.actions[1].description == 'quote" slash\\ control\n')
+check(decoded.requestId == 'page1' and decoded.actions[20].words == '/a020' and decoded.actions[20].minGroup == 4)
 check(protocol.respond(player(4, 4), protocol.decodeRequest(request('page3', 3))))
 check(sent[#sent]:find('/a041', 1, true) and not sent[#sent]:find('/a040', 1, true))
 check(protocol.respond(player(4, 4), protocol.decodeRequest(request('page4', 4))) == false)
