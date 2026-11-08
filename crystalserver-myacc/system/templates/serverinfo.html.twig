@@ -1,561 +1,103 @@
-<script>
-  var serverSaveTime = new Date({{ serverSaveTime }});
-  var x = setInterval(function() {
-    var now = new Date().getTime();
-    var distance = serverSaveTime - now;
-    var hours = Math.floor(distance / (1000 * 60 * 60));
-    var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    var seconds = Math.floor((distance % (1000 * 60)) / 1000);
-    hours = hours < 10 ? "0" + hours : hours;
-    minutes = minutes < 10 ? "0" + minutes : minutes;
-    seconds = seconds < 10 ? "0" + seconds : seconds;
-    document.getElementById("timerServerSave_hour").innerHTML = hours + "h ";
-    document.getElementById("timerServerSave_minute").innerHTML = minutes + "m ";
-    document.getElementById("timerServerSave_second").innerHTML = seconds + "s ";
-
-    if (distance < 0) {
-      clearInterval(x);
-      document.getElementById("timerServerSave_hour").innerHTML = "Server save now!";
-    }
-  }, 1000);
-</script>
-
-{% include 'world.select.html.twig' %}
-<div style="text-align:center">
-  <h1>{{ (world.name ?? config.lua.serverName) }}</h1>
-</div>
-<div class="SmallBox">
-  <div class="MessageContainer">
-    <div class="BoxFrameHorizontal"
-         style="background-image:url(templates/tibiacom/images/global/content/box-frame-horizontal.gif);"></div>
-    <div class="BoxFrameEdgeLeftTop"
-         style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></div>
-    <div class="BoxFrameEdgeRightTop"
-         style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></div>
-    <div class="Message">
-      <div class="BoxFrameVerticalLeft"
-           style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></div>
-      <div class="BoxFrameVerticalRight"
-           style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></div>
-      <table style="width:100%;">
+{% macro panel(title, headers, rows) %}
+<section class="TableContainer server-info-panel" aria-label="{{ title|e }}">
+  <div class="CaptionContainer">
+    <div class="CaptionInnerContainer">
+      {% for edge, image in {'CaptionEdgeLeftTop':'box-frame-edge.gif', 'CaptionEdgeRightTop':'box-frame-edge.gif', 'CaptionBorderTop':'table-headline-border.gif', 'CaptionVerticalLeft':'box-frame-vertical.gif', 'CaptionVerticalRight':'box-frame-vertical.gif', 'CaptionBorderBottom':'table-headline-border.gif', 'CaptionEdgeLeftBottom':'box-frame-edge.gif', 'CaptionEdgeRightBottom':'box-frame-edge.gif'} %}
+        <span class="{{ edge }}" style="background-image:url(templates/tibiacom/images/global/content/{{ image }});"></span>
+      {% endfor %}
+      <h2 class="Text">{{ title|e }}</h2>
+    </div>
+  </div>
+  <div class="Table3 server-info-panel-body">
+    <div class="TableContentContainer">
+      <table class="TableContent server-info-table{% if headers %} server-info-stages{% endif %}">
+        {% if headers %}
+          <thead><tr>{% for heading in headers %}<th scope="col">{{ heading|e }}</th>{% endfor %}</tr></thead>
+        {% endif %}
         <tbody>
-        <tr>
-          <td style="width:100%;text-align:center;">
-            <nobr>[<a href="{{ getLink('commands') }}">Commands</a>]</nobr>
-            <nobr>[<a href="{{ getLink('team') }}">Support List</a>]</nobr>
-            <nobr>[<a href="{{ getLink('rules') }}">Server Rules</a>]</nobr>
-          </td>
-        </tr>
+          {% for row in rows %}
+            <tr class="{{ loop.index is odd ? 'Odd' : 'Even' }}">
+              {% for value in row %}
+                {% if loop.first and not headers %}<th scope="row">{{ value|e }}</th>{% else %}<td>{{ value|e }}</td>{% endif %}
+              {% endfor %}
+            </tr>
+          {% else %}
+            <tr><td colspan="{{ headers|length }}">No stages configured.</td></tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>
-    <div class="BoxFrameHorizontal"
-         style="background-image:url(templates/tibiacom/images/global/content/box-frame-horizontal.gif);"></div>
-    <div class="BoxFrameEdgeRightBottom"
-         style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></div>
-    <div class="BoxFrameEdgeLeftBottom"
-         style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></div>
   </div>
-</div>
-<br>
-<div style="display: flex;">
-  <div
-    style="width: 100%; display: grid; justify-content: center; text-align: center; max-height: 120px; margin-top: 3%;">
-    <p style="font-size: 24px; font-weight: bold; margin: 0;">Server Save<br></p>
-    <small style="margin: 0 0 10px 0;">Every day {{ serverSave.0 }}:{{ serverSave.1 }}</small>
-    <div style="display: flex;">
-      <div
-        style="padding: 10px; box-shadow: 3px 3px 2px #875f3e; border: 1px solid #5f4d41; background-color: #d4c0a1; border-radius: 5px 0 0 5px;">
-        <label>hours</label>
-        <div id="timerServerSave_hour" style="font-size: 24px; font-weight: bold;"></div>
-      </div>
-      <div
-        style="padding: 10px; box-shadow: 3px 3px 2px #875f3e; border: 1px solid #5f4d41; background-color: #d4c0a1;">
-        <label>minutes</label>
-        <div id="timerServerSave_minute" style="font-size: 24px; font-weight: bold;"></div>
-      </div>
-      <div
-        style="padding: 10px; box-shadow: 3px 3px 2px #875f3e; border: 1px solid #5f4d41; background-color: #d4c0a1; border-radius: 0 5px 5px 0;">
-        <label>seconds</label>
-        <div id="timerServerSave_second" style="font-size: 24px; font-weight: bold;"></div>
-      </div>
-    </div>
-  </div>
+</section>
+{% endmacro %}
+{% import _self as info %}
+<style>
+.server-info { width: 100%; }
+.server-info-heading { text-align: center; }
+.server-info-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 0 0 20px; }
+.server-info .server-info-panel { box-sizing: border-box; width: 100%; margin-bottom: 18px; }
+.server-info .CaptionContainer h2.Text { margin: 0; font-size: 12px; }
+.server-info .server-info-panel-body { box-sizing: border-box; padding: 8px; }
+.server-info .server-info-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+.server-info .server-info-table th, .server-info .server-info-table td { padding: 8px 10px; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.server-info .server-info-table th[scope="row"] { width: 44%; }
+.server-info .server-info-stages th, .server-info .server-info-stages td { text-align: center; }
+.server-info .server-info-stages thead { background: #d4c0a1; }
+.server-info-note { margin: 0; text-align: center; }
+</style>
+<div class="server-info">
+  {% include 'world.select.html.twig' %}
+  <h1 class="server-info-heading">{{ (world.name ?? config.lua.serverName)|e }}</h1>
+  <nav class="server-info-links" aria-label="Server links">
+    <a href="{{ getLink('commands') }}">Commands</a>
+    <a href="{{ getLink('team') }}">Support List</a>
+    <a href="{{ getLink('rules') }}">Server Rules</a>
+  </nav>
 
-  <div style="width: 100%;">
-    <table border="0" cellpadding="0" cellspacing="0" width="100%">
-      <tbody>
-      <tr>
-        <td>
-          <div class="TableContainer">
-            <div class="CaptionContainer">
-              <div class="CaptionInnerContainer">
-                <span class="CaptionEdgeLeftTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionEdgeRightTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionBorderTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                <span class="CaptionVerticalLeft"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                <div class="Text">
-                  <div style="height: 16px;">Server Info</div>
-                </div>
-                <span class="CaptionVerticalRight"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                <span class="CaptionBorderBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                <span class="CaptionEdgeLeftBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionEdgeRightBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-              </div>
-            </div>
-            <table class="Table3" cellpadding="0" cellspacing="0">
-              <tbody>
-              <tr>
-                <td>
-                  <div class="InnerTableContainer">
-                    <table style="width:100%;">
-                      <tbody>
-                      <tr>
-                        <td>
-                          <div class="TableContentContainer">
-                            <table class="TableContent" width="100%">
-                              <tbody>
-                              <tr bgcolor="#F1E0C6">
-                                <td><b>Global save: </b> {{ serverSave.0 }}:{{ serverSave.1 }}</td>
-                              </tr>
-                              <tr bgcolor="#D4C0A1">
-                                <td><b>World type:</b> {{ (world.type is defined and world.type) ? getWorldType(world.type) : config.lua.worldType|upper }}</td>
-                              </tr>
-                              <tr bgcolor="#F1E0C6">
-                                <td><b>Protection level: </b> {{ protectionLevel }}</td>
-                              </tr>
-                              <tr bgcolor="#D4C0A1">
-                                <td><b>Loot: </b> x{{ rateLoot }}</td>
-                              </tr>
-                              <tr bgcolor="#F1E0C6">
-                                <td><b>Spawn:</b> x{{ rateSpawn }}</td>
-                              </tr>
-                              <tr bgcolor="#D4C0A1">
-                                <td><b>House rent: </b> {{ houseRent }}
-                                  <br>{% if houseOld %}Houses with inactive owners are cleaned after 30 days.{% endif %}
-                                </td>
-                              </tr>
-                              <tr bgcolor="#F1E0C6">
-                                <td>
-                                  <b>Level to create
-                                    guild:</b>{% if config.guild_need_level > 0 %} {{ config.guild_need_level }} {% else %} no level {% endif %}
-                                </td>
-                              </tr>
-                              {% if houseLevel %}
-                                <tr bgcolor="#D4C0A1">
-                                  <td><b>Level to buy house:</b> {{ houseLevel }}</td>
-                                </tr>
-                              {% endif %}
-                              </tbody>
-                            </table>
-                          </div>
-                        </td>
-                      </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </td>
-              </tr>
-              </tbody>
-            </table>
-          </div>
-        </td>
-      </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-<br>
-<div style="display: flex;">
-  <div style="width: 98%; padding: 5px 0;">
-    {% if not rateUseStages %}
-      <table border="0" cellpadding="0" cellspacing="0" width="100%">
-        <tbody>
-        <tr>
-          <td>
-            <div class="TableContainer">
-              <div class="CaptionContainer">
-                <div class="CaptionInnerContainer">
-                <span class="CaptionEdgeLeftTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionEdgeRightTop"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionBorderTop"
-                        style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                  <span class="CaptionVerticalLeft"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                  <div class="Text">
-                    <div style="height: 16px;">Rates</div>
-                  </div>
-                  <span class="CaptionVerticalRight"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                  <span class="CaptionBorderBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                  <span class="CaptionEdgeLeftBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionEdgeRightBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                </div>
-              </div>
-              <table class="Table3" cellpadding="0" cellspacing="0">
-                <tbody>
-                <tr>
-                  <td>
-                    <div class="InnerTableContainer">
-                      <table style="width:100%;">
-                        <tbody>
-                        <tr>
-                          <td>
-                            <div class="TableContentContainer">
-                              <table class="TableContent" width="100%">
-                                <tbody>
-                                <tr bgcolor="#D4C0A1">
-                                  <td><b>Exp Rate:</b> x{{ rateExp }}</td>
-                                </tr>
-                                <tr bgcolor="#F1E0C6">
-                                  <td><b>Magic Level: </b> x{{ rateMagic }}</td>
-                                </tr>
-                                <tr bgcolor="#D4C0A1">
-                                  <td><b>Skills:</b> x{{ rateSkill }}</td>
-                                </tr>
-                                </tbody>
-                              </table>
-                            </div>
-                          </td>
-                        </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </td>
-                </tr>
-                </tbody>
-              </table>
-            </div>
-          </td>
-        </tr>
-        </tbody>
-      </table>
-    {% else %}
-      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="padding-bottom: 10px;">
-        <tbody>
-        <tr>
-          <td>
-            <div class="TableContainer">
-              <div class="CaptionContainer">
-                <div class="CaptionInnerContainer">
-                <span class="CaptionEdgeLeftTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionEdgeRightTop"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionBorderTop"
-                        style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                  <span class="CaptionVerticalLeft"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                  <div class="Text">
-                    <div style="height: 16px;">Rates Exp based on Level:</div>
-                  </div>
-                  <span class="CaptionVerticalRight"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                  <span class="CaptionBorderBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                  <span class="CaptionEdgeLeftBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionEdgeRightBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                </div>
-              </div>
-              <div style="top: 15px;" id="ExpTableCollapse" class="BigToggleButton"
-                   onclick="CollapseTable('ExpTableCollapseContainer'); $('#labelshow').html($('#labelshow').html() === 'show' ? 'hide' : 'show');"
-                   onmouseover="ActivateHelperDiv($(this), '', 'Click here to expand the list of experience rates.', '');"
-                   onmouseout="$('#HelperDivContainer').hide();">
-                <div id="Indicator_ExpTableCollapseContainer" class="CircleSymbolMinus"
-                     style="position: absolute; height: 18px; width: 18px; top: -8px; right: -8px; z-index: 99; cursor: pointer; background-image: url({{ BASE_URL }}templates/tibiacom/images/global/content/circle-symbol-plus.gif);"></div>
-              </div>
-              <table class="Table3" cellpadding="0" cellspacing="0" style="width: 100%">
-                <tbody>
-                <tr>
-                  <td>
-                    <div class="InnerTableContainer" id="ExpTableCollapseContainer" style="display: none; margin: 0;">
-                      <table class="TableContent" width="100%">
-                        <tbody>
-                        <tr>
-                          <th>From level</th>
-                          <th>To level</th>
-                          <th>Exp rate</th>
-                        </tr>
-                        {% set i = 0 %}
-                        {% for result in rateStages.experienceStages %}
-                          {% set i = i + 1 %}
-                          <tr bgcolor="{{ getStyle(i) }}">
-                            <td>{{ result.minlevel }}</td>
-                            <td>{% if result.maxlevel is not empty %} {{ result.maxlevel }} {% else %} - {% endif %}</td>
-                            <td>{{ result.multiplier }}x</td>
-                          </tr>
-                        {% endfor %}
-                        </tbody>
-                      </table>
-                    </div>
-                  </td>
-                </tr>
-                </tbody>
-              </table>
-            </div>
-          </td>
-        </tr>
-        </tbody>
-      </table>
+  {{ info.panel('Server Info', [], [
+    ['World type', (world.type is defined and world.type) ? getWorldType(world.type) : config.lua.worldType|upper],
+    ['Protection level', protectionLevel],
+    ['Global save', 'Every day ' ~ serverSave.0 ~ ':' ~ serverSave.1]
+  ]) }}
 
-      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="padding-bottom: 10px;">
-        <tbody>
-        <tr>
-          <td>
-            <div class="TableContainer">
-              <div class="CaptionContainer">
-                <div class="CaptionInnerContainer">
-                <span class="CaptionEdgeLeftTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionEdgeRightTop"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionBorderTop"
-                        style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                  <span class="CaptionVerticalLeft"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                  <div class="Text">
-                    <div style="height: 16px;">Rates Skills based on Level:</div>
-                  </div>
-                  <span class="CaptionVerticalRight"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                  <span class="CaptionBorderBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                  <span class="CaptionEdgeLeftBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                  <span class="CaptionEdgeRightBottom"
-                        style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                </div>
-              </div>
-              <div style="top: 15px;" id="SkillTableCollapse" class="BigToggleButton"
-                   onclick="CollapseTable('SkillTableCollapseContainer'); $('#labelshow').html($('#labelshow').html() === 'show' ? 'hide' : 'show');"
-                   onmouseover="ActivateHelperDiv($(this), '', 'Click here to expand the list of skill rates.', '');"
-                   onmouseout="$('#HelperDivContainer').hide();">
-                <div id="Indicator_SkillTableCollapseContainer" class="CircleSymbolMinus"
-                     style="position: absolute; height: 18px; width: 18px; top: -8px; right: -8px; z-index: 99; cursor: pointer; background-image: url({{ BASE_URL }}templates/tibiacom/images/global/content/circle-symbol-plus.gif);"></div>
-              </div>
-              <div class="InnerTableContainer" id="SkillTableCollapseContainer" style="display: none; margin: 0;">
-                <table class="Table3" cellpadding="0" cellspacing="0" style="width: 100%">
-                  <tbody>
-                  <tr>
-                    <td>
-                      <table class="TableContent" width="100%">
-                        <tbody>
-                        <tr>
-                          <th>From skill</th>
-                          <th>To skill</th>
-                          <th>Skill Rate</th>
-                        </tr>
-                        {% set i = 0 %}
-                        {% for result in rateStages.skillsStages %}
-                          {% set i = i + 1 %}
-                          <tr bgcolor="{{ getStyle(i) }}">
-                            <td>{{ result.minlevel }}</td>
-                            <td>{% if result.maxlevel is not empty %} {{ result.maxlevel }} {% else %} - {% endif %}</td>
-                            <td>{{ result.multiplier }}x</td>
-                          </tr>
-                        {% endfor %}
-                        </tbody>
-                      </table>
-                    </td>
-                  </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </td>
-        </tr>
-        </tbody>
-      </table>
+  {% set rates = [] %}
+  {% if not rateUseStages %}
+    {% set rates = [['Experience', 'x' ~ rateExp], ['Magic level', 'x' ~ rateMagic], ['Skills', 'x' ~ rateSkill]] %}
+  {% endif %}
+  {% set rates = rates|merge([['Loot', 'x' ~ rateLoot], ['Spawn', 'x' ~ rateSpawn]]) %}
+  {{ info.panel('Rates', [], rates) }}
 
-      <table border="0" cellpadding="0" cellspacing="0" width="100%" ">
-      <tbody>
-      <tr>
-        <td>
-          <div class="TableContainer">
-            <div class="CaptionContainer">
-              <div class="CaptionInnerContainer">
-                <span class="CaptionEdgeLeftTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionEdgeRightTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionBorderTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                <span class="CaptionVerticalLeft"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                <div class="Text">
-                  <div style="height: 16px;">Rates Magic based on Level:</div>
-                </div>
-                <span class="CaptionVerticalRight"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                <span class="CaptionBorderBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                <span class="CaptionEdgeLeftBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionEdgeRightBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-              </div>
-            </div>
-            <div style="top: 15px;" id="MagicTableCollapse" class="BigToggleButton"
-                 onclick="CollapseTable('MagicTableCollapseContainer'); $('#labelshow').html($('#labelshow').html() === 'show' ? 'hide' : 'show');"
-                 onmouseover="ActivateHelperDiv($(this), '', 'Click here to expand the list of magic level rates.', '');"
-                 onmouseout="$('#HelperDivContainer').hide();">
-              <div id="Indicator_MagicTableCollapseContainer" class="CircleSymbolMinus"
-                   style="position: absolute; height: 18px; width: 18px; top: -8px; right: -8px; z-index: 99; cursor: pointer; background-image: url({{ BASE_URL }}templates/tibiacom/images/global/content/circle-symbol-plus.gif);"></div>
-            </div>
-            <table class="Table3" cellpadding="0" cellspacing="0" style="width: 100%">
-              <tbody>
-              <tr>
-                <td>
-                  <div class="InnerTableContainer" id="MagicTableCollapseContainer" style="display: none; margin: 0;">
-                    <table class="TableContent" width="100%">
-                      <tbody>
-                      <tr>
-                        <th>From magic level</th>
-                        <th>To magic level</th>
-                        <th>Magic level Rate</th>
-                      </tr>
-                      {% set i = 0 %}
-                      {% for result in rateStages.magicLevelStages %}
-                        {% set i = i + 1 %}
-                        <tr bgcolor="{{ getStyle(i) }}">
-                          <td>{{ result.minlevel }}</td>
-                          <td>{% if result.maxlevel is not empty %} {{ result.maxlevel }} {% else %} - {% endif %}</td>
-                          <td>{{ result.multiplier }}x</td>
-                        </tr>
-                      {% endfor %}
-                      </tbody>
-                    </table>
-                  </div>
-                </td>
-              </tr>
-              </tbody>
-            </table>
-          </div>
-        </td>
-      </tr>
-      </tbody>
-      </table>
-    {% endif %}
-  </div>
+  {% if rateUseStages %}
+    {% for stage in [
+      {'title':'Experience rates by level', 'headers':['From level', 'To level', 'Multiplier'], 'values':rateStages.experienceStages|default([])},
+      {'title':'Skill rates by level', 'headers':['From skill', 'To skill', 'Multiplier'], 'values':rateStages.skillsStages|default([])},
+      {'title':'Magic rates by level', 'headers':['From magic level', 'To magic level', 'Multiplier'], 'values':rateStages.magicLevelStages|default([])}
+    ] %}
+      {% set stageRows = [] %}
+      {% for rate in stage.values %}
+        {% set stageRows = stageRows|merge([[rate.minlevel, rate.maxlevel|default('—'), 'x' ~ rate.multiplier]]) %}
+      {% endfor %}
+      {{ info.panel(stage.title, stage.headers, stageRows) }}
+    {% endfor %}
+  {% endif %}
 
-  <div style="width: 100%; padding: 5px 0 10px 10px;">
-    <table border="0" cellpadding="0" cellspacing="0" width="100%">
-      <tbody>
-      <tr>
-        <td>
-          <div class="TableContainer">
-            <div class="CaptionContainer">
-              <div class="CaptionInnerContainer">
-                <span class="CaptionEdgeLeftTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionEdgeRightTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionBorderTop"
-                      style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                <span class="CaptionVerticalLeft"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                <div class="Text">
-                  <div style="height: 16px;">Frags & Skull system</div>
-                </div>
-                <span class="CaptionVerticalRight"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-vertical.gif);"></span>
-                <span class="CaptionBorderBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/table-headline-border.gif);"></span>
-                <span class="CaptionEdgeLeftBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-                <span class="CaptionEdgeRightBottom"
-                      style="background-image:url(templates/tibiacom/images/global/content/box-frame-edge.gif);"></span>
-              </div>
-            </div>
-            <table class="Table3" cellpadding="0" cellspacing="0">
-              <tbody>
-              <tr>
-                <td>
-                  <div class="InnerTableContainer">
-                    <table style="width:100%;">
-                      <tbody>
-                      <tr>
-                        <td>
-                          <div class="TableContentContainer">
-                            <table class="TableContent" width="100%">
-                              <tbody>
-                              <tr bgcolor="#D4C0A1">
-                                <td><b>PZ Lock:</b> {{ pzLocked / (60 * 1000) }} min</td>
-                              </tr>
-                              {% set whiteSkullTime = 7 * 60 %}
-                              {# Converter para dias, horas, minutos e segundos #}
-                              {% set days = whiteSkullTime // (24 * 60) %}
-                              {% set hours = (whiteSkullTime % (24 * 60)) // 60 %}
-                              {% set minutes = whiteSkullTime % 60 %}
-                              {% set seconds = 0 %}
-                              <tr bgcolor="#F1E0C6">
-                                <td>
-                                  <b>Frag Duration:</b>
-                                  {% if days > 0 %} {{ days }} days {% endif %}
-                                  {% if hours > 0 %} {{ hours }} hours {% endif %}
-                                  {% if minutes > 0 %} {{ minutes }} mins {% endif %}
-                                  {% if seconds > 0 %} {{ seconds }} segs {% endif %}
-                                </td>
-                              </tr>
-                              <tr bgcolor="#D4C0A1">
-                                <td><b>RedSkull Duration:</b> {{ redSkullDuration }} days</td>
-                              </tr>
-                              {% if blackSkullDuration %}
-                                <tr bgcolor="#F1E0C6">
-                                  <td><b>BlackSkull Duration: </b> {{ blackSkullDuration }} days</td>
-                                </tr>
-                              {% endif %}
-                              {% if dailyFragsToRedSkull is defined %}
-                                <tr bgcolor="#D4C0A1">
-                                  <td><b>Red skull:</b>
-                                    {{ dailyFragsToRedSkull }} daily /
-                                    {{ weeklyFragsToRedSkull }} weekly /
-                                    {{ monthlyFragsToRedSkull }} monthly
-                                  </td>
-                                </tr>
-                                <tr bgcolor="#F1E0C6">
-                                  <td><b>Black skull:</b>
-                                    {{ dailyFragsToRedSkull * 2 }} daily /
-                                    {{ weeklyFragsToRedSkull * 2 }} frags weekly /
-                                    {{ monthlyFragsToRedSkull * 2 }} frags monthly
-                                  </td>
-                                </tr>
-                              {% endif %}
-                              </tbody>
-                            </table>
-                          </div>
-                        </td>
-                      </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </td>
-              </tr>
-              </tbody>
-            </table>
-          </div>
-        </td>
-      </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-<br>
-<div style="text-align:center">
-  Please report rule violations (Botters, players breaking rules etc) with CTRL + R.
+  {% set housing = [['House rent', houseRent], ['Level to create guild', config.guild_need_level > 0 ? config.guild_need_level : 'No level requirement']] %}
+  {% if houseLevel %}{% set housing = housing|merge([['Level to buy house', houseLevel]]) %}{% endif %}
+  {% if houseOld %}{% set housing = housing|merge([['Inactive houses', 'Houses with inactive owners are cleaned after 30 days.']]) %}{% endif %}
+  {{ info.panel('Houses & Guilds', [], housing) }}
+
+  {% set combat = [
+    ['PZ lock', (pzLocked / (60 * 1000)) ~ ' min'],
+    ['White skull duration', (whiteSkullTime / (60 * 1000)) ~ ' min'],
+    ['Red skull duration', redSkullDuration ~ ' days']
+  ] %}
+  {% if blackSkullDuration %}{% set combat = combat|merge([['Black skull duration', blackSkullDuration ~ ' days']]) %}{% endif %}
+  {% if dailyFragsToRedSkull is not null %}
+    {% set combat = combat|merge([
+      ['Red skull frags', dailyFragsToRedSkull ~ ' daily / ' ~ weeklyFragsToRedSkull ~ ' weekly / ' ~ monthlyFragsToRedSkull ~ ' monthly'],
+      ['Black skull frags', (dailyFragsToRedSkull * 2) ~ ' daily / ' ~ (weeklyFragsToRedSkull * 2) ~ ' weekly / ' ~ (monthlyFragsToRedSkull * 2) ~ ' monthly']
+    ]) %}
+  {% endif %}
+  {{ info.panel('Frags & Skull system', [], combat) }}
+  <p class="server-info-note">Please report rule violations (Botters, players breaking rules etc) with CTRL + R.</p>
 </div>
