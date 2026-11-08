@@ -23,7 +23,6 @@ if ($wparam = $_POST['world'] ?? $_GET['world'] ?? null) {
 if (!$selectedWorld && count($worlds) > 0) {
     $selectedWorld = $worlds[0];
 }
-$worldStatus = $selectedWorld ? ($status[$selectedWorld['id']] ?? []) : [];
 
 $rent = trim(strtolower(configLua('houseRentPeriod')));
 if ($rent != 'yearly' && $rent != 'monthly' && $rent != 'weekly' && $rent != 'daily')
@@ -57,14 +56,14 @@ if ($now > $serverSaveTime) {
     $serverSaveTime->modify('+1 day');
 }
 
-$twig->display('serverinfo.html.twig', [
+// Refresh this view when its template changes, including in production.
+$serverInfoTwig = clone $twig;
+$serverInfoTwig->enableAutoReload();
+$serverInfoTwig->display('serverinfo.html.twig', [
     'serverSave' => $explodeServerSave,
     'serverSaveTime' => $serverSaveTime->format('Y, n-1, j, G, i, s'),
     'rateUseStages' => $rateUseStages = getBoolean(configLua('rateUseStages')),
     'rateStages' => $rateUseStages && isset($config['lua']['rateStages']) ? $config['lua']['rateStages'] : [],
-    'serverIp' => $selectedWorld['ip'] ?? str_replace(['http://', 'https://', '/'], '', configLua('url')),
-    'clientVersion' => $worldStatus['clientVersion'] ?? null,
-    'status' => $worldStatus,
     'world' => $selectedWorld,
     'worlds' => $worlds,
     'protectionLevel' => configLua('protectionLevel'),
