@@ -60,26 +60,15 @@
   filter: grayscale(1);
 }
 #Themeboxes .side-panel__title {
-  position: relative;
-  isolation: isolate;
   box-sizing: border-box;
-  width: 180px;
-  height: 31px;
-  margin: 0 -5px;
-  padding: 5px 10px;
-  background-color: #2d211a;
+  width: 170px;
+  height: 32px;
+  margin: 0;
+  padding: 6px 10px;
+  background: url('../images/menu/button-background.gif') no-repeat;
   color: #f4dfbd;
   font: bold 14px/20px Georgia, 'Times New Roman', serif;
   text-shadow: 1px 1px 1px #000;
-}
-#Themeboxes .side-panel__title::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url('../images/themeboxes/exemple/header-bg.png') no-repeat center;
-  filter: grayscale(1);
-  pointer-events: none;
 }
 #Themeboxes .side-panel__body,
 #Themeboxes .side-panel__action {
