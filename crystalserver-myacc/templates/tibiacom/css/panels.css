@@ -1,4 +1,4 @@
-/* Sidebar panels share the left menu's stone, chains and blue action buttons. */
+/* Sidebar panels use the same parchment and brown frame as the main content. */
 #ThemeboxesColumn .boosted-names {
   display: grid;
   gap: 4px;
@@ -6,9 +6,9 @@
   width: 170px;
   margin: 8px 5px 24px;
   padding: 6px;
-  border: 1px solid #4b7874;
-  background: #0d2e2b;
-  color: #d7d7d7;
+  border: 1px solid #5f4d41;
+  background: #f1e0c6;
+  color: #3b3028;
   font: 11px/1.4 Arial, sans-serif;
   text-align: left;
   overflow-wrap: anywhere;
@@ -34,44 +34,22 @@
   position: relative;
   box-sizing: border-box;
   width: 170px;
-  margin: 12px 5px 28px;
-  background-color: #0d2e2b;
-  background-image: url('../images/general/chain.gif'), url('../images/general/chain.gif');
-  background-position: left top, right top;
-  background-repeat: repeat-y;
-  color: #d7d7d7;
+  margin: 12px 5px 18px;
+  border: 1px solid #5f4d41;
+  background: #d4c0a1;
+  color: #3b3028;
   font: 13px/1.5 Arial, sans-serif;
   text-align: center;
   overflow-wrap: anywhere;
-}
-#Themeboxes .side-panel::before,
-#Themeboxes .side-panel::after {
-  content: '';
-  position: absolute;
-  left: -5px;
-  width: 180px;
-  height: 12px;
-  pointer-events: none;
-  z-index: 1;
-}
-#Themeboxes .side-panel::before {
-  top: -12px;
-  background: url('../images/general/box-top.gif') no-repeat;
-}
-#Themeboxes .side-panel::after {
-  bottom: -12px;
-  background: url('../images/general/box-bottom.gif') no-repeat;
 }
 #Themeboxes .side-panel__title {
   box-sizing: border-box;
   min-height: 32px;
   margin: 0;
   padding: 6px 10px;
-  background: url('../images/menu/button-background.gif') no-repeat;
-  background-size: 100% 100%;
-  color: #d5c3af;
-  font: bold 16px/20px Georgia, 'Times New Roman', serif;
-  text-shadow: 1px 1px 1px #000;
+  background: #5f4d41;
+  color: #fff;
+  font: bold 13px/20px Verdana, Arial, sans-serif;
 }
 #Themeboxes .side-panel__body,
 #Themeboxes .side-panel__action {
@@ -80,13 +58,13 @@
 }
 #Themeboxes .side-panel__action {
   padding-top: 4px;
-  border-top: 1px solid #4b7874;
+  border-top: 1px solid #a18b6e;
 }
 #Themeboxes .side-panel__question,
 #Themeboxes .side-panel__body > p { margin: 0; }
 #Themeboxes .side-panel__players { list-style: none; margin: 0; padding: 0; }
-#Themeboxes .side-panel a { color: #d7d7d7; }
-#Themeboxes .side-panel a:hover { color: #fff; }
+#Themeboxes .side-panel a { color: #5a3b24; }
+#Themeboxes .side-panel a:hover { color: #8a4b19; }
 #Themeboxes .side-panel .side-panel__button {
   display: inline-block;
   box-sizing: border-box;
@@ -94,26 +72,24 @@
   max-width: 100%;
   min-height: 37px;
   padding: 9px 8px;
-  border: 0;
-  border-radius: 0;
-  background: url('../images/global/buttons/mediumbutton.gif') no-repeat;
-  background-size: 100% 100%;
-  color: #ffe000;
-  font: bold 14px/19px Arial, sans-serif;
-  text-shadow: 1px 1px 1px #000;
+  border: 1px solid #59432e;
+  border-radius: 2px;
+  background: linear-gradient(#7f9b42, #526b2c);
+  color: #fff7dc;
+  font: bold 12px/17px Verdana, Arial, sans-serif;
   text-align: center;
   text-decoration: none;
   white-space: normal;
   cursor: pointer;
 }
 #Themeboxes .side-panel .side-panel__button:hover {
-  background-image: url('../images/global/buttons/mediumbutton-over.gif');
-  color: #fff000;
+  background: linear-gradient(#91aa50, #627d35);
+  color: #fff;
 }
 #Themeboxes .side-panel a:focus-visible,
 #Themeboxes .side-panel button:focus-visible,
 #Themeboxes .side-panel input:focus-visible {
-  outline: 2px solid #ffe000;
+  outline: 2px solid #8a4b19;
   outline-offset: 2px;
 }
 #Themeboxes .side-panel__form { margin: 0; }
@@ -123,7 +99,7 @@
   min-width: 0;
   margin: 0 0 8px;
   padding: 6px 4px;
-  border: 1px solid #8c8168;
+  border: 1px solid #8c7456;
   border-radius: 2px;
   background: #fffaf0;
   color: #252525;
@@ -137,7 +113,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px 0;
-  border-bottom: 1px solid #4b7874;
+  border-bottom: 1px solid #b7a184;
   font-size: 13px;
   text-align: left;
 }
@@ -163,9 +139,10 @@
 #Themeboxes .side-panel__countdown {
   margin-top: 6px;
   padding: 3px 0;
-  border: 1px solid #4b7874;
-  border-radius: 3px;
-  color: #ffe0b0;
+  border: 1px solid #8c7456;
+  border-radius: 2px;
+  background: #f1e0c6;
+  color: #5f4d41;
   font-size: 20px;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
