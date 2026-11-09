@@ -85,8 +85,6 @@
 #Themeboxes .side-panel a { color: #5a3b24; }
 #Themeboxes .side-panel a:hover { color: #8a4b19; }
 #Themeboxes .side-panel .side-panel__button {
-  position: relative;
-  isolation: isolate;
   display: inline-flex;
   box-sizing: border-box;
   width: 150px;
@@ -107,25 +105,10 @@
   white-space: normal;
   cursor: pointer;
 }
-#Themeboxes .side-panel .side-panel__button::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: url('../images/global/buttons/mediumbutton-over.gif') no-repeat center;
-  opacity: 0;
-  transition: opacity 120ms ease-in-out;
-  pointer-events: none;
-}
-#Themeboxes .side-panel .side-panel__button span {
-  position: relative;
-  z-index: 1;
-}
 #Themeboxes .side-panel .side-panel__button:hover {
+  background-image: url('../images/global/buttons/mediumbutton-over.gif');
   color: #fff;
 }
-#Themeboxes .side-panel .side-panel__button:hover::before,
-#Themeboxes .side-panel .side-panel__button:focus-visible::before { opacity: 1; }
 #Themeboxes .side-panel a:focus-visible,
 #Themeboxes .side-panel button:focus-visible,
 #Themeboxes .side-panel input:focus-visible {
