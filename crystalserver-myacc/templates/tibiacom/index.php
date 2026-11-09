@@ -50,7 +50,7 @@ function getTotalPlayersOnline()
             rel="stylesheet"/>
     <?php } ?>
 
-    <link href="<?= $template_path; ?>/css/panels.css?v=14" rel="stylesheet" type="text/css"/>
+    <link href="<?= $template_path; ?>/css/panels.css?v=15" rel="stylesheet" type="text/css"/>
     <script src="<?= $template_path; ?>/js/panels.js?v=1"></script>
 
     <script>
