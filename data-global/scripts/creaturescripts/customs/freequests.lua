@@ -455,6 +455,8 @@ local questTable = {
 	{ storageName = "WrathOfTheEmperor.TeleportAccess.Wote10", storage = Storage.Quest.U8_6.WrathOfTheEmperor.TeleportAccess.Wote10, storageValue = 1 },
 	{ storageName = "WrathOfTheEmperor.TeleportAccess.Zizzle", storage = Storage.Quest.U8_6.WrathOfTheEmperor.TeleportAccess.Zizzle, storageValue = 1 },
 	{ storageName = "WrathOfTheEmperor.TeleportAccess.Zlak", storage = Storage.Quest.U8_6.WrathOfTheEmperor.TeleportAccess.Zlak, storageValue = 1 },
+	{ storageName = "PrimalOrdeal.QuestLine", storage = Storage.Quest.U12_90.PrimalOrdeal.QuestLine, storageValue = 1 },
+	{ storageName = "PrimalOrdeal.MagmaBubbleKilled", storage = Storage.Quest.U12_90.PrimalOrdeal.Bosses.MagmaBubbleKilled, storageValue = 1 },
 	-- { storageName = "100157", storage = 100157, storageValue = 1 },
 	-- { storageName = "12330", storage = 12330, storageValue = 1 },
 	-- { storageName = "12332", storage = 12332, storageValue = 13 },
@@ -462,6 +464,22 @@ local questTable = {
 	-- { storageName = "12450", storage = 12450, storageValue = 6 },
 	-- { storageName = "BloodyTusks.TheWrathOfTheAncestorst", storage = Storage.Quest.U15_10.BloodyTusks.TheWrathOfTheAncestorst, storageValue = 1 },
 }
+
+local function applyFreeQuestAccess(player)
+	local soulWarQuest = player:soulWarQuestKV()
+	soulWarQuest:set("teleport-access", true)
+	soulWarQuest:set("hazardous-phantom-death", 20)
+	soulWarQuest:set("rotten-wasterland-activated-shrine-count", 4)
+
+	for _, apparitionName in ipairs(SoulWarQuest.apparitionNames) do
+		soulWarQuest:set(apparitionName, SoulWarQuest.requiredCountPerApparition)
+	end
+
+	local furiousCrater = player:pulsatingEnergyKV()
+	furiousCrater:set("first-floor-access", true)
+	furiousCrater:set("second-floor-access", true)
+	furiousCrater:set("third-floor-access", true)
+end
 
 local function playerFreeQuestStart(playerId, index)
 	local player = Player(playerId)
@@ -472,6 +490,7 @@ local function playerFreeQuestStart(playerId, index)
 	for i = 1, 5 do
 		index = index + 1
 		if not questTable[index] then
+			applyFreeQuestAccess(player)
 			player:sendTextMessage(MESSAGE_LOOK, "Adding free quests completed.")
 			player:setStorageValue(Storage.FreeQuests, stage)
 			return
