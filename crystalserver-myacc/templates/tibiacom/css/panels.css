@@ -35,7 +35,7 @@
   box-sizing: border-box;
   width: 170px;
   margin: 12px 5px 18px;
-  border: 1px solid #5f4d41;
+  border: 1px solid #92989b;
   background-color: #f1e0c6;
   background-image: url('../images/general/chain.gif'), url('../images/general/chain.gif'), url('../images/content/scroll.gif');
   background-position: left top, right top, center top;
@@ -57,20 +57,29 @@
 #Themeboxes .side-panel::after {
   bottom: -12px;
   background: url('../images/general/box-bottom.gif') no-repeat;
+  filter: grayscale(1);
 }
 #Themeboxes .side-panel__title {
+  position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   width: 180px;
   height: 31px;
   margin: 0 -5px;
   padding: 5px 10px;
   background-color: #2d211a;
-  background-image: url('../images/themeboxes/exemple/header-bg.png');
-  background-repeat: no-repeat;
-  background-position: center;
   color: #f4dfbd;
   font: bold 14px/20px Georgia, 'Times New Roman', serif;
   text-shadow: 1px 1px 1px #000;
+}
+#Themeboxes .side-panel__title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../images/themeboxes/exemple/header-bg.png') no-repeat center;
+  filter: grayscale(1);
+  pointer-events: none;
 }
 #Themeboxes .side-panel__body,
 #Themeboxes .side-panel__action {
