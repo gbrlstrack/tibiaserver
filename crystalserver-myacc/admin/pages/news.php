@@ -42,15 +42,19 @@ if(!empty($action))
 	$errors = array();
 
 	if($action == 'add') {
-		if(isset($forum_section) && $forum_section != '-1') {
-			$forum_add = Forum::add_thread($p_title, $body, $forum_section, $player_id, $account_logged->getId(), $errors);
-		}
+		try {
+			if(isset($forum_section) && $forum_section != '-1') {
+				$forum_add = Forum::add_thread($p_title, $body, $forum_section, $player_id, $account_logged->getId(), $errors);
+			}
 
-		if(News::add($p_title, $body, $type, $category, $player_id, isset($forum_add) && $forum_add != 0 ? $forum_add : 0, $article_text, $article_image, $errors)) {
-			$p_title = $body = $comments = $article_text = $article_image = '';
-			$type = $category = $player_id = 0;
+			if(News::add($p_title, $body, $type, $category, $player_id, isset($forum_add) && $forum_add != 0 ? $forum_add : 0, $article_text, $article_image, $errors)) {
+				$p_title = $body = $comments = $article_text = $article_image = '';
+				$type = $category = $player_id = 0;
 
-			success("Added successful.");
+				success("Added successful.");
+			}
+		} catch (Throwable $exception) {
+			$errors[] = 'Could not save news: ' . htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8');
 		}
 	}
 	else if($action == 'delete') {
