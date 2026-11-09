@@ -1,4 +1,4 @@
-/* Sidebar panels reuse the news texture, classic chain frame and site buttons. */
+/* Sidebar panels reuse the content texture, classic chain frame and site buttons. */
 #ThemeboxesColumn .boosted-names {
   display: grid;
   gap: 4px;
@@ -7,8 +7,8 @@
   margin: 8px 5px 24px;
   padding: 6px;
   border: 1px solid #5f4d41;
-  background: #4b1717 url('../images/global/content/newsheadline_background.gif') repeat;
-  color: #fff;
+  background: #f1e0c6 url('../images/content/scroll.gif') repeat;
+  color: #3b3028;
   font: 11px/1.4 Arial, sans-serif;
   text-align: left;
   overflow-wrap: anywhere;
@@ -21,7 +21,7 @@
 }
 #ThemeboxesColumn .boosted-names dt {
   margin: 0;
-  color: #ffd18c;
+  color: #5f4d41;
   font-size: 10px;
 }
 #ThemeboxesColumn .boosted-names dd {
@@ -36,11 +36,11 @@
   width: 170px;
   margin: 12px 5px 18px;
   border: 1px solid #5f4d41;
-  background-color: #4b1717;
-  background-image: url('../images/general/chain.gif'), url('../images/general/chain.gif'), url('../images/global/content/newsheadline_background.gif');
+  background-color: #f1e0c6;
+  background-image: url('../images/general/chain.gif'), url('../images/general/chain.gif'), url('../images/content/scroll.gif');
   background-position: left top, right top, center top;
   background-repeat: repeat-y, repeat-y, repeat;
-  color: #fff;
+  color: #3b3028;
   font: 13px/1.5 Arial, sans-serif;
   text-align: center;
   overflow-wrap: anywhere;
@@ -68,7 +68,7 @@
   min-height: 32px;
   margin: 0;
   padding: 6px 10px;
-  background: url('../images/global/content/newsheadline_background.gif') repeat-x;
+  background: url('../images/content/title-background-green.gif') repeat-x;
   color: #fff;
   font: bold 13px/20px Verdana, Arial, sans-serif;
 }
@@ -84,8 +84,8 @@
 #Themeboxes .side-panel__question,
 #Themeboxes .side-panel__body > p { margin: 0; }
 #Themeboxes .side-panel__players { list-style: none; margin: 0; padding: 0; }
-#Themeboxes .side-panel a { color: #ffd18c; }
-#Themeboxes .side-panel a:hover { color: #fff; }
+#Themeboxes .side-panel a { color: #5a3b24; }
+#Themeboxes .side-panel a:hover { color: #8a4b19; }
 #Themeboxes .side-panel .side-panel__button {
   display: inline-block;
   box-sizing: border-box;
@@ -164,8 +164,8 @@
   padding: 3px 0;
   border: 1px solid #8b4545;
   border-radius: 2px;
-  background: url('../images/global/content/newsheadline_background.gif') repeat;
-  color: #fff;
+  background: #f1e0c6 url('../images/content/scroll.gif') repeat;
+  color: #5f4d41;
   font-size: 20px;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
