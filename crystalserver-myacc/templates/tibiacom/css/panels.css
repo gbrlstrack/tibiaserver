@@ -68,7 +68,7 @@
   min-height: 32px;
   margin: 0;
   padding: 6px 10px;
-  background: url('../images/content/title-background-green.gif') repeat-x;
+  background: url('../images/menu/button-background.gif') no-repeat;
   color: #fff;
   font: bold 13px/20px Verdana, Arial, sans-serif;
 }
