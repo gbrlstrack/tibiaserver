@@ -65,10 +65,11 @@
 }
 #Themeboxes .side-panel__title {
   box-sizing: border-box;
-  min-height: 32px;
-  margin: 0;
-  padding: 6px 10px;
-  background: url('../images/menu/button-background.gif') no-repeat;
+  width: 180px;
+  height: 31px;
+  margin: 0 -5px;
+  padding: 5px 10px;
+  background: url('../images/themeboxes/exemple/header-bg.png') no-repeat center;
   color: #f4dfbd;
   font: bold 14px/20px Georgia, 'Times New Roman', serif;
   text-shadow: 1px 1px 1px #000;
