@@ -315,10 +315,10 @@ $config = array(
 	// status bar
 	'status_bar' => true,
 	'client_link' => '/download.php', // resolves the current installer from the publication manifest
-	'discord_link' => 'https://discord.com/invite/7AYJEHTghQ', // link to join discord channel
-	'whatsapp_link' => '5511912345678', // wa.me/5511912345678
-	'instagram_link' => 'profile', // www.instagram.com/profile
-	'facebook_link' => 'page', // www.facebook.com/page
+	'discord_link' => 'https://discord.gg/PRtZ8EkDju', // link to join discord channel
+	'whatsapp_link' => '', // wa.me/5511912345678
+	'instagram_link' => 'strackot', // www.instagram.com/profile
+	'facebook_link' => '', // www.facebook.com/page
 	'collapse_status' => true,
 
 	// events
