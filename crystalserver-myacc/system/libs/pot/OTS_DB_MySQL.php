@@ -119,6 +119,7 @@ class OTS_DB_MySQL extends OTS_Base_DB
 
 		if(isset($params['socket'][0])) {
 			$dns[] = 'unix_socket=' . $params['socket'];
+			$dns[] = 'charset=utf8mb4';
 
 			parent::__construct('mysql:' . implode(';', $dns), $user, $password, array(
 				PDO::ATTR_PERSISTENT => $params['persistent']
@@ -134,6 +135,7 @@ class OTS_DB_MySQL extends OTS_Base_DB
 		if( isset($params['port']) ) {
 			$dns[] = 'port=' . $params['port'];
 		}
+		$dns[] = 'charset=utf8mb4';
 
 		parent::__construct('mysql:' . implode(';', $dns), $user, $password, array(
 			PDO::ATTR_PERSISTENT => $params['persistent']
