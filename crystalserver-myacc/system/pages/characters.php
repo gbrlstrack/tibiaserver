@@ -432,7 +432,11 @@ WHERE killers.death_id = '" . $death['id'] . "' ORDER BY killers.final_hit DESC,
         }
 
         $account_players = array();
-        $query = $db->query('SELECT `id` FROM `players` WHERE `account_id` = ' . $account->getId() . ' ORDER BY `name`')->fetchAll();
+        $query = $db->query(
+            'SELECT `id` FROM `players` WHERE `account_id` = ' . $account->getId() .
+            ' AND `group_id` < ' . (int)$config['highscores_groups_hidden'] .
+            ' ORDER BY `name`'
+        )->fetchAll();
         foreach ($query as $p) {
             $_player = new OTS_Player();
             $fields = array('id', 'name', 'vocation', 'level', 'online', 'deleted', 'hidden');
