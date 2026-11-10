@@ -1,0 +1,5 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% embed 'eclipse/components/table.html.twig' with {label:'Registro de atualizações'} %}{% block head %}<thead><tr><th scope="col">Tipo</th><th scope="col">Área</th><th scope="col">Data</th><th scope="col">Descrição</th></tr></thead>{% endblock %}{% block rows %}{% for log in changelogs %}<tr><td>{{ log.type|capitalize|e }}</td><td>{{ log.where|capitalize|e }}</td><td><time datetime="{{ log.date|date('c') }}">{{ log.date|date('d/m/Y') }}</time></td><td>{{ log.body|raw }}</td></tr>{% else %}<tr><td colspan="4">Nenhuma atualização disponível.</td></tr>{% endfor %}{% endblock %}{% endembed %}
+<nav class="ec-pagination" aria-label="Paginação">{% if page > 0 %}<a href="{{ getLink('changelog/' ~ (page - 1))|e }}">Anterior</a>{% endif %}{% if next_page %}<a href="{{ getLink('changelog/' ~ (page + 1))|e }}">Próxima</a>{% endif %}</nav>
+{% else %}{% include '@legacy/changelog.html.twig' %}{% endif %}
