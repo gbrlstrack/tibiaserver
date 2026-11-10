@@ -38,4 +38,5 @@
 .eclipse-site .ec-content-creature-grid a{display:grid;place-items:center;min-height:58px}
 .eclipse-site .ec-content-creature-grid img{max-width:100%;max-height:58px;object-fit:contain}
 .eclipse-site .ec-content-creature-detail{display:flow-root;line-height:1.65}
+.eclipse-site .ec-content-choice{display:block;padding:8px 0}
 @media(max-width:600px){.eclipse-site .ec-content-definition{grid-template-columns:1fr}.eclipse-site .ec-content-definition dd{padding-bottom:12px}.eclipse-site .ec-content-article header h2{font-size:22px}}

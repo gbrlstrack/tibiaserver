@@ -9,6 +9,7 @@
  */
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Polls';
+$eclipsePolls = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
 
 /* Polls System By Averatec from pervera.pl & otland.net */
 
@@ -36,6 +37,25 @@ function getColorByPercent($percent)
     {
         $active = $db->query('SELECT * FROM `myaac_polls` where `end` > '.$time.''); // active polls
         $closed = $db->query('SELECT * FROM `myaac_polls` where `end` < '.$time.' order by `end` desc'); // closed polls
+        if ($eclipsePolls) {
+            $groups = [];
+            foreach (['Ativas' => $active, 'Encerradas' => $closed] as $label => $query) {
+                $rows = [];
+                foreach ($query as $poll) {
+                    $href = '?subtopic=polls&id=' . $poll['id'];
+                    $poll['href'] = $logged ? $href : '?subtopic=accountmanagement&redirect=' . BASE_URL . urlencode($href);
+                    $rows[] = $poll;
+                }
+                $groups[] = ['label' => $label, 'polls' => $rows];
+            }
+            $twig->display('eclipse/pages/content/polls.html.twig', [
+                'mode' => 'list',
+                'groups' => $groups,
+                'login_url' => $logged ? '' : '?subtopic=accountmanagement&redirect=' . BASE_URL . urlencode('?subtopic=polls'),
+                'can_admin' => $logged && admin(),
+            ]);
+            return;
+        }
         /* Active Polls */
 ?>
 
@@ -184,6 +204,13 @@ $showed=true;
 
 	if(!$logged)
 	{
+		if ($eclipsePolls) {
+			$twig->display('eclipse/pages/content/polls.html.twig', [
+				'mode' => 'login',
+				'login_url' => '?subtopic=accountmanagement&redirect=' . BASE_URL . urlencode('?subtopic=polls'),
+			]);
+			return;
+		}
 		echo  'You are not logged in. <a href="?subtopic=accountmanagement&redirect=' . BASE_URL . urlencode('?subtopic=polls') . '">Log in</a> to vote in polls.<br /><br />';
 		return;
 	}
@@ -206,6 +233,7 @@ $showed=true;
             {
                 $ANSWERS = $db->query('SELECT * FROM '.$db->tableName('myaac_polls_answers').' where `poll_id` = '.addslashes(htmlspecialchars(trim($_REQUEST['id']))).' order by `answer_id`');
                 $votes_all = $POLL['votes_all'];
+                $eclipseAnswers = [];
 
                 if($votes_all == 0)
                 {
@@ -213,6 +241,9 @@ $showed=true;
                     foreach($ANSWERS as $answer)
                     {
                         $percent[$i] = 0;
+                        if ($eclipsePolls) {
+                            $eclipseAnswers[] = $answer + ['position' => $i, 'percent' => 0];
+                        }
                         $i++;
                     }
                 }
@@ -222,10 +253,13 @@ $showed=true;
                     foreach($ANSWERS as $answer)
                     {
                         $percent[$i] = round(((100*$answer['votes'])/$votes_all),2);
+                        if ($eclipsePolls) {
+                            $eclipseAnswers[] = $answer + ['position' => $i, 'percent' => $percent[$i]];
+                        }
                         $i++;
                     }
                 }
-?>
+if (!$eclipsePolls) { ?>
 			<style type="text/css" media="screen">
 				 div.progress-container {
 				 border: 1px solid #ccc;
@@ -242,6 +276,7 @@ $showed=true;
 			   }
 			</style>
 <?php
+}
 			function slaw_getPercentBar($percent)
 			{
 				$color = getColorByPercent($percent);
@@ -269,6 +304,18 @@ $showed=true;
                         {
                             header('Location: ?subtopic='.$link.'&id='.$_REQUEST['id'].'');
                         }
+                    }
+
+                    if ($eclipsePolls) {
+                        $alreadyVoted = $account_logged->getCustomField('vote') >= $_REQUEST['id'];
+                        $twig->display('eclipse/pages/content/polls.html.twig', [
+                            'mode' => 'detail', 'poll' => $POLL, 'answers' => $eclipseAnswers,
+                            'active' => true, 'minimum_level' => $level, 'already_voted' => $alreadyVoted,
+                            'can_vote' => !$alreadyVoted && $allow, 'show_results' => $alreadyVoted,
+                            'vote_url' => '?subtopic=polls&id=' . (int) $_REQUEST['id'] . '&vote=true',
+                            'can_admin' => admin(),
+                        ]);
+                        return;
                     }
 
                     if($account_logged->getCustomField('vote') < $_REQUEST['id'] and $allow == true)
@@ -335,6 +382,14 @@ $showed=true;
                 }
                 else // closed poll
                 {
+                    if ($eclipsePolls) {
+                        $twig->display('eclipse/pages/content/polls.html.twig', [
+                            'mode' => 'detail', 'poll' => $POLL, 'answers' => $eclipseAnswers,
+                            'active' => false, 'can_vote' => false, 'show_results' => true,
+                            'already_voted' => false, 'can_admin' => admin(),
+                        ]);
+                        return;
+                    }
                     echo '<TABLE BORDER=0 CELLSPACING=1 CELLPADDING=4 WIDTH=100%><TR BGCOLOR='.$config['vdarkborder'].'><TD COLSPAN=3 class=white><B>Results</B></TD></TR>';
                     echo '<TR BGCOLOR="'.$dark.'"><td COLSPAN=3><b>'.$POLL['question'].'</b></td></tr>';
                     $ANSWERS_show = $db->query('SELECT * FROM '.$db->tableName('myaac_polls_answers').' where `poll_id` = '.$_REQUEST['id'].' order by `answer_id`');
@@ -390,6 +445,14 @@ $showed=true;
         if(isset($_POST['submit']))
         {
             setSession('answers', $_POST['answers']);
+            if ($eclipsePolls) {
+                $count = (int) getSession('answers');
+                $twig->display('eclipse/pages/content/polls.html.twig', [
+                    'mode' => 'admin', 'admin_step' => 'details',
+                    'answer_indexes' => $count > 0 ? range(1, $count) : [],
+                ]);
+                $show = true;
+            } else {
             echo '<form method="post" action=""><b><span style="font-size: 16px">Adding Poll</span></b><br><br>
             <input type=text name=question value="" /> Question<br>
             <input type=text name=description value="" /> Description<br>
@@ -401,6 +464,7 @@ $showed=true;
             }
             echo '<input type="submit" name="finish" value="Submit" class="input2"/></form><br><br>';
             $show=true;
+            }
         }
 
         if(isset($_POST['finish']))
@@ -439,6 +503,12 @@ $showed=true;
         }
         if(!$show)
         {
+            if ($eclipsePolls) {
+                $twig->display('eclipse/pages/content/polls.html.twig', [
+                    'mode' => 'admin', 'admin_step' => $check ? 'blocked' : 'count',
+                ]);
+                return;
+            }
             if(!$check)
             {
                 echo '<form method="post" action=""><b><span style="font-size: 16px">Adding Poll</span></b><br><br>
@@ -451,11 +521,18 @@ $showed=true;
             }
         }
         $showed=true;
+        if ($eclipsePolls) {
+            return;
+        }
         echo '<br><div class=\'hr1\'></div><a href="?subtopic='.$link.'"><span style="font-size: 13px"><b>Go to list of polls</b></span></a>';
     }
 
     if(!$showed)
     {
+        if ($eclipsePolls) {
+            $twig->display('eclipse/pages/content/polls.html.twig', ['mode' => 'missing']);
+            return;
+        }
         echo 'This poll doesn\'t exist.<br>';
         echo '<div class=\'hr1\'></div><a href="?subtopic='.$link.'"><span style="font-size: 13px"><b>Go to list of  polls</b></span></a>';
     }
