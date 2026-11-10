@@ -1,0 +1,12 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Excluir personagem'} %}{% block body %}
+{{ ui.alert('Esta ação exclui o personagem informado. Confira o nome e as restrições antes de continuar.','warning') }}
+<form class="ec-form ec-account-form" action="{{ getLink('account/character/delete') }}" method="post">
+<input type="hidden" name="deletecharactersave" value="1">
+{{ ui.field({id:'delete_name',name:'delete_name',label:'Nome do personagem',maxlength:29,required:true}) }}
+{{ ui.field({id:'delete_password',name:'delete_password',label:'Senha da conta',type:'password',maxlength:29,autocomplete:'current-password',required:true}) }}
+<div class="ec-actions">{{ ui.button({label:'Excluir personagem',type:'submit',confirm:'Confirmar a exclusão deste personagem?'}) }}{{ ui.button({label:'Voltar à conta',href:getLink('account/manage'),variant:'silver'}) }}</div>
+</form>{% endblock %}{% endembed %}
+{% else %}{% include '@legacy/account.delete_character.html.twig' %}{% endif %}
+
