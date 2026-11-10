@@ -37,6 +37,11 @@
     margin: 8px 0;
 }
 
+.eclipse-site .ec-rank-option {
+    display: block;
+    white-space: nowrap;
+}
+
 @media (max-width: 420px) {
     .eclipse-site .ec-guild-list-entry {
         grid-template-columns: minmax(72px, 1fr) 2fr;
