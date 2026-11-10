@@ -1,0 +1,9 @@
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    {{ ui.alert('A guilda ' ~ guild_name ~ ' foi criada. ' ~ leader_name ~ ' é o líder.', 'success') }}
+    <form action="{{ (getLink('guilds') ~ '/' ~ guild_name)|e }}" method="post" class="ec-actions">
+        {{ ui.button({type: 'submit', label: 'Gerenciar guilda'}) }}
+    </form>
+{% else %}
+    {% include '@legacy/guilds.create.success.html.twig' %}
+{% endif %}
