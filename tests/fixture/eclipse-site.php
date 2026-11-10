@@ -7,11 +7,14 @@ set_error_handler(function ($severity, $message, $file, $line) {
     if (error_reporting() & $severity) { throw new ErrorException($message, 0, $severity, $file, $line); }
     return false;
 });
+$fixtureOptions = [];
+foreach ($argv as $arg) { if (preg_match('/^--(fragment|page|title)=(.*)$/s', $arg, $match)) { $fixtureOptions[$match[1]] = $match[2]; } }
+$fixtureFragment = isset($fixtureOptions['fragment']) ? file_get_contents($fixtureOptions['fragment']) : null;
 $siteRoot = realpath(__DIR__ . '/../../crystalserver-myacc');
 chdir($siteRoot);
 define('MYAAC', true);
 define('BASE_URL', './');
-define('PAGE', in_array('--form', $argv, true) ? 'accountmanagement' : 'news');
+define('PAGE', $fixtureOptions['page'] ?? (in_array('--form', $argv, true) ? 'accountmanagement' : 'news'));
 define('URI', PAGE === 'news' ? 'news' : 'account/manage');
 define('HOOK_TIBIACOM_BORDER_3', 1);
 foreach (['NEWS','ACCOUNT','COMMUNITY','FORUM','LIBRARY','CHARBAAZAR','SHOP'] as $i => $name) { define('MENU_CATEGORY_' . $name, $i + 1); }
@@ -67,8 +70,10 @@ foreach (['Novas áreas de caça e melhorias de qualidade de vida.','Ajustes de 
 $tickers_content = $empty ? '' : $twig->render('news.tickers.html.twig',['tickers'=>$tickerRows,'canEdit'=>false]);
 $featured_article = '';
 $title = PAGE === 'news' ? 'Notícias' : 'Minha conta';
+$title = $fixtureOptions['title'] ?? $title;
 $content = $twig->render('news.html.twig', ['template_path'=>$template_path,'config'=>$config,'icon'=>1,'date'=>1794265200,'title'=>'Uma nova jornada começa','content'=>'<p>Esta é uma prévia local do novo portal, usando dados de teste. Notícias e indicadores reais continuam vindo do MyAAC.</p><p>Explore o mundo, acompanhe as novidades e participe da comunidade StrackOT.</p><img src="' . $template_path . '/images/eclipse/background.jpg" alt="Castelo sob o eclipse"><hr><h2>Atualizações do mundo</h2><p>O acabamento utiliza as imagens aprovadas: barras rubi, molduras prateadas e divisórias independentes.</p>','comments'=>null]);
 if (PAGE !== 'news') { $content=$twig->render('account.login.html.twig',['account_login_by'=>'Conta','redirect'=>'?subtopic=account/manage','error'=>null,'config'=>['lua'=>['serverName'=>'StrackOT']]]); }
+if ($fixtureFragment !== null) { $content = $fixtureFragment; }
 ob_start();
 require 'templates/tibiacom/index.php';
 $html = ob_get_clean();
@@ -84,6 +89,6 @@ if ($config['eclipse_enabled']) {
     if (eclipse_url('javascript:alert(1)') !== '#' || eclipse_url("https://example.org/\nunsafe") !== '#') { throw new RuntimeException('Unsafe URL accepted'); }
     if (eclipse_escape('<script>') !== '&lt;script&gt;') { throw new RuntimeException('Unescaped menu text'); }
     if (strpos(eclipse_boosted_image(['looktype'=>128]), 'id=128')===false) { throw new RuntimeException('Outfit parameters lost'); }
-    if (PAGE !== 'news') { foreach (['account_login','password_login','remember_me','name="page" value="overview"','name="redirect"'] as $field) { if (strpos($html,$field)===false) { throw new RuntimeException('Login field lost: ' . $field); } } }
+    if (PAGE !== 'news' && $fixtureFragment === null) { foreach (['account_login','password_login','remember_me','name="page" value="overview"','name="redirect"'] as $field) { if (strpos($html,$field)===false) { throw new RuntimeException('Login field lost: ' . $field); } } }
 }
 echo $html;

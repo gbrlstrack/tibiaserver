@@ -1,0 +1,135 @@
+<div class="payment-store ec-commerce">
+<div class="payment-tabs" role="tablist" aria-label="Tipo de compra" hidden>
+  <button type="button" id="payment-tab-coins" role="tab" aria-controls="payment-panel-coins" aria-selected="true">Coins</button>
+  <button type="button" id="payment-tab-vip" role="tab" aria-controls="payment-panel-vip" aria-selected="false" tabindex="-1">VIP</button>
+</div>
+{% if not logged %}<p><a href="{{ login_link|e }}">Entre na sua conta</a> para comprar e consultar seus pedidos.</p>{% endif %}
+{% if not sales_enabled %}<div class="payment-message ec-alert">As compras estão temporariamente indisponíveis.</div>{% endif %}
+{% if error %}<div class="payment-message ec-alert" role="alert">{{ error|e }}</div>{% endif %}
+{% for type in ['coins','vip'] %}
+<section class="payment-panel" id="payment-panel-{{ type }}" role="tabpanel" aria-labelledby="payment-tab-{{ type }}" tabindex="0">
+<h3>{{ type == 'coins' ? 'Coins transferíveis' : 'Tempo VIP' }}</h3>
+{% if type == 'vip' %}<p class="payment-intro">Os dias são somados ao seu VIP atual.</p>{% endif %}
+<div class="payment-catalog">
+{% for product in catalog %}{% if product.product_type == type %}
+<form class="payment-card" method="post" action="{{ payments_link|e }}">
+  {% if type == 'coins' %}
+    {% if product.quantity >= 27500 %}{% set coin_art = '06-hoard' %}
+    {% elseif product.quantity >= 10900 %}{% set coin_art = '05-treasure' %}
+    {% elseif product.quantity >= 3200 %}{% set coin_art = '04-abundant' %}
+    {% elseif product.quantity >= 1000 %}{% set coin_art = '03-large' %}
+    {% elseif product.quantity >= 300 %}{% set coin_art = '02-medium' %}
+    {% else %}{% set coin_art = '01-small' %}{% endif %}
+    <img class="payment-package-art payment-coin-art" src="templates/tibiacom/images/coins/strackot/coins-{{ coin_art }}.png" alt="" width="80" height="80" decoding="async">
+  {% else %}
+    <img class="payment-package-art payment-vip-art" src="templates/tibiacom/images/vip/strackot/vip-time-hourglass.png" alt="" width="80" height="80" decoding="async">
+  {% endif %}
+  <div class="payment-heading">
+    <strong class="payment-quantity">{{ product.original_quantity|default(product.quantity)|number_format(0, ',', '.') }}</strong>
+    {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span class="payment-bonus" aria-label="Multiplicador da campanha">×{{ (product.multiplier / 100)|number_format(product.multiplier % 100 == 0 ? 0 : (product.multiplier % 10 == 0 ? 1 : 2), ',', '.') }}</span>{% endif %}
+  </div>
+  <span class="payment-unit">{{ type == 'coins' ? 'coins transferíveis' : 'dias de VIP' }}</span>
+  {% if (type == 'coins' and product.bonus_quantity|default(0) > 0) or product.restitution_enabled|default(false) %}
+  <div class="payment-perks">
+    {% if type == 'coins' and product.bonus_quantity|default(0) > 0 %}<span>Você recebe <strong>{{ product.total_quantity|number_format(0, ',', '.') }} coins</strong></span>{% endif %}
+    {% if product.restitution_enabled|default(false) %}<span class="payment-restitution">Restituição no lançamento</span>{% endif %}
+  </div>
+  {% endif %}
+  <p class="payment-price">R$ {{ (product.amount_cents / 100)|number_format(2, ',', '.') }}</p>
+  <input type="hidden" name="csrf" value="{{ csrf|e }}">
+  <input type="hidden" name="idempotency_key" value="{{ idempotency|e }}">
+  <input type="hidden" name="product_id" value="{{ product.product_id|e }}">
+  {% if product.offer_revision|default('') %}<input type="hidden" name="offer_revision" value="{{ product.offer_revision|e }}">{% endif %}
+  <button class="eclipse-button" type="submit" {% if not logged or not sales_enabled %}disabled{% endif %}>Comprar</button>
+</form>
+{% endif %}{% endfor %}
+</div>
+</section>
+{% endfor %}
+{% macro state(order) %}
+{% if order.review_reason and order.support_case_state|default('') == 'resolved' and order.support_case_resolution|default('') in ['external_resolution','compensate'] %}Atendimento concluído; confira a resolução
+{% elseif order.delivery_status == 'manual_review' or order.review_reason or (order.checkout_state == 'manual_review' and order.delivery_status != 'delivered') %}Em revisão
+{% elseif order.financial_status == 'refunded' %}Pagamento reembolsado
+{% elseif order.financial_status == 'charged_back' %}Pagamento contestado
+{% elseif order.delivery_status == 'delivered' %}Benefício entregue
+{% elseif order.delivery_status == 'failed_retryable' %}Entrega em recuperação
+{% elseif order.financial_status == 'approved' %}Pagamento aprovado; entrega em processamento
+{% elseif order.financial_status == 'rejected' %}Pagamento recusado
+{% elseif order.financial_status == 'cancelled' %}Pagamento cancelado
+{% elseif order.financial_status == 'expired' %}Pedido expirado
+{% else %}Aguardando confirmação do pagamento{% endif %}
+{% endmacro %}
+{% macro terms(order) %}
+{% if order.campaign_name|default('') %}<p>Campanha contratada: {{ order.campaign_name|e }}</p>{% endif %}
+{% if order.product_type == 'coins' and order.original_quantity|default(null) is not null %}<p>Pacote original: {{ order.original_quantity|e }} coins · bônus: {{ order.bonus_quantity|default(0)|e }} · total contratado: {{ order.total_quantity|default(order.quantity)|e }} coins.</p>{% endif %}
+{% if order.approval_deadline|default(null) %}<p>Aprovação até {{ order.approval_deadline|date('d/m/Y H:i:s',order.timezone|default('UTC')) }} ({{ order.timezone|default('UTC')|e }}). Vale a data de aprovação no provedor, mesmo se a notificação chegar depois. Aprovação fora do prazo segue para revisão; acompanhe este pedido.</p>{% endif %}
+{% if order.restitution_enabled|default(false) %}
+<p>Restituição contratada no lançamento: {{ order.total_quantity|default(order.quantity)|e }} {{ order.product_type == 'coins' ? 'coins' : 'dias VIP' }}. O direito depende da confirmação do pagamento elegível.</p>
+{% if order.restitution_state|default('') == 'delivered' %}<p>Restituição entregue: {{ order.restitution_quantity|default(order.quantity)|e }} {{ order.product_type == 'coins' ? 'coins' : 'dias VIP' }}{% if order.restitution_delivered_at|default(null) %}, em {{ order.restitution_delivered_at|date('d/m/Y H:i:s','UTC') }} (UTC){% endif %}.</p>
+{% elseif order.restitution_state|default('') == 'blocked' %}{% if order.support_case_state|default('') == 'resolved' and order.support_case_resolution|default('') in ['external_resolution','compensate'] %}<p>Restituição bloqueada conforme a decisão do atendimento.</p>{% else %}<p>Restituição em revisão. Acompanhe o atendimento antes de realizar outra compra.</p>{% endif %}
+{% elseif order.restitution_state|default('') == 'pending' %}<p>Direito à restituição registrado; aguardando liberação para o lançamento.</p>
+{% else %}<p>Restituição aguardando confirmação do pagamento.</p>{% endif %}
+{% if order.product_type == 'vip' %}<p>Dias VIP começam na abertura oficial ou na entrega, se posterior. Não são multiplicados; VIP comprado na Store não gera restituição de dias.</p>{% endif %}
+{% if order.benefit_starts_at|default(null) %}<p>Início do benefício: {{ order.benefit_starts_at|date('d/m/Y H:i:s','UTC') }} (UTC){% if order.benefit_expires_at|default(null) %}; vencimento: {{ order.benefit_expires_at|date('d/m/Y H:i:s','UTC') }} (UTC){% endif %}.</p>{% endif %}
+{% endif %}
+{% if order.support_case_id|default(null) %}<p>Atendimento nº {{ order.support_case_id|e }}{% if order.support_case_state|default('') == 'resolved' %} (concluído){% endif %}. Não é necessário pagar novamente para acompanhar a revisão.</p>{% endif %}
+{% endmacro %}
+{% import _self as payment %}
+{% if order %}
+<div class="payment-message ec-alert">
+  <h3>Seu pedido</h3>
+  <p><strong>{{ order.quantity|e }} {{ order.product_type == 'coins' ? 'coins' : 'dias de VIP' }}</strong> — R$ {{ (order.amount_cents / 100)|number_format(2, ',', '.') }}</p>
+  <p>Identificador: <code>{{ order.public_id|e }}</code></p>
+  <p>{{ payment.state(order) }}</p>
+  <details class="payment-details"><summary>Detalhes do pedido</summary>{{ payment.terms(order) }}</details>
+  {% if order.checkout_state == 'ready' and order.checkout_url and order.delivery_status != 'delivered' and order.financial_status in ['created','pending'] %}
+  <p><a href="{{ order.checkout_url|e }}" rel="noopener noreferrer">Continuar para o pagamento seguro</a></p>
+  {% elseif order.checkout_state in ['creating','uncertain'] %}<p>Estamos verificando a abertura do checkout. Acompanhe este pedido antes de iniciar outra compra.</p>{% endif %}
+  <p><a href="{{ payments_link|e }}{{ '?' in payments_link ? '&amp;' : '?' }}order={{ order.public_id|e }}">Atualizar o pedido</a></p>
+</div>
+
+{% endif %}
+{% if logged %}
+<h3>Histórico de pedidos</h3>
+<div class="payment-scroll ec-table-scroll"><table class="payment-history ec-table">
+<thead><tr><th>Pacote</th><th>Preço</th><th>Situação</th><th>Pedido</th></tr></thead>
+<tbody>{% for item in orders %}<tr>
+<td>{{ item.quantity|number_format(0, ',', '.') }} {{ item.product_type == 'coins' ? 'coins' : 'dias de VIP' }}</td>
+<td>R$ {{ (item.amount_cents / 100)|number_format(2, ',', '.') }}</td>
+<td>{{ payment.state(item) }}</td>
+<td><a href="{{ payments_link|e }}{{ '?' in payments_link ? '&amp;' : '?' }}order={{ item.public_id|e }}">Consultar</a></td>
+</tr>{% else %}<tr><td colspan="4">Você ainda não tem pedidos.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+</div>
+<script>
+(function () {
+  const store = document.currentScript.previousElementSibling;
+  const tablist = store.querySelector('.payment-tabs');
+  const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+  function selectTab(selected, focus) {
+    tabs.forEach(function (tab) {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      store.querySelector('#' + tab.getAttribute('aria-controls')).hidden = !active;
+    });
+    if (focus) selected.focus();
+  }
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () { selectTab(tab, false); });
+    tab.addEventListener('keydown', function (event) {
+      let next;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      selectTab(tabs[next], true);
+    });
+  });
+  selectTab(tabs[{{ order and order.product_type == 'vip' ? 1 : 0 }}], false);
+  tablist.hidden = false;
+})();
+</script>
