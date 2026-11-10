@@ -1,0 +1,7 @@
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    {{ ui.alert('Você saiu da sua conta.','success') }}
+    <div class="ec-actions">{{ ui.button({label:'Entrar novamente',href:getLink('account/manage')}) }}</div>
+{% else %}
+    {% include '@legacy/account.logout.html.twig' %}
+{% endif %}

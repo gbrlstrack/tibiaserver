@@ -49,7 +49,21 @@ if (!$logged) {
 $errors = array();
 
 if (isset($_REQUEST['redirect'])) {
-    $redirect = urldecode($_REQUEST['redirect']);
+    $redirect = is_string($_REQUEST['redirect']) ? urldecode($_REQUEST['redirect']) : '';
+    $target = parse_url($redirect);
+    $base = parse_url(BASE_URL);
+    // Login return links in MyAAC use relative paths or this site's own origin.
+    $hasOrigin = isset($target['scheme']) || isset($target['host']);
+    $sameOrigin = isset($target['scheme'], $target['host'], $base['scheme'], $base['host'])
+        && in_array(strtolower($target['scheme']), ['http', 'https'], true)
+        && strcasecmp($target['scheme'], $base['scheme']) === 0
+        && strcasecmp($target['host'], $base['host']) === 0
+        && ($target['port'] ?? null) === ($base['port'] ?? null);
+    if ($redirect === '' || $target === false || preg_match('/[\x00-\x20\x22\x27\x3c\x3e\x5c\x60]/', $redirect)
+        || strpos($redirect, '//') === 0 || isset($target['user']) || isset($target['pass'])
+        || ($hasOrigin && !$sameOrigin)) {
+        $redirect = getLink('account/manage');
+    }
 
     $twig->display('account.redirect.html.twig', array(
         'redirect' => $redirect

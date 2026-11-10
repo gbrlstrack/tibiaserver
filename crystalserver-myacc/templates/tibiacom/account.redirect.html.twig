@@ -1,0 +1,10 @@
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    {{ ui.alert('Login concluído. Redirecionando para a página solicitada.','success') }}
+    <div class="ec-actions">{{ ui.button({label:'Continuar',href:redirect}) }}</div>
+    <script>
+        window.setTimeout(function () { window.location.assign('{{ redirect|e('js') }}'); }, 1000);
+    </script>
+{% else %}
+    {% include '@legacy/account.redirect.html.twig' %}
+{% endif %}
