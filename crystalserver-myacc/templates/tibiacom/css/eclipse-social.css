@@ -24,6 +24,19 @@
     white-space: pre-line;
 }
 
+.eclipse-site .ec-guild-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.eclipse-site .ec-guild-nick {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0;
+}
+
 @media (max-width: 420px) {
     .eclipse-site .ec-guild-list-entry {
         grid-template-columns: minmax(72px, 1fr) 2fr;

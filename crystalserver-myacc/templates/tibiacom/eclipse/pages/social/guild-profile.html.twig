@@ -1,0 +1,123 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% set guildAction = '?subtopic=guilds&guild=' ~ guild_name|url_encode ~ '&action=' %}
+{% set ownerName = guild_owner ? guild_owner.getName() : '' %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading: guild_name} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <div class="ec-guild-summary">
+            {{ ui.avatar('images/guilds/' ~ logo, guild_name) }}
+            <dl class="ec-definitions">
+                {% if ownerName %}
+                    <dt>Líder</dt>
+                    <dd><a href="{{ getPlayerLink(ownerName, false)|e }}">{{ ownerName|e }}</a></dd>
+                {% endif %}
+                <dt>Mundo</dt><dd>{{ (guild_world ?? config.lua.serverName)|e }}</dd>
+                <dt>Fundação</dt><dd>{{ guild_creation_date|date('d/m/Y') }}</dd>
+                <dt>Saldo da guilda</dt><dd>{{ guild_balance|e }} Gold</dd>
+                {% if guild_house and isVice %}<dt>Sede</dt><dd>{{ guild_house|e }}</dd>{% endif %}
+            </dl>
+        </div>
+        {% if description_text %}<p class="ec-guild-description">{{ description_text|e }}</p>{% endif %}
+        {% if isLeader %}
+            <div class="ec-actions">
+                {% set actions = {manager: 'Gerenciar ranks', change_logo: 'Alterar brasão', change_description: 'Editar descrição', pass_leadership: 'Transferir liderança', delete_guild: 'Dissolver guilda'} %}
+                {% if constant('MOTD_EXISTS') %}{% set actions = actions|merge({change_motd: 'Editar mensagem da guilda'}) %}{% endif %}
+                {% for action, label in actions %}
+                    {{ ui.button({label: label, href: guildAction ~ action, variant: 'silver'}) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endblock %}
+{% endembed %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading: 'Membros'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if guild_members is empty %}
+            {{ ui.empty('Nenhum membro encontrado', '') }}
+        {% else %}
+            {% embed 'eclipse/components/table.html.twig' with {label: 'Membros da guilda'} %}
+                {% block head %}
+                    <thead><tr>
+                        <th scope="col">Rank</th><th scope="col">Personagem</th>
+                        <th scope="col">Vocação</th><th scope="col">Nível</th><th scope="col">Status</th>
+                    </tr></thead>
+                {% endblock %}
+                {% block rows %}
+                    {% import 'eclipse/components/ui.html.twig' as ui %}
+                    {% for rank in guild_members %}
+                        {% for player in rank.members %}
+                            {% set playerName = player.getName() %}
+                            {% set playerParam = '&name=' ~ playerName|url_encode %}
+                            <tr>
+                                <td>{{ rank.rank_name|e }}</td>
+                                <th scope="row">
+                                    <a href="{{ getPlayerLink(playerName, false)|e }}">{{ playerName|e }}</a>
+                                    {% if logged and player.getId() in players_from_account_ids %}
+                                        <form class="ec-guild-nick" action="{{ (guildAction ~ 'change_nick' ~ playerParam)|e }}" method="post">
+                                            {{ ui.field({id: 'guild-nick-' ~ player.getId(), name: 'nick', label: 'Apelido', value: player.getGuildNick()}) }}
+                                            {{ ui.button({type: 'submit', label: 'Salvar', variant: 'silver'}) }}
+                                        </form>
+                                    {% elseif player.getGuildNick() is not empty %}
+                                        <small>({{ player.getGuildNick()|e }})</small>
+                                    {% endif %}
+                                    {% if logged and (level_in_guild > rank.rank_level or isLeader) and ownerName != playerName %}
+                                        <a href="{{ (guildAction ~ 'kick_player' ~ playerParam)|e }}">Remover membro</a>
+                                    {% endif %}
+                                </th>
+                                <td>{{ player.getVocationName()|e }}</td>
+                                <td>{{ player.getLevel()|e }}</td>
+                                <td>{{ player.isOnline() ? 'Online' : 'Offline' }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+    {% endblock %}
+{% endembed %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading: 'Convites'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% set activeInvites = [] %}
+        {% for invite in invited_list %}
+            {% if invite.isLoaded() %}{% set activeInvites = activeInvites|merge([invite.getName()]) %}{% endif %}
+        {% endfor %}
+        {% if activeInvites is empty %}
+            {{ ui.empty('Nenhum personagem convidado', '') }}
+        {% else %}
+            <ul>
+                {% for name in activeInvites %}
+                    <li class="ec-toolbar">
+                        <a href="{{ getPlayerLink(name, false)|e }}">{{ name|e }}</a>
+                        {% if isVice %}
+                            <a href="{{ (guildAction ~ 'delete_invite' ~ '&name=' ~ name|url_encode)|e }}">Cancelar convite</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endblock %}
+{% endembed %}
+
+<div class="ec-actions">
+    {% if logged %}
+        {% set actions = {} %}
+        {% if isVice %}{% set actions = {invite: 'Convidar personagem', change_rank: 'Editar membros'} %}{% endif %}
+        {% if isVice or not isLeader %}{% set actions = actions|merge({accept_invite: 'Aceitar convite', leave_guild: 'Sair da guilda'}) %}{% endif %}
+        {% for action, label in actions %}
+            <form action="{{ (guildAction ~ action)|e }}" method="post">
+                {{ ui.button({label: label, type: 'submit', variant: 'silver'}) }}
+            </form>
+        {% endfor %}
+    {% else %}
+        <form action="?subtopic=accountmanagement&amp;redirect={{ getGuildLink(guild_name|url_encode, false)|e('url') }}" method="post">
+            {{ ui.button({label: 'Entrar', type: 'submit', variant: 'silver'}) }}
+        </form>
+    {% endif %}
+    <form action="{{ getLink('guilds')|e }}" method="post">
+        {{ ui.button({label: 'Voltar à lista', type: 'submit', variant: 'silver'}) }}
+    </form>
+</div>
