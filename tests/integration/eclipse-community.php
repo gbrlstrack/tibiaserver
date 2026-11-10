@@ -53,3 +53,47 @@ check(!str_contains($public,'Segredo') && !str_contains($public,'Excluído') && 
 $private = $twig->render('characters.html.twig',array_replace($profile,['hidden'=>true,'player'=>new CommunityFixturePlayer('Personagem de teste',true),'canEdit'=>true]));
 check(!str_contains($private,'84.314') && !str_contains($private,'Visível') && str_contains($private,'admin/?p=players'),'Hidden profile or admin action changed');
 echo "PASS B02 public/hidden profile, privileged action and selected details\n";
+
+define('MYAAC', true);
+define('BASE_URL', '/');
+class POT {
+    public const SKILL_FIRST = 0, SKILL_LAST = 6, SKILL_LEVEL = 8, SKILL_MAGLEVEL = 7;
+}
+function getPlayerLink($name, $full = true) { return '?characters/' . rawurlencode($name); }
+$template_name = 'tibiacom';
+$config += [
+    'eclipse_enabled'=>true, 'highscores_country_box'=>false, 'highscores_outfit'=>false,
+    'highscores_vocation_box'=>true, 'highscores_vocation'=>true, 'vocations_amount'=>4,
+    'vocations'=>['None','Sorcerer','Druid','Paladin','Knight','Master Sorcerer','Elder Druid','Royal Paladin','Elite Knight','Monk','Exalted Monk'],
+    'highscores_length'=>1, 'highscores_ids_hidden'=>[99], 'highscores_groups_hidden'=>2,
+];
+$db = new class {
+    public array $queries = [];
+    public function hasColumn($table, $column) { return $column === 'promotion'; }
+    public function hasTable($table) { return $table === 'players_online'; }
+    public function query($sql) {
+        $this->queries[] = $sql;
+        $rows = match (true) {
+            str_contains($sql, '`worlds`') => [['id'=>4,'name'=>'Mundo Azul']],
+            str_contains($sql, 'FROM `players_online`') => [['player_id'=>8]],
+            default => [
+                ['id'=>8,'name'=>'Herói','vocation'=>4,'promotion'=>1,'level'=>83,'experience'=>8780000],
+                ['id'=>10,'name'=>'Reserva','vocation'=>4,'promotion'=>0,'level'=>80,'experience'=>8500000],
+            ],
+        };
+        return new class($rows) {
+            public function __construct(private array $rows) {}
+            public function fetchAll($mode = null) { return $this->rows; }
+        };
+    }
+};
+$_POST = ['world'=>'Mundo Azul','category'=>'experience','profession'=>'knight'];
+$_GET = ['page'=>1];
+ob_start();
+require $eclipseSiteRoot . '/system/pages/highscores.php';
+$highscores = ob_get_clean();
+check(str_contains($highscores,'<option value="Mundo Azul" selected>') && str_contains($highscores,'<option value="knight" selected>'),'Ranking filters lost');
+check(str_contains($highscores,'Elite Knight') && str_contains($highscores,'Online') && !str_contains($highscores,'Reserva'),'Ranking promotion, status or page limit changed');
+check(str_contains($highscores,'Anterior') && str_contains($highscores,'Próxima'),'Ranking pager lost');
+check(str_contains($db->queries[1],'world_id` = 4') && str_contains($db->queries[1],'OFFSET 1'),'Ranking query lost filter or offset');
+echo "PASS B03 ranking filters, SQL scoping, promotion, status and page size\n";

@@ -1,4 +1,4 @@
-<?php global $db, $config;
+<?php global $db, $config, $twig, $template_name;
 /**
  * Highscores
  *
@@ -186,6 +186,65 @@ if ($skill >= POT::SKILL_FIRST && $skill <= POT::SKILL_LAST) { // skills
         $list = 'experience';
     }
 }
+$playerIds = array_column($skills, 'id');
+$is_online = null;
+if ($db->hasTable('players_online') && count($playerIds) > 0) {
+    $query = $db->query('SELECT `player_id`, 1 FROM `players_online` WHERE `player_id` IN (' . implode(', ', $playerIds) . ')')->fetchAll();
+    foreach ($query as $onlinePlayer) {
+        $is_online[$onlinePlayer['player_id']] = true;
+    }
+}
+
+if ($template_name === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+    $rows = [];
+    foreach (array_slice($skills, 0, $limit) as $index => $player) {
+        $playerVocation = (int) $player['vocation'];
+        if ((int) ($player['promotion'] ?? 0) > 0) {
+            $playerVocation += $player['promotion'] * $config['vocations_amount'];
+        }
+        $outfitUrl = '';
+        if ($config['highscores_outfit']) {
+            $appearance = ['id'=>$player['looktype'], 'head'=>$player['lookhead'], 'body'=>$player['lookbody'], 'legs'=>$player['looklegs'], 'feet'=>$player['lookfeet']];
+            if ($outfit_addons) {
+                $appearance['addons'] = $player['lookaddons'];
+            }
+            $outfitUrl = $config['outfit_images_url'] . '?' . http_build_query($appearance);
+        }
+        $rows[] = [
+            'rank' => $offset + $index + 1,
+            'name' => $player['name'],
+            'href' => getPlayerLink($player['name'], false),
+            'online' => isset($is_online) ? isset($is_online[$player['id']]) : !empty($player['online']),
+            'outfit' => $outfitUrl,
+            'vocation' => $config['highscores_vocation'] ? ($config['vocations'][$playerVocation] ?? 'Desconhecida') : '—',
+            'value' => $skill == POT::SKILL_LEVEL ? $player['level'] : ($skill == POT::SKILL_MAGLEVEL ? $player['maglevel'] : $player['value']),
+            'experience' => $skill == POT::SKILL_LEVEL ? number_format($player['experience']) : null,
+        ];
+    }
+
+    $pagePath = getLink('highscores') . '/' . $list . (isset($vocation) ? '/' . $vocation : '') . '/';
+    $pages = [];
+    if ($_page > 0) {
+        $pages[] = ['label'=>'Anterior', 'href'=>$pagePath . ($_page - 1)];
+    }
+    if (count($skills) > $limit) {
+        $pages[] = ['label'=>'Próxima', 'href'=>$pagePath . ($_page + 1)];
+    }
+
+    $twig->display('eclipse/pages/community/highscores.html.twig', [
+        'rows' => $rows,
+        'worlds' => $worlds,
+        'world' => $selectedWorld,
+        'profession' => strtolower($vocation),
+        'category' => $list,
+        'showOutfit' => $config['highscores_outfit'],
+        'showExperience' => $skill == POT::SKILL_LEVEL,
+        'valueLabel' => $skill == SKILL_BALANCE ? 'Saldo' : ($skill == SKILL_FRAGS ? 'Frags' : 'Nível'),
+        'pages' => $pages,
+        'pageNumber' => $_page + 1,
+    ]);
+    return;
+}
 ?>
 <div class="TableContainer">
     <div class="CaptionContainer">
@@ -355,22 +414,6 @@ if ($skill >= POT::SKILL_FIRST && $skill <= POT::SKILL_LAST) { // skills
 
                                         $show_link_to_next_page = false;
                                         $i = 0;
-
-                                        $online_exist = false;
-                                        if ($db->hasColumn('players', 'online'))
-                                            $online_exist = true;
-
-                                        $players = array();
-                                        foreach ($skills as $player) {
-                                            $players[] = $player['id'];
-                                        }
-
-                                        if ($db->hasTable('players_online') && count($players) > 0) {
-                                            $query = $db->query('SELECT `player_id`, 1 FROM `players_online` WHERE `player_id` IN (' . implode(', ', $players) . ')')->fetchAll();
-                                            foreach ($query as $t) {
-                                                $is_online[$t['player_id']] = true;
-                                            }
-                                        }
 
                                         foreach ($skills as $player) {
                                             if (isset($is_online)) {
