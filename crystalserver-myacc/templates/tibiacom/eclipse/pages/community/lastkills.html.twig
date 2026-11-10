@@ -1,0 +1,19 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Mortes recentes'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if lastkills is empty %}
+            {{ ui.empty('Sem mortes recentes','Nenhuma morte registrada em ' ~ config.lua.serverName ~ '.') }}
+        {% else %}
+            {% embed 'eclipse/components/table.html.twig' with {label:'Mortes recentes'} %}
+                {% block head %}
+                    <thead><tr><th scope="col">#</th><th scope="col">Data</th><th scope="col">Ocorrência</th>{% if config.multiworld %}<th scope="col">Mundo</th>{% endif %}</tr></thead>
+                {% endblock %}
+                {% block rows %}
+                    {% for kill in lastkills %}
+                        <tr><td>{{ kill.id }}</td><td>{{ kill.time|date('d/m/Y H:i:s') }}</td><td>{{ kill.killers_string|raw }}</td>{% if config.multiworld %}<td>{{ kill.world_id|default('—') }}</td>{% endif %}</tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+    {% endblock %}
+{% endembed %}

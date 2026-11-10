@@ -110,3 +110,8 @@ check(str_contains($online,'?characters/Tester') && str_contains($online,'12 jog
 $offline = $twig->render('online.html.twig',array_replace($onlineFixture,['status'=>[],'players'=>[]]));
 check(str_contains($offline,'Offline') && str_contains($offline,'Nenhum jogador online'),'Offline or empty state missing');
 echo "PASS B04 online/offline/empty state, world selector and character link\n";
+
+$kills = $twig->render('lastkills.html.twig',['lastkills'=>[['id'=>1,'time'=>1700000000,'killers_string'=>'<a href="?characters/Alvo">Alvo</a> morreu.']]]);
+check(str_contains($kills,'?characters/Alvo') && str_contains($kills,'Ocorrência'),'Recent deaths lost existing victim link');
+check(str_contains($twig->render('lastkills.html.twig',['lastkills'=>[]]),'Sem mortes recentes'),'Recent deaths missing empty state');
+echo "PASS B05 deaths with victim link and empty state\n";
