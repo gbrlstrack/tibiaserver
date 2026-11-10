@@ -1,0 +1,145 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{{ ui.alert(welcome_message|striptags, account_logged.isBanned() ? 'warning' : 'info') }}
+{% if verify_message is not empty %}
+    {{ ui.alert(verify_message|striptags, 'warning') }}
+    <div class="ec-actions">{{ ui.button({label:'Verificar email',href:getLink('account/resend/verify')}) }}</div>
+{% endif %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Resumo da conta'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <div class="ec-toolbar">
+            <div>{{ ui.badge(account_status|striptags) }} <p>{{ account_expire_time[0] }}</p></div>
+            <form action="{{ getLink('account/logout') }}" method="post">{{ ui.button({label:'Sair',type:'submit',variant:'silver'}) }}</form>
+        </div>
+        <dl class="ec-stats">
+            {{ ui.stat('Tibia Coins',account_coins) }}
+            {{ ui.stat('Coins transferíveis',account_coins_transferable) }}
+            {{ ui.stat('Tournament Coins',tournament_coins) }}
+        </dl>
+        <div class="ec-actions">
+            {{ ui.button({label:'Baixar client',href:'?downloadclient',variant:'silver'}) }}
+            {% if config.gifts_system or account_expire_time[1] %}{{ ui.button({label:'Ver loja',href:'?donate'}) }}{% endif %}
+        </div>
+        <ul class="ec-account-benefits" aria-label="Benefícios de VIP e Premium">
+            <li><img src="{{ template_path }}/images/premiumfeatures/PremiumIcon-Travel.png" alt="" loading="lazy"> Viagem instantânea</li>
+            <li><img src="{{ template_path }}/images/premiumfeatures/PremiumIcon-VIPGroups.png" alt="" loading="lazy"> Grupos na lista VIP</li>
+            <li><img src="{{ template_path }}/images/premiumfeatures/PremiumIcon-Promotion.png" alt="" loading="lazy"> Promoção de personagem</li>
+        </ul>
+    {% endblock %}
+{% endembed %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Personagens'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if players|length %}
+            {% embed 'eclipse/components/table.html.twig' with {label:'Personagens da conta'} %}
+                {% block head %}<thead><tr><th scope="col">Personagem</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead>{% endblock %}
+                {% block rows %}
+                    {% import 'eclipse/components/ui.html.twig' as ui %}
+                    {% for player in players %}
+                        <tr>
+                            <td>
+                                <strong>{{ player.getName() }}</strong>
+                                {% if player.isMain() %}{{ ui.badge('Principal') }}{% endif %}
+                                <p class="ec-help">
+                                    {{ config.vocations[player.getVocation()]|default('') }} · Nível {{ player.getLevel() }} ·
+                                    {% if worlds|length > 1 %}{{ getWorldName(player.getWorldId()) }}{% else %}{{ config.lua.serverName }}{% endif %}
+                                </p>
+                                {% if guild.rank is defined and guild.rank is not null %}
+                                    <p class="ec-help">{{ guild.rank }} · {{ guild.link|raw }}</p>
+                                {% endif %}
+                            </td>
+                            <td>{{ ui.badge(player.isDeleted() ? 'Excluído' : (player.isOnline() ? 'Online' : 'Offline')) }}</td>
+                            <td>
+                                {% if not player.isDeleted() %}<a href="{{ getLink('account/character/comment/' ~ player.getName()|urlencode) }}">Editar</a> · {% endif %}
+                                <a href="{{ getLink('account/character/delete') }}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% else %}
+            {{ ui.empty('Nenhum personagem','Crie seu primeiro personagem para jogar.') }}
+        {% endif %}
+        <div class="ec-actions">
+            <form action="{{ getLink('account/character/create') }}" method="post">{{ ui.button({label:'Criar personagem',type:'submit'}) }}</form>
+            {% if config.account_change_character_main and players|length >= 1 %}
+                <form action="{{ getLink('account/character/main') }}" method="post">{{ ui.button({label:'Definir principal',type:'submit',variant:'silver'}) }}</form>
+            {% endif %}
+            {% if config.account_change_character_name %}
+                <form action="{{ getLink('account/character/name') }}" method="post">{{ ui.button({label:'Alterar nome',type:'submit',variant:'silver'}) }}</form>
+            {% endif %}
+            {% if config.account_change_character_sex %}
+                <form action="{{ getLink('account/character/sex') }}" method="post">{{ ui.button({label:'Alterar sexo',type:'submit',variant:'silver'}) }}</form>
+            {% endif %}
+        </div>
+    {% endblock %}
+{% endembed %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Informações e segurança'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <dl class="ec-definitions">
+            <dt>Conta</dt><dd>{{ account }}</dd>
+            <dt>Email</dt><dd>{{ account_email }}</dd>
+            <dt>Criada em</dt><dd>{{ account_created ? account_created|date('d/m/Y H:i:s') : '—' }}</dd>
+            <dt>Último acesso</dt><dd>{{ account_web_lastlogin ? account_web_lastlogin|date('d/m/Y H:i:s') : '—' }}</dd>
+            <dt>Registro</dt><dd>{{ recovery_key is empty ? 'Pendente' : 'Concluído' }}</dd>
+        </dl>
+        {% if email_new_time > 1 %}
+            {% if email_request %}
+                {{ ui.alert('A troca para ' ~ email_new ~ ' estará disponível em ' ~ email_new_time|date('d/m/Y H:i') ~ '.', 'info') }}
+            {% else %}
+                {{ ui.alert('A troca para ' ~ email_new ~ ' pode ser confirmada.', 'info') }}
+            {% endif %}
+        {% endif %}
+        <div class="ec-actions">
+            <form action="{{ getLink('account/password') }}" method="post">{{ ui.button({label:'Alterar senha',type:'submit',variant:'silver'}) }}</form>
+            <form action="{{ getLink('account/email') }}" method="post">
+                {% if not email_request %}<input type="hidden" name="newemail" value=""><input type="hidden" name="newemaildate" value="0">{% endif %}
+                {{ ui.button({label:email_request ? 'Revisar troca de email' : 'Alterar email',type:'submit',variant:'silver'}) }}
+            </form>
+            {% if recovery_key is empty %}
+                <form action="{{ getLink('account/register') }}" method="post">{{ ui.button({label:'Registrar conta',type:'submit'}) }}</form>
+            {% elseif config.generate_new_reckey and config.mail_enabled %}
+                {{ ui.button({label:'Solicitar nova recovery key',href:getLink('account/register/new'),variant:'silver'}) }}
+            {% endif %}
+        </div>
+    {% endblock %}
+{% endembed %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Dados pessoais'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <dl class="ec-definitions">
+            <dt>Nome</dt><dd>{{ account_rlname|default('—') }}</dd>
+            <dt>Localização</dt><dd>{{ account_location|default('—') }}</dd>
+            <dt>Telefone</dt><dd>{{ account_phone|default('—') }}</dd>
+            {% if account_show_rk and recovery_key is not empty %}
+                <dt>Recovery key</dt><dd><details><summary>Mostrar chave</summary>{{ recovery_key }}</details></dd>
+            {% endif %}
+        </dl>
+        {% if not account_update_info_on_register %}
+            <form action="{{ getLink('account/info') }}" method="post">{{ ui.button({label:'Editar dados',type:'submit',variant:'silver'}) }}</form>
+        {% endif %}
+    {% endblock %}
+{% endembed %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Histórico de ações'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if actions|length %}
+            {% embed 'eclipse/components/table.html.twig' with {label:'Histórico de ações da conta'} %}
+                {% block head %}<thead><tr><th scope="col">Ação</th><th scope="col">Data</th><th scope="col">IP</th></tr></thead>{% endblock %}
+                {% block rows %}
+                    {% for action in actions %}
+                        <tr><td>{{ action.action }}</td><td>{{ action.date|date('d/m/Y H:i:s') }}</td><td>{{ action.ip }}</td></tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% else %}
+            {{ ui.empty('Sem ações registradas','O histórico aparecerá aqui quando houver registros.') }}
+        {% endif %}
+    {% endblock %}
+{% endembed %}
