@@ -1,0 +1,35 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% set boxes = config.pagSeguro.boxes %}
+{% set unavailable = is_localhost and not config.enablePagseguroLocal %}
+{% set options = [] %}
+
+<div class="ec-commerce">
+    <div class="ec-legacy-grid">
+        {% for item in boxes %}
+            <article class="ec-legacy-box">
+                <img src="./images/boxes/{{ item.image|e }}" alt="" loading="lazy">
+                <h2>{{ item.name|e }}</h2>
+                {% if item.description %}<p>{{ item.description|e }}</p>{% endif %}
+            </article>
+            {% set options = options|merge([{value: item.id, label: item.name}]) %}
+        {% endfor %}
+    </div>
+
+    {% if unavailable %}
+        {{ ui.alert('O checkout de caixas está indisponível neste endereço.', 'warning') }}
+    {% endif %}
+
+    <form class="ec-form ec-section" target="pagseguro" method="post" action="{{ getLink('pagsegurobuybox') }}">
+        <input type="hidden" name="reference" value="{{ account_logged.getId()|e }}">
+        <dl class="ec-definitions">
+            <dt>Conta</dt>
+            <dd>{{ account_logged.getName()|e }}</dd>
+        </dl>
+        {{ ui.field({id: 'eclipse-box-code', name: 'code', label: 'Caixa', type: 'select', required: true, options: options}) }}
+        <div class="ec-actions">
+            {{ ui.button({type: 'submit', name: 'submit', label: 'Continuar para o PagSeguro', disabled: unavailable}) }}
+        </div>
+    </form>
+
+    <p class="ec-help">A caixa é entregue após a aprovação do pagamento pelo PagSeguro.</p>
+</div>

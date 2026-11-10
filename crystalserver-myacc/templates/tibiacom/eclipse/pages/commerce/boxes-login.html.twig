@@ -1,0 +1,5 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{{ ui.alert('Entre na sua conta para comprar uma caixa.', 'info') }}
+<div class="ec-actions">
+    {{ ui.button({label: 'Entrar', href: login_link}) }}
+</div>

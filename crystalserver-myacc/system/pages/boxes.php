@@ -38,7 +38,12 @@ if (empty($action)) {
         $was_before = $config['friendly_urls'];
         $config['friendly_urls'] = true;
 
-        echo 'To buy coins you need to be logged. ' . generateLink(getLink('?subtopic=accountmanagement') . '&redirect=' . urlencode(BASE_URL . '?subtopic=boxes'), 'Login') . ' first to buy a surprise box.';
+        $loginLink = getLink('?subtopic=accountmanagement') . '&redirect=' . urlencode(BASE_URL . '?subtopic=boxes');
+        if (($template_name ?? '') === 'tibiacom' && config('eclipse_enabled')) {
+            echo $twig->render('eclipse/pages/commerce/boxes-login.html.twig', ['login_link' => $loginLink]);
+        } else {
+            echo 'To buy coins you need to be logged. ' . generateLink($loginLink, 'Login') . ' first to buy a surprise box.';
+        }
 
         $config['friendly_urls'] = $was_before;
     } else {
