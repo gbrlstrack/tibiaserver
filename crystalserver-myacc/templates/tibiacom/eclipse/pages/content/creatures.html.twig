@@ -1,0 +1,17 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+
+{% if mode == 'list' %}
+    <div class="ec-field" data-eclipse-creature-search hidden>
+        <label for="eclipse-creature-query">Buscar criatura</label>
+        <input id="eclipse-creature-query" type="search" autocomplete="off">
+        <p class="ec-help" data-eclipse-creature-results aria-live="polite"></p>
+    </div>
+    {% include '@legacy/library/library.html.twig' with {eclipse_creatures: true} %}
+{% elseif mode == 'detail' %}
+    <article class="ec-article ec-content-creature-detail">
+        {% include creature_template %}
+    </article>
+{% else %}
+    {{ ui.empty('Criatura não encontrada', 'Consulte o catálogo para selecionar uma criatura.') }}
+    {{ ui.button({href: getLink('creatures'), label: 'Voltar ao catálogo', variant: 'silver'}) }}
+{% endif %}

@@ -1,9 +1,14 @@
 <?php
 $title = 'Creatures';
 $race = filter_input(INPUT_GET, 'race');
+$eclipseCreatures = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
 
 if (empty($race)) {
 	$monsterquery = $SQL->query('SELECT `boostname`, `looktype`, `lookfeet` , `looklegs` , `lookhead` , `lookbody` , `lookaddons` , `lookmount`   FROM `boosted_creature`')->fetch();
+	if ($eclipseCreatures && !$monsterquery) {
+		$twig->display('eclipse/pages/content/creatures.html.twig', ['mode' => 'list']);
+		return;
+	}
 
 	$monstername = $monsterquery['boostname'];
 	$monstertype = $monsterquery['looktype'];
@@ -19,17 +24,30 @@ if (empty($race)) {
 	$replaces['boosted_monster_uri'] = str_replace(' ', '', strtolower($monsterquery['boostname']));
 	$replaces['boosted_monster_image'] = "{$config['outfit_images_url']}?id={$monstertype}&addons={$monsteraddons}&head={$monsterhead}&body={$monsterbody}&legs={$monsterlegs}&feet={$monsterfeet}&mount={$monstermount}";
 
-	echo $twig->render('library/library.html.twig', $replaces);
+	if ($eclipseCreatures) {
+		$twig->display('eclipse/pages/content/creatures.html.twig', $replaces + ['mode' => 'list']);
+	} else {
+		echo $twig->render('library/library.html.twig', $replaces);
+	}
 
 	return;
 }
 
 if (!ctype_alnum($race)) {
-	echo 'Race contains illegal letters (a-z, A-Z and 0-9 only!).';
+	if ($eclipseCreatures) {
+		$twig->display('eclipse/pages/content/creatures.html.twig', ['mode' => 'missing']);
+	} else {
+		echo 'Race contains illegal letters (a-z, A-Z and 0-9 only!).';
+	}
 	return;
 }
 
 $file = 'library/' . $race . '.html.twig';
-if (file_exists(SYSTEM . 'templates/' . $file)) {
+if ($eclipseCreatures) {
+	$twig->display('eclipse/pages/content/creatures.html.twig', [
+		'mode' => file_exists(SYSTEM . 'templates/' . $file) ? 'detail' : 'missing',
+		'creature_template' => $file,
+	]);
+} elseif (file_exists(SYSTEM . 'templates/' . $file)) {
 	echo $twig->render($file);
 }
