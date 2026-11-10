@@ -1,0 +1,77 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+
+{% if mode == 'guest' %}
+    {{ ui.alert('Entre na sua conta para enviar e acompanhar relatos.', 'info') }}
+    {{ ui.button({href: login_url, label: 'Entrar'}) }}
+{% elseif mode == 'list' %}
+    {% embed 'eclipse/components/table.html.twig' with {label: admin_mode ? 'Relatos recebidos' : 'Meus relatos'} %}
+        {% block head %}<thead><tr><th scope="col">Relato</th><th scope="col">Status</th></tr></thead>{% endblock %}
+        {% block rows %}
+            {% for report in reports %}
+                {% set link = '?subtopic=bugtracker&id=' ~ (report.id|e('url')) %}
+                {% if admin_mode %}{% set link = link ~ '&control=true&acc=' ~ (report.account|e('url')) %}{% endif %}
+                {% set open_status = admin_mode ? 2 : 1 %}
+                <tr>
+                    <th scope="row"><a href="{{ link|e }}">{{ report.subject|e }}</a><br><small>{{ attribute(tags, report.tag)|default('')|e }}</small></th>
+                    <td>{{ report.status == 3 ? 'Encerrado' : report.status == open_status ? 'Aberto' : 'Nova resposta' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="2">Nenhum relato disponível.</td></tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+    {% if not admin_mode %}
+        <div class="ec-actions">{{ ui.button({href: '?subtopic=bugtracker&add=true', label: 'Novo relato'}) }}</div>
+    {% endif %}
+{% elseif mode == 'detail' %}
+    <article class="ec-article">
+        <h2>{{ report.subject|e }}</h2>
+        <p>{{ ui.badge(attribute(tags, report.tag)|default('Geral')) }} {{ ui.badge(report.status == 3 ? 'Encerrado' : report.status == (admin_mode ? 2 : 1) ? 'Aberto' : 'Nova resposta') }}</p>
+        {% if players|default([]) %}<p class="ec-help">Personagens: {{ players|join(', ')|e }}</p>{% endif %}
+        <div class="ec-content-message">{{ report.text|e }}</div>
+    </article>
+    {% for answer in answers %}
+        <article class="ec-content-card">
+            <h3>Resposta {{ answer.reply|e }}</h3>
+            <p class="ec-help">{{ answer.who == 1 ? 'Equipe' : admin_mode ? 'Jogador' : 'Você' }}</p>
+            <div class="ec-content-message">{{ answer.text|e }}</div>
+        </article>
+    {% endfor %}
+    {% if reply_url %}<div class="ec-actions">{{ ui.button({href: reply_url, label: 'Responder'}) }}</div>{% endif %}
+{% elseif mode == 'report' or mode == 'reply' %}
+    {% for error in errors|default([]) %}{{ ui.alert(error|striptags, 'error') }}{% endfor %}
+    <form class="ec-form" method="post" action="">
+        <h2>{{ mode == 'report' ? 'Novo relato' : 'Responder ao relato' }}</h2>
+        {% if mode == 'report' %}
+            {{ ui.field({id: 'bug-subject', name: 'subject', label: 'Assunto', value: subject|default('')}) }}
+        {% endif %}
+        {{ ui.field({id: 'bug-description', name: 'text', label: 'Descrição', type: 'textarea', rows: 8, value: description|default('')}) }}
+        {% if mode == 'report' %}
+            {% set options = [{value: '', label: 'Selecione uma categoria'}] %}
+            {% for value, label in tags %}{% set options = options|merge([{value: value, label: label}]) %}{% endfor %}
+            {{ ui.field({id: 'bug-tag', name: 'tags', label: 'Categoria', type: 'select', options: options, value: selected_tag|default('')}) }}
+        {% elseif admin_mode %}
+            <fieldset>
+                <legend>Status do relato</legend>
+                <label class="ec-content-choice"><input type="radio" name="status" value="2"{{ selected_status == '2' ? ' checked' : '' }}> Aberto</label>
+                <label class="ec-content-choice"><input type="radio" name="status" value="3"{{ selected_status == '3' ? ' checked' : '' }}> Encerrado</label>
+            </fieldset>
+        {% endif %}
+        {{ ui.button({type: 'submit', name: mode == 'report' ? 'submit' : 'finish', value: 'Submit', label: 'Enviar'}) }}
+    </form>
+{% elseif mode == 'closed' %}
+    {{ ui.alert('Este relato está encerrado e não pode receber respostas.', 'warning') }}
+{% else %}
+    {{ ui.empty('Relato não encontrado', 'Consulte a lista de relatos disponíveis.') }}
+{% endif %}
+
+{% if mode != 'guest' %}
+    <div class="ec-actions">
+        {% if mode != 'list' or admin_mode|default(false) %}
+            {{ ui.button({href: admin_mode|default(false) ? '?subtopic=bugtracker&control=true' : '?subtopic=bugtracker', label: 'Voltar aos relatos', variant: 'silver'}) }}
+        {% endif %}
+        {% if can_admin|default(false) %}
+            {{ ui.button({href: '?subtopic=bugtracker&control=true', label: 'Painel de relatos', variant: 'silver'}) }}
+        {% endif %}
+    </div>
+{% endif %}
