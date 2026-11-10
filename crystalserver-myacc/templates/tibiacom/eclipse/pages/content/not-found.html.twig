@@ -1,0 +1,7 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+
+{{ ui.empty('Página não encontrada', 'O endereço solicitado não está disponível.') }}
+{% if request_uri %}<p class="ec-help"><code>{{ request_uri|e }}</code></p>{% endif %}
+<div class="ec-actions">
+    {{ ui.button({href: getLink('news'), label: 'Voltar ao início', variant: 'silver'}) }}
+</div>
