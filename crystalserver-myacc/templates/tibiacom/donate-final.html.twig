@@ -1,0 +1,9 @@
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    {{ ui.alert('O pagamento será processado após a confirmação do provedor. Você pode voltar à sua conta enquanto aguarda.', 'info') }}
+    <form action="{{ getLink('account/manage') }}" method="post" class="ec-actions">
+        {{ ui.button({label: 'Voltar à minha conta', type: 'submit', variant: 'silver'}) }}
+    </form>
+{% else %}
+    {% include '@legacy/donate-final.html.twig' %}
+{% endif %}

@@ -1,0 +1,5 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{{ ui.alert('O checkout foi atualizado. Escolha seu pacote na página de Coins e VIP.', 'info') }}
+<div class="ec-actions">
+    {{ ui.button({label: 'Ver pacotes de Coins e VIP', href: getLink('payments')}) }}
+</div>
