@@ -23,6 +23,17 @@ if ($wparam = $_POST['world'] ?? $_GET['world'] ?? null) {
 $recordHasWorld = $db->hasColumn('server_record', 'world_id');
 $w_sql = ($selectedWorld && $recordHasWorld) ? ' WHERE `world_id` = ' . (int)$selectedWorld['id'] . ' ' : '';
 $headerName = $selectedWorld['name'] ?? $config['lua']['serverName'];
+$records_query = $db->query('SELECT * FROM `server_record`' . $w_sql . ' ORDER BY `record` DESC LIMIT 50;');
+
+if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+    $twig->display('eclipse/pages/community/records.html.twig', [
+        'name' => $headerName,
+        'worlds' => $worlds,
+        'world' => $selectedWorld,
+        'records' => $records_query->fetchAll(PDO::FETCH_ASSOC),
+    ]);
+    return;
+}
 
 echo '
 <b><div style="text-align:center">Players online records on '.$headerName.'</div></b>';
@@ -45,7 +56,6 @@ echo '
 	</TR>';
 
 	$i = 0;
-	$records_query = $db->query('SELECT * FROM `server_record`' . $w_sql . ' ORDER BY `record` DESC LIMIT 50;');
 	foreach($records_query as $data)
 	{
 		echo '<TR BGCOLOR=' . getStyle(++$i) . '>

@@ -1,0 +1,23 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Recordes de ' ~ name} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if worlds|length > 1 %}
+            <form class="ec-community-filter" method="post" action="">
+                {% set options = [{value:'',label:'Todos os mundos'}] %}
+                {% for item in worlds %}{% set options = options|merge([{value:item.name,label:item.name}]) %}{% endfor %}
+                {{ ui.field({id:'ec-records-world',name:'world',label:'Mundo',type:'select',value:world.name|default(''),options:options}) }}
+                {{ ui.button({label:'Consultar',type:'submit',variant:'silver'}) }}
+            </form>
+        {% endif %}
+        {% if records is empty %}
+            {{ ui.empty('Sem recordes','Nenhum recorde registrado para esta seleção.') }}
+        {% else %}
+            {% embed 'eclipse/components/table.html.twig' with {label:'Histórico de recordes'} %}
+                {% block head %}<thead><tr><th scope="col">Jogadores</th><th scope="col">Data</th></tr></thead>{% endblock %}
+                {% block rows %}
+                    {% for record in records %}<tr><td>{{ record.record }}</td><td>{{ record.timestamp|date('d/m/Y, G:i:s') }}</td></tr>{% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+    {% endblock %}
+{% endembed %}

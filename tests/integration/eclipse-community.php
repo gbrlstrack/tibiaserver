@@ -115,3 +115,12 @@ $kills = $twig->render('lastkills.html.twig',['lastkills'=>[['id'=>1,'time'=>170
 check(str_contains($kills,'?characters/Alvo') && str_contains($kills,'Ocorrência'),'Recent deaths lost existing victim link');
 check(str_contains($twig->render('lastkills.html.twig',['lastkills'=>[]]),'Sem mortes recentes'),'Recent deaths missing empty state');
 echo "PASS B05 deaths with victim link and empty state\n";
+
+$recordsFixture = [
+    'name'=>'Mundo Azul','world'=>['id'=>4,'name'=>'Mundo Azul'],
+    'worlds'=>[['id'=>2,'name'=>'Mundo Verde'],['id'=>4,'name'=>'Mundo Azul']],
+    'records'=>[['record'=>42,'timestamp'=>1700000000]],
+];
+$recordsPage = $twig->render('eclipse/pages/community/records.html.twig',$recordsFixture);
+check(str_contains($recordsPage,'<option value="Mundo Azul" selected>') && str_contains($recordsPage,'>42<'),'Records lost selected world or historical value');
+echo "PASS B06 records with selected world and historical value\n";
