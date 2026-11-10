@@ -29,10 +29,8 @@
 .eclipse-site .ec-content-reference td,.eclipse-site .ec-content-reference th{padding:8px;border-color:#42444a!important;color:inherit}
 .eclipse-site .ec-content-reference input[type=submit]{min-height:44px;cursor:pointer;color:#f2ecef;background:#6d1b33;border:1px solid #a4405c;padding:8px 16px}
 .eclipse-site .ec-content-reference form textarea{width:100%;max-width:100%;min-height:140px}
-.eclipse-site .ec-content-calendar{overflow-x:auto}
-.eclipse-site .ec-content-calendar #eventscheduletable{min-width:650px;border-collapse:collapse;background:#191b20!important;box-shadow:none!important}
-.eclipse-site .ec-content-calendar #eventscheduletable td{border:1px solid #45464d;height:90px;vertical-align:top}
-.eclipse-site .ec-content-calendar #eventscheduletable td#default{background:#202228;color:#eee}
-.eclipse-site .ec-content-calendar #eventscheduletable td#today{background:#4f1729;color:#fff}
-.eclipse-site .ec-content-calendar #eventscheduletable td#other_day{background:#121419;color:#a5a7b0}
+.eclipse-site .ec-content-calendar .ec-table{min-width:650px;table-layout:fixed}
+.eclipse-site .ec-content-calendar .ec-table td{height:80px;vertical-align:top}
+.eclipse-site .ec-content-calendar .ec-content-today{background:#4f1729;color:#fff}
+.eclipse-site .ec-content-calendar summary{cursor:pointer;margin-top:6px;overflow-wrap:anywhere}
 @media(max-width:600px){.eclipse-site .ec-content-definition{grid-template-columns:1fr}.eclipse-site .ec-content-definition dd{padding-bottom:12px}.eclipse-site .ec-content-article header h2{font-size:22px}}

@@ -1,3 +1,53 @@
+<?php
+defined('MYAAC') or die('Direct access not allowed!');
+$title = 'Event Schedule';
+
+if (!empty($config['eclipse_enabled'])) {
+    $today = new DateTimeImmutable('today');
+    $monthStart = $today->modify('first day of this month');
+    $eventsFile = ($config['data_path'] ?? '') . 'XML/events.xml';
+    $events = is_readable($eventsFile) && function_exists('simplexml_load_file')
+        ? @simplexml_load_file($eventsFile, 'SimpleXMLElement', LIBXML_NONET)
+        : false;
+    $eventDates = [];
+    if ($events !== false) {
+        foreach ($events->event as $event) {
+            $start = strtotime((string) $event['startdate']);
+            $end = strtotime((string) $event['enddate']);
+            if ($start !== false && $end !== false) {
+                $eventDates[] = [
+                    'start' => $start,
+                    'end' => $end,
+                    'name' => (string) $event['name'],
+                    'description' => (string) $event->description['description'],
+                ];
+            }
+        }
+    }
+
+    $days = array_fill(0, (int) $monthStart->format('w'), null);
+    for ($day = 1; $day <= (int) $monthStart->format('t'); ++$day) {
+        $date = $monthStart->setDate((int) $monthStart->format('Y'), (int) $monthStart->format('n'), $day);
+        $timestamp = $date->getTimestamp();
+        $days[] = [
+            'day' => $day,
+            'today' => $date == $today,
+            'events' => array_filter($eventDates, static function ($event) use ($timestamp) {
+                return $timestamp >= $event['start'] && $timestamp <= $event['end'];
+            }),
+        ];
+    }
+    $days = array_pad($days, (int) (ceil(count($days) / 7) * 7), null);
+
+    $twig->display('eclipse/pages/content/calendar.html.twig', [
+        'weeks' => array_chunk($days, 7),
+        'month_label' => $today->format('m/Y'),
+        'server_clock' => date('Y-m-d H:i'),
+        'events_unavailable' => $events === false,
+    ]);
+    return;
+}
+?>
 <style>
   #eventscheduletable {
     border-collapse: collapse;
@@ -95,8 +145,6 @@
   }
 </style>
 <?php
-defined('MYAAC') or die('Direct access not allowed!');
-$title = 'Event Schedule';
 
 function showWeeks(): string
 {
