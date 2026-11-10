@@ -113,7 +113,7 @@
             </form>
         {% endfor %}
     {% else %}
-        <form action="?subtopic=accountmanagement&amp;redirect={{ getGuildLink(guild_name|url_encode, false)|e('url') }}" method="post">
+        <form action="?subtopic=accountmanagement&amp;redirect={{ getGuildLink(guild_name, false)|e('url') }}" method="post">
             {{ ui.button({label: 'Entrar', type: 'submit', variant: 'silver'}) }}
         </form>
     {% endif %}
