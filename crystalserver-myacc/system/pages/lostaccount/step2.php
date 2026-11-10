@@ -14,6 +14,14 @@ if ($action == 'step2') {
             $account_key = $account->getCustomField('key');
             if (!empty($account_key)) {
                 if ($account_key == $rec_key) {
+                    if (!empty($config['eclipse_enabled'])) {
+                        $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                            'heading' => 'Definir novo email e senha', 'stage' => 'step3',
+                            'nick' => $nick, 'recovery_key' => $rec_key,
+                            'back_href' => '?subtopic=lostaccount&action=step1&action_type=reckey&nick=' . urlencode($nick),
+                        ]);
+                        return;
+                    }
                     echo '<script type="text/javascript">
 					function validate_required(field,alerttxt)
 					{

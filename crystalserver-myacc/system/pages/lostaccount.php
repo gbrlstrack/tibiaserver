@@ -132,8 +132,14 @@ if ($action == 'step1' && $action_type == 'no_char') {
 				<a href="?subtopic=lostaccount&action=step1&action_type=email&nick=' . urlencode($nick) . '" border="0"><IMG SRC="' . $template_path . '/images/global/buttons/sbutton_back.gif" NAME="Back" ALT="Back" BORDER=0 WIDTH=120 HEIGHT=18></a></div>
 				</TD></TR></FORM></TABLE></TABLE>';
     } elseif ($action == 'checkcode') {
-        $code = trim($_REQUEST['code']);
+        $code = trim($_REQUEST['code'] ?? '');
         $character = stripslashes(trim($_REQUEST['character'] ?? ''));
+        if (!empty($config['eclipse_enabled']) && (empty($code) || (empty($email_rcv) && empty($character)))) {
+            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                'heading' => 'Verificar código', 'stage' => 'checkcode', 'back_href' => getLink('account/lost'),
+            ]);
+            return;
+        }
         if (empty($code) || (empty($email_rcv) && empty($character)))
             echo 'Please enter code from e-mail and name of one character from account. Then press Submit.<BR>
 				<FORM ACTION="?subtopic=lostaccount&action=checkcode" METHOD=post>
@@ -160,6 +166,13 @@ if ($action == 'step1' && $action_type == 'no_char') {
             }
             if ($account->isLoaded()) {
                 if ($account->getCustomField('email_code') == $code) {
+                    if (!empty($config['eclipse_enabled'])) {
+                        $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                            'heading' => 'Definir nova senha', 'stage' => 'setnewpassword',
+                            'character' => $character, 'email_rcv' => $email_rcv, 'code' => $code,
+                        ]);
+                        return;
+                    }
                     echo '<script type="text/javascript">
                     function validate_required(field,alerttxt) {
                         with (field) {
@@ -196,6 +209,13 @@ if ($action == 'step1' && $action_type == 'no_char') {
             } else
                 $error = 'Account of this character or this character doesn\'t exist.';
         }
+        if (!empty($error) && !empty($config['eclipse_enabled'])) {
+            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                'heading' => 'Verificar código', 'stage' => 'checkcode', 'message' => $error,
+                'kind' => 'error', 'back_href' => getLink('account/lost'),
+            ]);
+            return;
+        }
         if (!empty($error))
             echo '<span style="color: red"><b>' . $error . '</b></span><br />Please enter code from e-mail and name of one character from account. Then press Submit.<BR>
 				<FORM ACTION="?subtopic=lostaccount&action=checkcode" METHOD=post>
@@ -215,6 +235,14 @@ if ($action == 'step1' && $action_type == 'no_char') {
         $code = $_REQUEST['code'];
         $character = stripslashes($_REQUEST['character']);
         echo '';
+        if (!empty($config['eclipse_enabled']) && (empty($code) || (empty($email_rcv) && empty($character)) || empty($newpassword))) {
+            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                'heading' => 'Verificar código', 'stage' => 'checkcode',
+                'message' => 'Preencha os dados para continuar a recuperação.', 'kind' => 'error',
+                'back_href' => getLink('account/lost'),
+            ]);
+            return;
+        }
         if (empty($code) || (empty($email_rcv) && empty($character)) || empty($newpassword))
             echo '<span style="color: red"><b>Error. Try again.</b></span><br />Please enter code from e-mail and name of one character from account. Then press Submit.<BR>
 				<BR><FORM ACTION="?subtopic=lostaccount&action=checkcode" METHOD=post>
@@ -246,13 +274,15 @@ if ($action == 'step1' && $action_type == 'no_char') {
                         $account->setName($account->getCustomField('name'));
                         $account->save();
                         $account->setCustomField('email_code', '');
-                        echo 'New password to your account is below. Now you can login.<BR>
+                        if (empty($config['eclipse_enabled'])) {
+                            echo 'New password to your account is below. Now you can login.<BR>
 					<INPUT TYPE=hidden NAME="character" VALUE="' . $character . '">
 					<TABLE CELLSPACING=1 CELLPADDING=4 BORDER=0 WIDTH=100%>
 					<TR><TD BGCOLOR="' . $config['vdarkborder'] . '" class="white"><B>Changed password</B></TD></TR>
 					<TR><TD BGCOLOR="' . $config['darkborder'] . '">
 					New password:&nbsp;<b>' . $newpassword . '</b><BR />
 					Account name:&nbsp;<i>(already on your e-mail)</i><BR />';
+                        }
 
                         $mailBody = '
 					<h3>Your account name and password!</h3>
@@ -262,7 +292,16 @@ if ($action == 'step1' && $action_type == 'no_char') {
 					<br />
 					<p><u>It\'s automatic e-mail from OTS Lost Account System. Do not reply!</u></p>';
 
-                        if (_mail($account->getCustomField('email'), $config['lua']['serverName'] . " - Your new password", $mailBody)) {
+                        $mailSent = _mail($account->getCustomField('email'), $config['lua']['serverName'] . " - Your new password", $mailBody);
+                        if (!empty($config['eclipse_enabled'])) {
+                            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                                'heading' => 'Senha atualizada', 'stage' => 'complete',
+                                'message' => $mailSent ? 'A senha foi atualizada. Confira também o email da conta.' : 'A senha foi atualizada. A confirmação por email está indisponível.',
+                                'kind' => $mailSent ? 'success' : 'warning', 'back_href' => getLink('account/manage'),
+                            ]);
+                            return;
+                        }
+                        if ($mailSent) {
                             echo '<br /><small>New password work! Sent e-mail with your password and account name. You should receive this e-mail in 15 minutes. You can login now with new password!';
                         } else {
                             echo '<br /><p class="error">New password work! An error occurred while sending email! You will not receive e-mail with new password. For Admin: More info can be found in system/logs/mailer-error.log';
@@ -280,6 +319,13 @@ if ($action == 'step1' && $action_type == 'no_char') {
                     $error = 'Wrong code to change password.';
             } else
                 $error = 'Account of this character or this character doesn\'t exist.';
+        }
+        if (!empty($error) && !empty($config['eclipse_enabled'])) {
+            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                'heading' => 'Verificar código', 'stage' => 'checkcode', 'message' => $error,
+                'kind' => 'error', 'back_href' => getLink('account/lost'),
+            ]);
+            return;
         }
         if (!empty($error))
             echo '<span style="color: red"><b>' . $error . '</b></span><br />Please enter code from e-mail and name of one character from account. Then press Submit.<BR>

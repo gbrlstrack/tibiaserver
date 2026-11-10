@@ -11,7 +11,14 @@ if ($action == 'step1' && $action_type == 'email') {
                 $account = $player->getAccount();
 
             if ($account->isLoaded()) {
-                if ($account->getCustomField('email_next') < time())
+                if ($account->getCustomField('email_next') < time()) {
+                    if (!empty($config['eclipse_enabled'])) {
+                        $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                            'heading' => 'Confirmar email da conta', 'stage' => 'sendcode', 'nick' => $nick,
+                            'back_href' => getLink('account/lost'),
+                        ]);
+                        return;
+                    }
                     echo 'Please enter e-mail to account with this character.<br><br>
 				<form action="?subtopic=lostaccount&action=sendcode" method=post>
                 <input type=hidden name="character">
@@ -25,7 +32,7 @@ if ($action == 'step1' && $action_type == 'email') {
                 <br>
                 <table cellspacing=0 cellpadding=0 border=0 width=100%><tr><td><div style="text-align:center">
 				' . $twig->render('buttons.submit.html.twig') . '</div></td></tr></form></table></table>';
-                else {
+                } else {
                     $insec = $account->getCustomField('email_next') - time();
                     $minutesleft = floor($insec / 60);
                     $secondsleft = $insec - ($minutesleft * 60);
@@ -52,6 +59,13 @@ if ($action == 'step1' && $action_type == 'email') {
         if ($account->isLoaded()) {
             $account_key = $account->getCustomField('key');
             if (!empty($account_key)) {
+                if (!empty($config['eclipse_enabled'])) {
+                    $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                        'heading' => 'Confirmar recovery key', 'stage' => 'key', 'nick' => $nick,
+                        'back_href' => getLink('account/lost'),
+                    ]);
+                    return;
+                }
                 echo 'If you enter right recovery key you will see form to set new e-mail and password to account. To this e-mail will be send your new password and account name.<BR>
 						<FORM ACTION="?subtopic=lostaccount&action=step2" METHOD=post>
 						<TABLE CELLSPACING=1 CELLPADDING=4 BORDER=0 WIDTH=100%>
