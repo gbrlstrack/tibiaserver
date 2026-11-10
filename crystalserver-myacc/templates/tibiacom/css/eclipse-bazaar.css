@@ -1,0 +1,60 @@
+.eclipse-site .ec-bazaar-list-intro,
+.eclipse-site .ec-bazaar-card-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.eclipse-site .ec-bazaar-auctions {
+    display: grid;
+    gap: 14px;
+}
+
+.eclipse-site .ec-bazaar-card {
+    border: 1px solid #4b454e;
+    padding: clamp(10px, 2vw, 18px);
+    background: #1a1c20;
+}
+
+.eclipse-site .ec-bazaar-card-heading h3,
+.eclipse-site .ec-bazaar-card-heading p {
+    margin: 0;
+}
+
+.eclipse-site .ec-bazaar-card-content {
+    display: grid;
+    grid-template-columns: minmax(64px, 1fr) minmax(108px, 1fr) minmax(180px, 2fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.eclipse-site .ec-bazaar-equipment {
+    display: grid;
+    grid-template-columns: repeat(3, 36px);
+    gap: 3px;
+}
+
+.eclipse-site .ec-bazaar-slot {
+    display: grid;
+    place-content: center;
+    min-height: 36px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.2;
+    border: 1px solid #57515b;
+    background: #22242a;
+}
+
+.eclipse-site .ec-bazaar-slot img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+@media (max-width: 720px) {
+    .eclipse-site .ec-bazaar-card-content { grid-template-columns: minmax(64px, 1fr) 114px; }
+    .eclipse-site .ec-bazaar-card-content > dl { grid-column: 1 / -1; }
+}

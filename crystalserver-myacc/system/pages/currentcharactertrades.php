@@ -47,6 +47,22 @@ if ($logged) {
 ?>
 
 <?php
+if (!$getPageDetails && $getPageAction !== 'bid') {
+    $subtopic = 'currentcharactertrades';
+    $dateLimit = date('Y-m-d H:i:s');
+    $auctions = $db->query("SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status` FROM `myaac_charbazaar` WHERE `date_end` >= '{$dateLimit}' ORDER BY `date_start` DESC");
+    if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']) && !$getPageAction) {
+        $eclipseAuctionCards = true;
+        $auctionCards = [];
+        require SYSTEM . 'pages/char_bazaar/list_auctions.php';
+        $twig->display('eclipse/pages/bazaar/auction-list.html.twig', [
+            'cards'=>$auctionCards,
+            'history'=>false,
+            'viewerLogged'=>$logged,
+        ]);
+        return;
+    }
+}
 //FIRST PAGE - SHOW AUCTIONS
 if (!$getPageDetails) {
     if (!$logged) {
@@ -176,9 +192,6 @@ if (!$getPageDetails) {
                                 <table style="width:100%;">
                                     <tbody>
                                     <?php if ($getPageAction != 'bid') {
-                                    $subtopic = 'currentcharactertrades';
-                                    $dateLimit = date('Y-m-d H:i:s');
-                                    $auctions = $db->query("SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status` FROM `myaac_charbazaar` WHERE `date_end` >= '{$dateLimit}' ORDER BY `date_start` DESC");
                                     //Exibe alerta se não houver nenhuma auction existente no momento
                                     if ($auctions->rowCount() == 0) {
                                             echo <<<HTML
