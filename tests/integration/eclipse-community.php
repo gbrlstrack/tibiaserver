@@ -177,3 +177,15 @@ $teamPage = $twig->render('team.html.twig',$teamFixture);
 check(str_contains($teamPage,'GameMaster') && str_contains($teamPage,'?characters/Staff') && str_contains($teamPage,'Offline') && str_contains($teamPage,'Mundo Azul'),'Staff group or data lost');
 check(!str_contains($teamPage,'Nome reservado') && !str_contains($teamPage,'Equipe indisponível'),'Staff visibility filters changed');
 echo "PASS B10 staff role, offline status and allowed groups\n";
+
+$achievementFixture = [
+    'BASE_URL'=>'/','PATH_URL'=>'templates/tibiacom','secret'=>1,
+    'achievements'=>[
+        ['name'=>'Visível no catálogo','description'=>'Descrição pública','grade'=>2,'secret'=>false],
+        ['name'=>'Nome secreto','description'=>'Informação reservada','grade'=>2,'secret'=>true],
+    ],
+];
+$achievementPage = $twig->render('achievements.html.twig',$achievementFixture);
+check(str_contains($achievementPage,'id="Grade+2"') && str_contains($achievementPage,'Visível no catálogo') && str_contains($achievementPage,'Achievements secretos'),'Public achievements or anchors lost');
+check(!str_contains($achievementPage,'Nome secreto') && !str_contains($achievementPage,'Informação reservada'),'Secret achievement disclosed');
+echo "PASS B11 public achievement grades, anchors and secret confidentiality\n";
