@@ -1,0 +1,12 @@
+{% if config('eclipse_enabled') %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Dados do personagem'} %}
+        {% block body %}
+            {# World filters and name checks target the existing IDs. #}
+            <div class="ec-account-legacy-form ec-account-character">
+                {% include '@legacy/account.create_character.html.twig' %}
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@legacy/account.create_character.html.twig' %}
+{% endif %}
