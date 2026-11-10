@@ -1,0 +1,12 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Alterar email'} %}{% block body %}
+{{ ui.alert('Confira o novo endereço antes de confirmar. As etapas e prazos de troca seguem as regras da conta.','info') }}
+<form class="ec-form ec-account-form" action="{{ getLink('account/email') }}" method="post">
+<input type="hidden" name="changeemailsave" value="1">
+{{ ui.field({id:'new_email',name:'new_email',label:'Novo email',value:new_email|default(''),maxlength:50,required:true}) }}
+{{ ui.field({id:'email_password',name:'password',label:'Senha atual',type:'password',maxlength:29,autocomplete:'current-password',required:true}) }}
+<div class="ec-actions">{{ ui.button({label:'Salvar alterações',type:'submit'}) }}{{ ui.button({label:'Voltar à conta',href:getLink('account/manage'),variant:'silver'}) }}</div>
+</form>{% endblock %}{% endembed %}
+{% else %}{% include '@legacy/account.change_mail.html.twig' %}{% endif %}
+
