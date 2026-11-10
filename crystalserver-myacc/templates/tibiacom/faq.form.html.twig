@@ -1,0 +1,4 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<form class="ec-form" method="post" action="{{ link|e }}">{% if action == 'edit' %}<input type="hidden" name="id" value="{{ id|e }}">{% endif %}<h2>{{ action == 'edit' ? 'Editar pergunta' : 'Adicionar pergunta' }}</h2>{{ ui.field({id:'faq-question',name:'question',label:'Pergunta',maxlength:29,value:question|default('')}) }}{{ ui.field({id:'faq-answer',name:'answer',label:'Resposta',type:'textarea',maxlength:300,value:answer|default('')}) }}<div class="ec-actions">{{ ui.button({type:'submit',label:'Salvar'}) }}</div></form>
+{% else %}{% include '@legacy/faq.form.html.twig' %}{% endif %}

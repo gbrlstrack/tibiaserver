@@ -1,0 +1,4 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<div class="ec-content-reference">{% for faq in faqs %}<details class="ec-content-faq"><summary>{{ faq.question|striptags|e }}</summary><div class="ec-content-richtext">{{ faq.answer|raw }}</div>{% if canEdit %}<div class="ec-actions">{% include 'eclipse/pages/content/edit-actions.html.twig' with {section:'faq',item:faq,index:loop.index,last:last} %}</div>{% endif %}</details>{% else %}{{ ui.empty('Nenhuma pergunta disponível','As perguntas frequentes aparecerão aqui.') }}{% endfor %}</div>
+{% else %}{% include '@legacy/faq.html.twig' %}{% endif %}
