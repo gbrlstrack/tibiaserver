@@ -1,0 +1,1 @@
+{% if config('eclipse_enabled') %}{% include 'eclipse/pages/community/search.html.twig' with {link:getLink('characters')} %}{% else %}{% include '@legacy/character.search.form.html.twig' %}{% endif %}
