@@ -1,0 +1,4 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<p>Selecione uma imagem para abrir o detalhe.</p><div class="ec-content-gallery">{% for image in images %}<figure><a href="{{ (getLink('gallery') ~ '/' ~ image.id)|e }}"><img loading="lazy" src="{{ image.thumb|e }}" alt="{{ image.comment|striptags|e }}"></a><figcaption>{{ image.comment|e }}</figcaption>{% if canEdit %}<div class="ec-actions">{% include 'eclipse/pages/content/edit-actions.html.twig' with {section:'gallery',item:image,index:loop.index,last:last} %}</div>{% endif %}</figure>{% else %}{{ ui.empty('Galeria vazia','As imagens publicadas aparecerão aqui.') }}{% endfor %}</div>
+{% else %}{% include '@legacy/gallery.html.twig' %}{% endif %}
