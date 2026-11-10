@@ -1,0 +1,67 @@
+/* The embedded registration and character forms have plugin/JS contracts. */
+.eclipse-site .ec-account-legacy-form .CaptionContainer,
+.eclipse-site .ec-account-legacy-form [class^="TableShadow"],
+.eclipse-site .ec-account-legacy-form [class^="TableBottomShadow"] {
+    display: none;
+}
+
+.eclipse-site .ec-account-legacy-form .TableContainer,
+.eclipse-site .ec-account-legacy-form .InnerTableContainer,
+.eclipse-site .ec-account-legacy-form .TableContentContainer,
+.eclipse-site .ec-account-legacy-form .TableContentAndRightShadow,
+.eclipse-site .ec-account-legacy-form .TableContent {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none;
+    padding: 0;
+}
+
+.eclipse-site .ec-account-legacy-form .TableContent > tbody > tr > td {
+    padding: 8px 4px;
+}
+
+.ec-account-legacy-form .FormFieldError {
+    color: #ffc3cf;
+}
+
+.ec-account-legacy-form .OptionContainer {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 0;
+}
+
+.ec-account-choice {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+}
+
+.ec-account-choices {
+    display: grid;
+    gap: 10px;
+    border: 1px solid #55515b;
+    padding: 12px;
+    min-width: 0;
+}
+
+.ec-account-choices legend {
+    padding: 0 6px;
+    width: auto;
+    font-size: 16px;
+    color: inherit;
+}
+
+@media (max-width: 600px) {
+    .eclipse-site .ec-account-legacy-form td.LabelV,
+    .eclipse-site .ec-account-legacy-form td.LabelV + td {
+        display: block;
+        width: 100% !important;
+        white-space: normal;
+    }
+
+    .eclipse-site .ec-account-signup .g-recaptcha {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}

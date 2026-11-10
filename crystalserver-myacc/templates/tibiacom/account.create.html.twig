@@ -1,0 +1,12 @@
+{% if config('eclipse_enabled') %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Dados da nova conta'} %}
+        {% block body %}
+            {# Plugins can emit table rows at the existing hook positions. #}
+            <div class="ec-account-legacy-form ec-account-signup">
+                {% include '@legacy/account.create.html.twig' %}
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@legacy/account.create.html.twig' %}
+{% endif %}
