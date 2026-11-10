@@ -2,7 +2,7 @@
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Event Schedule';
 
-if (!empty($config['eclipse_enabled'])) {
+if (($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled'])) {
     $today = new DateTimeImmutable('today');
     $monthStart = $today->modify('first day of this month');
     $eventsFile = ($config['data_path'] ?? '') . 'XML/events.xml';
