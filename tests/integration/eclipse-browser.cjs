@@ -46,6 +46,10 @@ let socket;
             const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});
             fs.writeFileSync(path.join(evidence,`eclipse-${width}.png`),Buffer.from(shot.data,'base64'));
         }
+        if(width===1440){
+            const clip=await evaluate(`(()=>{const headings=Array.from(document.querySelectorAll('.eclipse-navigation .eclipse-heading'));const cards=headings.filter(h=>['Biblioteca','Comunidade'].includes(h.textContent.trim())).map(h=>h.parentElement.getBoundingClientRect());if(cards.length!==2)return null;const x=Math.min(...cards.map(r=>r.left))-6;const y=Math.min(...cards.map(r=>r.top))-6;return {x,y,width:Math.max(...cards.map(r=>r.right))-x+6,height:Math.max(...cards.map(r=>r.bottom))-y+6,scale:2};})()`);
+            if(clip){const detail=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip});fs.writeFileSync(path.join(evidence,'headers-library-community.png'),Buffer.from(detail.data,'base64'));}
+        }
     }
     await evaluate("Promise.all(Array.from(document.images).filter(i=>i.src.includes('/images/eclipse/')).map(i=>{i.loading='eager';return i.decode().catch(()=>null)}))");
     const broken=await evaluate("Array.from(document.images).filter(i=>i.src.includes('/images/eclipse/')&&!i.naturalWidth).map(i=>i.src)");

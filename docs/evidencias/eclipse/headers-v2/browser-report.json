@@ -1,0 +1,57 @@
+{
+  "viewports": [
+    {
+      "width": 360,
+      "scroll": 345,
+      "columns": "210px minmax(0px, 1fr)",
+      "font": true,
+      "hidden": true
+    },
+    {
+      "width": 390,
+      "scroll": 375,
+      "columns": "210px minmax(0px, 1fr)",
+      "font": true,
+      "hidden": true
+    },
+    {
+      "width": 768,
+      "scroll": 753,
+      "columns": "210px 495px",
+      "font": true,
+      "hidden": false
+    },
+    {
+      "width": 1024,
+      "scroll": 1009,
+      "columns": "210px 751px",
+      "font": true,
+      "hidden": false
+    },
+    {
+      "width": 1280,
+      "scroll": 1265,
+      "columns": "240px 705px 240px",
+      "font": true,
+      "hidden": false
+    },
+    {
+      "width": 1440,
+      "scroll": 1425,
+      "columns": "240px 865px 240px",
+      "font": true,
+      "hidden": false
+    },
+    {
+      "width": 1920,
+      "scroll": 1905,
+      "columns": "240px 880px 240px",
+      "font": true,
+      "hidden": false
+    }
+  ],
+  "brokenImages": [],
+  "jsErrors": [],
+  "mobileToggle": "passed",
+  "ticker": "passed"
+}

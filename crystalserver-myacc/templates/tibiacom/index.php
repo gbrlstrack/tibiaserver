@@ -267,7 +267,7 @@ function getTotalPlayersOnline()
     </script>
     <?php if (!empty($config['eclipse_enabled'])): ?>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse.css?v=20261110">
+        <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse.css?v=20261110-headers2">
     <?php endif; ?>
     <?= template_place_holder('head_end'); ?>
 </head>

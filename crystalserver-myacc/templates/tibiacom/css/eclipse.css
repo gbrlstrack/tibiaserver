@@ -11,10 +11,16 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
 .eclipse-brand img{display:block;width:100%;height:160px;object-fit:contain;filter:drop-shadow(0 3px 8px #000)}
 .eclipse-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 240px;align-items:start;gap:16px;max-width:1440px;margin:0 auto;padding:0 24px 40px}
 .eclipse-left,.eclipse-center,.eclipse-right{min-width:0}
-.eclipse-site .eclipse-panel,.eclipse-site .side-panel{position:relative;width:auto;margin:0 0 14px;min-width:0;background:rgba(17,19,22,.97);border:8px solid transparent;border-image:url('../images/eclipse/frame.png') 50 / 8px stretch;box-shadow:0 4px 12px #0008;color:var(--ec-text)}
-.eclipse-site .eclipse-heading,.eclipse-site .side-panel__title{position:relative;display:flex;align-items:center;gap:8px;min-height:36px;margin:-4px -4px 6px;padding:2px 18px;border:solid transparent;border-width:6px 12px;border-image:url('../images/eclipse/title-sidebar.png') 20 36 fill stretch;color:#f3edef;font:600 16px/1.25 Cinzel,Georgia,serif;letter-spacing:.015em;text-shadow:0 2px 2px #000}
+/* The panel owns the only outer silver frame. Header artwork contributes its
+   ruby center slice only; its baked-in silver perimeter must not be painted. */
+.eclipse-site .eclipse-panel,.eclipse-site .side-panel{position:relative;width:auto;margin:0 0 14px;min-width:0;background:rgba(17,19,22,.97);border:8px solid transparent;box-shadow:0 4px 12px #0008;color:var(--ec-text)}
+/* Paint the single frame above the ruby fill, retaining its folded corners
+   without leaving an inset gutter around the heading. */
+.eclipse-site .eclipse-panel::before,.eclipse-site .side-panel::before,.eclipse-site #FeaturedArticle.Box::before{content:'';position:absolute;inset:-8px;z-index:2;border:8px solid transparent;border-image:url('../images/eclipse/frame.png') 50 / 8px stretch;pointer-events:none}
+.eclipse-site .eclipse-heading,.eclipse-site .side-panel__title{position:relative;display:flex;align-items:center;gap:8px;min-height:38px;margin:-8px -8px 6px;padding:8px 20px;border:0 solid transparent;border-image:url('../images/eclipse/title-sidebar.png') 20 36 fill stretch;color:#f3edef;font:600 16px/1.25 Cinzel,Georgia,serif;letter-spacing:.015em;text-shadow:0 2px 2px #000}
 .eclipse-center .eclipse-heading{border-image-source:url('../images/eclipse/title-wide.png')}
-.eclipse-heading::after,.eclipse-site .side-panel__title::after{content:'';position:absolute;left:-10px;right:-10px;bottom:-10px;height:7px;border:solid transparent;border-width:0 12px;border-image:url('../images/eclipse/title-divider.png') 0 40 fill stretch;pointer-events:none}
+/* One header/body seam, connected to the shared side rails. */
+.eclipse-heading::after,.eclipse-site .side-panel__title::after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:6px;border:solid transparent;border-width:0 10px;border-image:url('../images/eclipse/title-divider.png') 0 40 fill stretch;pointer-events:none}
 .eclipse-panel-body{padding:12px 10px}
 .eclipse-login .eclipse-panel-body{display:grid;gap:8px;padding:14px 8px 10px}
 .eclipse-site .eclipse-button,.eclipse-site .side-panel__button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:100%;padding:4px 12px;border:solid transparent;border-width:8px 14px;border-image:url('../images/eclipse/button-ruby-default.png') 35 48 fill stretch;background:transparent;color:#f4edef;font:600 15px/1.25 Cinzel,Georgia,serif;text-align:center;text-decoration:none;white-space:normal;cursor:pointer;text-shadow:0 1px 2px #000;box-shadow:none}
@@ -39,7 +45,7 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
 .eclipse-status-dot{width:9px;height:9px;border-radius:50%;background:#999;flex:none}
 .eclipse-status-dot.is-online{background:#85d35d;box-shadow:0 0 6px #5fba4b55}
 .eclipse-page-body{padding:14px 18px;overflow-x:auto;overflow-wrap:anywhere}
-.eclipse-site .eclipse-center #FeaturedArticle.Box{width:auto;position:relative;margin:0 0 14px;padding:0;background:#141619;border:8px solid transparent;border-image:url('../images/eclipse/frame.png') 50 / 8px stretch}
+.eclipse-site .eclipse-center #FeaturedArticle.Box{width:auto;position:relative;margin:0 0 14px;padding:0;background:#141619;border:8px solid transparent}
 .eclipse-site #FeaturedArticle .Corner-tl,.eclipse-site #FeaturedArticle .Corner-tr,.eclipse-site #FeaturedArticle .CornerWrapper-b,.eclipse-site #FeaturedArticle .Border_1,.eclipse-site #FeaturedArticle .BorderTitleText{display:none}
 .eclipse-site #FeaturedArticle .Border_2,.eclipse-site #FeaturedArticle .Border_3{background:none;border:0;margin:0;padding:0;position:static}
 .eclipse-site #FeaturedArticle .BoxContent{background:none!important;color:var(--ec-text);padding:14px;margin:0;border:0}

@@ -54,6 +54,12 @@ node tests/integration/eclipse-browser.cjs ../output/eclipse-site/form.html docs
 
 O teste de navegador requer Windows, Edge e Node com WebSocket global. Usa perfil temporário isolado e conexão de debugging apenas com 127.0.0.1. Não opera o perfil pessoal do navegador.
 
+### Correção dos headers — 10/11/2026
+
+A composição inicial desenhava três acabamentos sobrepostos: moldura externa do painel, perímetro metálico da imagem de título e junção adicional. Corrigido em `css/eclipse.css`: o container reserva 8px e sua única moldura é desenhada por `::before`, sobre o preenchimento do header, preservando os cantos. O heading usa somente o slice central rubi da imagem (`border-width:0` com `border-image ... fill`), sem pintar seu perímetro embutido. Seu `::after` desenha a única junção entre título e corpo. Assim topo e laterais são compartilhados, sem uma segunda caixa dentro do painel. O mesmo tratamento vale para menus, widgets, notícias e featured article.
+
+Não foi necessário regenerar imagens: a causa era a montagem das camadas. CSS versionado como `20261110-headers2`. Capturas atualizadas e detalhe de Biblioteca/Comunidade em `docs/evidencias/eclipse/headers-v2/`; evidências anteriores permanecem para comparação. A conferência por navegador foi repetida nas sete larguras.
+
 ## Validação que depende do ambiente real
 
 Ainda necessária em staging: autenticação real, criação/recuperação de conta, redirecionamentos após login, compra e retorno de pagamento, permissões dos menus reais, enquete ativa, imagens de criaturas externas e conteúdo editorial existente (especialmente HTML antigo com cores/larguras inline). Fixture e renderização não equivalem a testes com contas ou transações reais. Medir performance/contraste final no conteúdo real; não foi declarado cumprimento de LCP/CLS ou auditoria WCAG completa.
