@@ -1,0 +1,31 @@
+.eclipse-site .ec-guild-list {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.eclipse-site .ec-guild-list-entry {
+    display: grid;
+    grid-template-columns: minmax(75px, 140px) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 12px;
+    border-bottom: 1px solid #45434c;
+    overflow-wrap: anywhere;
+}
+
+.eclipse-site .ec-guild-list-entry .ec-actions {
+    margin: 8px 0 0;
+}
+
+.eclipse-site .ec-guild-description {
+    white-space: pre-line;
+}
+
+@media (max-width: 420px) {
+    .eclipse-site .ec-guild-list-entry {
+        grid-template-columns: minmax(72px, 1fr) 2fr;
+    }
+}

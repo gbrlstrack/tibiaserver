@@ -38,13 +38,21 @@ if(count($guilds_list) > 0)
             $guild_logo = "default.gif";
 
         $description = $guild->getCustomField('description');
+        $descriptionText = html_entity_decode((string)$description, ENT_QUOTES, 'UTF-8');
         $description_with_lines = str_replace(array("\r\n", "\n", "\r"), '<br />', $description, $count);
         if ($count < $config['guild_description_lines_limit'])
             $description = nl2br($description);
 
         $guildName = $guild->getName();
         $worldName = $guildHasWorld ? getWorldName((int)$guild->getCustomField('world_id')) : null;
-        $guilds[] = array('name' => $guildName, 'logo' => $guild_logo, 'link' => getGuildLink($guildName, false), 'description' => $description, 'world_name' => $worldName);
+        $guilds[] = array(
+            'name' => $guildName,
+            'logo' => $guild_logo,
+            'link' => getGuildLink($guildName, false),
+            'description' => $description,
+            'description_text' => $descriptionText,
+            'world_name' => $worldName,
+        );
     }
 };
 

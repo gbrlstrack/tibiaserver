@@ -1,0 +1,29 @@
+{% if config('eclipse_enabled') %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading: 'Fundar guilda'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            {% set leaders = [] %}
+            {% for player in players %}
+                {% set leaders = leaders|merge([{value: player, label: player}]) %}
+            {% endfor %}
+
+            {% if leaders is empty %}
+                {{ ui.empty('Nenhum personagem disponível', 'Você precisa de um personagem elegível para liderar a guilda.') }}
+            {% else %}
+                <form action="?subtopic=guilds&amp;action=create&amp;todo=save" method="post" class="ec-form">
+                    {{ ui.field({id: 'guild-leader', name: 'name', label: 'Líder', type: 'select', options: leaders}) }}
+                    {{ ui.field({id: 'guild-name', name: 'guild', label: 'Nome da guilda', maxlength: 50}) }}
+                    <div class="ec-actions">
+                        {{ ui.button({type: 'submit', label: 'Fundar guilda'}) }}
+                    </div>
+                </form>
+            {% endif %}
+
+            <form action="?subtopic=guilds" method="post" class="ec-actions">
+                {{ ui.button({type: 'submit', label: 'Voltar à lista', variant: 'silver'}) }}
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@legacy/guilds.create.html.twig' %}
+{% endif %}
