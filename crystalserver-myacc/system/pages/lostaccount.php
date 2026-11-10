@@ -12,8 +12,19 @@ defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Lost Account Interface';
 $baseUrl = BASE_URL;
 $eclipseRecovery = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
+$recoveryNotice = static function ($message, $kind = 'error', $backHref = null) use ($twig) {
+    $twig->display('eclipse/pages/account/notice.html.twig', [
+        'message' => $message,
+        'kind' => $kind,
+        'back_href' => $backHref ?? getLink('account/lost'),
+    ]);
+};
 
 if (!$config['mail_enabled']) {
+    if ($eclipseRecovery) {
+        $recoveryNotice('A recuperação de conta está indisponível. Entre em contato com a equipe.', 'warning', getLink('account/manage'));
+        return;
+    }
     echo '<b>Account maker is not configured to send e-mails, you can\'t use Lost Account Interface. Contact with admin to get help.</b>';
     return;
 }
@@ -29,6 +40,10 @@ if ($action == '') {
 $email_rcv = stripslashes(trim($_REQUEST['email_rcv'] ?? ''));
 if ($action == 'step1' && $action_type == 'no_char') {
     if (empty($email_rcv)) {
+        if ($eclipseRecovery) {
+            $recoveryNotice('Informe o email da conta para continuar.');
+            return;
+        }
         echo 'Invalid action. Try again.<br/>';
 
         echo '<BR /><BR /><TABLE CELLSPACING=0 CELLPADDING=0 BORDER=0 WIDTH=100%><TR><TD><div style="text-align:center">
@@ -41,6 +56,10 @@ if ($action == 'step1' && $action_type == 'no_char') {
     $account->findByEMail($email_rcv);
 
     if (!$account || !$account->isLoaded()) {
+        if ($eclipseRecovery) {
+            $recoveryNotice('Não foi possível localizar uma conta com esse email.');
+            return;
+        }
         echo "Account with this e-mail doesn't exist.";
         return;
     }
@@ -61,17 +80,32 @@ if ($action == 'step1' && $action_type == 'no_char') {
             if (_mail($account_mail, $config['lua']['serverName'] . ' - Recover your account', $mailBody)) {
                 $account->setCustomField('email_code', $newcode);
                 $account->setCustomField('email_next', (time() + $config['email_lai_sec_interval']));
+                if ($eclipseRecovery) {
+                    $recoveryNotice('Enviamos as instruções de recuperação. Confira sua caixa de entrada e a pasta de spam.', 'success');
+                    return;
+                }
                 echo '<br />Details about steps required to recover your account has been sent to <b>' . $account_mail . '</b>. You should receive this email within 15 minutes. Please check your inbox/spam directory.';
             } else {
                 $account->setCustomField('email_next', (time() + 60));
+                if ($eclipseRecovery) {
+                    $recoveryNotice('Não foi possível enviar o email. Tente novamente mais tarde.');
+                    return;
+                }
                 echo '<br /><p class="error">An error occurred while sending email! Try again later or contact with admin. For Admin: More info can be found in system/logs/mailer-error.log</p>';
             }
+        } elseif ($eclipseRecovery) {
+            $recoveryNotice('Confira o email da conta e tente novamente.');
+            return;
         } else
             echo 'Invalid e-mail. Try again.';
     } else {
         $insec = $account->getCustomField('email_next') - time();
         $minutesleft = floor($insec / 60);
         $secondsleft = $insec - ($minutesleft * 60);
+        if ($eclipseRecovery) {
+            $recoveryNotice(sprintf('Aguarde %d min e %d s para solicitar outro email.', $minutesleft, $secondsleft), 'warning');
+            return;
+        }
         $timeleft = $minutesleft . ' minutes ' . $secondsleft . ' seconds';
         echo 'Account of e-mail (<b>' . $email_rcv . '</b>) received e-mail in last ' . ceil($config['email_lai_sec_interval'] / 60) . ' minutes. You must wait ' . $timeleft . ' before you can use Lost Account Interface again.';
     }
@@ -110,22 +144,43 @@ if ($action == 'step1' && $action_type == 'no_char') {
                         if (_mail($account_mail, $config['lua']['serverName'] . ' - Recover your account', $mailBody)) {
                             $account->setCustomField('email_code', $newcode);
                             $account->setCustomField('email_next', (time() + $config['email_lai_sec_interval']));
+                            if ($eclipseRecovery) {
+                                $recoveryNotice('Enviamos as instruções de recuperação. Confira sua caixa de entrada e a pasta de spam.', 'success');
+                                return;
+                            }
                             echo '<br />Details about steps required to recover your account has been sent to <b>' . $account_mail . '</b>. You should receive this email within 15 minutes. Please check your inbox/spam directory.';
                         } else {
                             $account->setCustomField('email_next', (time() + 60));
+                            if ($eclipseRecovery) {
+                                $recoveryNotice('Não foi possível enviar o email. Tente novamente mais tarde.');
+                                return;
+                            }
                             echo '<br /><p class="error">An error occurred while sending email! Try again later or contact with admin. For Admin: More info can be found in system/logs/mailer-error.log</p>';
                         }
+                    } elseif ($eclipseRecovery) {
+                        $recoveryNotice('Confira o email associado ao personagem e tente novamente.');
+                        return;
                     } else
                         echo 'Invalid e-mail to account of character <b>' . $nick . '</b>. Try again.';
                 } else {
                     $insec = $account->getCustomField('email_next') - time();
                     $minutesleft = floor($insec / 60);
                     $secondsleft = $insec - ($minutesleft * 60);
+                    if ($eclipseRecovery) {
+                        $recoveryNotice(sprintf('Aguarde %d min e %d s para solicitar outro email.', $minutesleft, $secondsleft), 'warning');
+                        return;
+                    }
                     $timeleft = $minutesleft . ' minutes ' . $secondsleft . ' seconds';
                     echo 'Account of selected character (<b>' . $nick . '</b>) received e-mail in last ' . ceil($config['email_lai_sec_interval'] / 60) . ' minutes. You must wait ' . $timeleft . ' before you can use Lost Account Interface again.';
                 }
+            } elseif ($eclipseRecovery) {
+                $recoveryNotice('Não foi possível localizar a conta desse personagem.');
+                return;
             } else
                 echo 'Player or account of player <b>' . $nick . '</b> doesn\'t exist.';
+        } elseif ($eclipseRecovery) {
+            $recoveryNotice('Confira o nome do personagem e tente novamente.');
+            return;
         } else
             echo 'Invalid player name format. If you have other characters on account try with other name.';
 

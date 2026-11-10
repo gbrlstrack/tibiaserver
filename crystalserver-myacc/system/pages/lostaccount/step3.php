@@ -2,6 +2,7 @@
 global $action, $config, $twig, $template_path, $config_salt_enabled;
 
 if ($action == 'step3') {
+    $recoveryError = null;
     $rec_key = trim($_REQUEST['key']);
     $nick = stripslashes($_REQUEST['nick']);
     $new_pass = trim($_REQUEST['passor']);
@@ -79,17 +80,24 @@ if ($action == 'step3') {
 							<INPUT TYPE=image NAME="Login" ALT="Login" SRC="' . $template_path . '/images/global/buttons/sbutton_login.gif" BORDER=0 WIDTH=120 HEIGHT=18></div>
 							</TD></TR></FORM></TABLE></TABLE>';
                         } else
-                            echo Validator::getLastError();
+                            $recoveryError = Validator::getLastError();
                     } else
-                        echo Validator::getLastError();
+                        $recoveryError = Validator::getLastError();
                 } else
-                    echo 'Wrong recovery key!';
+                    $recoveryError = 'Wrong recovery key!';
             } else
-                echo 'Account of this character has no recovery key!';
+                $recoveryError = 'Account of this character has no recovery key!';
         } else
-            echo 'Player or account of player <b>' . $nick . '</b> doesn\'t exist.';
+            $recoveryError = 'Player or account of player <b>' . $nick . '</b> doesn\'t exist.';
     } else
-        echo 'Invalid player name format. If you have other characters on account try with other name.';
+        $recoveryError = 'Invalid player name format. If you have other characters on account try with other name.';
+    if ($recoveryError !== null) {
+        if ($eclipseRecovery) {
+            $recoveryNotice(strip_tags($recoveryError), 'error', '?subtopic=lostaccount&action=step1&action_type=reckey&nick=' . urlencode($nick));
+            return;
+        }
+        echo $recoveryError;
+    }
     echo '<BR /><TABLE CELLSPACING=0 CELLPADDING=0 BORDER=0 WIDTH=100%><TR><TD><div style="text-align:center">
 				<a href="?subtopic=lostaccount&action=step1&action_type=reckey&nick=' . urlencode($nick) . '" border="0"><IMG SRC="' . $template_path . '/images/global/buttons/sbutton_back.gif" NAME="Back" ALT="Back" BORDER=0 WIDTH=120 HEIGHT=18></a></div>
 				</TD></TR></FORM></TABLE></TABLE>';
