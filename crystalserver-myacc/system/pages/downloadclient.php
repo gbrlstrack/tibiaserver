@@ -4,6 +4,18 @@ $title = 'Download Client';
 
 
 $getpage_download = $_GET['step'] ?? '';
+if (($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+    $isAgreement = ($_GET['subtopic'] ?? '') === 'downloadclient' && $getpage_download === 'downloadagreement';
+    if (empty($getpage_download) || $isAgreement) {
+        $twig->display('eclipse/pages/content/download.html.twig', [
+            'agreement' => $isAgreement,
+            'client_link' => $config['client_link'] ?? '',
+            'server_name' => configLua('serverName'),
+        ]);
+    }
+    return;
+}
+
 if (empty($getpage_download)) {
     ?>
     <div class="TableContainer">

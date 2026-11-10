@@ -1,0 +1,4 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<form class="ec-form" method="post" action="{{ link|e }}">{% if action == 'edit' %}<input type="hidden" name="id" value="{{ id|e }}">{% endif %}<h2>{{ action == 'edit' ? 'Editar imagem' : 'Adicionar imagem' }}</h2>{{ ui.field({id:'gallery-comment',name:'comment',label:'Descrição',type:'textarea',maxlength:255,value:comment|default('')}) }}{{ ui.field({id:'gallery-image',name:'image',label:'URL da imagem',maxlength:255,value:image|default('')}) }}{{ ui.field({id:'gallery-author',name:'author',label:'Autor',maxlength:50,value:author|default('')}) }}<div class="ec-actions">{{ ui.button({type:'submit',label:'Salvar'}) }}</div></form>
+{% else %}{% include '@legacy/gallery.form.html.twig' %}{% endif %}

@@ -1,0 +1,4 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<nav class="ec-pagination" aria-label="Galeria">{% if previous is not null %}<a href="{{ (getLink('gallery') ~ '/' ~ previous)|e }}">Anterior</a>{% endif %}<a href="{{ getLink('gallery')|e }}">Todas as imagens</a>{% if next is not null %}<a href="{{ (getLink('gallery') ~ '/' ~ next)|e }}">Próxima</a>{% endif %}</nav><figure class="ec-content-media"><img src="{{ image.image|e }}" alt="{{ image.comment|striptags|e }}"><figcaption>{{ image.comment|e }}</figcaption></figure>
+{% else %}{% include '@legacy/gallery.get.html.twig' %}{% endif %}

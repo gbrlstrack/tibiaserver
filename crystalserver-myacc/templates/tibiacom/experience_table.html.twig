@@ -1,0 +1,4 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<p>Experiência necessária para alcançar cada nível. Confira também o progresso na janela de skills do client.</p><div class="ec-content-grid">{% for column in 0..config.experiencetable_columns-1 %}{% embed 'eclipse/components/table.html.twig' with {label:'Experiência por nível'} %}{% block head %}<thead><tr><th scope="col">Nível</th><th scope="col">Experiência</th></tr></thead>{% endblock %}{% block rows %}{% for level in column * config.experiencetable_rows + 1..column * config.experiencetable_rows + config.experiencetable_rows %}<tr><th scope="row">{{ level }}</th><td>{{ experience[level]|e }}</td></tr>{% endfor %}{% endblock %}{% endembed %}{% endfor %}</div>
+{% else %}{% include '@legacy/experience_table.html.twig' %}{% endif %}

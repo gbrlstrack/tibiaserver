@@ -1,0 +1,31 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+
+<section class="ec-content-calendar">
+    <div class="ec-toolbar">
+        <h2>{{ month_label|e }}</h2>
+        <p>Horário do servidor: <time>{{ server_clock|e }}</time></p>
+    </div>
+    {% if events_unavailable %}{{ ui.alert('A programação de eventos está indisponível.', 'warning') }}{% endif %}
+    {% embed 'eclipse/components/table.html.twig' with {label: 'Calendário de eventos de ' ~ month_label} %}
+        {% block head %}
+            <thead><tr>{% for day in ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] %}<th scope="col">{{ day }}</th>{% endfor %}</tr></thead>
+        {% endblock %}
+        {% block rows %}
+            {% for week in weeks %}
+                <tr>
+                    {% for day in week %}
+                        <td{% if day.today|default(false) %} class="ec-content-today" aria-current="date"{% endif %}>
+                            {% if day %}
+                                <strong>{{ day.day }}</strong>
+                                {% for event in day.events %}
+                                    <details><summary>{{ event.name|e }}</summary><p>{{ event.description|e }}</p></details>
+                                {% endfor %}
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+    <p class="ec-help">Os eventos começam e terminam no server save da data indicada.</p>
+</section>

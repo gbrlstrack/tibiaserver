@@ -1,0 +1,5 @@
+<a href="?subtopic={{ section|e('url') }}&amp;action=edit&amp;id={{ item.id|e('url') }}">Editar</a>
+<a href="?subtopic={{ section|e('url') }}&amp;action=delete&amp;id={{ item.id|e('url') }}" onclick="return confirm('Excluir este conteúdo?');">Excluir</a>
+<a href="?subtopic={{ section|e('url') }}&amp;action=hide&amp;id={{ item.id|e('url') }}">{{ item.hidden != 1 ? 'Ocultar' : 'Exibir' }}</a>
+{% if index != 1 %}<a href="?subtopic={{ section|e('url') }}&amp;action=moveup&amp;id={{ item.id|e('url') }}">Subir</a>{% endif %}
+{% if index != last %}<a href="?subtopic={{ section|e('url') }}&amp;action=movedown&amp;id={{ item.id|e('url') }}">Descer</a>{% endif %}

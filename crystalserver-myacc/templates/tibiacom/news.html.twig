@@ -1,0 +1,8 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<article class="ec-article ec-content-article">
+<header><h2>{{ title|e }}</h2><p class="ec-help"><time datetime="{{ date|date('c') }}">{{ date|date(news_date_format|default('d/m/Y')) }}</time>{% if author|default('') %} · {{ author|e }}{% endif %}{% if hidden|default(false) %} {{ ui.badge('Oculta') }}{% endif %}</p></header>
+<div class="ec-content-richtext">{{ content|raw }}</div>
+{% if comments is not null %}<div class="ec-actions">{{ ui.button({href:comments,label:'Comentários',variant:'silver'}) }}</div>{% endif %}
+</article>
+{% else %}{% include '@legacy/news.html.twig' %}{% endif %}
