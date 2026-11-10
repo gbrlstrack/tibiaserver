@@ -212,6 +212,7 @@ $twig->display('houses.html.twig', array(
     'townId' => isset($_POST['town']) ? $_POST['town'] : null,
     'guild' => $guild,
     'cleanOldHouse' => isset($cleanOld) ? $cleanOld : null,
+    'rentType' => $rentType,
     'housesSearch' => $housesSearch,
     'houses' => isset($houses) ? $houses : null,
     'worlds' => $worlds,

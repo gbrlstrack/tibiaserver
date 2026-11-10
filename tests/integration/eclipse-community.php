@@ -132,3 +132,14 @@ check(str_contains($worldList,'Mundo%20Azul') && str_contains($worldList,'>11<')
 $worldDetail = $twig->render('worlds.html.twig',array_replace($worldFixture,['world'=>$world,'status'=>['online'=>false]]));
 check(str_contains($worldDetail,'Offline') && str_contains($worldDetail,'Open PvP') && str_contains($worldDetail,'Nenhum jogador online'),'World detail lost status, type or empty state');
 echo "PASS B07 world overview and offline world detail\n";
+
+$houseFixture = [
+    'state'=>'free','order'=>'rent','type'=>'houses','townId'=>1,'houseType'=>'Houses','townName'=>'Thais',
+    'houseHasWorld'=>true,'worlds'=>$onlineFixture['worlds'],'world'=>$world,'cleanOldHouse'=>30,'rentType'=>'monthly',
+    'housesSearch'=>true,'houses'=>[['name'=>'Casa Teste','size'=>20,'rent'=>1000,'rentedBy'=>'Free']],
+];
+$houseList = $twig->render('houses.html.twig',$houseFixture);
+check(str_contains($houseList,'name="town"') && str_contains($houseList,'name="house" value="Casa Teste"') && str_contains($houseList,'name="world"'),'House filter or detail POST contract lost');
+$houseDetail = $twig->render('houses.view.html.twig',['houseName'=>'Casa Teste','houseSize'=>20,'bedsMessage'=>'2 beds','rentType'=>'never','owner'=>null]);
+check(str_contains($houseDetail,'20 m²') && str_contains($houseDetail,'Sem proprietário') && !str_contains($houseDetail,'Aluguel'),'Vacant/no-rent house presentation changed');
+echo "PASS B08 house filters, detail POST, vacant house and no-rent state\n";

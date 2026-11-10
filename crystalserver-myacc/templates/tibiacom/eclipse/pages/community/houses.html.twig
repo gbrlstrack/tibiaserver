@@ -1,0 +1,52 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% if errors is not empty %}
+    {% for error in errors %}{{ ui.alert(error,'error') }}{% endfor %}
+{% else %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Buscar casas'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            <form method="post" action="{{ getLink('houses')|e }}" class="ec-form">
+                <div class="ec-community-grid">
+                    {% set towns = [] %}
+                    {% for id,name in config.towns %}{% if id > 0 and name %}{% set towns = towns|merge([{value:id,label:name}]) %}{% endif %}{% endfor %}
+                    {{ ui.field({id:'ec-house-town',name:'town',label:'Cidade',type:'select',value:townId|default(towns[0].value|default('')),options:towns}) }}
+                    {{ ui.field({id:'ec-house-state',name:'state',label:'Status',type:'select',value:state,options:[{value:'',label:'Todas'},{value:'free',label:'Livres'},{value:'rented',label:'Alugadas'}]}) }}
+                    {{ ui.field({id:'ec-house-order',name:'order',label:'Ordenar por',type:'select',value:order,options:[{value:'',label:'Nome'},{value:'size',label:'Tamanho'},{value:'rent',label:'Aluguel'}]}) }}
+                    {{ ui.field({id:'ec-house-type',name:'type',label:'Tipo',type:'select',value:type,options:[{value:'',label:'Todos'},{value:'houses',label:'Casas e apartamentos'},{value:'guildhalls',label:'Sedes de guilda'}]}) }}
+                    {% if houseHasWorld and worlds|length > 1 %}
+                        {% set options = [{value:'',label:'Todos os mundos'}] %}
+                        {% for item in worlds %}{% set options = options|merge([{value:item.name,label:item.name}]) %}{% endfor %}
+                        {{ ui.field({id:'ec-house-world',name:'world',label:'Mundo',type:'select',value:world.name|default(''),options:options}) }}
+                    {% endif %}
+                </div>
+                <div class="ec-actions">{{ ui.button({label:'Buscar casas',type:'submit'}) }}</div>
+            </form>
+            {% if cleanOldHouse or rentType|default('never') != 'never' %}
+                <p class="ec-help">A manutenção de casas é realizada no server save.{% if cleanOldHouse %} Proprietários sem login nos últimos {{ cleanOldHouse }} dias podem perder a casa.{% endif %}{% if rentType != 'never' %} Mantenha saldo para pagar o aluguel ({{ rentType }}) {% if config.lua.bankSystem %}no banco da casa{% else %}no depot da cidade{% endif %}.{% endif %}</p>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+    {% if houses is not empty or housesSearch %}
+        {% embed 'eclipse/components/panel.html.twig' with {heading:townName ? 'Imóveis em ' ~ townName : 'Imóveis'} %}
+            {% block body %}
+                {% import 'eclipse/components/ui.html.twig' as ui %}
+                {% if houses is empty %}
+                    {{ ui.empty('Nenhum imóvel encontrado','Altere os filtros e tente novamente.') }}
+                {% else %}
+                    {% embed 'eclipse/components/table.html.twig' with {label:houseType} %}
+                        {% block head %}<thead><tr><th scope="col">Nome</th><th scope="col">Tamanho</th><th scope="col">Aluguel</th><th scope="col">Status</th><th scope="col">Detalhes</th></tr></thead>{% endblock %}
+                        {% block rows %}
+                            {% import 'eclipse/components/ui.html.twig' as ui %}
+                            {% for house in houses %}
+                                <tr>
+                                    <th scope="row">{{ house.name }}</th><td>{{ house.size }} m²</td><td>{{ house.rent }} gold</td><td>{{ house.rentedBy|raw }}</td>
+                                    <td><form action="{{ getLink('houses/view')|e }}" method="post"><input type="hidden" name="house" value="{{ house.name|e }}">{{ ui.button({label:'Ver',type:'submit',variant:'silver'}) }}</form></td>
+                                </tr>
+                            {% endfor %}
+                        {% endblock %}
+                    {% endembed %}
+                {% endif %}
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+{% endif %}
