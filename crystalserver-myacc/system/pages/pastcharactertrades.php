@@ -22,6 +22,20 @@ $getPageDetails = $_GET['details'] ?? null;
 $getPageAction = $_GET['action'] ?? null;
 
 if (empty($getPageDetails) && empty($getPageAction)) {
+    $subtopic = 'pastcharactertrades';
+    $dateLimit = date('Y-m-d H:i:s');
+    $auctions = $db->query("SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status` FROM `myaac_charbazaar` WHERE `date_end` <= '{$dateLimit}' ORDER BY `date_start` DESC");
+    if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+        $eclipseAuctionCards = true;
+        $auctionCards = [];
+        require SYSTEM . 'pages/char_bazaar/list_auctions.php';
+        $twig->display('eclipse/pages/bazaar/auction-list.html.twig', [
+            'cards'=>$auctionCards,
+            'history'=>true,
+            'viewerLogged'=>$logged,
+        ]);
+        return;
+    }
     if (!$logged) { 
         ?>
         <div class="SmallBox">
@@ -138,9 +152,6 @@ if (empty($getPageDetails) && empty($getPageAction)) {
                         <table style="width:100%;">
                             <tbody>
                             <?php
-                            $subtopic = 'pastcharactertrades';
-                            $dateLimit = date('Y-m-d H:i:s');
-                            $auctions = $db->query("SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status` FROM `myaac_charbazaar` WHERE `date_end` <= '{$dateLimit}' ORDER BY `date_start` DESC");
                             require SYSTEM . 'pages/char_bazaar/list_auctions.php';
                             ?>
                             </tbody>

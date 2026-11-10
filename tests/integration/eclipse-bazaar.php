@@ -23,3 +23,10 @@ bazaarCheck(str_contains($guest,'Entrar') && !str_contains($guest,'name="auction
 $empty = $twig->render('eclipse/pages/bazaar/auction-list.html.twig', ['cards'=>[], 'history'=>false, 'viewerLogged'=>false]);
 bazaarCheck(str_contains($empty,'Sem leilões disponíveis') && str_contains($empty,'Criar leilão'),'Auction empty state lost');
 echo "PASS E01 active auctions, guest visibility, details POST and empty list\n";
+
+$finished = array_replace($auction,['status'=>'Encerrado','countdown'=>false,'canViewByPost'=>false,'price'=>'700','ownAuction'=>true]);
+$cancelled = array_replace($finished,['id'=>36,'status'=>'Cancelado','ownAuction'=>false]);
+$history = $twig->render('eclipse/pages/bazaar/auction-list.html.twig', ['cards'=>[$finished,$cancelled], 'history'=>true, 'viewerLogged'=>true]);
+bazaarCheck(str_contains($history,'Lance vencedor') && str_contains($history,'Encerrado') && str_contains($history,'Cancelado') && str_contains($history,'Meu leilão'),'Auction history lost state or winning bid');
+bazaarCheck(!str_contains($history,'data-ec-bazaar-deadline') && !str_contains($history,'name="auction_confirm"'),'History exposed an active auction control');
+echo "PASS E03 finished and cancelled history without active auction controls\n";
