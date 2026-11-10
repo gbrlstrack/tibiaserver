@@ -1,9 +1,13 @@
 {% if config('eclipse_enabled') %}
     {% import 'eclipse/components/ui.html.twig' as ui %}
+    {% set destination = redirect|trim %}
+    {% if destination matches '~^[^/?#]*:~' and not (destination matches '~^https?://~i') %}
+        {% set destination = getLink('account/manage') %}
+    {% endif %}
     {{ ui.alert('Login concluído. Redirecionando para a página solicitada.','success') }}
-    <div class="ec-actions">{{ ui.button({label:'Continuar',href:redirect}) }}</div>
+    <div class="ec-actions">{{ ui.button({label:'Continuar',href:destination}) }}</div>
     <script>
-        window.setTimeout(function () { window.location.assign('{{ redirect|e('js') }}'); }, 1000);
+        window.setTimeout(function () { window.location.assign('{{ destination|e('js') }}'); }, 1000);
     </script>
 {% else %}
     {% include '@legacy/account.redirect.html.twig' %}
