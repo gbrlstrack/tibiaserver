@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "status": "kit preparatório, não integrado",
+  "units": "CSS px; SVG vetorial",
+  "surfaces": {
+    "title": {
+      "file": "surfaces/title-bar.svg",
+      "source": [
+        480,
+        40
+      ],
+      "slice": [
+        14,
+        20,
+        14,
+        20
+      ],
+      "height": 40
+    },
+    "frame": {
+      "file": "surfaces/container-frame.svg",
+      "source": [
+        128,
+        128
+      ],
+      "slice": 20,
+      "width": 10
+    },
+    "junction": {
+      "file": "surfaces/title-divider.svg",
+      "source": [
+        480,
+        12
+      ],
+      "slice": [
+        0,
+        16,
+        0,
+        16
+      ],
+      "height": 12
+    },
+    "button": {
+      "source": [
+        320,
+        48
+      ],
+      "slice": [
+        14,
+        20,
+        14,
+        20
+      ],
+      "minHeight": 44
+    }
+  },
+  "icons": [
+    "news",
+    "account",
+    "user-plus",
+    "key",
+    "book",
+    "users",
+    "trophy",
+    "skull",
+    "shield",
+    "vote",
+    "calendar",
+    "history",
+    "info",
+    "graduation",
+    "swords",
+    "cart",
+    "coins",
+    "download",
+    "play",
+    "chat",
+    "camera",
+    "globe",
+    "chevron-right",
+    "chevron-down",
+    "chevron-up",
+    "close",
+    "menu",
+    "search",
+    "check",
+    "warning",
+    "logout",
+    "gem",
+    "lock"
+  ]
+}
