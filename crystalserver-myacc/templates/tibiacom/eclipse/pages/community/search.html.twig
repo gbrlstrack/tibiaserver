@@ -1,0 +1,8 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Buscar personagem'} %}{% block body %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<form class="ec-form ec-community-search" action="{{ link|default(getLink('characters'))|e }}" method="post">
+    <div class="ec-field"><label for="ec-character-name">Nome do personagem</label><input id="ec-character-name" name="name" type="text" value="" size="29" maxlength="29" autocomplete="off"{% if autofocus|default(false) %} autofocus{% endif %}></div>
+    <div class="ec-actions">{{ ui.button({label:'Buscar',type:'submit'}) }}</div>
+</form>
+{% endblock %}{% endembed %}

@@ -1,0 +1,46 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Filtros do ranking'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <form class="ec-community-filter" action="{{ getLink('highscores')|e }}" method="post">
+            {% set worldOptions = [{value:'',label:'Todos os mundos'}] %}
+            {% for item in worlds %}{% set worldOptions = worldOptions|merge([{value:item.name,label:item.name}]) %}{% endfor %}
+            {{ ui.field({id:'ec-highscores-world',name:'world',label:'Mundo',type:'select',value:world.name|default(''),options:worldOptions}) }}
+            {{ ui.field({id:'ec-highscores-profession',name:'profession',label:'Vocação',type:'select',value:profession,options:[
+                {value:'',label:'Todas'}, {value:'knight',label:'Knight'}, {value:'paladin',label:'Paladin'},
+                {value:'sorcerer',label:'Sorcerer'}, {value:'druid',label:'Druid'}, {value:'monk',label:'Monk'}
+            ]}) }}
+            {{ ui.field({id:'ec-highscores-category',name:'category',label:'Categoria',type:'select',value:category,options:[
+                {value:'experience',label:'Experiência'}, {value:'axe',label:'Axe Fighting'}, {value:'club',label:'Club Fighting'},
+                {value:'distance',label:'Distance Fighting'}, {value:'fishing',label:'Fishing'}, {value:'fist',label:'Fist Fighting'},
+                {value:'magic',label:'Magic Level'}, {value:'shield',label:'Shielding'}, {value:'sword',label:'Sword Fighting'}
+            ]}) }}
+            {{ ui.button({label:'Filtrar',type:'submit'}) }}
+        </form>
+        <p class="ec-help">As skills são exibidas sem bônus de loyalty, equipamento ou outros modificadores.</p>
+    {% endblock %}
+{% endembed %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Classificação'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if rows is empty %}
+            {{ ui.empty('Sem resultados','Experimente outros filtros para consultar o ranking.') }}
+        {% else %}
+            {% embed 'eclipse/components/table.html.twig' with {label:'Classificação do ranking'} %}
+                {% block head %}
+                    <thead><tr><th scope="col">#</th>{% if showOutfit %}<th scope="col">Outfit</th>{% endif %}<th scope="col">Personagem</th><th scope="col">Vocação</th><th scope="col">{{ valueLabel }}</th>{% if showExperience %}<th scope="col">Experiência</th>{% endif %}</tr></thead>
+                {% endblock %}
+                {% block rows %}
+                    {% for row in rows %}
+                        <tr>
+                            <td>{{ row.rank }}</td>
+                            {% if showOutfit %}<td><img class="ec-community-outfit" src="{{ row.outfit|e }}" width="64" height="64" alt="" loading="lazy"></td>{% endif %}
+                            <th scope="row"><a href="{{ row.href|e }}">{{ row.name }}</a><br><small class="{{ row.online ? 'ec-community-online' : 'ec-community-offline' }}">{{ row.online ? 'Online' : 'Offline' }}</small></th>
+                            <td>{{ row.vocation }}</td><td>{{ row.value }}</td>{% if showExperience %}<td>{{ row.experience }}</td>{% endif %}
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+        {% if pages %}<p>Página {{ pageNumber }}</p>{{ ui.pagination(pages) }}{% endif %}
+    {% endblock %}
+{% endembed %}
