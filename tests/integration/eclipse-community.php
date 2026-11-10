@@ -168,3 +168,12 @@ $bans = ob_get_clean();
 check(str_contains($bans,'Sem expiração') && str_contains($bans,'Autoban') && str_contains($bans,'Nome público'),'Ban status, author or public player lost');
 check(!str_contains($bans,'99823') && !str_contains($bans,'43819') && str_contains($bans,'&lt;b&gt;Reason&lt;/b&gt;'),'Ban view exposes internal ID or reason markup');
 echo "PASS B09 bans with public names, escaped reasons and redacted internal IDs\n";
+
+$teamFixture = ['groupmember'=>[
+    ['group_name'=>'gamemaster','members'=>[['link'=>'<a href="?characters/Staff">Staff</a>','outfit'=>'','status'=>false,'world_name'=>'Mundo Azul','last_login'=>'10/11/2026','flag_image'=>'']]],
+    ['group_name'=>'private group','members'=>[['link'=>'Nome reservado']]],
+]];
+$teamPage = $twig->render('team.html.twig',$teamFixture);
+check(str_contains($teamPage,'GameMaster') && str_contains($teamPage,'?characters/Staff') && str_contains($teamPage,'Offline') && str_contains($teamPage,'Mundo Azul'),'Staff group or data lost');
+check(!str_contains($teamPage,'Nome reservado') && !str_contains($teamPage,'Equipe indisponível'),'Staff visibility filters changed');
+echo "PASS B10 staff role, offline status and allowed groups\n";
