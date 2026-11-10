@@ -1,5 +1,5 @@
 {% extends 'panel.html.twig' %}
-{% set title = 'Current Poll' %}
+{% set title = config('eclipse_enabled') ? 'Enquete' : 'Current Poll' %}
 {% set panel_id = 'CurrentPollBox' %}
 
 {% block panel_body %}
@@ -7,5 +7,5 @@
 {% endblock %}
 
 {% block panel_action %}
-    <a class="side-panel__button" href="{{ getLink('polls') }}/{{ poll.id }}"><span>Vote now</span></a>
+    <a class="side-panel__button" href="{{ getLink('polls') }}/{{ poll.id }}"><span>{{ config('eclipse_enabled') ? 'Votar agora' : 'Vote now' }}</span></a>
 {% endblock %}

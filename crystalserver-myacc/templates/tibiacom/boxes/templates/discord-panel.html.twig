@@ -2,5 +2,6 @@
 {% set panel_id = 'discord-panel' %}
 {% set title = 'Discord' %}
 {% block panel_body %}
-    <a class="side-panel__button" href="{{ discord_link }}" target="new" rel="noopener"><span>Join Discord</span></a>
+    {% if config('eclipse_enabled') %}<p>Entre na nossa comunidade!</p>{% endif %}
+    <a class="side-panel__button" href="{{ discord_link }}" target="new" rel="noopener"><span>{{ config('eclipse_enabled') ? 'Entrar no Discord' : 'Join Discord' }}</span></a>
 {% endblock %}

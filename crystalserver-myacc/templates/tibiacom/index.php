@@ -1,5 +1,5 @@
 <?php
-global $config, $db, $template_path, $logged, $status, $content, $hooks, $twig_loader, $title;
+global $config, $db, $template_path, $logged, $status, $content, $hooks, $twig_loader, $twig, $title;
 
 defined('MYAAC') or die('Direct access not allowed!');
 
@@ -21,7 +21,8 @@ function getTotalPlayersOnline()
   return $servers == 0 ? 'All Worlds Offline' : ($players > 0 ? "$players Players Online" : "$servers Worlds Online");
 }
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<?php if (!empty($config['eclipse_enabled'])) { echo '<!doctype html>'; } ?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="<?= !empty($config['eclipse_enabled']) ? 'pt-BR' : 'en'; ?>">
 <head>
     <?= template_place_holder('head_start'); ?>
     <link rel="icon" type="image/x-icon" href="<?= BASE_URL; ?>images/favicon.ico"/>
@@ -264,9 +265,13 @@ function getTotalPlayersOnline()
             }
         }
     </script>
+    <?php if (!empty($config['eclipse_enabled'])): ?>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse.css?v=20261110">
+    <?php endif; ?>
     <?= template_place_holder('head_end'); ?>
 </head>
-<body onBeforeUnLoad="SaveMenu();" onUnload="SaveMenu();" style="background-image:url(<?= $template_path ?><?= getImageMenuRandom('bgs') ?>);
+<body class="<?= !empty($config['eclipse_enabled']) ? 'eclipse-site' : ''; ?>" <?= empty($config['eclipse_enabled']) ? 'onBeforeUnLoad="SaveMenu();" onUnload="SaveMenu();"' : ''; ?> style="background-image:url(<?= $template_path ?><?= getImageMenuRandom('bgs') ?>);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -274,6 +279,9 @@ function getTotalPlayersOnline()
     width: 100%;
     height: 100%;
     ">
+<?php if (!empty($config['eclipse_enabled'])): ?>
+    <?php require __DIR__ . '/eclipse/layout.php'; ?>
+<?php else: ?>
 <?= template_place_holder('body_start'); ?>
 <?php if (!empty($config['network_facebook'])) { ?>
     <script type="text/javascript">
@@ -756,6 +764,7 @@ function getTotalPlayersOnline()
     <br>
 </div>
 
+<?php endif; ?>
 </body>
 </html>
 <?php

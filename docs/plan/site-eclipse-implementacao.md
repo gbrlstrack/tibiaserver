@@ -1,6 +1,6 @@
 # StrackOT — implementação do portal Eclipse
 
-Data: 10/11/2026. Estado: plano e kit inicial preparados; template de produção ainda não alterado.
+Data: 10/11/2026. Estado: implementação local no template concluída; publicação e integração com ambiente real pendentes. Detalhes e evidências em [site-eclipse.md](../site-eclipse.md).
 
 ### Correção de direção visual — 10/11/2026
 

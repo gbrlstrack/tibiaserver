@@ -1,0 +1,345 @@
+[
+  {
+    "file": "title-wide.png",
+    "x": 21,
+    "y": 264,
+    "width": 1258,
+    "height": 107
+  },
+  {
+    "file": "title-sidebar.png",
+    "x": 21,
+    "y": 741,
+    "width": 600,
+    "height": 99
+  },
+  {
+    "file": "button-ruby-default.png",
+    "x": 30,
+    "y": 51,
+    "width": 833,
+    "height": 163
+  },
+  {
+    "file": "button-silver-default.png",
+    "x": 912,
+    "y": 51,
+    "width": 833,
+    "height": 163
+  },
+  {
+    "file": "button-ruby-hover.png",
+    "x": 30,
+    "y": 265,
+    "width": 833,
+    "height": 164
+  },
+  {
+    "file": "button-silver-hover.png",
+    "x": 912,
+    "y": 264,
+    "width": 833,
+    "height": 165
+  },
+  {
+    "file": "button-ruby-pressed.png",
+    "x": 30,
+    "y": 473,
+    "width": 833,
+    "height": 161
+  },
+  {
+    "file": "button-silver-pressed.png",
+    "x": 912,
+    "y": 473,
+    "width": 833,
+    "height": 161
+  },
+  {
+    "file": "button-ruby-disabled.png",
+    "x": 30,
+    "y": 683,
+    "width": 833,
+    "height": 161
+  },
+  {
+    "file": "button-silver-disabled.png",
+    "x": 912,
+    "y": 683,
+    "width": 833,
+    "height": 161
+  },
+  {
+    "file": "frame.png",
+    "x": 372,
+    "y": 35,
+    "width": 1030,
+    "height": 548
+  },
+  {
+    "file": "title-divider.png",
+    "x": 35,
+    "y": 673,
+    "width": 1164,
+    "height": 31
+  },
+  {
+    "file": "article-divider.png",
+    "x": 48,
+    "y": 763,
+    "width": 1678,
+    "height": 91
+  },
+  {
+    "file": "icons/news.png",
+    "x": 98,
+    "y": 40,
+    "width": 140,
+    "height": 125
+  },
+  {
+    "file": "icons/account.png",
+    "x": 353,
+    "y": 39,
+    "width": 112,
+    "height": 118
+  },
+  {
+    "file": "icons/user-plus.png",
+    "x": 573,
+    "y": 39,
+    "width": 147,
+    "height": 117
+  },
+  {
+    "file": "icons/key.png",
+    "x": 823,
+    "y": 34,
+    "width": 129,
+    "height": 131
+  },
+  {
+    "file": "icons/book.png",
+    "x": 1059,
+    "y": 48,
+    "width": 152,
+    "height": 112
+  },
+  {
+    "file": "icons/users.png",
+    "x": 1295,
+    "y": 47,
+    "width": 164,
+    "height": 107
+  },
+  {
+    "file": "icons/trophy.png",
+    "x": 98,
+    "y": 220,
+    "width": 140,
+    "height": 121
+  },
+  {
+    "file": "icons/skull.png",
+    "x": 352,
+    "y": 219,
+    "width": 111,
+    "height": 122
+  },
+  {
+    "file": "icons/shield.png",
+    "x": 588,
+    "y": 213,
+    "width": 116,
+    "height": 128
+  },
+  {
+    "file": "icons/chart.png",
+    "x": 832,
+    "y": 227,
+    "width": 115,
+    "height": 111
+  },
+  {
+    "file": "icons/calendar.png",
+    "x": 1072,
+    "y": 217,
+    "width": 128,
+    "height": 124
+  },
+  {
+    "file": "icons/history.png",
+    "x": 1315,
+    "y": 222,
+    "width": 127,
+    "height": 119
+  },
+  {
+    "file": "icons/info.png",
+    "x": 101,
+    "y": 341,
+    "width": 125,
+    "height": 171
+  },
+  {
+    "file": "icons/graduation.png",
+    "x": 329,
+    "y": 341,
+    "width": 155,
+    "height": 165
+  },
+  {
+    "file": "icons/swords.png",
+    "x": 579,
+    "y": 341,
+    "width": 132,
+    "height": 171
+  },
+  {
+    "file": "icons/cart.png",
+    "x": 821,
+    "y": 391,
+    "width": 140,
+    "height": 121
+  },
+  {
+    "file": "icons/coins.png",
+    "x": 1067,
+    "y": 400,
+    "width": 139,
+    "height": 109
+  },
+  {
+    "file": "icons/download.png",
+    "x": 1316,
+    "y": 392,
+    "width": 121,
+    "height": 117
+  },
+  {
+    "file": "icons/play.png",
+    "x": 107,
+    "y": 512,
+    "width": 107,
+    "height": 165
+  },
+  {
+    "file": "icons/chat.png",
+    "x": 338,
+    "y": 567,
+    "width": 136,
+    "height": 100
+  },
+  {
+    "file": "icons/camera.png",
+    "x": 586,
+    "y": 561,
+    "width": 120,
+    "height": 114
+  },
+  {
+    "file": "icons/globe.png",
+    "x": 825,
+    "y": 554,
+    "width": 129,
+    "height": 128
+  },
+  {
+    "file": "icons/chevron-right.png",
+    "x": 1098,
+    "y": 561,
+    "width": 78,
+    "height": 112
+  },
+  {
+    "file": "icons/chevron-down.png",
+    "x": 1315,
+    "y": 580,
+    "width": 125,
+    "height": 80
+  },
+  {
+    "file": "icons/chevron-up.png",
+    "x": 103,
+    "y": 727,
+    "width": 120,
+    "height": 77
+  },
+  {
+    "file": "icons/close.png",
+    "x": 353,
+    "y": 719,
+    "width": 107,
+    "height": 104
+  },
+  {
+    "file": "icons/menu.png",
+    "x": 587,
+    "y": 726,
+    "width": 119,
+    "height": 94
+  },
+  {
+    "file": "icons/search.png",
+    "x": 819,
+    "y": 714,
+    "width": 118,
+    "height": 113
+  },
+  {
+    "file": "icons/check.png",
+    "x": 1071,
+    "y": 725,
+    "width": 128,
+    "height": 96
+  },
+  {
+    "file": "icons/warning.png",
+    "x": 1310,
+    "y": 714,
+    "width": 137,
+    "height": 117
+  },
+  {
+    "file": "icons/logout.png",
+    "x": 106,
+    "y": 878,
+    "width": 134,
+    "height": 112
+  },
+  {
+    "file": "icons/gem.png",
+    "x": 352,
+    "y": 864,
+    "width": 114,
+    "height": 136
+  },
+  {
+    "file": "icons/lock.png",
+    "x": 590,
+    "y": 865,
+    "width": 112,
+    "height": 130
+  },
+  {
+    "file": "icons/tag.png",
+    "x": 827,
+    "y": 877,
+    "width": 124,
+    "height": 117
+  },
+  {
+    "file": "icons/potion.png",
+    "x": 1074,
+    "y": 866,
+    "width": 118,
+    "height": 130
+  },
+  {
+    "file": "icons/settings.png",
+    "x": 1311,
+    "y": 872,
+    "width": 134,
+    "height": 129
+  }
+]

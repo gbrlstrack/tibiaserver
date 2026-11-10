@@ -1,3 +1,6 @@
+{% if config('eclipse_enabled') %}
+    {% include 'eclipse/account-login.html.twig' %}
+{% else %}
 <form action="{{ getLink('account/manage') }}" method="post" style="margin: 0px; padding: 0px;">
 	{% if redirect is not null %}
 		<input type="hidden" name="redirect" value="{{ redirect }}" />
@@ -138,3 +141,5 @@
 </table>
 </div>
 
+
+{% endif %}

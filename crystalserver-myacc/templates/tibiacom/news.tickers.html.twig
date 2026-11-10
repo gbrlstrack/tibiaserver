@@ -1,3 +1,21 @@
+{% if config('eclipse_enabled') %}
+<section id="newsticker" class="eclipse-panel eclipse-tickers" aria-labelledby="eclipse-tickers-title">
+    <h2 id="eclipse-tickers-title" class="eclipse-heading">Últimas atualizações</h2>
+    {% for ticker in tickers %}
+        <details class="eclipse-ticker">
+            <summary><time datetime="{{ ticker.date|date('Y-m-d') }}">{{ ticker.date|date('d/m/Y') }}</time><span class="eclipse-ticker-summary">{{ ticker.body_short|striptags }}</span></summary>
+            <div class="eclipse-ticker-content">
+                {{ ticker.body|raw }}
+                {% if canEdit %}
+                    <a href="admin/?p=news&amp;action=edit&amp;id={{ ticker.id }}">Editar atualização</a>
+                    <a href="admin/?p=news&amp;action=delete&amp;id={{ ticker.id }}" onclick="return confirm('Excluir esta atualização?');">Excluir</a>
+                    <a href="admin/?p=news&amp;action=hide&amp;id={{ ticker.id }}">{{ ticker.hidden != 1 ? 'Ocultar' : 'Exibir' }}</a>
+                {% endif %}
+            </div>
+        </details>
+    {% endfor %}
+</section>
+{% else %}
 <div id="newsticker" class="Box">
 	<div class="Corner-tl" style="background-image: url({{ template_path }}/images/content/corner-tl.gif);"></div>
 	<div class="Corner-tr" style="background-image: url({{ template_path }}/images/content/corner-tr.gif);"></div>
@@ -46,3 +64,4 @@
 <div class="CornerWrapper-b"><div class="Corner-bl" style="background-image: url({{ template_path }}/images/content/corner-bl.gif);"></div></div>
 <div class="CornerWrapper-b"><div class="Corner-br" style="background-image: url({{ template_path }}/images/content/corner-br.gif);"></div></div>
 </div>
+{% endif %}

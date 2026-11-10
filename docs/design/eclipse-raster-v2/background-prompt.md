@@ -1,0 +1,7 @@
+# Background Eclipse — geração
+
+Ferramenta: imagegen integrado. Referência: mockup `02-eclipse-portal-v2.png` aprovado por Strack. Arte gerada sem interface e exportada para `crystalserver-myacc/templates/tibiacom/images/eclipse/background.jpg` (JPEG qualidade 88). O PNG original fica no diretório padrão de imagens geradas do Codex; o site usa a cópia JPEG versionada no projeto.
+
+## Prompt
+
+Use case: stylized-concept. Asset type: production website background artwork, landscape 1792x1024 composition. Input image is strict visual reference for the StrackOT Eclipse website's fantasy environment. Recreate ONLY the atmospheric environment, completely REMOVE ALL website interface, text, logo, panels, buttons, icons, borders, graphs and type. Paint a complete uninterrupted landscape: dark craggy mountains, medieval castle with a few warm windows in upper right, great stone bridge and waterfalls, eclipsed sun with restrained crimson corona high near center, foreground rocks and dark silhouettes of branches on left and right. Match original realistic hand-painted look, charcoal/blue-gray atmosphere and muted crimson accents. Top 30% most detailed, lower two thirds fading naturally into nearly black rocky mist/terrain behind website content. Keep center and lower regions dark and low contrast. No characters, no added monsters. No lettering, no logo, no watermark, no UI remnants anywhere.
