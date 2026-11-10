@@ -100,15 +100,21 @@ class News
 		return true;
 	}
 
+	static public function cacheKey(string $template, int $type, bool $eclipseEnabled): string
+	{
+		$variant = $template === 'tibiacom' && $eclipseEnabled ? '_eclipse_v1' : '';
+		return 'news_' . $template . $variant . '_' . $type;
+	}
+
 	static public function getCached($type)
 	{
-		global $template_name;
+		global $template_name, $config;
 
 		$cache = Cache::getInstance();
 		if ($cache->enabled())
 		{
 			$tmp = '';
-			if ($cache->fetch('news_' . $template_name . '_' . $type, $tmp) && isset($tmp[0])) {
+			if ($cache->fetch(self::cacheKey($template_name, $type, !empty($config['eclipse_enabled'])), $tmp) && isset($tmp[0])) {
 				return $tmp;
 			}
 		}
@@ -125,16 +131,14 @@ class News
 
 		$tmp = '';
 		foreach (get_templates() as $template) {
-			if ($cache->fetch('news_' . $template . '_' . NEWS, $tmp)) {
-				$cache->delete('news_' . $template . '_' . NEWS);
-			}
-
-			if ($cache->fetch('news_' . $template . '_' . TICKER, $tmp)) {
-				$cache->delete('news_' . $template . '_' . TICKER);
-			}
-
-			if ($cache->fetch('news_' . $template . '_' . ARTICLE, $tmp)) {
-				$cache->delete('news_' . $template . '_' . ARTICLE);
+			$variants = $template === 'tibiacom' ? [false, true] : [false];
+			foreach ($variants as $eclipseEnabled) {
+				foreach ([NEWS, TICKER, ARTICLE] as $type) {
+					$key = self::cacheKey($template, $type, $eclipseEnabled);
+					if ($cache->fetch($key, $tmp)) {
+						$cache->delete($key);
+					}
+				}
 			}
 		}
 	}
