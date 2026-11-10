@@ -1,0 +1,5 @@
+{% if config('eclipse_enabled') %}
+    {% include 'eclipse/pages/social/guild-member-action.html.twig' with {heading: 'Sair da guilda', action: 'leave_guild', choices: players, submit: 'Sair da guilda'} %}
+{% else %}
+    {% include '@legacy/guilds.leave_guild.html.twig' %}
+{% endif %}
