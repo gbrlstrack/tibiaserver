@@ -1,0 +1,1 @@
+{% if config('eclipse_enabled') %}{% import 'eclipse/components/ui.html.twig' as ui %}<div class="ec-actions">{{ ui.button({href:getLink('news/archive'),label:'Arquivo de notícias',variant:'silver'}) }}</div>{% else %}{% include '@legacy/news.back_button.html.twig' %}{% endif %}

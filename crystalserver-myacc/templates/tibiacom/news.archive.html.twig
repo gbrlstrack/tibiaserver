@@ -1,0 +1,6 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% embed 'eclipse/components/table.html.twig' with {label:'Arquivo de notícias'} %}
+{% block head %}<thead><tr><th scope="col">Data</th><th scope="col">Notícia</th></tr></thead>{% endblock %}
+{% block rows %}{% for news in newses %}<tr><td><time datetime="{{ news.date|date('c') }}">{{ news.date|date('d/m/Y') }}</time></td><td><a href="{{ news.link|e }}">{{ news.title|e }}</a></td></tr>{% else %}<tr><td colspan="2">Nenhuma notícia disponível.</td></tr>{% endfor %}{% endblock %}{% endembed %}
+{% else %}{% include '@legacy/news.archive.html.twig' %}{% endif %}
