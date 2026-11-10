@@ -56,6 +56,7 @@ spl_autoload_register(function ($class) use ($siteRoot) {
     if (strpos($class, 'Twig\\') === 0) { $file=$siteRoot . '/system/libs/' . str_replace('\\','/',$class) . '.php'; if (is_file($file)) { require $file; } }
 });
 $twig_loader = new Twig\Loader\FilesystemLoader(['templates/tibiacom','templates/tibiacom/boxes/templates','system/templates']);
+$twig_loader->addPath('system/templates', 'legacy');
 $twig = new Twig\Environment($twig_loader, ['cache'=>false,'autoescape'=>'html']);
 $twig->addFunction(new Twig\TwigFunction('getLink','getLink'));
 $twig->addFunction(new Twig\TwigFunction('config','config'));

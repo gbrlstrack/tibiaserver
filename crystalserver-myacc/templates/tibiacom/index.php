@@ -268,6 +268,12 @@ function getTotalPlayersOnline()
     <?php if (!empty($config['eclipse_enabled'])): ?>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse.css?v=20261110-headers2">
+        <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse-components.css?v=20261110-v1">
+        <script defer src="<?= $template_path; ?>/js/eclipse-components.js?v=20261110-v1"></script>
+        <?php foreach (['account', 'community', 'content', 'social', 'bazaar', 'commerce'] as $eclipseDomain): ?>
+            <?php if (is_file(__DIR__ . '/css/eclipse-' . $eclipseDomain . '.css')): ?><link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse-<?= $eclipseDomain; ?>.css?v=20261110-v1"><?php endif; ?>
+            <?php if (is_file(__DIR__ . '/js/eclipse-' . $eclipseDomain . '.js')): ?><script defer src="<?= $template_path; ?>/js/eclipse-<?= $eclipseDomain; ?>.js?v=20261110-v1"></script><?php endif; ?>
+        <?php endforeach; ?>
     <?php endif; ?>
     <?= template_place_holder('head_end'); ?>
 </head>

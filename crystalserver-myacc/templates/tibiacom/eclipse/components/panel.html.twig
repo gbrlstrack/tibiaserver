@@ -1,0 +1,4 @@
+<section class="eclipse-panel ec-section"{% if id|default('') %} id="{{ id|e }}"{% endif %}>
+{% set level = heading_level|default(2) %}{% if level not in [1,2,3] %}{% set level = 2 %}{% endif %}
+<h{{ level }} class="eclipse-heading">{{ heading|e }}</h{{ level }}>
+<div class="eclipse-panel-body">{% block body %}{% endblock %}</div></section>

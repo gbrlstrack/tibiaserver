@@ -8,6 +8,7 @@ use Twig\TwigFunction;
 
 $dev_mode = config('env') === 'dev';
 $twig_loader = new Twig_FilesystemLoader(SYSTEM . 'templates');
+$twig_loader->addPath(SYSTEM . 'templates', 'legacy');
 $twig = new Twig_Environment($twig_loader, [
   'cache' => CACHE . 'twig-strackot/',
   'auto_reload' => $dev_mode,

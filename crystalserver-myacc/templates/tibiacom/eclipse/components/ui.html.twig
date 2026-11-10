@@ -1,0 +1,20 @@
+{# Eclipse v1: escaped values by default, no controller logic. #}
+{% macro icon(name, size) %}<img class="eclipse-icon" width="{{ size|default(20)|e }}" height="{{ size|default(20)|e }}" src="{{ template_path|e }}/images/eclipse/icons/{{ name|e('url') }}.png" alt="" aria-hidden="true">{% endmacro %}
+{% macro button(o) %}
+{% if o.href|default('') %}<a class="eclipse-button{{ o.variant|default('ruby') == 'silver' ? ' eclipse-button--silver' : '' }}" href="{{ o.href|e }}"{% if o.current|default(false) %} aria-current="page"{% endif %}>{{ o.label|e }}</a>
+{% else %}<button class="eclipse-button{{ o.variant|default('ruby') == 'silver' ? ' eclipse-button--silver' : '' }}" type="{{ o.type|default('button')|e }}"{% if o.name|default('') %} name="{{ o.name|e }}"{% endif %}{% if o.value is defined %} value="{{ o.value|e }}"{% endif %}{% if o.disabled|default(false) %} disabled{% endif %}{% if o.confirm|default('') %} data-ec-confirm="{{ o.confirm|e }}"{% endif %}>{{ o.label|e }}</button>{% endif %}
+{% endmacro %}
+{% macro field(o) %}
+{% set type = o.type|default('text') %}
+<div class="ec-field"><label for="{{ o.id|e }}">{{ o.label|e }}{% if o.required|default(false) %}<span aria-hidden="true"> *</span>{% endif %}</label>
+{% if type == 'textarea' %}<textarea id="{{ o.id|e }}" name="{{ o.name|e }}" rows="{{ o.rows|default(4)|e }}"{% if o.maxlength|default(0) %} maxlength="{{ o.maxlength|e }}"{% endif %}{% if o.required|default(false) %} required{% endif %}{% if o.error|default('') %} aria-invalid="true"{% endif %}{% if o.help|default('') or o.error|default('') %} aria-describedby="{{ o.id|e }}-help"{% endif %}>{{ o.value|default('')|e }}</textarea>
+{% elseif type == 'select' %}<select id="{{ o.id|e }}" name="{{ o.name|e }}"{% if o.required|default(false) %} required{% endif %}{% if o.error|default('') %} aria-invalid="true"{% endif %}>{% for option in o.options|default([]) %}<option value="{{ option.value|e }}"{{ option.value == o.value|default('') ? ' selected' : '' }}>{{ option.label|e }}</option>{% endfor %}</select>
+{% else %}<input id="{{ o.id|e }}" name="{{ o.name|e }}" type="{{ type|e }}"{% if type != 'password' %} value="{{ o.value|default('')|e }}"{% endif %}{% if o.maxlength|default(0) %} maxlength="{{ o.maxlength|e }}"{% endif %}{% if o.autocomplete|default('') %} autocomplete="{{ o.autocomplete|e }}"{% endif %}{% if o.required|default(false) %} required{% endif %}{% if o.error|default('') %} aria-invalid="true"{% endif %}{% if o.help|default('') or o.error|default('') %} aria-describedby="{{ o.id|e }}-help"{% endif %}>{% endif %}
+{% if o.help|default('') or o.error|default('') %}<p id="{{ o.id|e }}-help" class="{{ o.error|default('') ? 'ec-field-error' : 'ec-help' }}">{{ o.error|default(o.help|default(''))|e }}</p>{% endif %}</div>
+{% endmacro %}
+{% macro alert(message, kind) %}<div class="ec-alert ec-alert--{{ kind|default('info')|e }}" role="{{ kind|default('info') == 'error' ? 'alert' : 'status' }}">{{ message|e }}</div>{% endmacro %}
+{% macro empty(title, text) %}<div class="ec-empty"><h3>{{ title|e }}</h3>{% if text %}<p>{{ text|e }}</p>{% endif %}</div>{% endmacro %}
+{% macro stat(label, value) %}<div class="ec-stat"><dt>{{ label|e }}</dt><dd>{{ value|e }}</dd></div>{% endmacro %}
+{% macro badge(label) %}<span class="ec-badge">{{ label|e }}</span>{% endmacro %}
+{% macro avatar(src, name) %}<figure class="ec-avatar">{% if src %}<img src="{{ src|e }}" width="64" height="64" loading="lazy" alt="">{% endif %}<figcaption>{{ name|e }}</figcaption></figure>{% endmacro %}
+{% macro pagination(pages) %}<nav class="ec-pagination" aria-label="Paginação">{% for page in pages %}<a href="{{ page.href|e }}"{% if page.current|default(false) %} aria-current="page"{% endif %}>{{ page.label|e }}</a>{% endfor %}</nav>{% endmacro %}

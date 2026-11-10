@@ -1,0 +1,4 @@
+<div class="ec-table-scroll" role="region" aria-label="{{ label|default('Dados')|e }}" tabindex="0"><table class="ec-table">
+{% if caption|default('') %}<caption>{{ caption|e }}</caption>{% endif %}
+{% block head %}{% endblock %}<tbody>{% block rows %}{% endblock %}</tbody></table></div>
+{% block pagination %}{% endblock %}
