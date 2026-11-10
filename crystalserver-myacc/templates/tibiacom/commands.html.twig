@@ -1,0 +1,5 @@
+{% if config('eclipse_enabled') %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<p>Digite os comandos no chat do jogo. Use <strong>!commands</strong> para ver os comandos disponíveis para seu personagem. Compras dependem de saldo e dos requisitos de cada serviço.</p>
+{% embed 'eclipse/components/table.html.twig' with {label:'Comandos do jogador'} %}{% block head %}<thead><tr><th scope="col">Comando</th><th scope="col">Descrição</th>{% if canEdit %}<th scope="col">Ações</th>{% endif %}</tr></thead>{% endblock %}{% block rows %}{% for command in commands %}<tr><th scope="row"><code>{{ command.words|e }}</code></th><td>{{ command.description|e }}</td>{% if canEdit %}<td>{% include 'eclipse/pages/content/edit-actions.html.twig' with {section:'commands',item:command,index:loop.index,last:last} %}</td>{% endif %}</tr>{% else %}<tr><td colspan="{{ canEdit ? 3 : 2 }}">Nenhum comando disponível.</td></tr>{% endfor %}{% endblock %}{% endembed %}
+{% else %}{% include '@legacy/commands.html.twig' %}{% endif %}
