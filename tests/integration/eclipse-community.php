@@ -124,3 +124,11 @@ $recordsFixture = [
 $recordsPage = $twig->render('eclipse/pages/community/records.html.twig',$recordsFixture);
 check(str_contains($recordsPage,'<option value="Mundo Azul" selected>') && str_contains($recordsPage,'>42<'),'Records lost selected world or historical value');
 echo "PASS B06 records with selected world and historical value\n";
+
+$world = ['id'=>4,'name'=>'Mundo Azul','creation'=>1700000000,'location'=>'Brasil','type'=>1];
+$worldFixture = ['_worlds'=>[$world], 'worlds'=>[$world], 'world'=>null, 'players'=>[], 'status'=>[4=>['players'=>11]], 'overall_maximum'=>'42 players'];
+$worldList = $twig->render('worlds.html.twig',$worldFixture);
+check(str_contains($worldList,'Mundo%20Azul') && str_contains($worldList,'>11<') && str_contains($worldList,'42 players'),'World overview lost link or counters');
+$worldDetail = $twig->render('worlds.html.twig',array_replace($worldFixture,['world'=>$world,'status'=>['online'=>false]]));
+check(str_contains($worldDetail,'Offline') && str_contains($worldDetail,'Open PvP') && str_contains($worldDetail,'Nenhum jogador online'),'World detail lost status, type or empty state');
+echo "PASS B07 world overview and offline world detail\n";
