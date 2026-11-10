@@ -14,7 +14,7 @@ if ($action == 'step2') {
             $account_key = $account->getCustomField('key');
             if (!empty($account_key)) {
                 if ($account_key == $rec_key) {
-                    if (!empty($config['eclipse_enabled'])) {
+                    if ($eclipseRecovery) {
                         $twig->display('eclipse/pages/account/recovery-step.html.twig', [
                             'heading' => 'Definir novo email e senha', 'stage' => 'step3',
                             'nick' => $nick, 'recovery_key' => $rec_key,

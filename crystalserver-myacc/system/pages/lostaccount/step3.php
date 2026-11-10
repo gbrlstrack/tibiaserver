@@ -32,7 +32,7 @@ if ($action == 'step3') {
                             if ($config_salt_enabled)
                                 $account->setCustomField('salt', $salt);
 
-                            $eclipse = !empty($config['eclipse_enabled']);
+                            $eclipse = $eclipseRecovery;
                             if (!$eclipse) {
                                 echo 'Your account name, new password and new e-mail.<BR>
 							<FORM ACTION="?subtopic=accountmanagement" onsubmit="return validate_form(this)" METHOD=post>

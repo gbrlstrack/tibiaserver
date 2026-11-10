@@ -12,7 +12,7 @@ if ($action == 'step1' && $action_type == 'email') {
 
             if ($account->isLoaded()) {
                 if ($account->getCustomField('email_next') < time()) {
-                    if (!empty($config['eclipse_enabled'])) {
+                    if ($eclipseRecovery) {
                         $twig->display('eclipse/pages/account/recovery-step.html.twig', [
                             'heading' => 'Confirmar email da conta', 'stage' => 'sendcode', 'nick' => $nick,
                             'back_href' => getLink('account/lost'),
@@ -59,7 +59,7 @@ if ($action == 'step1' && $action_type == 'email') {
         if ($account->isLoaded()) {
             $account_key = $account->getCustomField('key');
             if (!empty($account_key)) {
-                if (!empty($config['eclipse_enabled'])) {
+                if ($eclipseRecovery) {
                     $twig->display('eclipse/pages/account/recovery-step.html.twig', [
                         'heading' => 'Confirmar recovery key', 'stage' => 'key', 'nick' => $nick,
                         'back_href' => getLink('account/lost'),
