@@ -1,0 +1,68 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% if config.characters.equipment %}
+    <link rel="stylesheet" href="tools/css/tipped.css">
+    <script src="tools/js/tipped.js"></script>
+    <script>$(function () { if (window.Tipped) { Tipped.create('.ec-community-inventory .item_image'); } });</script>
+{% endif %}
+{% if canEdit %}<div class="ec-actions">{{ ui.button({label:'Editar personagem',href:'admin/?p=players&id=' ~ player.getId(),variant:'silver'}) }}</div>{% endif %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Personagem'} %}{% block body %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<div class="ec-community-header">{% if config.characters.outfit and outfit %}<img class="ec-community-portrait" src="{{ outfit|e }}" alt="Outfit de {{ player.getName()|e }}" width="80" height="80">{% endif %}<div><h2>{{ player.getName() }} {{ oldName }}</h2>{{ ui.badge(player.isOnline() ? 'Online' : 'Offline') }}{% if skull %}<img src="images/{{ skull|e('url') }}.gif" alt="Skull">{% endif %}</div></div>
+<dl class="ec-community-stats ec-stats">{{ ui.stat('Nível',player.getLevel()) }}{{ ui.stat('Vocação',vocation) }}{{ ui.stat('Achievement points',achievementPoints) }}{% if world %}{{ ui.stat('Mundo',world) }}{% endif %}</dl>
+<dl class="ec-definitions"><dt>País</dt><dd>{{ country }} {{ flag|raw }}</dd><dt>Sexo</dt><dd>{{ sex }}</dd><dt>Residência</dt><dd>{{ town }}</dd>
+{% if frags_enabled %}<dt>Frags</dt><dd>{{ frags_count }}</dd>{% endif %}
+{% if config.characters.balance %}<dt>Saldo</dt><dd>{% if not player.isHidden() %}{{ balance }} Gold Coins{% else %}Oculto{% endif %}</dd>{% endif %}
+{% if house.found %}<dt>Casa</dt><dd>{{ house.name ~ house.town ~ house.add }}</dd>{% endif %}
+{% if guild.rank is not null %}<dt>Guilda</dt><dd>{{ guild.rank }} — {{ guild.link|raw }}</dd>{% endif %}
+{% if marriage_enabled %}<dt>Estado civil</dt><dd>{{ marital_status }}</dd>{% endif %}
+<dt>Último login</dt><dd>{{ player.getLastLogin() == 0 ? 'Nunca entrou' : player.getLastLogin()|date('d/m/Y H:i:s') }}</dd>
+<dt>Status da conta</dt><dd>{% if vip_enabled %}VIP {{ account.isPremium() ? 'ativo' : 'inativo' }}{% if account.isPremium() %} até {{ account.getExpirePremiumTime()|date('d/m/Y H:i') }}{% endif %}{% else %}{{ account.isPremium() ? 'Premium Account' : 'Free Account' }}{% endif %}</dd>
+{% set group = player.getGroup() %}{% if group.isLoaded() and group.getId() != 1 %}<dt>Posição</dt><dd>{{ group.getName()|capitalize }}</dd>{% endif %}
+<dt>Conta criada em</dt><dd>{{ account.getCreated()|date('d/m/Y H:i:s') }}{% if bannedUntil matches '/^\\d+$/' or bannedUntil == '-1' %} — Banido {{ bannedUntil == '-1' ? 'permanentemente' : 'até ' ~ bannedUntil|date('d/m/Y H:i') }}{% else %}{{ bannedUntil|raw }}{% endif %}</dd></dl>
+{% if comment is not null %}<h3>Comentário</h3><div class="ec-article">{{ comment|raw }}</div>{% endif %}
+{% endblock %}{% endembed %}
+{{ hook(constant('HOOK_CHARACTERS_AFTER_QUESTS')) }}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Detalhes do personagem'} %}{% block body %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<div class="ec-community-grid">
+{% if config.characters.equipment %}<section><h3>Equipamento</h3><div class="ec-community-inventory">{% for slot in [2,1,3,6,4,5,9,7,10] %}<div class="ec-community-slot">{{ equipment[slot]|raw }}</div>{% endfor %}<div>Soul: {{ soul }}</div><div class="ec-community-slot">{{ equipment[8]|raw }}</div><div>Cap: {{ cap }}</div></div></section>{% endif %}
+<section><h3>Atributos</h3><dl class="ec-definitions"><dt>Vida</dt><dd>{{ health_current }}/{{ health_max }} ({{ health_percent }}%)<progress class="ec-community-progress" max="100" value="{{ health_percent|e }}" aria-label="Vida"></progress></dd><dt>Mana</dt><dd>{{ mana_current }}/{{ mana_max }} ({{ mana_percent }}%)<progress class="ec-community-progress" max="100" value="{{ mana_percent|e }}" aria-label="Mana"></progress></dd><dt>Experiência</dt><dd>{{ player.getExperience() }}/{{ expNext }} ({{ expLeftPercent }}%)<progress class="ec-community-progress" max="100" value="{{ expLeftPercent|e }}" aria-label="Progresso de experiência"></progress>Faltam {{ expLeft }} para o nível {{ player.getLevel()+1 }}.</dd></dl></section></div>
+{{ hook(constant('HOOK_CHARACTERS_AFTER_EQUIPMENT')) }}
+{{ hook(constant('HOOK_CHARACTERS_BEFORE_SKILLS')) }}
+{% if config.characters.skills %}<h3>Skills</h3><dl class="ec-stats ec-community-stats">{% for skill in skills %}{{ ui.stat(skill.name,skill.value) }}{% endfor %}</dl>{% endif %}
+{{ hook(constant('HOOK_CHARACTERS_AFTER_SKILLS')) }}
+{% endblock %}{% endembed %}
+{% if quests_enabled %}{% embed 'eclipse/components/panel.html.twig' with {heading:'Quests'} %}{% block body %}
+{% embed 'eclipse/components/table.html.twig' with {label:'Progresso de quests'} %}{% block head %}<thead><tr><th scope="col">Quest</th><th scope="col">Progresso</th></tr></thead>{% endblock %}{% block rows %}{% for name,done in quests %}<tr><th scope="row">{{ name }}</th><td>{{ done ? 'Concluída' : 'Pendente' }}</td></tr>{% else %}<tr><td colspan="2">Nenhuma quest disponível.</td></tr>{% endfor %}{% endblock %}{% endembed %}
+{% endblock %}{% endembed %}{% endif %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Achievements da conta'} %}{% block body %}
+{% import 'eclipse/components/ui.html.twig' as ui %}<p>{{ achievementPoints }} pontos</p><details class="ec-community-details"><summary>Ver achievements</summary>{% if achievementPoints > 0 %}<ul>{% for achievement in achievements %}<li>{{ achievement.name }} — Grade {{ achievement.grade }}{% if achievement.secret == 1 %} · Secret{% endif %}</li>{% endfor %}</ul>{% else %}{{ ui.empty('Sem achievements','Este personagem ainda não possui achievements.') }}{% endif %}</details>
+{% endblock %}{% endembed %}
+{{ hook(constant('HOOK_CHARACTERS_BEFORE_DEATHS')) }}
+{% if deaths|length > 0 %}{% embed 'eclipse/components/panel.html.twig' with {heading:'Mortes'} %}{% block body %}{% embed 'eclipse/components/table.html.twig' with {label:'Mortes do personagem'} %}{% block head %}<thead><tr><th scope="col">Data</th><th scope="col">Descrição</th></tr></thead>{% endblock %}{% block rows %}{% for death in deaths %}<tr><td>{{ death.time|date('d/m/Y H:i') }}</td><td>{{ death.description|raw }}</td></tr>{% endfor %}{% endblock %}{% endembed %}{% endblock %}{% endembed %}{% endif %}
+{% if frags|length > 0 %}{% embed 'eclipse/components/panel.html.twig' with {heading:'Frags'} %}{% block body %}{% embed 'eclipse/components/table.html.twig' with {label:'Frags do personagem'} %}{% block head %}<thead><tr><th scope="col">Data</th><th scope="col">Descrição</th></tr></thead>{% endblock %}{% block rows %}{% for frag in frags %}<tr><td>{{ frag.time|date('d/m/Y H:i') }}</td><td>{{ frag.description|raw }} — {{ frag.unjustified ? 'Unjustified' : 'Justified' }}</td></tr>{% endfor %}{% endblock %}{% endembed %}{% endblock %}{% endembed %}{% endif %}
+{{ hook(constant('HOOK_CHARACTERS_BEFORE_SIGNATURE')) }}
+{% if config.signature_enabled %}{% embed 'eclipse/components/panel.html.twig' with {heading:'Assinatura'} %}{% block body %}
+<img class="ec-community-image" src="{{ signature_url|e }}" alt="Assinatura de {{ player.getName()|e }}">
+<div class="ec-form ec-community-signature">
+    {% set codes = {
+        inputSignatureWebsite: {label:'Website', value:'<a href="' ~ player_link ~ '"><img src="' ~ signature_url ~ '"></a>'},
+        inputSignatureForum: {label:'Fórum', value:'[URL=' ~ player_link ~ '][IMG]' ~ signature_url ~ '[/IMG][/URL]'},
+        inputSignatureDirectLink: {label:'Link direto', value:signature_url}
+    } %}
+    {% for id, code in codes %}
+        <div class="ec-field">
+            <label for="{{ id|e }}">{{ code.label }}</label>
+            <input id="{{ id|e }}" readonly value="{{ code.value|e }}">
+            <button class="eclipse-button eclipse-button--silver" type="button" data-community-copy="{{ id|e }}">Copiar {{ code.label }}</button>
+        </div>
+    {% endfor %}
+    <p class="ec-help" aria-live="polite" data-community-copy-status></p>
+</div>
+{% endblock %}{% endembed %}{% endif %}
+{{ hook(constant('HOOK_CHARACTERS_AFTER_SIGNATURE')) }}
+{% if not hidden %}{% embed 'eclipse/components/panel.html.twig' with {heading:'Personagens da conta'} %}{% block body %}
+{% embed 'eclipse/components/table.html.twig' with {label:'Personagens públicos da conta'} %}{% block head %}<thead><tr><th scope="col">Nome</th><th scope="col">Nível</th><th scope="col">Vocação</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead>{% endblock %}{% block rows %}{% import 'eclipse/components/ui.html.twig' as ui %}{% for other in account_players %}{% if not other.isHidden() and (config('characters')['deleted'] or not other.isDeleted()) %}<tr><th scope="row">{{ other.getName() }}{% if other.isDeleted() %} [DELETED]{% endif %}</th><td>{{ other.getLevel() }}</td><td>{{ other.getVocationName() }}</td><td>{{ other.isOnline() ? 'Online' : 'Offline' }}</td><td><form action="{{ characters_link|e }}" method="post"><input type="hidden" name="name" value="{{ other.getName()|e }}">{{ ui.button({label:'Ver',type:'submit',variant:'silver'}) }}</form>{% if canEdit %}{{ ui.button({label:'Editar',href:'admin/?p=players&id=' ~ other.getId(),variant:'silver'}) }}{% endif %}</td></tr>{% endif %}{% endfor %}{% endblock %}{% endembed %}
+{% endblock %}{% endembed %}{% endif %}
+{{ hook(constant('HOOK_CHARACTERS_AFTER_CHARACTERS')) }}
+{{ search_form|raw }}
