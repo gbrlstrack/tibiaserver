@@ -2,6 +2,10 @@
 
 Data: 10/11/2026. Estado: plano e kit inicial preparados; template de produção ainda não alterado.
 
+### Correção de direção visual — 10/11/2026
+
+Strack rejeitou o acabamento do kit SVG inicial por se afastar do mockup aprovado. Os SVGs e a prancha em `docs/design/eclipse/` ficam apenas como histórico técnico; não são assets visualmente aprovados nem a referência para implementar o acabamento. A nova geração usa a ferramenta integrada imagegen com a captura aprovada como referência direta, em `docs/design/eclipse-raster-v2/`. Aprovar os novos masters raster antes de recortar, definir slices e integrar ao template. Preservar a textura rubi, o metal prateado fino, os cantos discretos e a junção imediatamente abaixo dos títulos. O plano estrutural e a proposta de tipografia continuam documentados; isso não significa aprovação do kit anterior.
+
 ## Objetivo e referência
 
 Implementar a direção aprovada: atmosfera da proposta Eclipse com a estrutura da captura enviada por Strack. Logo central no topo; três colunas; menus agrupados e acesso à esquerda; barra social, atualizações compactas e notícia completa ao centro; webshop, enquete, boosted, Discord e Wiki à direita. Carvão, prata e rubi; referências a MMORPG clássico sem pixel art forçada.
