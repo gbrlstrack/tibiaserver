@@ -1,0 +1,5 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{{ ui.alert(message,kind) }}
+{% if back_href|default('') %}
+    <div class="ec-actions">{{ ui.button({label:back_label|default('Voltar'),href:back_href,variant:'silver'}) }}</div>
+{% endif %}
