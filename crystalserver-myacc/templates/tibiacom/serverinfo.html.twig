@@ -1,0 +1,85 @@
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    {% if worlds|length > 1 %}
+        <form class="ec-filters" action="" method="post">
+            {% set options = [] %}
+            {% for candidate in worlds %}
+                {% set options = options|merge([{value: candidate.name, label: candidate.name}]) %}
+            {% endfor %}
+            {{ ui.field({id: 'server-info-world', name: 'world', label: 'Mundo', type: 'select', options: options, value: world.name|default('')}) }}
+            {{ ui.button({type: 'submit', label: 'Ver mundo'}) }}
+        </form>
+    {% endif %}
+
+    <div class="ec-toolbar">
+        <h2>{{ (world.name ?? config.lua.serverName)|e }}</h2>
+        <nav class="ec-actions" aria-label="Informações do servidor">
+            {{ ui.button({href: getLink('commands'), label: 'Comandos', variant: 'silver'}) }}
+            {{ ui.button({href: getLink('team'), label: 'Equipe', variant: 'silver'}) }}
+            {{ ui.button({href: getLink('rules'), label: 'Regras', variant: 'silver'}) }}
+        </nav>
+    </div>
+
+    {% set rates = rateUseStages ? [] : [['Experiência', 'x' ~ rateExp], ['Nível de magia', 'x' ~ rateMagic], ['Skills', 'x' ~ rateSkill]] %}
+    {% set rates = rates|merge([['Loot', 'x' ~ rateLoot], ['Spawn', 'x' ~ rateSpawn]]) %}
+    {% set housing = [['Aluguel de casas', houseRent], ['Nível para criar guilda', config.guild_need_level > 0 ? config.guild_need_level : 'Sem requisito']] %}
+    {% if houseLevel %}{% set housing = housing|merge([['Nível para comprar casa', houseLevel]]) %}{% endif %}
+    {% if houseOld %}{% set housing = housing|merge([['Inatividade', 'Casas de jogadores inativos são liberadas após 30 dias.']]) %}{% endif %}
+    {% set combat = [
+        ['PZ lock', (pzLocked / 60000) ~ ' min'],
+        ['White skull', (whiteSkullTime / 60000) ~ ' min'],
+        ['Red skull', redSkullDuration ~ ' dias']
+    ] %}
+    {% if blackSkullDuration %}{% set combat = combat|merge([['Black skull', blackSkullDuration ~ ' dias']]) %}{% endif %}
+    {% if dailyFragsToRedSkull is not null %}
+        {% set combat = combat|merge([
+            ['Frags para red skull', dailyFragsToRedSkull ~ ' diários / ' ~ weeklyFragsToRedSkull ~ ' semanais / ' ~ monthlyFragsToRedSkull ~ ' mensais'],
+            ['Frags para black skull', (dailyFragsToRedSkull * 2) ~ ' diários / ' ~ (weeklyFragsToRedSkull * 2) ~ ' semanais / ' ~ (monthlyFragsToRedSkull * 2) ~ ' mensais']
+        ]) %}
+    {% endif %}
+
+    <div class="ec-content-grid">
+        {% for section in [
+            {heading: 'Mundo', rows: [
+                ['Tipo', (world.type is defined and world.type) ? getWorldType(world.type) : config.lua.worldType|upper],
+                ['Nível de proteção', protectionLevel],
+                ['Server save', serverSave.0 ~ ':' ~ serverSave.1]
+            ]},
+            {heading: 'Rates', rows: rates},
+            {heading: 'Casas e guildas', rows: housing},
+            {heading: 'Frags e skulls', rows: combat}
+        ] %}
+            {% embed 'eclipse/components/panel.html.twig' with {heading: section.heading} %}
+                {% block body %}
+                    <dl class="ec-content-definition">
+                        {% for row in section.rows %}<dt>{{ row.0|e }}</dt><dd>{{ row.1|e }}</dd>{% endfor %}
+                    </dl>
+                {% endblock %}
+            {% endembed %}
+        {% endfor %}
+    </div>
+
+    {% if rateUseStages %}
+        <div class="ec-content-grid">
+            {% for stage in [
+                {heading: 'Experiência por nível', values: rateStages.experienceStages|default([])},
+                {heading: 'Multiplicadores de skill', values: rateStages.skillsStages|default([])},
+                {heading: 'Multiplicadores de magia', values: rateStages.magicLevelStages|default([])}
+            ] %}
+                {% embed 'eclipse/components/table.html.twig' with {label: stage.heading, caption: stage.heading} %}
+                    {% block head %}<thead><tr><th scope="col">De</th><th scope="col">Até</th><th scope="col">Rate</th></tr></thead>{% endblock %}
+                    {% block rows %}
+                        {% for rate in stage.values %}
+                            <tr><td>{{ rate.minlevel|e }}</td><td>{{ rate.maxlevel|default('—')|e }}</td><td>x{{ rate.multiplier|e }}</td></tr>
+                        {% else %}
+                            <tr><td colspan="3">Nenhum estágio configurado.</td></tr>
+                        {% endfor %}
+                    {% endblock %}
+                {% endembed %}
+            {% endfor %}
+        </div>
+    {% endif %}
+    <p class="ec-help">Denuncie violações das regras com CTRL + R.</p>
+{% else %}
+    {% include '@legacy/serverinfo.html.twig' %}
+{% endif %}
