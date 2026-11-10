@@ -1,0 +1,64 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% if guildHasWorld and worlds|length > 1 %}
+    <form action="" method="post" class="ec-filters">
+        <div class="ec-field">
+            <label for="guild-list-world">Mundo</label>
+            <select id="guild-list-world" name="world" onchange="this.form.submit()">
+                {% for entry in worlds %}
+                    <option value="{{ entry.name|e }}"{% if world and entry.id == world.id %} selected{% endif %}>{{ entry.name|e }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {{ ui.button({type: 'submit', label: 'Filtrar', variant: 'silver'}) }}
+    </form>
+{% endif %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading: 'Guildas ativas'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if guilds is empty %}
+            {{ ui.empty('Nenhuma guilda encontrada', world ? 'Selecione outro mundo para consultar suas guildas.' : '') }}
+        {% else %}
+            <ul class="ec-guild-list">
+                {% for guild in guilds %}
+                    <li class="ec-guild-list-entry">
+                        {{ ui.avatar('images/guilds/' ~ guild.logo, guild.name) }}
+                        <div>
+                            {% if guild.world_name %}{{ ui.badge(guild.world_name) }}{% endif %}
+                            {% if guild.description_text %}<p class="ec-guild-description">{{ guild.description_text|e }}</p>{% endif %}
+                            <div class="ec-actions">
+                                <form action="{{ guild.link|e }}" method="post">
+                                    {{ ui.button({type: 'submit', label: 'Ver guilda', variant: 'silver'}) }}
+                                </form>
+                                {% if isAdmin %}
+                                    <a href="?subtopic=guilds&amp;action=delete_by_admin&amp;guild={{ guild.name|e('url') }}">Excluir guilda</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endblock %}
+{% endembed %}
+
+<div class="ec-actions">
+    {% if logged %}
+        <form action="?subtopic=guilds&amp;action=create" method="post">
+            {{ ui.button({type: 'submit', label: 'Fundar guilda'}) }}
+        </form>
+    {% else %}
+        <form action="?subtopic=accountmanagement&amp;redirect={{ getLink('guilds')|e('url') }}" method="post">
+            {{ ui.button({type: 'submit', label: 'Entrar para fundar guilda'}) }}
+        </form>
+    {% endif %}
+</div>
+{% if logged %}
+    <details>
+        <summary>Corrigir dados de guilda</summary>
+        <ul>
+            <li><a href="?subtopic=guilds&amp;action=cleanup_players">Corrigir dados de jogadores</a></li>
+            <li><a href="?subtopic=guilds&amp;action=cleanup_guilds">Corrigir dados de guildas</a></li>
+        </ul>
+    </details>
+{% endif %}
