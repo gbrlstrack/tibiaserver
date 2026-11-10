@@ -1,0 +1,55 @@
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    {% if dados.name|default('') %}
+        <article class="ec-article">
+            <header class="ec-toolbar">
+                <img alt="" src="images/icons-spells/{{ imageName|e('url') }}" width="32" height="32">
+                <h2>{{ title|e }}</h2>
+            </header>
+            <div class="ec-content-richtext">{{ dados.description|raw }}</div>
+            <dl class="ec-content-definition">
+                {% for pair in [
+                    ['Fórmula', dados.words],
+                    ['Vocação', dados.vocation],
+                    ['Grupo', dados.group|title],
+                    ['Tipo', dados.type|title],
+                    ['Cooldown', dados.cooldown ~ 's / grupo ' ~ dados.groupCooldown ~ 's'],
+                    ['Nível', dados.level],
+                    ['Mana', dados.mana],
+                    ['Preço', dados.price],
+                    ['Cidade', dados.city],
+                    ['Premium', dados.isPremium ? 'Sim' : 'Não']
+                ] %}
+                    <dt>{{ pair.0|e }}</dt><dd>{{ pair.1|e }}</dd>
+                {% endfor %}
+                {% if dados.amount > 0 %}<dt>Quantidade</dt><dd>{{ dados.amount|e }}</dd>{% endif %}
+            </dl>
+        </article>
+        {% if dados.rune_information %}
+            {% embed 'eclipse/components/panel.html.twig' with {heading: 'Informações da runa'} %}
+                {% block body %}
+                    <dl class="ec-content-definition">
+                        {% for pair in [
+                            ['Nome', dados.rune_information.name],
+                            ['Vocação', dados.rune_information.vocation],
+                            ['Grupo', dados.rune_information.group],
+                            ['Nível', dados.rune_information.level],
+                            ['Nível de magia', dados.rune_information.magic_level]
+                        ] %}
+                            <dt>{{ pair.0|e }}</dt><dd>{{ pair.1|e }}</dd>
+                        {% endfor %}
+                    </dl>
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+    {% else %}
+        {{ ui.empty('Magia não encontrada', 'Consulte a lista de magias disponíveis.') }}
+    {% endif %}
+    <form class="ec-actions" action="?subtopic=spells" method="post">
+        {% for field in ['vocation', 'group', 'type', 'premium'] %}<input type="hidden" name="{{ field }}" value="">{% endfor %}
+        <input type="hidden" name="sort" value="name">
+        {{ ui.button({type: 'submit', label: 'Voltar para magias', variant: 'silver'}) }}
+    </form>
+{% else %}
+    {% include '@legacy/spell.html.twig' %}
+{% endif %}
