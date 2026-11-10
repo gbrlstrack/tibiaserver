@@ -222,13 +222,16 @@ if ($template_name === 'tibiacom' && !empty($config['eclipse_enabled'])) {
         ];
     }
 
-    $pagePath = getLink('highscores') . '/' . $list . (isset($vocation) ? '/' . $vocation : '') . '/';
+    $pageFilters = ['subtopic'=>'highscores', 'list'=>$list, 'vocation'=>$vocation];
+    if ($selectedWorld) {
+        $pageFilters['world'] = $selectedWorld['name'];
+    }
     $pages = [];
     if ($_page > 0) {
-        $pages[] = ['label'=>'Anterior', 'href'=>$pagePath . ($_page - 1)];
+        $pages[] = ['label'=>'Anterior', 'href'=>BASE_URL . '?' . http_build_query($pageFilters + ['page'=>$_page - 1])];
     }
     if (count($skills) > $limit) {
-        $pages[] = ['label'=>'Próxima', 'href'=>$pagePath . ($_page + 1)];
+        $pages[] = ['label'=>'Próxima', 'href'=>BASE_URL . '?' . http_build_query($pageFilters + ['page'=>$_page + 1])];
     }
 
     $twig->display('eclipse/pages/community/highscores.html.twig', [

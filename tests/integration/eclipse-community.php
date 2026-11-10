@@ -95,5 +95,6 @@ $highscores = ob_get_clean();
 check(str_contains($highscores,'<option value="Mundo Azul" selected>') && str_contains($highscores,'<option value="knight" selected>'),'Ranking filters lost');
 check(str_contains($highscores,'Elite Knight') && str_contains($highscores,'Online') && !str_contains($highscores,'Reserva'),'Ranking promotion, status or page limit changed');
 check(str_contains($highscores,'Anterior') && str_contains($highscores,'Próxima'),'Ranking pager lost');
+check(str_contains($highscores,'list=experience&amp;vocation=knight&amp;world=Mundo+Azul&amp;page=2'),'Ranking pager lost active filters');
 check(str_contains($db->queries[1],'world_id` = 4') && str_contains($db->queries[1],'OFFSET 1'),'Ranking query lost filter or offset');
 echo "PASS B03 ranking filters, SQL scoping, promotion, status and page size\n";
