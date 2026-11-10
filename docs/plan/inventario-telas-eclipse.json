@@ -1,0 +1,2640 @@
+{
+  "generated": "2026-11-10",
+  "scope": "inspecao estatica; nao e lista de rotas ativas nem auditoria de runtime",
+  "summary": {
+    "publicSources": 97,
+    "adminSources": 30,
+    "sharedTwigFiles": 688,
+    "libraryContentTwig": 554,
+    "inlineHtmlSources": 42,
+    "explicitAliasDefinitions": 47,
+    "groups": {
+      "A-conta": 20,
+      "B-comunidade": 10,
+      "C-comercio": 5,
+      "D-guildas-forum": 33,
+      "E-bazaar": 13,
+      "F-admin": 30,
+      "G-conteudo": 16
+    }
+  },
+  "entries": [
+    {
+      "id": "SRC-001",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/404.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-002",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/change_comment.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.change_comment.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.change_comment.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-003",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/change_email.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.change_mail.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.change_mail.html.twig"
+        },
+        {
+          "name": "buttons.cancel.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/buttons.cancel.html.twig",
+          "shared": "crystalserver-myacc/system/templates/buttons.cancel.html.twig"
+        },
+        {
+          "name": "buttons.back.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/buttons.back.html.twig",
+          "shared": "crystalserver-myacc/system/templates/buttons.back.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-004",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/change_info.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.change_info.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.change_info.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-005",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/change_main.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.change_main.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.change_main.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-006",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/change_name.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.change_name.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.change_name.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-007",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/change_password.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "account.change_password.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.change_password.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "mail.password_changed.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/mail.password_changed.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-008",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/change_sex.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.change_sex.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.change_sex.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-009",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/confirm_email.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-010",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/create_character.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.create_character.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.create_character.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-011",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/delete_character.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.delete_character.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.delete_character.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-012",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/register.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "mail.account.register.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/mail.account.register.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.generate_recovery_key.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.generate_recovery_key.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-013",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/register_new.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "mail.account.register.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/mail.account.register.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.generate_new_recovery_key.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.generate_new_recovery_key.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-014",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account/resend_verify.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "mail.account.verify.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/mail.account.verify.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.resend_verify_email.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.resend_verify_email.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-015",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/account.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-016",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/accountmanagement.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "account.logout.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.logout.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.login.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/account.login.html.twig",
+          "shared": "crystalserver-myacc/system/templates/account.login.html.twig"
+        },
+        {
+          "name": "account.redirect.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.redirect.html.twig"
+        },
+        {
+          "name": "account.management.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/account.management.html.twig",
+          "shared": "crystalserver-myacc/system/templates/account.management.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-017",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/achievements.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "achievements.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/achievements.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-018",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/bans.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-019",
+      "group": "C-comercio",
+      "source": "crystalserver-myacc/system/pages/boxes.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "donate-box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/donate-box.html.twig"
+        },
+        {
+          "name": "donate-final.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/donate-final.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-020",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/bugtracker.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-021",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/changelog.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "changelog.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/changelog.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-022",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/characters.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "characters.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/characters.form.html.twig"
+        },
+        {
+          "name": "characters.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/characters.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-023",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/char_bazaar/coins_balance.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-024",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/char_bazaar/create_step1.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-025",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/char_bazaar/create_step2.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-026",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/char_bazaar/create_step3.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-027",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/char_bazaar/create_step4.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-028",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/char_bazaar/details.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-029",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/char_bazaar/list_auctions.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-030",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/char_bazaar/semifinishauction.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-031",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/commands.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "commands.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/commands.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-032",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/createaccount.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "mail.account.verify.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/mail.account.verify.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "account.welcome_mail.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.welcome_mail.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.create.js.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.create.js.html.twig"
+        },
+        {
+          "name": "account.create.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.create.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-033",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/createcharacterauction.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "account.login.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/account.login.html.twig",
+          "shared": "crystalserver-myacc/system/templates/account.login.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-034",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/creatures.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "library/library.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/library/library.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-035",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/currentcharactertrades.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-036",
+      "group": "C-comercio",
+      "source": "crystalserver-myacc/system/pages/donate.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "donate-final.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/donate-final.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-037",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/downloadclient.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-038",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/eventcalendar.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-039",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/experiencetable.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "experience_table.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/experience_table.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-040",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/faq.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "faq.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/faq.form.html.twig"
+        },
+        {
+          "name": "faq.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/faq.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-041",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/forum/edit_post.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "forum.edit_post.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.edit_post.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-042",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/forum/move_thread.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "forum.move_thread.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.move_thread.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-043",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/forum/new_post.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "forum.new_post.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.new_post.html.twig"
+        },
+        {
+          "name": "forum.fullscreen.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.fullscreen.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-044",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/forum/new_thread.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "forum.new_thread.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.new_thread.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-045",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/forum/remove_post.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-046",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/forum/show_board.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-047",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/forum/show_thread.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "forum.show_thread.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.show_thread.html.twig"
+        },
+        {
+          "name": "forum.fullscreen.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.fullscreen.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-048",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/forum.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "forum.add_board.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.add_board.html.twig"
+        },
+        {
+          "name": "forum.boards.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/forum.boards.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-049",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/gallery.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "gallery.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/gallery.form.html.twig"
+        },
+        {
+          "name": "gallery.get.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/gallery.get.html.twig"
+        },
+        {
+          "name": "gallery.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/gallery.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-050",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/accept_invite.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "guilds.accept_invite.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.accept_invite.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-051",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/add_rank.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-052",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/change_description.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "guilds.change_description.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.change_description.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-053",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/change_logo.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.change_logo.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.change_logo.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-054",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/change_motd.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "guilds.change_motd.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.change_motd.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-055",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/change_nick.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-056",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/change_rank.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "guilds.change_rank.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.change_rank.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-057",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/cleanup_guilds.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-058",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/cleanup_players.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-059",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/create.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.create.success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.create.success.html.twig"
+        },
+        {
+          "name": "guilds.create.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.create.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-060",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/delete_by_admin.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-061",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/delete_guild.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "guilds.delete_guild.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.delete_guild.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-062",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/delete_invite.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "guilds.delete_invite.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.delete_invite.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-063",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/delete_rank.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-064",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/guildwars.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.guildwars.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.guildwars.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-065",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/guildwars_declare.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.guildwars_declare.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.guildwars_declare.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-066",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/invite.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "guilds.invite.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.invite.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-067",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/kick_player.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "guilds.kick_player.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.kick_player.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-068",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/leave_guild.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "guilds.leave_guild.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.leave_guild.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-069",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/list_of_guilds.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "guilds.list.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.list.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-070",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/manager.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "guilds.manager.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.manager.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-071",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/pass_leadership.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "success.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/success.html.twig"
+        },
+        {
+          "name": "buttons.back.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/buttons.back.html.twig",
+          "shared": "crystalserver-myacc/system/templates/buttons.back.html.twig"
+        },
+        {
+          "name": "guilds.pass_leadership.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.pass_leadership.html.twig"
+        },
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-072",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/save_ranks.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-073",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds/show.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "error_box.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/error_box.html.twig"
+        },
+        {
+          "name": "guilds.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.back_button.html.twig"
+        },
+        {
+          "name": "guilds.view.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/guilds.view.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-074",
+      "group": "D-guildas-forum",
+      "source": "crystalserver-myacc/system/pages/guilds.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-075",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/highscores.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-076",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/houses.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "houses.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/houses.html.twig"
+        },
+        {
+          "name": "houses.view.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/houses.view.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-077",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/lastkills.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "lastkills.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/lastkills.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-078",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/lostaccount/step1.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "buttons.submit.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/buttons.submit.html.twig",
+          "shared": "crystalserver-myacc/system/templates/buttons.submit.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-079",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/lostaccount/step2.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "buttons.submit.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/buttons.submit.html.twig",
+          "shared": "crystalserver-myacc/system/templates/buttons.submit.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-080",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/lostaccount/step3.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-081",
+      "group": "A-conta",
+      "source": "crystalserver-myacc/system/pages/lostaccount.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "account.lost.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.lost.form.html.twig"
+        },
+        {
+          "name": "account.lost.noaction.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/account.lost.noaction.html.twig"
+        },
+        {
+          "name": "buttons.submit.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/buttons.submit.html.twig",
+          "shared": "crystalserver-myacc/system/templates/buttons.submit.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-082",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/news.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "news.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/news.html.twig"
+        },
+        {
+          "name": "news.back_button.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/news.back_button.html.twig"
+        },
+        {
+          "name": "news.archive.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/news.archive.html.twig"
+        },
+        {
+          "name": "news.tickers.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/news.tickers.html.twig",
+          "shared": "crystalserver-myacc/system/templates/news.tickers.html.twig"
+        },
+        {
+          "name": "news.featured_article.html.twig",
+          "override": "crystalserver-myacc/templates/tibiacom/news.featured_article.html.twig",
+          "shared": null
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-083",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/newsarchive.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-084",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/online.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "online.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/online.html.twig"
+        },
+        {
+          "name": "character.search.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/character.search.form.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-085",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/ownbids.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-086",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/owncharactertrades.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-087",
+      "group": "C-comercio",
+      "source": "crystalserver-myacc/system/pages/pagsegurobuybox.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-088",
+      "group": "C-comercio",
+      "source": "crystalserver-myacc/system/pages/pagsegurodonate.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-089",
+      "group": "E-bazaar",
+      "source": "crystalserver-myacc/system/pages/pastcharactertrades.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-090",
+      "group": "C-comercio",
+      "source": "crystalserver-myacc/system/pages/payments.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "payments.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/payments.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-091",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/polls.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-092",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/records.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-093",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/rules.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "rules.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/rules.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-094",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/serverinfo.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "serverinfo.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/serverinfo.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-095",
+      "group": "G-conteudo",
+      "source": "crystalserver-myacc/system/pages/spells.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "spell.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/spell.html.twig"
+        },
+        {
+          "name": "spells.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/spells.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-096",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/team.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "team.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/team.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-097",
+      "group": "B-comunidade",
+      "source": "crystalserver-myacc/system/pages/worlds.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "worlds.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/worlds.html.twig"
+        },
+        {
+          "name": "character.search.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/character.search.form.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-098",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/accounts.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-099",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/add_account_coins.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-100",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/add_player_coins.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-101",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/changelog.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-102",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/dashboard.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.statistics.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.statistics.html.twig"
+        },
+        {
+          "name": "admin.dashboard.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.dashboard.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-103",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/fixvippremiumnewsystem.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-104",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/items.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.items.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.items.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-105",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/login.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.login.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.login.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-106",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/logs.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.logs.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.logs.html.twig"
+        },
+        {
+          "name": "admin.logs.view.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.logs.view.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-107",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/mailer.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.mailer.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.mailer.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-108",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/menus.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.menus.js.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.menus.js.html.twig"
+        },
+        {
+          "name": "admin.menus.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.menus.form.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-109",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/modifiers.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-110",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/modules/coins.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "coins.html.twig",
+          "override": null,
+          "shared": null
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-111",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/modules/coinstransferable.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "coinstransferable.html.twig",
+          "override": null,
+          "shared": null
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-112",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/modules/donates.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "most_donates.html.twig",
+          "override": null,
+          "shared": null
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-113",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/modules/lastlogin.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "lastlogin.html.twig",
+          "override": null,
+          "shared": null
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-114",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/news.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.news.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.news.form.html.twig"
+        },
+        {
+          "name": "admin.news.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.news.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-115",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/notepad.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.notepad.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.notepad.html.twig"
+        }
+      ],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-116",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/pages.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.pages.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.pages.form.html.twig"
+        },
+        {
+          "name": "admin.pages.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.pages.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-117",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/pag_transactions.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.payment-transactions.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.payment-transactions.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-118",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/payment_campaigns.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.payment-campaigns.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.payment-campaigns.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-119",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/payment_reviews.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.payment-reviews.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.payment-reviews.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-120",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/phpinfo.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-121",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/players.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-122",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/plugins.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.plugins.form.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.plugins.form.html.twig"
+        },
+        {
+          "name": "admin.plugins.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.plugins.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-123",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/premiumvipupdater.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": true,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-124",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/reports.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.reports.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.reports.html.twig"
+        },
+        {
+          "name": "admin.logs.view.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.logs.view.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-125",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/tools.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-126",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/version.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [],
+      "inlineHtml": false,
+      "dynamicInclude": false,
+      "status": "a mapear visualmente"
+    },
+    {
+      "id": "SRC-127",
+      "group": "F-admin",
+      "source": "crystalserver-myacc/admin/pages/visitors.php",
+      "kind": "controlador-ou-subacao; confirmar renderizacao/rota",
+      "templates": [
+        {
+          "name": "admin.visitors.html.twig",
+          "override": null,
+          "shared": "crystalserver-myacc/system/templates/admin.visitors.html.twig"
+        }
+      ],
+      "inlineHtml": false,
+      "dynamicInclude": true,
+      "status": "a mapear visualmente"
+    }
+  ],
+  "routes": [
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 86,
+      "definition": "'/^account\\/manage\\/?$/' => array('subtopic' => 'accountmanagement'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 87,
+      "definition": "'/^account\\/create\\/?$/' => array('subtopic' => 'createaccount'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 88,
+      "definition": "'/^account\\/lost\\/?$/' => array('subtopic' => 'lostaccount'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 89,
+      "definition": "'/^account\\/logout\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'logout'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 90,
+      "definition": "'/^account\\/password\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'change_password'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 91,
+      "definition": "'/^account\\/register\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'register'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 92,
+      "definition": "'/^account\\/register\\/new\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'register_new'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 93,
+      "definition": "'/^account\\/resend\\/verify\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'resend_verify'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 94,
+      "definition": "'/^account\\/email\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'change_email'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 95,
+      "definition": "'/^account\\/info\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'change_info'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 96,
+      "definition": "'/^account\\/character\\/create\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'create_character'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 97,
+      "definition": "'/^account\\/character\\/name\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'change_name'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 98,
+      "definition": "'/^account\\/character\\/sex\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'change_sex'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 99,
+      "definition": "'/^account\\/character\\/main\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'change_main'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 100,
+      "definition": "'/^account\\/character\\/delete\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'delete_character'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 101,
+      "definition": "'/^account\\/character\\/comment\\/[A-Za-z0-9-_%+\\']+\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'change_comment', 'name' => '$3'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 102,
+      "definition": "'/^account\\/character\\/comment\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'change_comment'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 103,
+      "definition": "'/^account\\/confirm_email\\/[A-Za-z0-9-_]+\\/?$/' => array('subtopic' => 'accountmanagement', 'action' => 'confirm_email', 'v' => '$2'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 104,
+      "definition": "'/^characters\\/[A-Za-z0-9-_%+\\']+$/' => array('subtopic' => 'characters', 'name' => '$1'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 105,
+      "definition": "'/^changelog\\/[0-9]+\\/?$/' => array('subtopic' => 'changelog', 'page' => '$1'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 106,
+      "definition": "'/^commands\\/add\\/?$/' => array('subtopic' => 'commands', 'action' => 'add'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 107,
+      "definition": "'/^commands\\/edit\\/?$/' => array('subtopic' => 'commands', 'action' => 'edit'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 108,
+      "definition": "'/^faq\\/add\\/?$/' => array('subtopic' => 'faq', 'action' => 'add'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 109,
+      "definition": "'/^faq\\/edit\\/?$/' => array('subtopic' => 'faq', 'action' => 'edit'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 110,
+      "definition": "'/^forum\\/add_board\\/?$/' => array('subtopic' => 'forum', 'action' => 'add_board'),#"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 111,
+      "definition": "'/^forum\\/edit_board\\/?$/' => array('subtopic' => 'forum', 'action' => 'edit_board'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 112,
+      "definition": "'/^forum\\/board\\/[0-9]+\\/?$/' => array('subtopic' => 'forum', 'action' => 'show_board', 'id' => '$2'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 113,
+      "definition": "'/^forum\\/board\\/[0-9]+\\/[0-9]+\\/?$/' => array('subtopic' => 'forum', 'action' => 'show_board', 'id' => '$2', 'page' => '$3'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 114,
+      "definition": "'/^forum\\/thread\\/[0-9]+\\/?$/' => array('subtopic' => 'forum', 'action' => 'show_thread', 'id' => '$2'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 115,
+      "definition": "'/^forum\\/thread\\/[0-9]+\\/[0-9]+\\/?$/' => array('subtopic' => 'forum', 'action' => 'show_thread', 'id' => '$2', 'page' => '$3'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 116,
+      "definition": "'/^gallery\\/add\\/?$/' => array('subtopic' => 'gallery', 'action' => 'add'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 117,
+      "definition": "'/^gallery\\/edit\\/?$/' => array('subtopic' => 'gallery', 'action' => 'edit'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 118,
+      "definition": "'/^gallery\\/[0-9]+\\/?$/' => array('subtopic' => 'gallery', 'image' => '$1'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 119,
+      "definition": "'/^gifts\\/history\\/?$/' => array('subtopic' => 'gifts', 'action' => 'show_history'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 120,
+      "definition": "'/^guilds\\/[A-Za-z0-9-_%+\\']+$/' => array('subtopic' => 'guilds', 'action' => 'show', 'guild' => '$1'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 121,
+      "definition": "'/^highscores\\/[A-Za-z0-9-_]+\\/[A-Za-z0-9-_]+\\/[0-9]+\\/?$/' => array('subtopic' => 'highscores', 'list' => '$1', 'vocation' => '$2', 'page' => '$3'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 122,
+      "definition": "'/^highscores\\/[A-Za-z0-9-_]+\\/[0-9]+\\/?$/' => array('subtopic' => 'highscores', 'list' => '$1', 'page' => '$2'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 123,
+      "definition": "'/^highscores\\/[A-Za-z0-9-_]+\\/[A-Za-z0-9-_]+\\/?$/' => array('subtopic' => 'highscores', 'list' => '$1', 'vocation' => '$2'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 124,
+      "definition": "'/^highscores\\/[A-Za-z0-9-_\\']+\\/?$/' => array('subtopic' => 'highscores', 'list' => '$1'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 125,
+      "definition": "'/^news\\/add\\/?$/' => array('subtopic' => 'news', 'action' => 'add'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 126,
+      "definition": "'/^news\\/edit\\/?$/' => array('subtopic' => 'news', 'action' => 'edit'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 127,
+      "definition": "'/^news\\/archive\\/?$/' => array('subtopic' => 'newsarchive'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 128,
+      "definition": "'/^news\\/archive\\/[0-9]+\\/?$/' => array('subtopic' => 'newsarchive', 'id' => '$2'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 129,
+      "definition": "'/^polls\\/[0-9]+\\/?$/' => array('subtopic' => 'polls', 'id' => '$1'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 130,
+      "definition": "'/^spells\\/[A-Za-z0-9-_%]+\\/[A-Za-z0-9-_]+\\/?$/' => array('subtopic' => 'spells', 'vocation' => '$1', 'order' => '$2'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 131,
+      "definition": "'/^worlds\\/[A-Za-z0-9-_%+\\']+$/' => array('subtopic' => 'worlds', 'world' => '$1'),"
+    },
+    {
+      "source": "crystalserver-myacc/index.php",
+      "line": 132,
+      "definition": "'/^houses\\/view\\/?$/' => array('subtopic' => 'houses', 'page' => 'view')"
+    }
+  ],
+  "additionalDiscovery": [
+    "paginas e menus personalizados no banco MyAAC",
+    "hooks/plugins ativos e formularios injetados",
+    "conteudo HTML de noticias armazenadas no banco",
+    "destinos de pagamento externos e retornos",
+    "endpoints tecnicos sem UI em payments/ e plugins/; nao redesenhar webhooks",
+    "templates de email; manter fora do CSS de paginas e revisar somente se necessario"
+  ]
+}
