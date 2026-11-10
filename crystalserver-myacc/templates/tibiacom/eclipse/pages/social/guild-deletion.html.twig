@@ -1,0 +1,23 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% if saved|default(false) %}
+    {{ ui.alert('A guilda ' ~ guild_name ~ ' foi excluída.', 'success') }}
+    <form action="{{ getLink('guilds')|e }}" method="post" class="ec-actions">
+        {{ ui.button({type: 'submit', label: 'Voltar à lista', variant: 'silver'}) }}
+    </form>
+{% else %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading: 'Excluir guilda'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            {{ ui.alert('Confirme se deseja excluir a guilda ' ~ guild_name ~ '.', 'warning') }}
+            <div class="ec-actions">
+                <form action="?subtopic=guilds&amp;guild={{ guild_name|url_encode }}&amp;action={{ action|e }}" method="post">
+                    <input type="hidden" name="todo" value="save">
+                    {{ ui.button({type: 'submit', label: 'Excluir guilda'}) }}
+                </form>
+                <form action="{{ cancel_url|e }}" method="post">
+                    {{ ui.button({type: 'submit', label: 'Cancelar', variant: 'silver'}) }}
+                </form>
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% endif %}
