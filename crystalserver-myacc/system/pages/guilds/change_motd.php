@@ -53,7 +53,8 @@ if(empty($errors)) {
 			}
 
 			$twig->display('guilds.change_motd.html.twig', array(
-				'guild' => $guild
+				'guild' => $guild,
+				'current_text' => html_entity_decode((string)$guild->getCustomField('motd'), ENT_QUOTES, 'UTF-8')
 			));
 		}
 		else {

@@ -1,0 +1,13 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading: heading} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <form enctype="multipart/form-data" action="?subtopic=guilds&amp;guild={{ guild.getName()|url_encode }}&amp;action={{ action|e }}" method="post" class="ec-form">
+            <input type="hidden" name="todo" value="save">
+            {{ ui.field({id: 'guild-editor-' ~ field_name, name: field_name, label: heading, type: 'textarea', rows: rows, value: current_text}) }}
+            <div class="ec-actions">{{ ui.button({type: 'submit', label: 'Salvar'}) }}</div>
+        </form>
+        <form action="{{ getGuildLink(guild.getName(), false)|e }}" method="post" class="ec-actions">
+            {{ ui.button({type: 'submit', label: 'Voltar à guilda', variant: 'silver'}) }}
+        </form>
+    {% endblock %}
+{% endembed %}
