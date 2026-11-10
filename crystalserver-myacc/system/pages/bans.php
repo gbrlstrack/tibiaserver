@@ -11,8 +11,9 @@ defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Bans list';
 $_page = 0;
 $next_page = false;
+$eclipseBans = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
 
-if(!$config['bans_display_all'])
+if(!$eclipseBans && !$config['bans_display_all'])
 	echo 'Last ' . $config['bans_limit'] . ' banishments.<br/><br/>';
 
 if($config['bans_display_all'])
@@ -24,6 +25,10 @@ if($config['bans_display_all'])
 $bans = $db->query('SELECT * FROM ' . $db->tableName('account_bans') . ' ORDER BY `banned_at` DESC');
 if(!$bans->rowCount())
 {
+    if ($eclipseBans) {
+        $twig->display('eclipse/pages/community/bans.html.twig', ['rows'=>[], 'pages'=>[]]);
+        return;
+    }
 ?>
 <div class="TableContainer">
 	<div class="CaptionContainer">
@@ -57,7 +62,7 @@ if(!$bans->rowCount())
 <?php
 	return;
 }
-?>
+if (!$eclipseBans): ?>
 <table border="0" cellspacing="1" cellpadding="4" width="100%">
 	<tr align="center" bgcolor="<?php echo $config['vdarkborder']; ?>" class="white">
 		<td><span style="color: white"><b>Nick</b></span></td>
@@ -67,6 +72,8 @@ if(!$bans->rowCount())
 		<td><span style="color: white"><b>Added by:</b></span></td>
 	</tr>
 <?php
+endif;
+$eclipseRows = [];
 $i = 0;
 foreach($bans as $ban)
 {
@@ -99,6 +106,20 @@ foreach($bans as $ban)
 			$next_page = true;
 			break 2;
 		}
+		if ($eclipseBans) {
+			$hasPlayer = strpos($player_name, 'Account ID:') !== 0;
+			$author = $ban['banned_by'] == '0' ? null : getPlayerNameByAccount($ban['banned_by']);
+			$eclipseRows[] = [
+				'player' => $hasPlayer ? $player_name : 'Personagem indisponível',
+				'playerUrl' => $hasPlayer ? getPlayerLink($player_name, false) : null,
+				'expires' => in_array((int) $ban['expires_at'], [-1, 0], true) ? null : (int) $ban['expires_at'],
+				'reason' => getBanReason($ban['reason']),
+				'author' => $ban['banned_by'] == '0' ? 'Autoban' : ($author ?: 'Equipe'),
+				'authorUrl' => $author ? getPlayerLink($author, false) : null,
+				'issued' => (int) $ban['banned_at'],
+			];
+			continue;
+		}
 ?>
 	<tr align="center" bgcolor="<?php echo getStyle($i); ?>">
 		<td height="50" width="140"><?php echo strpos($player_name, 'Account ID:') === 0 ? $player_name : getPlayerLink($player_name); ?></td>
@@ -127,6 +148,21 @@ foreach($bans as $ban)
 	</tr>
 <?php
 	}
+}
+if ($eclipseBans) {
+    $pages = [];
+    if ($_page > 0) {
+        $pages[] = ['label'=>'Anterior', 'href'=>'?subtopic=bans&page=' . ($_page - 1)];
+    }
+    if ($next_page) {
+        $pages[] = ['label'=>'Próxima', 'href'=>'?subtopic=bans&page=' . ($_page + 1)];
+    }
+    $twig->display('eclipse/pages/community/bans.html.twig', [
+        'rows'=>$eclipseRows,
+        'pages'=>$pages,
+        'limit'=>$config['bans_display_all'] ? null : $config['bans_limit'],
+    ]);
+    return;
 }
 ?>
 </table>

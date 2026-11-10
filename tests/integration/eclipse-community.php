@@ -143,3 +143,28 @@ check(str_contains($houseList,'name="town"') && str_contains($houseList,'name="h
 $houseDetail = $twig->render('houses.view.html.twig',['houseName'=>'Casa Teste','houseSize'=>20,'bedsMessage'=>'2 beds','rentType'=>'never','owner'=>null]);
 check(str_contains($houseDetail,'20 m²') && str_contains($houseDetail,'Sem proprietário') && !str_contains($houseDetail,'Aluguel'),'Vacant/no-rent house presentation changed');
 echo "PASS B08 house filters, detail POST, vacant house and no-rent state\n";
+
+function getPlayerNameByAccount($id) { return ''; }
+$config += ['bans_display_all'=>false,'bans_limit'=>100,'character_samples'=>['Sample']];
+$db = new class {
+    public function quote($name) { return "'" . $name . "'"; }
+    public function tableName($name) { return '`' . $name . '`'; }
+    public function query($sql) {
+        $rows = str_contains($sql,'`account_bans`') ? [
+            ['account_id'=>99823,'expires_at'=>0,'reason'=>'<b>Reason</b>','banned_by'=>43819,'banned_at'=>1700000000],
+            ['account_id'=>2,'expires_at'=>1800000000,'reason'=>1,'banned_by'=>0,'banned_at'=>1700000000],
+        ] : (str_contains($sql,'= 2') ? [['name'=>'Nome público']] : []);
+        return new class($rows) implements IteratorAggregate {
+            public function __construct(private array $rows) {}
+            public function rowCount() { return count($this->rows); }
+            public function fetchAll($mode = null) { return $this->rows; }
+            public function getIterator(): Traversable { return new ArrayIterator($this->rows); }
+        };
+    }
+};
+ob_start();
+require $eclipseSiteRoot . '/system/pages/bans.php';
+$bans = ob_get_clean();
+check(str_contains($bans,'Sem expiração') && str_contains($bans,'Autoban') && str_contains($bans,'Nome público'),'Ban status, author or public player lost');
+check(!str_contains($bans,'99823') && !str_contains($bans,'43819') && str_contains($bans,'&lt;b&gt;Reason&lt;/b&gt;'),'Ban view exposes internal ID or reason markup');
+echo "PASS B09 bans with public names, escaped reasons and redacted internal IDs\n";
