@@ -98,3 +98,15 @@ check(str_contains($highscores,'Anterior') && str_contains($highscores,'Próxima
 check(str_contains($highscores,'list=experience&amp;vocation=knight&amp;world=Mundo+Azul&amp;page=2'),'Ranking pager lost active filters');
 check(str_contains($db->queries[1],'world_id` = 4') && str_contains($db->queries[1],'OFFSET 1'),'Ranking query lost filter or offset');
 echo "PASS B03 ranking filters, SQL scoping, promotion, status and page size\n";
+
+$onlineFixture = [
+    'world'=>['id'=>4,'name'=>'Mundo Azul'], 'worlds'=>[['id'=>2,'name'=>'Mundo Verde'],['id'=>4,'name'=>'Mundo Azul']],
+    'status'=>['online'=>true], 'record'=>'12 jogadores', 'current_date'=>'10/11/2026', 'voc_online_count'=>['Knight'=>1],
+    'players'=>[['name'=>'<a href="?characters/Tester">Tester</a>','level'=>100,'vocation'=>'Knight','outfit'=>'','country_image'=>'','skull'=>'']],
+];
+$online = $twig->render('online.html.twig',$onlineFixture);
+check(str_contains($online,'name="world"') && str_contains($online,'<option value="Mundo Azul" selected>'),'Online world selector lost');
+check(str_contains($online,'?characters/Tester') && str_contains($online,'12 jogadores'),'Online page lost character links or record');
+$offline = $twig->render('online.html.twig',array_replace($onlineFixture,['status'=>[],'players'=>[]]));
+check(str_contains($offline,'Offline') && str_contains($offline,'Nenhum jogador online'),'Offline or empty state missing');
+echo "PASS B04 online/offline/empty state, world selector and character link\n";

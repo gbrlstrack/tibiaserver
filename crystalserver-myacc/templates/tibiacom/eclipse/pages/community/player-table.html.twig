@@ -1,0 +1,20 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% if players is empty %}
+    {{ ui.empty('Nenhum jogador online','Não há jogadores conectados em ' ~ (world.name|default(config.lua.serverName)) ~ '.') }}
+{% else %}
+    {% embed 'eclipse/components/table.html.twig' with {label:'Jogadores online'} %}
+        {% block head %}
+            <thead><tr>{% if config.account_country %}<th scope="col">País</th>{% endif %}{% if config.online_outfit %}<th scope="col">Outfit</th>{% endif %}<th scope="col">Personagem</th><th scope="col">Nível</th><th scope="col">Vocação</th></tr></thead>
+        {% endblock %}
+        {% block rows %}
+            {% for player in players %}
+                <tr>
+                    {% if config.account_country %}<td>{{ player.country_image|raw }}</td>{% endif %}
+                    {% if config.online_outfit %}<td>{% if player.outfit %}<img class="ec-community-outfit" src="{{ player.outfit|e }}" width="64" height="64" loading="lazy" alt="">{% endif %}</td>{% endif %}
+                    <th scope="row">{{ player.name|raw }}{{ player.skull|raw }}</th>
+                    <td>{{ player.level }}</td><td>{{ player.vocation }}</td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endif %}
