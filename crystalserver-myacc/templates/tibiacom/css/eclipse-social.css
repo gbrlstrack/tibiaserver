@@ -42,7 +42,29 @@
     white-space: nowrap;
 }
 
+.eclipse-site .ec-forum-post {
+    display: grid;
+    grid-template-columns: minmax(100px, 150px) minmax(0, 1fr);
+    gap: 16px;
+    overflow-wrap: anywhere;
+}
+
+.eclipse-site .ec-forum-author {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    font-size: 0.9em;
+}
+
+.eclipse-site .ec-forum-post .ec-article {
+    min-width: 0;
+    overflow: auto;
+}
+
 @media (max-width: 420px) {
+    .eclipse-site .ec-forum-post {
+        grid-template-columns: minmax(0, 1fr);
+    }
     .eclipse-site .ec-guild-list-entry {
         grid-template-columns: minmax(72px, 1fr) 2fr;
     }
