@@ -10,6 +10,7 @@
 defined('MYAAC') or die('Direct access not allowed!');
 
 $links_to_pages = '';
+$pages = [];
 $thread_id = (int)$_REQUEST['id'];
 $_page = (int)(isset($_REQUEST['page']) ? $_REQUEST['page'] : 0);
 $thread_starter = $db->query("SELECT `players`.`name`, `" . FORUM_TABLE_PREFIX . "forum`.`post_topic`, `" . FORUM_TABLE_PREFIX . "forum`.`section` FROM `players`, `" . FORUM_TABLE_PREFIX . "forum` WHERE `" . FORUM_TABLE_PREFIX . "forum`.`first_post` = " . (int)$thread_id . " AND `" . FORUM_TABLE_PREFIX . "forum`.`id` = `" . FORUM_TABLE_PREFIX . "forum`.`first_post` AND `players`.`id` = `" . FORUM_TABLE_PREFIX . "forum`.`author_guid` LIMIT 1")->fetch();
@@ -28,6 +29,7 @@ if (!Forum::hasAccess($thread_starter['section'])) {
 
 $posts_count = $db->query("SELECT COUNT(`" . FORUM_TABLE_PREFIX . "forum`.`id`) AS posts_count FROM `players`, `" . FORUM_TABLE_PREFIX . "forum` WHERE `players`.`id` = `" . FORUM_TABLE_PREFIX . "forum`.`author_guid` AND `" . FORUM_TABLE_PREFIX . "forum`.`first_post` = " . (int)$thread_id)->fetch();
 for ($i = 0; $i < $posts_count['posts_count'] / $config['forum_threads_per_page']; $i++) {
+    $pages[] = ['label' => $i + 1, 'href' => getForumThreadLink($thread_id, $i), 'current' => $i === $_page];
     if ($i != $_page)
         $links_to_pages .= '<a href="' . getForumThreadLink($thread_id, $i) . '">' . ($i + 1) . '</a> ';
     else
@@ -89,6 +91,7 @@ $twig->display('forum.show_thread.html.twig', array(
     'thread_id' => $thread_id,
     'posts' => $posts,
     'links_to_pages' => $links_to_pages,
+    'pages' => $pages,
     'author_link' => getPlayerLink($thread_starter['name']),
     'section' => array('id' => $posts[0]['section'], 'name' => $sections[$posts[0]['section']]['name']),
     'thread_starter' => $thread_starter,

@@ -31,6 +31,14 @@ if(empty($errors)) {
 				$saved = true;
 			}
 
+			if (($template_name ?? '') === 'tibiacom' && config('eclipse_enabled')) {
+				$twig->display('eclipse/pages/social/guild-deletion.html.twig', [
+					'guild_name' => $guild->getName(), 'saved' => $saved,
+					'action' => 'delete_by_admin', 'cancel_url' => getLink('guilds')
+				]);
+				return;
+			}
+
 			if($saved) {
 				$twig->display('success.html.twig', array(
 					'title' => 'Guild Deleted',

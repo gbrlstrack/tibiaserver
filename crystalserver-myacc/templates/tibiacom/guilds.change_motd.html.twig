@@ -1,0 +1,5 @@
+{% if config('eclipse_enabled') %}
+    {% include 'eclipse/pages/social/guild-text-editor.html.twig' with {heading: 'Mensagem da guilda', action: 'change_motd', field_name: 'motd', rows: 5} %}
+{% else %}
+    {% include '@legacy/guilds.change_motd.html.twig' %}
+{% endif %}

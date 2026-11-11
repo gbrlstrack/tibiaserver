@@ -1,0 +1,47 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% if currentTime %}<p class="ec-help">Horário do servidor: {{ currentTime|e }}</p>{% endif %}
+{% if boards is empty %}
+    {{ ui.empty('Nenhuma seção disponível', '') }}
+{% else %}
+    {% embed 'eclipse/components/table.html.twig' with {label: 'Seções do fórum'} %}
+        {% block head %}
+            <thead><tr>
+                <th scope="col">Seção</th><th scope="col">Tópicos</th>
+                <th scope="col">Posts</th><th scope="col">Último post</th>
+                {% if canEdit %}<th scope="col">Moderação</th>{% endif %}
+            </tr></thead>
+        {% endblock %}
+        {% block rows %}
+            {% for board in boards %}
+                <tr>
+                    <th scope="row">
+                        <a href="{{ board.link|e }}">{{ board.name|e }}</a>
+                        {% if board.description %}<p class="ec-help">{{ board.description|e }}</p>{% endif %}
+                    </th>
+                    <td>{{ board.threads|e }}</td><td>{{ board.posts|e }}</td>
+                    <td>
+                        {% if board.last_post.name is not null %}
+                            {{ board.last_post.date|date('d/m/Y H:i') }}<br>
+                            <a href="{{ getPlayerLink(board.last_post.name, false)|e }}">{{ board.last_post.name|e }}</a>
+                        {% else %}Sem posts{% endif %}
+                    </td>
+                    {% if canEdit %}
+                        {% set base = '?subtopic=forum&id=' ~ board.id|url_encode ~ '&action=' %}
+                        <td>
+                            <details>
+                                <summary>Opções</summary>
+                                <ul>
+                                    <li><a href="{{ (base ~ 'edit_board')|e }}">Editar</a></li>
+                                    <li><a href="{{ (base ~ 'delete_board')|e }}" data-ec-confirm="Excluir esta seção do fórum?">Excluir</a></li>
+                                    <li><a href="{{ (base ~ 'hide_board')|e }}">{{ board.hidden == 1 ? 'Exibir' : 'Ocultar' }}</a></li>
+                                    {% if not loop.first %}<li><a href="{{ (base ~ 'moveup_board')|e }}">Mover para cima</a></li>{% endif %}
+                                    {% if loop.index != last %}<li><a href="{{ (base ~ 'movedown_board')|e }}">Mover para baixo</a></li>{% endif %}
+                                </ul>
+                            </details>
+                        </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endif %}

@@ -1,0 +1,49 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<nav class="ec-actions" aria-label="Fórum">
+    {{ ui.button({label: 'Seções do fórum', href: getLink('forum'), variant: 'silver'}) }}
+    {% if not section.closed or moderator %}
+        {{ ui.button({label: 'Novo tópico', href: '?subtopic=forum&action=new_thread&section_id=' ~ section_id}) }}
+    {% endif %}
+</nav>
+{% if not logged %}<p class="ec-help"><a href="?account/manage">Entre na sua conta</a> para postar no fórum.</p>{% endif %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading: section.name} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if threads is empty %}
+            {{ ui.empty('Nenhum tópico nesta seção', '') }}
+        {% else %}
+            {% embed 'eclipse/components/table.html.twig' with {label: 'Tópicos do fórum'} %}
+                {% block head %}
+                    <thead><tr>
+                        <th scope="col">Tópico</th><th scope="col">Autor</th>
+                        <th scope="col">Respostas</th><th scope="col">Visualizações</th><th scope="col">Último post</th>
+                        {% if moderator %}<th scope="col">Moderação</th>{% endif %}
+                    </tr></thead>
+                {% endblock %}
+                {% block rows %}
+                    {% for thread in threads %}
+                        <tr>
+                            <th scope="row"><a href="{{ thread.link|e }}">{{ thread.post_topic|e }}</a><p class="ec-help">{{ thread.excerpt|e }}</p></th>
+                            <td><a href="{{ getPlayerLink(thread.name, false)|e }}">{{ thread.name|e }}</a></td>
+                            <td>{{ thread.replies|e }}</td><td>{{ thread.views|e }}</td>
+                            <td>
+                                {% if thread.latest.name %}
+                                    {{ thread.latest.post_date|date('d/m/Y H:i') }}<br>
+                                    <a href="{{ getPlayerLink(thread.latest.name, false)|e }}">{{ thread.latest.name|e }}</a>
+                                {% else %}Sem posts{% endif %}
+                            </td>
+                            {% if moderator %}
+                                <td>
+                                    <a href="?subtopic=forum&amp;action=move_thread&amp;id={{ thread.id|e }}">Mover</a><br>
+                                    <a href="?subtopic=forum&amp;action=remove_post&amp;id={{ thread.id|e }}" data-ec-confirm="Excluir este tópico?">Excluir</a>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+            {{ ui.pagination(pages) }}
+        {% endif %}
+    {% endblock %}
+{% endembed %}

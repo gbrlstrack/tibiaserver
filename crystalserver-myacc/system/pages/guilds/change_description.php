@@ -50,7 +50,8 @@ if(empty($errors)) {
 			}
 
 			$twig->display('guilds.change_description.html.twig', array(
-				'guild' => $guild
+				'guild' => $guild,
+				'current_text' => html_entity_decode((string)$guild->getCustomField('description'), ENT_QUOTES, 'UTF-8')
 			));
 		}
 		else {

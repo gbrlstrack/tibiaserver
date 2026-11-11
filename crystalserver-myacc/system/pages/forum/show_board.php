@@ -10,6 +10,7 @@
 defined('MYAAC') or die('Direct access not allowed!');
 
 $links_to_pages = '';
+$pages = [];
 $section_id = isset($_REQUEST['id']) ? (int)$_REQUEST['id'] : null;
 
 if ($section_id == null || !isset($sections[$section_id])) {
@@ -27,10 +28,29 @@ if (!Forum::hasAccess($section_id)) {
 $_page = (int)(isset($_REQUEST['page']) ? $_REQUEST['page'] : 0);
 $threads_count = $db->query("SELECT COUNT(`" . FORUM_TABLE_PREFIX . "forum`.`id`) AS threads_count FROM `players`, `" . FORUM_TABLE_PREFIX . "forum` WHERE `players`.`id` = `" . FORUM_TABLE_PREFIX . "forum`.`author_guid` AND `" . FORUM_TABLE_PREFIX . "forum`.`section` = " . (int)$section_id . " AND `" . FORUM_TABLE_PREFIX . "forum`.`first_post` = `" . FORUM_TABLE_PREFIX . "forum`.`id`")->fetch();
 for ($i = 0; $i < $threads_count['threads_count'] / $config['forum_threads_per_page']; $i++) {
+    $pages[] = ['label' => $i + 1, 'href' => getForumBoardLink($section_id, $i), 'current' => $i === $_page];
     if ($i != $_page)
         $links_to_pages .= '<a href="' . getForumBoardLink($section_id, $i) . '">' . ($i + 1) . '</a> ';
     else
         $links_to_pages .= '<b>' . ($i + 1) . ' </b>';
+}
+$last_threads = $db->query("SELECT `players`.`id` as `player_id`, `players`.`name`, `" . FORUM_TABLE_PREFIX . "forum`.`post_text`, `" . FORUM_TABLE_PREFIX . "forum`.`post_topic`, `" . FORUM_TABLE_PREFIX . "forum`.`id`, `" . FORUM_TABLE_PREFIX . "forum`.`last_post`, `" . FORUM_TABLE_PREFIX . "forum`.`replies`, `" . FORUM_TABLE_PREFIX . "forum`.`views`, `" . FORUM_TABLE_PREFIX . "forum`.`post_date` FROM `players`, `" . FORUM_TABLE_PREFIX . "forum` WHERE `players`.`id` = `" . FORUM_TABLE_PREFIX . "forum`.`author_guid` AND `" . FORUM_TABLE_PREFIX . "forum`.`section` = " . (int)$section_id . " AND `" . FORUM_TABLE_PREFIX . "forum`.`first_post` = `" . FORUM_TABLE_PREFIX . "forum`.`id` ORDER BY `" . FORUM_TABLE_PREFIX . "forum`.`last_post` DESC LIMIT " . $config['forum_threads_per_page'] . " OFFSET " . ($_page * $config['forum_threads_per_page']))->fetchAll();
+if (($template_name ?? '') === 'tibiacom' && config('eclipse_enabled')) {
+    foreach ($last_threads as &$thread) {
+        $thread['link'] = getForumThreadLink($thread['id']);
+        $thread['excerpt'] = substr(strip_tags($thread['post_text']), 0, 50);
+        $thread['latest'] = ['name' => $thread['name'], 'post_date' => $thread['post_date']];
+        if ($thread['last_post'] > 0) {
+            $thread['latest'] = $db->query("SELECT `players`.`name`, `" . FORUM_TABLE_PREFIX . "forum`.`post_date` FROM `players`, `" . FORUM_TABLE_PREFIX . "forum` WHERE `" . FORUM_TABLE_PREFIX . "forum`.`first_post` = " . (int)$thread['id'] . " AND `players`.`id` = `" . FORUM_TABLE_PREFIX . "forum`.`author_guid` ORDER BY `post_date` DESC LIMIT 1")->fetch();
+        }
+    }
+    unset($thread);
+    $twig->display('eclipse/pages/social/forum-board.html.twig', [
+        'section' => $sections[$section_id], 'section_id' => $section_id,
+        'threads' => $last_threads, 'pages' => $pages,
+        'moderator' => Forum::isModerator(), 'logged' => $logged,
+    ]);
+    return;
 }
 if (!$logged) {
     ?>
@@ -100,8 +120,6 @@ if (!$logged) {
                                             <td>Last Update</td>
                                         </tr>
                                         <?php
-                                        $last_threads = $db->query("SELECT `players`.`id` as `player_id`, `players`.`name`, `" . FORUM_TABLE_PREFIX . "forum`.`post_text`, `" . FORUM_TABLE_PREFIX . "forum`.`post_topic`, `" . FORUM_TABLE_PREFIX . "forum`.`id`, `" . FORUM_TABLE_PREFIX . "forum`.`last_post`, `" . FORUM_TABLE_PREFIX . "forum`.`replies`, `" . FORUM_TABLE_PREFIX . "forum`.`views`, `" . FORUM_TABLE_PREFIX . "forum`.`post_date` FROM `players`, `" . FORUM_TABLE_PREFIX . "forum` WHERE `players`.`id` = `" . FORUM_TABLE_PREFIX . "forum`.`author_guid` AND `" . FORUM_TABLE_PREFIX . "forum`.`section` = " . (int)$section_id . " AND `" . FORUM_TABLE_PREFIX . "forum`.`first_post` = `" . FORUM_TABLE_PREFIX . "forum`.`id` ORDER BY `" . FORUM_TABLE_PREFIX . "forum`.`last_post` DESC LIMIT " . $config['forum_threads_per_page'] . " OFFSET " . ($_page * $config['forum_threads_per_page']))->fetchAll();
-
                                         if (isset($last_threads[0])) {
 
                                             $player = new OTS_Player();

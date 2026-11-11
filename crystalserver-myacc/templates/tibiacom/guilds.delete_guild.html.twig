@@ -1,0 +1,8 @@
+{% if config('eclipse_enabled') %}
+    {% include 'eclipse/pages/social/guild-deletion.html.twig' with {
+        guild_name: guild.getName(), action: 'delete_guild',
+        cancel_url: getGuildLink(guild.getName(), false)
+    } %}
+{% else %}
+    {% include '@legacy/guilds.delete_guild.html.twig' %}
+{% endif %}

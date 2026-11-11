@@ -1,0 +1,5 @@
+{% if config('eclipse_enabled') %}
+    {% include 'eclipse/pages/social/guild-text-editor.html.twig' with {heading: 'Descrição', action: 'change_description', field_name: 'description', rows: max(1, config.guild_description_lines_limit - 1)} %}
+{% else %}
+    {% include '@legacy/guilds.change_description.html.twig' %}
+{% endif %}

@@ -1,0 +1,35 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading: heading} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% set guildUrl = '?subtopic=guilds&guild=' ~ guild_name|url_encode %}
+        {% set formUrl = guildUrl ~ '&action=' ~ action %}
+        {% if target_name is defined %}{% set formUrl = formUrl ~ '&name=' ~ target_name|url_encode %}{% endif %}
+        {% if not hidden_save|default(false) %}{% set formUrl = formUrl ~ '&todo=save' %}{% endif %}
+
+        {% if message is defined %}{{ ui.alert(message, 'warning') }}{% endif %}
+        {% if choices is defined and choices is empty %}
+            {{ ui.empty('Nenhum personagem disponível', '') }}
+        {% else %}
+            <form action="{{ formUrl|e }}" method="post" class="ec-form">
+                {% if hidden_save|default(false) %}<input type="hidden" name="todo" value="save">{% endif %}
+                {% if text_field is defined %}
+                    {{ ui.field({id: 'guild-action-player', name: text_field, label: text_label}) }}
+                {% elseif choices is defined %}
+                    <fieldset>
+                        <legend>Personagem</legend>
+                        {% for player in choices %}
+                            <label class="ec-rank-option">
+                                <input type="radio" name="name" value="{{ player|e }}">
+                                {{ player|e }}
+                            </label>
+                        {% endfor %}
+                    </fieldset>
+                {% endif %}
+                <div class="ec-actions">{{ ui.button({type: 'submit', label: submit}) }}</div>
+            </form>
+        {% endif %}
+        <form action="{{ getGuildLink(guild_name, false)|e }}" method="post" class="ec-actions">
+            {{ ui.button({type: 'submit', label: 'Voltar à guilda', variant: 'silver'}) }}
+        </form>
+    {% endblock %}
+{% endembed %}

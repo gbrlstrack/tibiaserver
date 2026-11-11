@@ -1,0 +1,29 @@
+{% if config('eclipse_enabled') %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading: 'Alterar rank de membro'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            {% set playerOptions = [] %}
+            {% for player in players %}
+                {% set playerOptions = playerOptions|merge([{value: player[0], label: player[1]}]) %}
+            {% endfor %}
+            {% set rankOptions = [] %}
+            {% for rank in ranks %}
+                {% set rankOptions = rankOptions|merge([{value: rank[0], label: rank[1]}]) %}
+            {% endfor %}
+            {% if playerOptions and rankOptions %}
+                <form action="?subtopic=guilds&amp;action=change_rank&amp;guild={{ guild_name|url_encode }}&amp;todo=save" method="post" class="ec-form">
+                    {{ ui.field({id: 'guild-rank-player', name: 'name', type: 'select', label: 'Personagem', options: playerOptions}) }}
+                    {{ ui.field({id: 'guild-rank-option', name: 'rankid', type: 'select', label: 'Novo rank', options: rankOptions}) }}
+                    <div class="ec-actions">{{ ui.button({type: 'submit', label: 'Alterar rank'}) }}</div>
+                </form>
+            {% else %}
+                {{ ui.empty('Nenhuma alteração disponível', 'É necessário ter um personagem e um rank elegíveis.') }}
+            {% endif %}
+            <form action="?subtopic=guilds&amp;action=show&amp;guild={{ guild_name|url_encode }}" method="post" class="ec-actions">
+                {{ ui.button({type: 'submit', label: 'Voltar à guilda', variant: 'silver'}) }}
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@legacy/guilds.change_rank.html.twig' %}
+{% endif %}

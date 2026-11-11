@@ -1,0 +1,34 @@
+{% if config('eclipse_enabled') %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading: 'Alterar brasão'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            {{ ui.avatar('images/guilds/' ~ guild_logo, 'Brasão atual') }}
+            <form enctype="multipart/form-data" action="?subtopic=guilds&amp;guild={{ guild.getName()|url_encode }}&amp;action=change_logo" method="post" id="upload_form" class="ec-form ec-section">
+                <input type="hidden" name="todo" value="save">
+                <input type="hidden" name="MAX_FILE_SIZE" value="{{ max_image_size_b|e }}">
+                <div class="ec-field">
+                    <label for="newlogo">Novo brasão</label>
+                    <input name="newlogo" id="newlogo" type="file" aria-describedby="newlogo-help">
+                    <p class="ec-help" id="newlogo-help">JPG, GIF, PNG ou BMP. Limite de {{ config.guild_image_size_kb|e }} KB.</p>
+                </div>
+                <div class="ec-actions">{{ ui.button({type: 'submit', label: 'Enviar brasão'}) }}</div>
+            </form>
+            <form action="{{ getGuildLink(guild.getName(), false)|e }}" method="post" class="ec-actions">
+                {{ ui.button({type: 'submit', label: 'Voltar à guilda', variant: 'silver'}) }}
+            </form>
+        {% endblock %}
+    {% endembed %}
+    <script>
+        document.getElementById('upload_form').addEventListener('submit', function (event) {
+            const files = document.getElementById('newlogo').files;
+            const file = files && files[0];
+            const limit = {{ max_image_size_b + 0 }};
+            if (file && file.size > limit) {
+                event.preventDefault();
+                window.alert('O arquivo excede o limite de ' + (limit / 1024) + ' KB.');
+            }
+        });
+    </script>
+{% else %}
+    {% include '@legacy/guilds.change_logo.html.twig' %}
+{% endif %}

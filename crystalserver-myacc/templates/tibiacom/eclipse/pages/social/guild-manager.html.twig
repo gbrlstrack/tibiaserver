@@ -1,0 +1,75 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% set guildName = guild.getName() %}
+{% set guildAction = '?subtopic=guilds&guild=' ~ guildName|url_encode ~ '&action=' %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading: 'Novo rank'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <form action="{{ (guildAction ~ 'add_rank')|e }}" method="post" class="ec-form">
+            {{ ui.field({id: 'guild-new-rank', name: 'rank_name', label: 'Nome do rank'}) }}
+            <div class="ec-actions">{{ ui.button({type: 'submit', label: 'Adicionar rank'}) }}</div>
+        </form>
+    {% endblock %}
+{% endembed %}
+
+{% embed 'eclipse/components/panel.html.twig' with {heading: 'Ranks de ' ~ guildName} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <form id="eclipse-rank-delete" action="" method="get">
+            <input type="hidden" name="subtopic" value="guilds">
+            <input type="hidden" name="guild" value="{{ guildName|e }}">
+            <input type="hidden" name="action" value="delete_rank">
+        </form>
+        <form action="{{ (guildAction ~ 'save_ranks')|e }}" method="post">
+            <div class="ec-table-scroll" role="region" aria-label="Editar ranks da guilda" tabindex="0">
+                <table class="ec-table">
+                    <thead><tr>
+                        <th scope="col">ID</th><th scope="col">Nome</th>
+                        <th scope="col">Permissão</th><th scope="col">Ações</th>
+                    </tr></thead>
+                    <tbody>
+                        {% for rank in rank_list %}
+                            {% set id = rank.getId() %}
+                            <tr>
+                                <th scope="row">{{ id|e }}</th>
+                                <td>{{ ui.field({id: 'rank-name-' ~ id, name: id ~ '_name', label: 'Nome do rank ' ~ id, value: rank.getName()}) }}</td>
+                                <td>
+                                    <fieldset>
+                                        <legend>Nível do rank {{ id|e }}</legend>
+                                        {% for level, label in {3: 'Líder', 2: 'Vice', 1: 'Membro'} %}
+                                            <label class="ec-rank-option">
+                                                <input type="radio" name="{{ id|e }}_level" value="{{ level }}"{% if rank.getLevel() == level %} checked{% endif %}>
+                                                {{ label }} ({{ level }})
+                                            </label>
+                                        {% endfor %}
+                                    </fieldset>
+                                </td>
+                                <td><button class="eclipse-button eclipse-button--silver" type="submit" form="eclipse-rank-delete" name="rankid" value="{{ id|e }}" data-ec-confirm="Excluir este rank?">Excluir</button></td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4">Nenhum rank cadastrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="ec-actions">{{ ui.button({type: 'submit', label: 'Salvar ranks'}) }}</div>
+        </form>
+    {% endblock %}
+{% endembed %}
+
+<details class="ec-section">
+    <summary>Permissões dos ranks</summary>
+    <dl class="ec-definitions">
+        <dt>Dono da guilda</dt>
+        <dd>Gerencia a guilda, os ranks e membros. Pode transferir a liderança ou dissolver a guilda.</dd>
+        <dt>Líder</dt>
+        <dd>Gerencia convites, pode remover membros de nível inferior e alterar seus ranks.</dd>
+        <dt>Vice</dt>
+        <dd>Gerencia convites e pode alterar o rank de membros de nível inferior.</dd>
+        <dt>Membro</dt>
+        <dd>Participa da guilda.</dd>
+    </dl>
+</details>
+<form action="{{ getGuildLink(guildName, false)|e }}" method="post" class="ec-actions">
+    {{ ui.button({type: 'submit', label: 'Voltar à guilda', variant: 'silver'}) }}
+</form>

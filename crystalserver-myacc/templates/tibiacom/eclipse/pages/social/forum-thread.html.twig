@@ -1,0 +1,48 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% set replyLink = '?subtopic=forum&action=new_post&thread_id=' ~ thread_id %}
+<nav class="ec-actions" aria-label="Fórum">
+    {{ ui.button({label: 'Fórum', href: getLink('forum'), variant: 'silver'}) }}
+    {{ ui.button({label: section.name, href: getLink('forum/board/' ~ section.id), variant: 'silver'}) }}
+    {{ ui.button({label: 'Responder', href: replyLink}) }}
+</nav>
+<h2>{{ thread_starter.post_topic|e }}</h2>
+{{ ui.pagination(pages) }}
+{% for post in posts %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading: 'Post #' ~ post.id, heading_level: 3} %}
+        {% block body %}
+            <div class="ec-forum-post">
+                <div class="ec-forum-author">
+                    {% if post.outfit is defined %}<img src="{{ post.outfit|e }}" width="64" height="64" alt="" loading="lazy">{% endif %}
+                    <a href="{{ getPlayerLink(post.player.getName(), false)|e }}">{{ post.player.getName()|e }}</a>
+                    {% if post.group is defined %}<span>{{ post.group|e }}</span>{% endif %}
+                    <span>{{ post.vocation|e }} · Nível {{ post.player.getLevel()|e }}</span>
+                    <span>{{ post.author_posts_count|e }} posts</span>
+                </div>
+                <div class="ec-article">{{ post.content|raw }}</div>
+            </div>
+            <div class="ec-toolbar">
+                <p class="ec-help">
+                    {{ post.date|date('d/m/Y H:i:s') }}
+                    {% if post.edited_by is defined %} · Editado por {{ post.edited_by|e }} em {{ post.edit_date|date('d/m/Y H:i:s') }}{% endif %}
+                </p>
+                <div class="ec-actions">
+                    {% if is_moderator %}
+                        {% if post.first_post == post.id %}
+                            <a href="?subtopic=forum&amp;action=move_thread&amp;id={{ post.id|e }}">Mover tópico</a>
+                        {% endif %}
+                        <a href="?subtopic=forum&amp;action=remove_post&amp;id={{ post.id|e }}" data-ec-confirm="Excluir esta publicação?">{{ post.first_post == post.id ? 'Excluir tópico' : 'Excluir post' }}</a>
+                    {% endif %}
+                    {% if logged and (post.player.getAccount().getId() == account_logged.getId() or is_moderator) %}
+                        <a href="?subtopic=forum&amp;action=edit_post&amp;id={{ post.id|e }}" target="_blank" rel="noopener">Editar</a>
+                    {% endif %}
+                    {% if logged %}
+                        <a href="{{ (replyLink ~ '&quote=' ~ post.id)|e }}">Citar</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {{ ui.empty('Nenhum post neste tópico', '') }}
+{% endfor %}
+{{ ui.pagination(pages) }}

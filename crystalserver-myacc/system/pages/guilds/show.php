@@ -97,6 +97,7 @@ if(empty($guild_logo) || !file_exists('images/guilds/' . $guild_logo))
     $guild_logo = "default.gif";
 
 $description = $guild->getCustomField('description');
+$descriptionText = html_entity_decode((string)$description, ENT_QUOTES, 'UTF-8');
 $description_with_lines = str_replace(array("\r\n", "\n", "\r"), '<br />', $description, $count);
 if($count < $config['guild_description_lines_limit'])
     $description = nl2br($description);
@@ -177,6 +178,7 @@ $twig->display('guilds.view.html.twig', array(
     'logo' => $guild_logo,
     'guild_name' => $guild_name,
     'description' => $description,
+    'description_text' => $descriptionText,
 	'guild_balance' => $guild_balance,
 	'guild_house' => $house_name,
     'guild_owner' => $guild_owner->isLoaded() ? $guild_owner : null,
