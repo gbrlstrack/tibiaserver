@@ -76,3 +76,13 @@ bazaarCheck(str_contains($step2,'name="auction_character" value="5"') && str_con
 $blocked = $twig->render('eclipse/pages/bazaar/create-step2.html.twig',array_replace($checkFixture,['canContinue'=>false]));
 bazaarCheck(str_contains($blocked,' disabled') && str_contains($blocked,'atender a todos os requisitos'),'Failed eligibility did not disable continuation');
 echo "PASS E07 eligibility results and disabled continuation\n";
+
+$wizardCharacter = $detail['character'] + ['id'=>5,'maglevel'=>10];
+foreach (['axe','club','dist','fishing','fist','shielding','sword'] as $skill) {
+    $wizardCharacter['skill_'.$skill] = 20;
+    $wizardCharacter['skill_'.$skill.'_tries'] = 30;
+}
+$wizard = ['character'=>$wizardCharacter,'vocation'=>'Knight','sex'=>'Female','premium'=>'Free Account','magicPercent'=>20];
+$step3 = $twig->render('eclipse/pages/bazaar/create-step3.html.twig',$wizard);
+bazaarCheck(str_contains($step3,'name="auction_price"') && str_contains($step3,'name="auction_days"') && str_contains($step3,'max="28"') && str_contains($step3,'step=4'),'Auction configuration constraints or target changed');
+echo "PASS E08 auction configuration fields and duration limit\n";

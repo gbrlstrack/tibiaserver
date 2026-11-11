@@ -94,6 +94,16 @@ if (isset($_POST['auction_submit']) && isset($_POST['auction_character'])) {
         $character_prem = '<b>Free Account</b>';
     }
 
+    if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+        $twig->display('eclipse/pages/bazaar/create-step3.html.twig', [
+            'character'=>$getCharacter,
+            'vocation'=>$character_voc,
+            'sex'=>$character_sex,
+            'premium'=>$character_prem,
+            'magicPercent'=>OTS_Player::getMagicLevelPercent($getCharacter),
+        ]);
+        return;
+    }
     ?>
     <div id="ProgressBar">
         <div id="MainContainer">
