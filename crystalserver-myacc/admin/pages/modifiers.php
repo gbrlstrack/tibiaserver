@@ -36,9 +36,9 @@ $title = 'Global Modifiers';
     -->
 
 
-    <div class="row">
-        <div class="col-5">
-            <div class="box">
+    <div class="row ec-admin-page">
+        <div class="col-12 col-lg-6">
+            <div class="box ea-panel">
                 <div class="box-header with-border" data-widget="collapse" style="cursor: pointer;">
                     <h3 class="box-title">Characters</h3>
                     <div class="box-tools pull-right">
@@ -61,8 +61,8 @@ $title = 'Global Modifiers';
                 </div>
             </div>
         </div>
-        <div class="col-5">
-            <div class="box">
+        <div class="col-12 col-lg-6">
+            <div class="box ea-panel">
                 <div class="box-header with-border" data-widget="collapse" style="cursor: pointer;">
                     <h3 class="box-title">Accounts</h3>
                     <div class="box-tools pull-right">
@@ -103,9 +103,9 @@ $title = 'Global Modifiers';
                     <div class="modal-body">
                         <div class="form-group">
                             <div class="input-group">
-                                <input type="number" class="form-control" min="0" placeholder="X" name="inp_posx">
-                                <input type="number" class="form-control" min="0" placeholder="Y" name="inp_posy">
-                                <input type="number" class="form-control" min="0" placeholder="Z" name="inp_posz">
+                                <input type="number" class="form-control" min="0" placeholder="X" aria-label="Position X" name="inp_posx">
+                                <input type="number" class="form-control" min="0" placeholder="Y" aria-label="Position Y" name="inp_posy">
+                                <input type="number" class="form-control" min="0" placeholder="Z" aria-label="Position Z" name="inp_posz">
                             </div>
                         </div>
                     </div>
