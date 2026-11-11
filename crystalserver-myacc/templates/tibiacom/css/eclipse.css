@@ -19,6 +19,10 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
 .eclipse-site .eclipse-panel::before,.eclipse-site .side-panel::before,.eclipse-site #FeaturedArticle.Box::before{content:'';position:absolute;inset:-8px;z-index:2;border:8px solid transparent;border-image:url('../images/eclipse/frame.png') 50 / 8px stretch;pointer-events:none}
 .eclipse-site .eclipse-heading,.eclipse-site .side-panel__title{position:relative;display:flex;align-items:center;gap:8px;min-height:38px;margin:-8px -8px 6px;padding:8px 20px;border:0 solid transparent;border-image:url('../images/eclipse/title-sidebar.png') 20 36 fill stretch;color:#f3edef;font:600 16px/1.25 Cinzel,Georgia,serif;letter-spacing:.015em;text-shadow:0 2px 2px #000}
 .eclipse-center .eclipse-heading{border-image-source:url('../images/eclipse/title-wide.png')}
+.eclipse-site :is(.eclipse-left, .eclipse-right) :is(.eclipse-heading, .side-panel__title) {
+    justify-content: center;
+    text-align: center;
+}
 /* One header/body seam, connected to the shared side rails. */
 .eclipse-heading::after,.eclipse-site .side-panel__title::after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:6px;border:solid transparent;border-width:0 10px;border-image:url('../images/eclipse/title-divider.png') 0 40 fill stretch;pointer-events:none}
 .eclipse-panel-body{padding:12px 10px}
@@ -126,7 +130,6 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
     background-color: #100e13;
 }
 .eclipse-webshop > .eclipse-heading {
-    justify-content: center;
     text-transform: uppercase;
 }
 .eclipse-webshop-mark {
