@@ -76,8 +76,8 @@ if (isset($_REQUEST['template'])) {
     echo '<form method="post" id="menus-form" class="row" action="?p=menus">';
     echo '<input type="hidden" name="template" value="' . $template . '"/>';
     foreach ($config['menu_categories'] as $id => $cat) {
-        echo '        <div class="col-6">
-            <div class="box box-danger">
+        echo '        <div class="col-12 col-lg-6">
+            <div class="box box-danger ea-panel">
                 <div class="box-header with-border">
                     <h3 class="box-title">' . $cat['name'] . ' <i class="fa fa-plus-circle btn btn-success add-button" title="New" id="add-button-' . $id . '"></i></h3>
                 </div>

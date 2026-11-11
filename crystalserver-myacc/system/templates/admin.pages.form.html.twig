@@ -1,12 +1,12 @@
 {% if action %}
-	<div class="row">
+	<div class="row ec-admin-page">
 		<form class="form-horizontal" method="post"
 			  action="?p=pages&action={% if action == 'edit' %}edit{% else %}add{% endif %}">
 			{% if action == 'edit' %}
 				<input type="hidden" name="id" value="{{ id }}"/>
 			{% endif %}
 			<div class="col-md-8" id="page-edit-table">
-				<div class="box box-info">
+				<div class="box box-info ea-panel">
 					<div class="box-header with-border">
 						<h3 class="box-title">{% if action == 'edit' %}Edit{% else %}Add{% endif %} page</h3>
 					</div>
@@ -56,7 +56,7 @@
 							<label for="body" class="col-sm-2 control-label">Content</label>
 							<div class="col-sm-10" id="body-parent">
                                 <textarea class="form-control" id="body" name="body" maxlength="65000" cols="50"
-										  rows="5">{{ body|raw }}</textarea>
+										  rows="14">{{ body|raw }}</textarea>
 							</div>
 						</div>
 						<div class="form-group">
