@@ -34,7 +34,7 @@ function template_place_holder($slot) { global $siteRoot; return $slot === 'head
 function tickers() { global $tickers_content, $featured_article; return PAGE === 'news' ? $tickers_content . $featured_article : ''; }
 function template_footer() { return 'StrackOT · Prévia local com dados de teste'; }
 function get_template_menus() {
-    $entries = [MENU_CATEGORY_NEWS => [['Últimas notícias','news'],['Changelog','changelog'],['Calendário de eventos','events']], MENU_CATEGORY_ACCOUNT => [['Criar conta','account/create'],['Recuperar conta','account/lost']], MENU_CATEGORY_LIBRARY => [['Info do servidor','serverinfo'],['Guia para iniciantes','newcomers'],['Vocações','vocations']], MENU_CATEGORY_COMMUNITY => [['Personagens','characters'],['Rankings','highscores'],['Últimas mortes','lastkills'],['Guildas','guilds'],['Enquetes','polls']]];
+    $entries = [MENU_CATEGORY_NEWS => [['Últimas notícias','news'],['Changelog','changelog'],['Calendário de eventos','eventcalendar']], MENU_CATEGORY_ACCOUNT => [['Criar conta','account/create'],['Recuperar conta','account/lost']], MENU_CATEGORY_LIBRARY => [['Info do servidor','serverinfo'],['Comandos','commands']], MENU_CATEGORY_COMMUNITY => [['Personagens','characters'],['Rankings','highscores'],['Últimas mortes','lastkills'],['Guildas','guilds'],['Enquetes','polls']]];
     foreach ($entries as &$items) { foreach ($items as &$entry) { $entry=['name'=>$entry[0],'link'=>$entry[1],'link_full'=>getLink($entry[1]),'blank'=>false,'color'=>'']; } unset($entry); } unset($items);
     return $entries;
 }
