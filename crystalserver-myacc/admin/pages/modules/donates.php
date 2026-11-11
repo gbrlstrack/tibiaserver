@@ -22,4 +22,10 @@ if ($db->hasTable('pagseguro_transactions')) {
         }
     }
 }
+if (!empty($config['eclipse_admin_enabled'])) {
+    $twig->display('@eclipse_admin/module.html.twig', [
+        'kind' => 'donates', 'heading' => 'Top 10 — Doações', 'rows' => $result,
+    ]);
+    return;
+}
 $twig->display('most_donates.html.twig', ['result' => $result]);

@@ -1,0 +1,13 @@
+<dl class="ea-stats">
+    {% for stat in [
+        {label: 'Contas', value: total_accounts},
+        {label: 'Personagens', value: total_players},
+        {label: 'Guildas', value: total_guilds},
+        {label: 'Casas', value: total_houses}
+    ] %}
+        <div class="ea-stat"><dt>{{ stat.label|e }}</dt><dd>{{ stat.value|e }}</dd></div>
+    {% endfor %}
+    {% if total_donates is not null %}
+        <div class="ea-stat"><dt><a href="?p=pag_transactions">Doações</a></dt><dd>{{ total_donates|e }}</dd></div>
+    {% endif %}
+</dl>

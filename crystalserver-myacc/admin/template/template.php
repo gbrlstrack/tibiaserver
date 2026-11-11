@@ -1,6 +1,7 @@
 <?php
 global $config;
-$eclipseAdmin = !empty($config['eclipse_enabled']);
+require_once __DIR__ . '/eclipse/config.php';
+$eclipseAdmin = !empty($config['eclipse_admin_enabled']);
 defined('MYAAC') or die('Direct access not allowed!'); ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -361,6 +361,11 @@ body.eclipse-admin {
 .eclipse-admin .ea-module td {
     overflow-wrap: anywhere;
 }
+.eclipse-admin .ea-log-content {
+    max-width: 100%;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
 .eclipse-admin .ea-skip {
     position: fixed;
     top: -100px;

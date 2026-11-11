@@ -1,0 +1,17 @@
+{% macro button(options) %}
+    {% if options.href|default('') %}
+        <a class="ea-button{{ options.variant|default('ruby') == 'silver' ? ' ea-button--silver' : '' }}" href="{{ options.href|e }}">{{ options.label|e }}</a>
+    {% else %}
+        <button class="ea-button{{ options.variant|default('ruby') == 'silver' ? ' ea-button--silver' : '' }}" type="{{ options.type|default('button')|e }}"{% if options.name|default('') %} name="{{ options.name|e }}"{% endif %}{% if options.value is defined %} value="{{ options.value|e }}"{% endif %}>{{ options.label|e }}</button>
+    {% endif %}
+{% endmacro %}
+{% macro field(options) %}
+    <div class="ea-field">
+        <label for="{{ options.id|e }}">{{ options.label|e }}</label>
+        {% if options.type|default('text') == 'textarea' %}
+            <textarea id="{{ options.id|e }}" name="{{ options.name|e }}" rows="{{ options.rows|default(4)|e }}"{% if options.maxlength|default(0) %} maxlength="{{ options.maxlength|e }}"{% endif %}>{{ options.value|default('')|e }}</textarea>
+        {% else %}
+            <input id="{{ options.id|e }}" name="{{ options.name|e }}" type="{{ options.type|default('text')|e }}"{% if options.type|default('text') != 'password' %} value="{{ options.value|default('')|e }}"{% endif %}{% if options.required|default(false) %} required{% endif %}{% if options.autocomplete|default('') %} autocomplete="{{ options.autocomplete|e }}"{% endif %}>
+        {% endif %}
+    </div>
+{% endmacro %}
