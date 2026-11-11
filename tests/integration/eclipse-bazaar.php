@@ -58,3 +58,9 @@ bazaarCheck(str_contains($personal,'action="?subtopic=owncharactertrades&amp;act
 $personalGuest = $twig->render('eclipse/pages/bazaar/personal-auctions.html.twig',['rows'=>$personalRows,'viewerLogged'=>false,'mode'=>'auctions']);
 bazaarCheck(!str_contains($personalGuest,'Meu personagem') && str_contains($personalGuest,'Entrar'),'Personal auctions exposed to a guest');
 echo "PASS E04 personal auctions, guest state and cancellation POST\n";
+
+$bidRows = [array_replace($personalRows[0],['status'=>'Vencedor','canCancel'=>false])];
+$ownBids = $twig->render('eclipse/pages/bazaar/personal-auctions.html.twig',['rows'=>$bidRows,'viewerLogged'=>true,'mode'=>'bids']);
+bazaarCheck(str_contains($ownBids,'Meus lances') && str_contains($ownBids,'Vencedor') && str_contains($ownBids,'350 coins transferíveis'),'Personal bid or outcome lost');
+bazaarCheck(!str_contains($ownBids,'auction_cancel_id'),'Bid owner received seller cancellation control');
+echo "PASS E05 personal bids and winning state without seller action\n";
