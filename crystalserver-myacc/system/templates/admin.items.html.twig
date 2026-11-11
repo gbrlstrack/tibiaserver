@@ -1,4 +1,6 @@
-<form method="post" action="{{ constant('ADMIN_URL') }}?p=items">
+<form class="box ea-panel" method="post" action="{{ constant('ADMIN_URL') }}?p=items">
+  <div class="box-body">
   <input type="hidden" name="reload" value="1"/>
-  <input type="submit" value="Reload items and weapons (it may take some time to finish)"/>
+  <button class="btn btn-primary" type="submit">Reload items and weapons (it may take some time to finish)</button>
+  </div>
 </form>
