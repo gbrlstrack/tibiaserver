@@ -12,15 +12,15 @@
 	});
 </script>
 
-<div class="row">
+<div class="row ec-admin-page">
 	<div class="col-md-8">
-		<div class="box box-danger">
+		<div class="box box-danger ea-panel">
 			<div class="box-header with-border">
 				<h3 class="box-title">Mailer</h3>
 			</div>
 			<form method="post">
 				<div class="box-body">
-					<div align="center" class="container"><p class="alert alert-info alert-dismissible" style="width: 100%;">Sending mails may
+					<div><p class="alert alert-info" role="status">Sending mails may
 							take some time if there are many users in db.</p></div>
 					<div class="form-group">
 						<div class="row">
@@ -33,8 +33,8 @@
 
 					</div>
 					<label for="mail_content" class="control-label">Content:</label>
-					<textarea id="mail_content" name="mail_content" style="width: 100%"
-							  class="tinymce">{{ mail_content }}</textarea>
+					<textarea id="mail_content" name="mail_content" rows="14" style="width: 100%"
+							  class="tinymce form-control">{{ mail_content }}</textarea>
 				</div>
 				<div class="box-footer">
                     <div class="checkbox">
