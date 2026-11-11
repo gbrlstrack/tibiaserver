@@ -1,0 +1,29 @@
+{% if config('eclipse_enabled') %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading: 'Mover tópico'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            <dl class="ec-definitions">
+                <dt>Tópico</dt><dd>{{ thread|e }}</dd>
+                <dt>Autor</dt><dd>{{ author|e }}</dd>
+                <dt>Seção atual</dt><dd>{{ board|e }}</dd>
+            </dl>
+            {% set options = [] %}
+            {% for id, entry in sections %}
+                {% set options = options|merge([{value: id, label: entry.name}]) %}
+            {% endfor %}
+            <form action="" method="get" class="ec-form">
+                <input type="hidden" name="subtopic" value="forum">
+                <input type="hidden" name="action" value="move_thread">
+                <input type="hidden" name="save" value="1">
+                <input type="hidden" name="id" value="{{ post_id|e }}">
+                {{ ui.field({id: 'forum-target-section', name: 'section', type: 'select', label: 'Nova seção', options: options}) }}
+                <div class="ec-actions">{{ ui.button({type: 'submit', label: 'Mover tópico'}) }}</div>
+            </form>
+            <form action="{{ section_link|e }}" method="post" class="ec-actions">
+                {{ ui.button({type: 'submit', label: 'Cancelar', variant: 'silver'}) }}
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@legacy/forum.move_thread.html.twig' %}
+{% endif %}

@@ -1,0 +1,28 @@
+{% if config('eclipse_enabled') %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading: action == 'edit_board' ? 'Editar seção' : 'Criar seção'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            {% set groupOptions = [] %}
+            {% for group in groups %}
+                {% set groupOptions = groupOptions|merge([{value: group.getId(), label: group.getName()}]) %}
+            {% endfor %}
+            {% set guildOptions = [{value: 0, label: 'Todas as guildas'}] %}
+            {% for entry in guilds %}
+                {% set guildOptions = guildOptions|merge([{value: entry.id, label: entry.name}]) %}
+            {% endfor %}
+            <form action="{{ link|e }}" method="post" class="ec-form">
+                {% if action == 'edit_board' %}<input type="hidden" name="id" value="{{ id|e }}">{% endif %}
+                {{ ui.field({id: 'forum-board-name', name: 'name', label: 'Nome', value: name, maxlength: 29}) }}
+                {{ ui.field({id: 'forum-board-description', name: 'description', label: 'Descrição', type: 'textarea', value: description, maxlength: 300, rows: 5}) }}
+                {{ ui.field({id: 'forum-board-access', name: 'access', label: 'Grupo de acesso', type: 'select', options: groupOptions, value: access}) }}
+                {{ ui.field({id: 'forum-board-guild', name: 'guild', label: 'Guilda', type: 'select', options: guildOptions, value: guild}) }}
+                <div class="ec-actions">
+                    {{ ui.button({type: 'submit', label: 'Salvar seção'}) }}
+                    {{ ui.button({href: getLink('forum'), label: 'Voltar ao fórum', variant: 'silver'}) }}
+                </div>
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@legacy/forum.add_board.html.twig' %}
+{% endif %}
