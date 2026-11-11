@@ -9,6 +9,10 @@ global $db, $twig, $twig_loader, $status;
  */
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Dashboard';
+$eclipseAdmin = !empty($config['eclipse_enabled']);
+if ($eclipseAdmin) {
+    $twig_loader->addPath(__DIR__ . '/../template/eclipse/templates', 'eclipse_admin');
+}
 
 if (isset($_GET['clear_cache'])) {
     if (clearCache()) {
@@ -51,7 +55,7 @@ $total_guilds = $db->query('SELECT `id` FROM `guilds`;')->rowCount();
 $total_houses = $db->query('SELECT `id` FROM `houses`;')->rowCount();
 $total_donates = $db->hasTable('pagseguro_transactions') ? $db->query("SELECT `id` FROM `pagseguro_transactions` WHERE `payment_status` <> 'CANCELLED'")->rowCount() : null;
 
-$twig->display('admin.statistics.html.twig', array(
+$twig->display($eclipseAdmin ? '@eclipse_admin/statistics.html.twig' : 'admin.statistics.html.twig', array(
     'total_accounts' => $total_accounts,
     'total_players' => $total_players,
     'total_guilds' => $total_guilds,
@@ -59,14 +63,14 @@ $twig->display('admin.statistics.html.twig', array(
     'total_donates' => $total_donates,
 ));
 
-$twig->display('admin.dashboard.html.twig', array(
+$twig->display($eclipseAdmin ? '@eclipse_admin/dashboard.html.twig' : 'admin.dashboard.html.twig', array(
     'is_closed' => $is_closed,
     'closed_message' => $closed_message,
     'status' => $status,
     'account_type' => USE_ACCOUNT_NAME ? 'name' : 'number'
 ));
 
-echo '<div class="row">';
+echo $eclipseAdmin ? '<div class="ea-modules">' : '<div class="row">';
 
 $configAdminPanelModules = config('admin_panel_modules');
 if (isset($configAdminPanelModules))

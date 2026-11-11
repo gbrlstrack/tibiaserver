@@ -1,0 +1,35 @@
+{% import '@eclipse_admin/ui.html.twig' as ui %}
+<section class="ea-panel" aria-labelledby="admin-maintenance-heading">
+    <h2 class="ea-heading" id="admin-maintenance-heading">Manutenção do site</h2>
+    <div class="ea-body">
+        <form class="ea-form" action="?p=dashboard&amp;maintenance" method="post">
+            <div class="ea-field">
+                <label for="status">Disponibilidade do site</label>
+                <select id="status" name="status">
+                    <option value="0"{% if not is_closed %} selected{% endif %}>Aberto</option>
+                    <option value="1"{% if is_closed %} selected{% endif %}>Fechado</option>
+                </select>
+            </div>
+            {{ ui.field({id: 'message', name: 'message', label: 'Mensagem exibida durante a manutenção', type: 'textarea', maxlength: 255, rows: 4, value: closed_message}) }}
+            <div class="ea-actions">
+                {{ ui.button({type: 'submit', label: 'Atualizar'}) }}
+                <button type="button" class="ea-button ea-button--silver" data-bs-toggle="modal" data-bs-target="#clearcacheModal">Limpar cache</button>
+            </div>
+        </form>
+    </div>
+</section>
+<div class="modal fade" id="clearcacheModal" tabindex="-1" aria-labelledby="clearcacheModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="clearcacheModalLabel">Limpar cache</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">Deseja limpar o cache do site?</div>
+            <div class="modal-footer">
+                <button type="button" class="ea-button ea-button--silver" data-bs-dismiss="modal">Cancelar</button>
+                {{ ui.button({href: '?p=dashboard&clear_cache', label: 'Confirmar'}) }}
+            </div>
+        </div>
+    </div>
+</div>
