@@ -1,5 +1,6 @@
 <?php
 global $config;
+$eclipseAdmin = !empty($config['eclipse_enabled']);
 defined('MYAAC') or die('Direct access not allowed!'); ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,7 +13,7 @@ defined('MYAAC') or die('Direct access not allowed!'); ?>
     <title><?= $title_full ?></title>
     <link rel="shortcut icon" href="<?= BASE_URL; ?>images/favicon.ico" type="image/x-icon"/>
     <link rel="icon" href="<?= BASE_URL; ?>images/favicon.ico" type="image/x-icon"/>
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <meta content="<?= $eclipseAdmin ? 'width=device-width, initial-scale=1' : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'; ?>" name="viewport">
 
     <link rel="stylesheet" href="<?= BASE_URL; ?>admin/bootstrap/css/bootstrap.min.css"> <!-- BOOTSTRAP 5 -->
     <link rel="stylesheet" href="<?= BASE_URL; ?>admin/bootstrap/bootstrap-myaac.css"> <!-- CUSTOM -->
@@ -30,16 +31,21 @@ defined('MYAAC') or die('Direct access not allowed!'); ?>
     <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
     <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
     <![endif]-->
+    <?php if ($eclipseAdmin): ?>
+        <link rel="stylesheet" href="<?= $template_path; ?>eclipse.css?v=20261110-v1">
+    <?php else: ?>
     <link rel="stylesheet"
           href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
+    <?php endif; ?>
 </head>
-<body class="hold-transition skin-blue sidebar-mini">
+<body class="hold-transition skin-blue sidebar-mini<?= $eclipseAdmin ? ' eclipse-admin' : ''; ?>">
+<?php if ($eclipseAdmin && $logged && admin()): ?><a class="ea-skip" href="#admin-content">Pular para o conteúdo</a><?php endif; ?>
 <div class="wrapper">
     <?php if ($logged && admin()) { ?>
     <header class="main-header">
         <a href="." class="logo">
-            <span class="logo-mini"><b>M</b>A</span>
-            <span class="logo-lg"><b>My</b>AAC</span>
+            <span class="logo-mini"><?= $eclipseAdmin ? 'ST' : '<b>M</b>A'; ?></span>
+            <span class="logo-lg"><?= $eclipseAdmin ? 'StrackOT' : '<b>My</b>AAC'; ?></span>
         </a>
 
         <nav class="navbar navbar-static-top" role="navigation">
@@ -164,7 +170,7 @@ defined('MYAAC') or die('Direct access not allowed!'); ?>
                 </div>
             </h1>
         </section>
-        <section class="content">
+        <section class="content" id="admin-content" tabindex="-1">
             <?= $content; ?>
         </section>
 
