@@ -1,0 +1,34 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:mode == 'bids' ? 'Meus lances' : 'Meus leilões'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if not viewerLogged %}
+            {{ ui.alert('Entre na sua conta para consultar estes dados.','info') }}
+            {{ ui.button({label:'Entrar',href:getLink('account/manage')}) }}
+        {% elseif rows is empty %}
+            {{ ui.empty(mode == 'bids' ? 'Sem lances' : 'Sem leilões','Suas operações aparecerão nesta página.') }}
+        {% else %}
+            {% embed 'eclipse/components/table.html.twig' with {label:heading} %}
+                {% block head %}<thead><tr><th scope="col">Personagem</th>{% if mode != 'bids' %}<th scope="col">Início</th>{% endif %}<th scope="col">Fim</th><th scope="col">Status</th><th scope="col">{{ mode == 'bids' ? 'Meu lance' : 'Lance atual' }}</th><th scope="col">Ações</th></tr></thead>{% endblock %}
+                {% block rows %}
+                    {% import 'eclipse/components/ui.html.twig' as ui %}
+                    {% for row in rows %}
+                        <tr>
+                            <th scope="row">{{ row.name }}</th>
+                            {% if mode != 'bids' %}<td>{{ row.start|date('d/m/Y') }}</td>{% endif %}
+                            <td>{{ row.end|date('d/m/Y') }}</td><td>{{ row.status }}</td><td>{{ row.bid }} coins transferíveis</td>
+                            <td><div class="ec-actions">
+                                {{ ui.button({label:'Ver leilão',href:row.href,variant:'silver'}) }}
+                                {% if row.canCancel %}
+                                    <form method="post" action="?subtopic=owncharactertrades&amp;action=cancel">
+                                        <input type="hidden" name="auction_cancel_id" value="{{ row.id }}">
+                                        {{ ui.button({label:'Cancelar',type:'submit',confirm:'Tem certeza de que deseja cancelar este leilão?'}) }}
+                                    </form>
+                                {% endif %}
+                            </div></td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+    {% endblock %}
+{% endembed %}

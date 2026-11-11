@@ -47,3 +47,14 @@ bazaarCheck(str_contains($detailPage,'Quest feita') && !str_contains($detailPage
 $ownDetail = $twig->render('eclipse/pages/bazaar/auction-details.html.twig',array_replace($detail,['canBid'=>false,'ownAuction'=>true]));
 bazaarCheck(!str_contains($ownDetail,'name="maxbid"') && str_contains($ownDetail,'Meu leilão'),'Owner received a bid field');
 echo "PASS E02 auction details, bid POST, owner state and completed quests\n";
+
+$personalRows = [
+    ['id'=>35,'name'=>'Meu personagem','start'=>1700000000,'end'=>1900000000,'bid'=>'350','status'=>'Aberto','href'=>'?subtopic=currentcharactertrades&details=35','canCancel'=>true],
+    ['id'=>36,'name'=>'Leilão passado','start'=>1700000000,'end'=>1800000000,'bid'=>'700','status'=>'Encerrado','href'=>'?subtopic=pastcharactertrades&details=36','canCancel'=>false],
+];
+$personal = $twig->render('eclipse/pages/bazaar/personal-auctions.html.twig',['rows'=>$personalRows,'viewerLogged'=>true,'mode'=>'auctions']);
+bazaarCheck(str_contains($personal,'name="auction_cancel_id" value="35"') && !str_contains($personal,'name="auction_cancel_id" value="36"'),'Cancel eligibility changed');
+bazaarCheck(str_contains($personal,'action="?subtopic=owncharactertrades&amp;action=cancel"') && str_contains($personal,'data-ec-confirm='),'Cancel action or confirmation lost');
+$personalGuest = $twig->render('eclipse/pages/bazaar/personal-auctions.html.twig',['rows'=>$personalRows,'viewerLogged'=>false,'mode'=>'auctions']);
+bazaarCheck(!str_contains($personalGuest,'Meu personagem') && str_contains($personalGuest,'Entrar'),'Personal auctions exposed to a guest');
+echo "PASS E04 personal auctions, guest state and cancellation POST\n";

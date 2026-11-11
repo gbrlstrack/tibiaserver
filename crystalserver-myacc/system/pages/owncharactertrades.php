@@ -15,6 +15,33 @@ if ($logged) {
 // // =====================================================
 // // EXECUTA O PROCESSAMENTO SEMIAUTOMÁTICO DO BAZAAR
 require SYSTEM . 'pages/char_bazaar/semifinishauction.php';
+if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $rows = [];
+    if ($logged) {
+        $getAuctionsbyAccount = $db->query(
+            "SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status`
+            FROM `myaac_charbazaar`
+            WHERE `account_old` = {$account_logged->getId()}
+            ORDER BY `date_start` DESC"
+        );
+        foreach ($getAuctionsbyAccount as $auction) {
+            $character = $db->query("SELECT `id`, `name`, `level` FROM `players` WHERE `id` = {$auction['player_id']}")->fetch();
+            $isOpen = strtotime($auction['date_end']) > time() && $auction['status'] == 0;
+            $rows[] = [
+                'id'=>$auction['id'],
+                'name'=>$character['name'],
+                'start'=>$auction['date_start'],
+                'end'=>$auction['date_end'],
+                'bid'=>number_format($auction['bid_price'], 0, ',', ','),
+                'status'=>$auction['status'] == 1 ? 'Encerrado' : ($auction['status'] == 2 ? 'Cancelado' : 'Aberto'),
+                'href'=>'?subtopic=' . ($isOpen ? 'currentcharactertrades' : 'pastcharactertrades') . '&details=' . $auction['id'],
+                'canCancel'=>$isOpen,
+            ];
+        }
+    }
+    $twig->display('eclipse/pages/bazaar/personal-auctions.html.twig', ['rows'=>$rows,'viewerLogged'=>$logged,'mode'=>'auctions']);
+    return;
+}
 // // =====================================================
 
 // Cancelamento da auction
