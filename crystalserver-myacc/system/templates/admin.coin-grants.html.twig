@@ -1,0 +1,62 @@
+{% autoescape 'html' %}
+<div class="row ec-admin-page">
+    <section class="col-12 col-xl-8">
+        <div class="box box-primary">
+            <div class="box-header with-border">
+                <h2 class="box-title">{{ player_grant ? 'Adicionar Coins à conta de um personagem' : 'Adicionar Coins a todas as contas' }}</h2>
+            </div>
+            <div class="box-body">
+                {% if authorized and (player_grant or accounts|length > 0) %}
+                    <form action="{{ action_url }}" method="post">
+                        {% if player_grant %}
+                            <div class="form-group">
+                                <label for="grant-character">Personagem</label>
+                                <input class="form-control" type="text" id="grant-character" name="character_name" required>
+                            </div>
+                        {% else %}
+                            <p class="help-block">A quantidade informada será adicionada a cada uma das {{ accounts|length }} contas listadas.</p>
+                        {% endif %}
+                        <div class="row">
+                            <div class="col-12 col-md-6 form-group">
+                                <label for="grant-coins">Quantidade de Coins</label>
+                                <input class="form-control" id="grant-coins" type="number" name="coins_" min="1" max="9999" placeholder="1 a 9999"{% if player_grant %} required{% endif %}>
+                            </div>
+                            <div class="col-12 col-md-6 form-group">
+                                <label for="grant-coin-type">Tipo de Coin</label>
+                                <select class="form-control" id="grant-coin-type" name="coin_type">
+                                    <option value="coins">Não transferíveis</option>
+                                    <option value="transferable">Transferíveis</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="ec-admin-actions">
+                            <button type="submit" class="btn btn-primary" name="{{ player_grant ? 'add_coins_to_player' : 'add_coins' }}">{{ player_grant ? 'Adicionar à conta do personagem' : 'Adicionar a todas as contas' }}</button>
+                        </div>
+                    </form>
+                {% elseif not authorized %}
+                    <p class="alert alert-info">Sua conta não tem permissão para adicionar Coins.</p>
+                {% else %}
+                    <p class="alert alert-info">Nenhuma conta disponível para receber Coins.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="box">
+            <div class="box-header with-border"><h2 class="box-title">Contas e saldos</h2></div>
+            <div class="box-body">
+                <div class="table-responsive" role="region" aria-label="Contas e saldos de Coins" tabindex="0">
+                    <table class="table table-striped">
+                        <thead><tr><th scope="col">ID</th><th scope="col">Conta</th><th scope="col">Email</th><th scope="col" class="text-end">Não transferíveis</th><th scope="col" class="text-end">Transferíveis</th></tr></thead>
+                        <tbody>
+                            {% for account in accounts %}
+                                <tr><td>{{ account.id }}</td><td>{{ account.name }}</td><td>{{ account.email }}</td><td class="text-end">{{ account.coins }}</td><td class="text-end">{{ account.coins_transferable }}</td></tr>
+                            {% else %}
+                                <tr><td colspan="5">Nenhuma conta encontrada.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endautoescape %}
