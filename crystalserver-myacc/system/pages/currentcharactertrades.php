@@ -283,6 +283,21 @@ if ($getPageAction == 'bid') {
         } else {
             $Verif_Price = 'false';
         }
+        if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+            $twig->display('eclipse/pages/bazaar/bid-review.html.twig', [
+                'auction'=>$getAuction,
+                'character'=>$character,
+                'vocation'=>$character_voc,
+                'sex'=>$character_sex,
+                'coins'=>$getAccount['coins'],
+                'transferable'=>$getAccount['coins_transferable'],
+                'bid'=>$Auction_maxbid,
+                'bidFee'=>$charbazaar_bid,
+                'validPrice'=>$Verif_Price == 'true',
+                'validCoins'=>$Verif_CoinsAcc == 'true',
+            ]);
+            return;
+        }
         ?>
         <div class="TableContainer">
             <div class="CaptionContainer">

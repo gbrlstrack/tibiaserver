@@ -96,3 +96,10 @@ echo "PASS E09 review amounts and final confirmation POST\n";
 $balance = $twig->render('eclipse/pages/bazaar/coins-balance.html.twig',['coins'=>540,'transferable'=>0]);
 bazaarCheck(str_contains($balance,'540') && str_contains($balance,'Coins transferíveis') && str_contains($balance,'>0<'),'Transferable zero balance lost');
 echo "PASS E10 balances retain separate coin types and zero value\n";
+
+$bidReview = ['auction'=>$detail['auction'],'character'=>$detail['character'],'vocation'=>'Knight','sex'=>'Female','coins'=>1000,'transferable'=>900,'bid'=>400,'bidFee'=>10,'validPrice'=>true,'validCoins'=>true];
+$reviewPage = $twig->render('eclipse/pages/bazaar/bid-review.html.twig',$bidReview);
+bazaarCheck(str_contains($reviewPage,'name="bid_iden" value="35"') && str_contains($reviewPage,'name="bid_max" value="400"') && str_contains($reviewPage,'name="bid_confirm" value="Submit Bid"'),'Bid final POST contract lost');
+$invalidBid = $twig->render('eclipse/pages/bazaar/bid-review.html.twig',array_replace($bidReview,['validCoins'=>false]));
+bazaarCheck(!str_contains($invalidBid,'name="bid_confirm"') && str_contains($invalidBid,'insuficiente'),'Invalid bid received final submit control');
+echo "PASS E02 bid review and insufficient balance state\n";

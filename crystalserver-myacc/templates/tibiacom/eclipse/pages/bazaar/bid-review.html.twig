@@ -1,0 +1,25 @@
+{% include 'eclipse/pages/bazaar/coins-balance.html.twig' %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Revisar lance'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <dl class="ec-definitions">
+            <dt>Personagem</dt><dd>{{ character.name }} · Nível {{ character.level }} · {{ vocation }} · {{ sex }}</dd>
+            <dt>Lance</dt><dd>{{ bid }} coins transferíveis</dd>
+            <dt>Taxa de lance</dt><dd>{{ bidFee }} coins transferíveis</dd>
+            <dt>Início do leilão</dt><dd>{{ auction.date_start|date('d/m/Y H:i:s') }}</dd>
+            <dt>Fim do leilão</dt><dd>{{ auction.date_end|date('d/m/Y H:i:s') }}</dd>
+        </dl>
+        {% if not validPrice %}{{ ui.alert('O lance precisa superar os valores atuais do leilão.','error') }}{% endif %}
+        {% if not validCoins %}{{ ui.alert('O saldo de coins transferíveis é insuficiente para este lance.','error') }}{% endif %}
+        <div class="ec-actions">
+            {% if validPrice and validCoins %}
+                <form method="post" action="?subtopic=currentcharactertrades&amp;action=bidfinish">
+                    <input type="hidden" name="bid_iden" value="{{ auction.id }}">
+                    <input type="hidden" name="bid_max" value="{{ bid|e }}">
+                    {{ ui.button({label:'Confirmar lance',type:'submit',name:'bid_confirm',value:'Submit Bid'}) }}
+                </form>
+            {% endif %}
+            {{ ui.button({label:'Cancelar',href:getLink('currentcharactertrades'),variant:'silver'}) }}
+        </div>
+    {% endblock %}
+{% endembed %}
