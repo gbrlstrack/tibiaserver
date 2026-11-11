@@ -64,7 +64,8 @@ foreach (['account.create','account.create_character','account.lost.form'] as $t
     $hookCalls = [];
     $eclipseFixtureConfig['eclipse_enabled']=false;
     $legacy=$twig->render($template . '.html.twig',$signupContext);
-    if (contract($modern)!==contract($legacy) || $modernHooks!==$hookCalls || strpos($modern,'eclipse-panel')===false) {
+    $component = $template === 'account.create' ? 'ec-account-signup' : 'eclipse-panel';
+    if (contract($modern)!==contract($legacy) || $modernHooks!==$hookCalls || strpos($modern,$component)===false) {
         throw new RuntimeException('Fields, hooks or panel changed: ' . $template);
     }
     if ($template === 'account.create' && (strpos($modern,'data-sitekey="test-site-key"')===false || strpos($modern,'id="account_input"')===false)) {

@@ -1,0 +1,3 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{{ ui.alert('Você já está conectado. Saia da conta atual para fazer um novo cadastro.', 'info') }}
+<div class="ec-actions">{{ ui.button({label:'Minha conta',href:getLink('account/manage'),variant:'silver'}) }}</div>

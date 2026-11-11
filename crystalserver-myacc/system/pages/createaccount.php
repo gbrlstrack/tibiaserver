@@ -10,11 +10,19 @@ global $config, $logged, $db, $hooks, $template_path, $twig;
  */
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Create Account';
+$useEclipseSignup = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
+if ($useEclipseSignup) {
+    $title = 'Criar conta';
+}
 
 if ($config['account_country'])
     require SYSTEM . 'countries.conf.php';
 
 if ($logged) {
+    if ($useEclipseSignup) {
+        $twig->display('eclipse/pages/account/signup-signed-in.html.twig');
+        return;
+    }
     ?>
     <div class="TableContainer">
         <div class="CaptionContainer">
@@ -81,7 +89,9 @@ if ($logged) {
     return;
 }
 
-if (config('account_create_character_create')) {
+$verifySignupEmail = $config['mail_enabled'] && $config['account_mail_verify'];
+$createSignupCharacter = !$verifySignupEmail && config('account_create_character_create');
+if ($createSignupCharacter) {
     require_once LIBS . 'CreateCharacter.php';
     $createCharacter = new CreateCharacter();
 }
@@ -182,7 +192,7 @@ if ($save) {
 
     $hooks->trigger(HOOK_ACCOUNT_CREATE_AFTER_SUBMIT, $params);
 
-    if (config('account_create_character_create')) {
+    if ($createSignupCharacter) {
         $character_name = isset($_POST['name']) ? stripslashes(ucwords(strtolower($_POST['name']))) : null;
         $character_sex = isset($_POST['sex']) ? (int)$_POST['sex'] : null;
         $character_vocation = isset($_POST['vocation']) ? (int)$_POST['vocation'] : null;
@@ -240,7 +250,7 @@ if ($save) {
         }
 
         $tmp_account = (USE_ACCOUNT_NAME ? $account_name : $account_id);
-        if ($config['mail_enabled'] && $config['account_mail_verify']) {
+        if ($verifySignupEmail) {
             $hash = md5(generateRandomString(16, true, true) . $email);
             $new_account->setCustomField('email_hash', $hash);
 
@@ -264,7 +274,7 @@ if ($save) {
                 $new_account->delete();
             }
         } else {
-            if (config('account_create_character_create')) {
+            if ($createSignupCharacter) {
                 // character creation
                 $character_created = $createCharacter->doCreate($character_name, $character_sex, $character_vocation, $character_town, $new_account, $errors, $character_world ?? null);
                 if (!$character_created) {
@@ -282,14 +292,14 @@ if ($save) {
             }
 
             echo 'Your account';
-            if (config('account_create_character_create')) {
+            if ($createSignupCharacter) {
                 echo ' and character have';
             } else {
                 echo ' has';
             }
 
             echo ' been created.';
-            if (!config('account_create_character_create')) {
+            if (!$createSignupCharacter) {
                 echo ' Now you can login and create your first character.';
             }
 
@@ -335,7 +345,7 @@ if ($config['account_country_recognize']) {
     }
 }
 
-if (!empty($errors))
+if (!$useEclipseSignup && !empty($errors))
     $twig->display('error_box.html.twig', array('errors' => $errors));
 
 if ($config['account_country']) {
@@ -348,7 +358,7 @@ if ($config['account_country']) {
         $countries[$code] = $c;
 }
 
-$twig->display('account.create.js.html.twig');
+$twig->display('account.registration.js.html.twig');
 
 $params = array(
     'account' => $_POST['account'] ?? '',
@@ -363,7 +373,7 @@ $params = array(
     'world' => $character_world ?? null
 );
 
-if ($save && config('account_create_character_create')) {
+if ($save && $createSignupCharacter) {
     $params = array_merge($params, array(
         'name' => $character_name,
         'sex' => $character_sex,
@@ -372,4 +382,4 @@ if ($save && config('account_create_character_create')) {
     ));
 }
 
-$twig->display('account.create.html.twig', $params);
+$twig->display($useEclipseSignup ? 'eclipse/pages/account/signup.html.twig' : 'account.create.html.twig', $params);

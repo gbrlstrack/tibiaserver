@@ -1,0 +1,136 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% import _self as signup %}
+{% set createsCharacter = (not config.mail_enabled or not config.account_mail_verify) and config.account_create_character_create %}
+{% macro checkedField(id, name, label, value, limit, error, autocomplete, type, indicator) %}
+    <div class="ec-field">
+        <label for="{{ id }}">{{ label }}</label>
+        <div class="ec-signup-input">
+            <input id="{{ id }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" maxlength="{{ limit }}" autocomplete="{{ autocomplete }}" required aria-describedby="{{ indicator }}_error"{% if error %} aria-invalid="true"{% endif %}>
+            <img id="{{ indicator }}_indicator" src="images/global/general/nok.gif" alt="" width="16" height="16" style="display:none">
+        </div>
+        <p class="ec-field-error" id="{{ indicator }}_error" aria-live="polite">{{ error|striptags }}</p>
+    </div>
+{% endmacro %}
+{% macro options(label, name, choices, selected, error) %}
+    <fieldset class="ec-account-choices"{% if error %} aria-describedby="{{ name }}_error"{% endif %}>
+        <legend>{{ label }}</legend>
+        <div class="ec-signup-options">
+            {% for choice in choices %}
+                <label class="ec-account-choice" for="{{ choice.id }}"><input id="{{ choice.id }}" type="radio" name="{{ name }}" value="{{ choice.value }}"{% if selected is not null and selected == choice.value %} checked{% endif %} required> {{ choice.label }}</label>
+            {% endfor %}
+        </div>
+        {% if error %}<p class="ec-field-error" id="{{ name }}_error">{{ error|striptags }}</p>{% endif %}
+    </fieldset>
+{% endmacro %}
+{{ hook('HOOK_ACCOUNT_CREATE_BEFORE_FORM') }}
+<form class="ec-form ec-account-signup" action="{{ getLink('account/create') }}" method="post" id="createaccount" data-account-password-confirm>
+    <input type="hidden" name="save" value="1">
+    {% if errors|default([]) %}
+        <div class="ec-alert ec-alert--error" role="alert">
+            <strong>Revise os dados do cadastro.</strong>
+            <ul>{% for message in errors %}<li>{{ message|striptags }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+    {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_BEFORE_BOXES'} %}
+    <section class="ec-signup-section" aria-labelledby="signup-account-title">
+        <h2 id="signup-account-title">Dados da conta</h2>
+        {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_BEFORE_ACCOUNT'} %}
+        <div>
+            {{ signup.checkedField('account_input','account',constant('USE_ACCOUNT_NAME') ? 'Nome da conta' : 'Número da conta',account|default(''),constant('USE_ACCOUNT_NAME') ? 30 : 10,errors.account|default(''),'username','text','account') }}
+            {% if constant('USE_ACCOUNT_NAME') %}<div id="SuggestAccountNumber"><a href="#account_input">Sugerir número para a conta</a></div>{% endif %}
+        </div>
+        {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_ACCOUNT'} %}
+        <div>
+            {{ signup.checkedField('email','email','E-mail',email|default(''),50,errors.email|default(''),'email','email','email') }}
+            {% if config.mail_enabled and config.account_mail_verify %}<p class="ec-help">Enviaremos um link de confirmação para este endereço.</p>{% endif %}
+        </div>
+        {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_EMAIL'} %}
+        {% if config.account_country %}
+            {% set selectedCountry = country is not null ? country : country_recognized|default('') %}
+            <div class="ec-field">
+                <label for="account_country">País</label>
+                <div class="ec-signup-input">
+                    <select id="account_country" name="country" autocomplete="country" required{% if errors.country is defined %} aria-invalid="true" aria-describedby="signup-country-error"{% endif %}>
+                        <option value=""{% if selectedCountry is empty %} selected{% endif %}>Selecione o país</option>
+                        {% for code, countryName in countries %}
+                            {% if code != '--' %}<option value="{{ code }}"{% if selectedCountry == code %} selected{% endif %}>{{ countryName }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                    <img id="account_country_img" alt="" width="16" height="11" style="display:none">
+                </div>
+                {% if errors.country is defined %}<p class="ec-field-error" id="signup-country-error">{{ errors.country|striptags }}</p>{% endif %}
+            </div>
+        {% endif %}
+        {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_COUNTRY'} %}
+        <div class="ec-signup-passwords">
+            {{ ui.field({id:'password',name:'password',label:'Senha',type:'password',maxlength:29,autocomplete:'new-password',required:true,help:'Use de 8 a 29 caracteres, com pelo menos uma letra e um número.',error:errors.password|default('')|striptags}) }}
+            {{ ui.field({id:'password2',name:'password2',label:'Confirme a senha',type:'password',maxlength:29,autocomplete:'new-password',required:true}) }}
+        </div>
+        {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_PASSWORDS'} %}
+        {% if config.recaptcha_enabled %}
+            <div class="ec-field">
+                <strong>Verificação de segurança</strong>
+                <div class="g-recaptcha" data-sitekey="{{ config.recaptcha_site_key }}" data-theme="dark"></div>
+                {% if errors.verification is defined %}<p class="ec-field-error">{{ errors.verification|striptags }}</p>{% endif %}
+            </div>
+        {% endif %}
+        {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_RECAPTCHA'} %}
+    </section>
+    {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_BETWEEN_BOXES_1'} %}
+    {% if createsCharacter %}
+        <section class="ec-signup-section" aria-labelledby="signup-character-title">
+            <h2 id="signup-character-title">Primeiro personagem</h2>
+            {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_BEFORE_CHARACTER_NAME'} %}
+            <div>
+                {{ signup.checkedField('character_name','name','Nome do personagem',name|default(''),config.character_name_max_length,errors.name|default(''),'off','text','character') }}
+                <div id="SuggestCharacterName"><a href="#character_name">Sugerir nome</a></div>
+            </div>
+            {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_CHARACTER_NAME'} %}
+            {% set genders = [] %}
+            {% for id, gender in config.genders|reverse(true) %}
+                {% set genders = genders|merge([{id:'sex' ~ loop.index,value:id,label:gender}]) %}
+            {% endfor %}
+            {{ signup.options('Sexo','sex',genders,sex|default(null),errors.sex|default('')) }}
+            {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_SEX'} %}
+            {% if config.character_samples|length > 1 %}
+                {% set vocations = [] %}
+                {% for key, sample in config.character_samples %}
+                    {% set vocations = vocations|merge([{id:'vocation' ~ key,value:key,label:config.vocations[key]}]) %}
+                {% endfor %}
+                {{ signup.options('Vocação','vocation',vocations,vocation|default(null),errors.vocation|default('')) }}
+            {% endif %}
+            {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_VOCATION'} %}
+            {% if config.character_towns|length > 1 %}
+                {% set towns = [] %}
+                {% for id in config.character_towns %}
+                    {% set towns = towns|merge([{id:'town' ~ id,value:id,label:config.towns[id]}]) %}
+                {% endfor %}
+                {{ signup.options('Cidade','town',towns,town|default(null),errors.town|default('')) }}
+            {% endif %}
+            {% if worlds|default([])|length > 1 %}
+                {% set worldOptions = [] %}
+                {% for entry in worlds %}
+                    {% set worldOptions = worldOptions|merge([{id:'world' ~ entry.id,value:entry.id,label:entry.name}]) %}
+                {% endfor %}
+                {{ signup.options('Mundo','world',worldOptions,world ?? worlds[0].id,'') }}
+            {% endif %}
+            {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_TOWNS'} %}
+        </section>
+    {% endif %}
+    {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_BETWEEN_BOXES_2'} %}
+    <div class="ec-signup-terms">
+        <input type="checkbox" id="accept_rules" name="accept_rules" value="true"{% if accept_rules %} checked{% endif %} required{% if errors.accept_rules is defined %} aria-invalid="true" aria-describedby="signup-rules-error"{% endif %}>
+        <label for="accept_rules">Li e aceito as <a href="{{ getLink('rules') }}" target="_blank" rel="noopener noreferrer">regras do servidor</a>.</label>
+        {% if errors.accept_rules is defined %}<p class="ec-field-error" id="signup-rules-error">{{ errors.accept_rules|striptags }}</p>{% endif %}
+    </div>
+    {% include 'eclipse/pages/account/signup-hook.html.twig' with {signup_hook:'HOOK_ACCOUNT_CREATE_AFTER_BOXES'} %}
+    {{ hook('HOOK_ACCOUNT_CREATE_BEFORE_SUBMIT_BUTTON') }}
+    <div class="ec-signup-actions">
+        {{ ui.button({label:'Criar conta',type:'submit'}) }}
+        <a href="{{ getLink('account/manage') }}">Já tenho conta</a>
+    </div>
+</form>
+{{ hook('HOOK_ACCOUNT_CREATE_AFTER_FORM') }}
+{% if createsCharacter %}
+    <script src="tools/check_name.js"></script>
+{% endif %}

@@ -8,7 +8,10 @@
  */
 defined('MYAAC') or die('Direct access not allowed!');
 
-global $twig_loader;
+global $twig_loader, $template_name, $config;
+if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+    return;
+}
 $twig_loader->prependPath(BASE . 'plugins/account-create-hint');
 
 $twig->display('hint.html.twig');

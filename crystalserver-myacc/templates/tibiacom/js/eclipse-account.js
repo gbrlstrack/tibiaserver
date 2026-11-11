@@ -1,6 +1,6 @@
 document.querySelectorAll('form[data-account-password-confirm]').forEach((form) => {
-    const password = form.querySelector('#passor');
-    const confirmation = form.querySelector('#passor2');
+    const [password, confirmation] = form.querySelectorAll('input[type="password"]');
+    if (!password || !confirmation) return;
 
     function validateConfirmation() {
         const mismatch = confirmation.value !== '' && confirmation.value !== password.value;

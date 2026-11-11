@@ -1,10 +1,14 @@
 <script type="text/javascript">
 	var eventId = 0;
 	var lastSend = 0;
+	var eclipseSignup = false;
 
 	$(function() {
+		eclipseSignup = $('#createaccount').hasClass('ec-account-signup');
 		updateFlag();
-		initializeIndicators();
+		if (!eclipseSignup) {
+			initializeIndicators();
+		}
 
 		$('#account_country').change(function() {
 			updateFlag();
@@ -51,7 +55,7 @@
 		// Update country flag based on selected country
 		var img = $('#account_country_img');
 		var country = $('#account_country :selected').val();
-		if(country.length) {
+		if(country && country !== '--') {
 			img.attr('src', 'images/flags/' + country + '.gif');
 			img.show();
 		}
@@ -164,6 +168,10 @@
 
 	function checkPassword()
 	{
+		if (eclipseSignup) {
+			return;
+		}
+
 		// Clear any pending interval timers
 		if(eventId != 0)
 		{

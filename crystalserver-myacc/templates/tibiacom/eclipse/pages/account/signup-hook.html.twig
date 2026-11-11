@@ -1,0 +1,6 @@
+{% set output %}{{ hook(signup_hook) }}{% endset %}
+{% if output|trim|lower starts with '<tr' %}
+    <table class="ec-signup-hook"><tbody>{{ output }}</tbody></table>
+{% else %}
+    {{ output }}
+{% endif %}
