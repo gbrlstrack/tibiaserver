@@ -54,27 +54,14 @@ unset($f);
 
 $twig->display('admin.logs.html.twig', array('files' => $files));
 
-define('EXIST_NONE', 0);
-define('EXIST_SERVER_LOG', 1);
-define('EXIST_AAC_LOG', 2);
-
-$exist = EXIST_NONE;
-$file = isset($_GET['file']) ? $_GET['file'] : null;
-if (!empty($file)) {
-	if (!preg_match('/[^A-z0-9\' _\/\-\.]/', $file)) {
-		if (file_exists($aac_path_logs . $file)) {
-			$exist = EXIST_AAC_LOG;
-		} else if (file_exists($server_path_logs . $file)) {
-			$exist = EXIST_SERVER_LOG;
-		} else {
-			echo 'Specified file does not exist.';
-		}
-
-		if ($exist !== EXIST_NONE) {
-			$content = nl2br(file_get_contents(($exist === EXIST_SERVER_LOG ? $server_path_logs : $aac_path_logs) . $file));
-			$twig->display('admin.logs.view.html.twig', array('file' => $file, 'content' => $content));
-		}
-	} else {
-		echo 'Invalid file name specified.';
-	}
+require_once __DIR__ . '/../template/log-file.php';
+$file = $_GET['file'] ?? '';
+if (is_string($file) && $file !== '') {
+    $path = resolveAdminLogFile($aac_path_logs, $file) ?? resolveAdminLogFile($server_path_logs, $file);
+    $content = $path === null ? false : @file_get_contents($path);
+    if ($content === false) {
+        echo 'Specified file is unavailable.';
+        return;
+    }
+    $twig->display('admin.logs.view.html.twig', ['file' => $file, 'content' => $content]);
 }

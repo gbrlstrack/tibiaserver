@@ -3,6 +3,6 @@
 		<h3 class="box-title"><b>{{ file }}</b></h3>
 	</div>
 	<div class="box-body ea-log-content" role="region" aria-label="Log {{ file }}" tabindex="0">
-        {{ content|raw }}
+        <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ content|e }}</pre>
     </div>
 </div>
