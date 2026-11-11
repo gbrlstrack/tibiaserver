@@ -1,4 +1,3 @@
-{% include 'eclipse/pages/bazaar/coins-balance.html.twig' %}
 {% embed 'eclipse/components/panel.html.twig' with {heading:'Revisar lance'} %}
     {% block body %}
         {% import 'eclipse/components/ui.html.twig' as ui %}
@@ -9,6 +8,7 @@
             <dt>Início do leilão</dt><dd>{{ auction.date_start|date('d/m/Y H:i:s') }}</dd>
             <dt>Fim do leilão</dt><dd>{{ auction.date_end|date('d/m/Y H:i:s') }}</dd>
         </dl>
+        <p>A taxa de lance não é reembolsável. Se você substituir seu lance ou outro jogador der um lance maior, o valor do seu último lance volta para sua conta.</p>
         {% if not validPrice %}{{ ui.alert('O lance precisa superar os valores atuais do leilão.','error') }}{% endif %}
         {% if not validCoins %}{{ ui.alert('O saldo de coins transferíveis é insuficiente para este lance.','error') }}{% endif %}
         <div class="ec-actions">
