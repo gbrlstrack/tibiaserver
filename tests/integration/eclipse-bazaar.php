@@ -8,6 +8,12 @@ function bazaarCheck(bool $condition, string $message): void
     }
 }
 
+$result = $twig->render('eclipse/pages/bazaar/result.html.twig',['heading'=>'Lance inválido','message'=>'Necessário: 400 coins.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+bazaarCheck(str_contains($result,'Lance inválido') && str_contains($result,'Necessário: 400 coins.') && str_contains($result,'?subtopic=currentcharactertrades'),'Bazaar result heading, error or action lost');
+$escapedResult = $twig->render('eclipse/pages/bazaar/result.html.twig',['message'=>'<script>alert(1)</script>']);
+bazaarCheck(!str_contains($escapedResult,'<script>') && str_contains($escapedResult,'&lt;script&gt;'),'Result message must stay escaped');
+echo "PASS E02 bid validation result and escaped message\n";
+
 $auction = [
     'id'=>35, 'detailsUrl'=>'?subtopic=currentcharactertrades&details=35',
     'name'=>'Personagem A', 'level'=>120, 'vocation'=>'Knight', 'sex'=>'Female', 'world'=>'StrackOT',

@@ -1,0 +1,7 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:heading|default('Char Bazaar')} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {{ ui.alert(message,kind|default('info')) }}
+        {% if actionHref %}<div class="ec-actions">{{ ui.button({label:actionLabel|default('Voltar aos leilões'),href:actionHref}) }}</div>{% endif %}
+    {% endblock %}
+{% endembed %}

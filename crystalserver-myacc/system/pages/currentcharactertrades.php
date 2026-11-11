@@ -635,6 +635,10 @@ if ($getPageAction == 'bidfinish') {
 
         // VALIDAÇÃO: Verifica se valores são positivos
         if ($bid_iden <= 0 || $bid_max <= 0) {
+            if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Lance inválido','message'=>'Dados inválidos fornecidos.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -671,6 +675,10 @@ if ($getPageAction == 'bidfinish') {
         
         // VALIDAÇÃO: Verifica se o leilão existe
         if ($getAuction->rowCount() == 0) {
+            if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Lance inválido','message'=>'Leilão não encontrado.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -706,6 +714,10 @@ if ($getPageAction == 'bidfinish') {
 
         // VALIDAÇÃO: Verifica se usuário NÃO é o dono do leilão
         if ($idLogged == $getAuction['account_old']) {
+            if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Lance inválido','message'=>'Você não pode dar bid no seu próprio leilão.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -745,6 +757,10 @@ if ($getPageAction == 'bidfinish') {
         // VALIDAÇÃO: Verifica se o bid é maior que o atual
         $minimumBid = ($countAuctionBid > 0) ? $getAuctionBid['bid'] + 1 : $getAuction['price'];
         if ($bid_max < $minimumBid) {
+            if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Lance inválido','message'=>'Seu bid deve ser no mínimo ' . $minimumBid . ' coins.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -782,6 +798,10 @@ if ($getPageAction == 'bidfinish') {
         $totalCost = $bid_max + $charbazaar_bid; // verificação do valor mínimo real
 
         if ($accountBalance['coins_transferable'] < $totalCost) {
+            if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Saldo insuficiente','message'=>'Saldo insuficiente. Necessário: ' . $totalCost . ' coins.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -869,6 +889,10 @@ if ($getPageAction == 'bidfinish') {
         } catch (Exception $e) {
             // Desfaz todas as operações em caso de erro
             $db->rollback();
+            if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Não foi possível enviar o lance','message'=>'Erro interno. Tente novamente.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
