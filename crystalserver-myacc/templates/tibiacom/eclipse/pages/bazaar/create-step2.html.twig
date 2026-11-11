@@ -1,0 +1,18 @@
+{% include 'eclipse/pages/bazaar/steps.html.twig' with {step:2} %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Verificar ' ~ character.name} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% embed 'eclipse/components/table.html.twig' with {label:'Requisitos do personagem'} %}
+            {% block head %}<thead><tr><th scope="col">Requisito</th><th scope="col">Resultado</th></tr></thead>{% endblock %}
+            {% block rows %}{% for check in checks %}<tr><th scope="row">{{ check.label }}</th><td>{{ check.result|raw }}</td></tr>{% endfor %}{% endblock %}
+        {% endembed %}
+        {% if not canContinue %}{{ ui.alert('O personagem precisa atender a todos os requisitos para continuar.','warning') }}{% endif %}
+        <form method="post" action="?subtopic=createcharacterauction&amp;step=3" class="ec-form">
+            <input type="hidden" name="auction_character" value="{{ character.id }}">
+            <div class="ec-actions">
+                {{ ui.button({label:'Continuar',type:'submit',name:'auction_submit',value:'Next',disabled:not canContinue}) }}
+                {{ ui.button({label:'Voltar',href:'?subtopic=createcharacterauction&step=1',variant:'silver'}) }}
+            </div>
+        </form>
+    {% endblock %}
+{% endembed %}

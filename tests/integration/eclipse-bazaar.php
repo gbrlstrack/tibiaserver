@@ -69,3 +69,10 @@ $step1 = $twig->render('eclipse/pages/bazaar/create-step1.html.twig',['choices'=
 bazaarCheck(str_contains($step1,'name="auction_character"') && str_contains($step1,'value="5"') && str_contains($step1,'name="auction_submit" value="Next"'),'Auction selection POST changed');
 bazaarCheck(str_contains($step1,'step=2') && str_contains($step1,'aria-current="step"'),'Auction selection route or step lost');
 echo "PASS E06 character selection and next-step POST\n";
+
+$checkFixture = ['character'=>['id'=>5,'name'=>'Teste'],'canContinue'=>true,'checks'=>[['label'=>'Offline','result'=>'<span>Aprovado</span>']]];
+$step2 = $twig->render('eclipse/pages/bazaar/create-step2.html.twig',$checkFixture);
+bazaarCheck(str_contains($step2,'name="auction_character" value="5"') && str_contains($step2,'step=3') && !str_contains($step2,' disabled'),'Eligible character lost continuation');
+$blocked = $twig->render('eclipse/pages/bazaar/create-step2.html.twig',array_replace($checkFixture,['canContinue'=>false]));
+bazaarCheck(str_contains($blocked,' disabled') && str_contains($blocked,'atender a todos os requisitos'),'Failed eligibility did not disable continuation');
+echo "PASS E07 eligibility results and disabled continuation\n";
