@@ -10,6 +10,7 @@ global $config, $db, $account_logged, $logged, $action, $template_path, $twig;
  */
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Account Management';
+$useEclipseAccount = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
 
 if ($config['account_country'])
     require SYSTEM . 'countries.conf.php';
@@ -33,17 +34,16 @@ if (!$logged) {
         return;
     }
 
-    $useEclipseLogin = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
-    if ($useEclipseLogin) {
+    if ($useEclipseAccount) {
         $title = 'Entrar na conta';
     } elseif (!empty($errors)) {
         $twig->display('error_box.html.twig', array('errors' => $errors));
     }
 
-    $twig->display($useEclipseLogin ? 'eclipse/pages/account/login.html.twig' : 'account.login.html.twig', array(
+    $twig->display($useEclipseAccount ? 'eclipse/pages/account/login.html.twig' : 'account.login.html.twig', array(
         'redirect' => isset($_REQUEST['redirect']) ? $_REQUEST['redirect'] : null,
         'account' => USE_ACCOUNT_NAME ? 'Name' : 'Number',
-        'account_login_by' => getAccountLoginByLabel($useEclipseLogin ? 'pt-BR' : 'en'),
+        'account_login_by' => getAccountLoginByLabel($useEclipseAccount ? 'pt-BR' : 'en'),
         'errors' => $errors ?? [],
         'error' => isset($errors[0]) ? $errors[0] : null
     ));
@@ -63,6 +63,9 @@ if (isset($_REQUEST['redirect'])) {
 }
 
 if ($action == '') {
+    if ($useEclipseAccount) {
+        $title = 'Minha conta';
+    }
     $freePremium = getBoolean(configLua('freePremium')) || $account_logged->getPremDays() == OTS_Account::GRATIS_PREMIUM_DAYS;
     $account_premdays = $account_logged->getPremDays();
     $daysLeft = "$account_premdays " . ($account_premdays > 1 ? ' days' : ' day');
@@ -137,7 +140,8 @@ if ($action == '') {
         ? ["Your VIP Time will expire in " . date("M d Y, G:i:s", $expiresIn), false]
         : ['You do not have VIP time!', true];
 
-    $twig->display('account.management.html.twig', array(
+    // Select the Eclipse view before Twig can reuse a compiled legacy override.
+    $twig->display($useEclipseAccount ? 'eclipse/pages/account/overview.html.twig' : 'account.management.html.twig', array(
         'welcome_message' => $welcome_message,
         'verify_message' => $verify_message,
         'recovery_key' => $recovery_key,

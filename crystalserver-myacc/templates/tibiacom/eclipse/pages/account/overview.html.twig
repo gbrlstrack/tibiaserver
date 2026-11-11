@@ -18,8 +18,8 @@
             {{ ui.stat('Tournament Coins',tournament_coins) }}
         </dl>
         <div class="ec-actions">
-            {{ ui.button({label:'Baixar client',href:'?downloadclient',variant:'silver'}) }}
-            {% if config.gifts_system or account_expire_time[1] %}{{ ui.button({label:'Ver loja',href:'?donate'}) }}{% endif %}
+            {{ ui.button({label:'Baixar client',href:getLink('downloadclient'),variant:'silver'}) }}
+            {% if config.gifts_system or account_expire_time[1] %}{{ ui.button({label:'Obter Strack Coins',href:getLink('payments')}) }}{% endif %}
         </div>
         <ul class="ec-account-benefits" aria-label="Benefícios de VIP e Premium">
             <li><img src="{{ template_path }}/images/premiumfeatures/PremiumIcon-Travel.png" alt="" loading="lazy"> Viagem instantânea</li>
