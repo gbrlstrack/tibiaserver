@@ -12,6 +12,16 @@ if (isset($_POST['auction_submit']) && isset($_POST['auction_character'])) {
     /* VALIDAÇÃO CHARACTER*/
     $idLogged = $account_logged->getCustomField('id');
     if ($idLogged != $getCharacter['account_id']) {
+        if ($useEclipseBazaar) {
+            $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                'heading' => 'Criar leilão',
+                'message' => 'Você só pode criar leilões para seus personagens.',
+                'kind' => 'error',
+                'actionHref' => '?subtopic=createcharacterauction&step=1',
+                'actionLabel' => 'Voltar à seleção de personagem',
+            ]);
+            return;
+        }
     echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -617,4 +627,12 @@ if (isset($_POST['auction_submit']) && isset($_POST['auction_character'])) {
     </table>
     </form>
     <?php
+} elseif ($useEclipseBazaar) {
+    $twig->display('eclipse/pages/bazaar/result.html.twig', [
+        'heading' => 'Criar leilão',
+        'message' => 'Selecione um personagem para continuar.',
+        'kind' => 'error',
+        'actionHref' => '?subtopic=createcharacterauction&step=1',
+        'actionLabel' => 'Voltar à seleção de personagem',
+    ]);
 }

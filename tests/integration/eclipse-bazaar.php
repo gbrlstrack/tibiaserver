@@ -13,6 +13,15 @@ bazaarCheck(str_contains($result,'Lance inválido') && str_contains($result,'Nec
 $escapedResult = $twig->render('eclipse/pages/bazaar/result.html.twig',['message'=>'<script>alert(1)</script>']);
 bazaarCheck(!str_contains($escapedResult,'<script>') && str_contains($escapedResult,'&lt;script&gt;'),'Result message must stay escaped');
 echo "PASS E02 bid validation result and escaped message\n";
+$created = $twig->render('eclipse/pages/bazaar/result.html.twig', [
+    'heading' => 'Leilão criado',
+    'message' => 'Seu leilão foi criado com sucesso.',
+    'kind' => 'success',
+    'actionHref' => '?subtopic=currentcharactertrades&details=35',
+    'actionLabel' => 'Ver leilão',
+]);
+bazaarCheck(str_contains($created, 'ec-alert--success') && str_contains($created, 'currentcharactertrades&amp;details=35') && str_contains($created, 'Ver leilão'), 'Creation result lost its auction link');
+echo "PASS E09 successful creation result links to the new auction\n";
 
 $auction = [
     'id'=>35, 'detailsUrl'=>'?subtopic=currentcharactertrades&details=35',

@@ -12,6 +12,16 @@ if (!empty($_POST['auction_price']) && !empty($_POST['auction_days'])) {
     /* VALIDAÇÃO CHARACTER */
     $idLogged = $account_logged->getCustomField('id');
     if ($idLogged != $getCharacter['account_id']) {
+        if ($useEclipseBazaar) {
+            $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                'heading' => 'Criar leilão',
+                'message' => 'Você só pode criar leilões para seus personagens.',
+                'kind' => 'error',
+                'actionHref' => '?subtopic=createcharacterauction&step=1',
+                'actionLabel' => 'Voltar à seleção de personagem',
+            ]);
+            return;
+        }
         echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
