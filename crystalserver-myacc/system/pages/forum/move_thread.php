@@ -11,6 +11,7 @@ defined('MYAAC') or die('Direct access not allowed!');
 
 if (!Forum::isModerator()) {
     echo 'You are not logged in or you are not moderator.';
+    return;
 }
 
 $save = isset($_REQUEST['save']) && (int)$_REQUEST['save'] == 1;
@@ -24,6 +25,10 @@ if ($save) {
     }
 
     $post = $db->query("SELECT `id`, `first_post`, `section` FROM `" . FORUM_TABLE_PREFIX . "forum` WHERE `id` = " . $post_id . " LIMIT 1")->fetch();
+    if ($post && !Forum::hasAccess($post['section'])) {
+        displayErrorBoxWithBackButton(["You don't have access to this board."], getLink('forum'));
+        return;
+    }
     if ($post['id'] == $post_id) {
         if ($post['id'] == $post['first_post']) {
             $db->query("UPDATE `" . FORUM_TABLE_PREFIX . "forum` SET `section` = " . $board . " WHERE `id` = " . $post['id'] . "");
@@ -36,6 +41,10 @@ if ($save) {
     }
 } else {
     $post = $db->query("SELECT `id`, `section`, `first_post`, `post_topic`, `author_guid` FROM `" . FORUM_TABLE_PREFIX . "forum` WHERE `id` = " . $post_id . " LIMIT 1")->fetch();
+    if ($post && !Forum::hasAccess($post['section'])) {
+        displayErrorBoxWithBackButton(["You don't have access to this board."], getLink('forum'));
+        return;
+    }
     $name = $db->query("SELECT `name` FROM `players` WHERE `id` = " . $post['author_guid'] . " ")->fetch();
 
     $sections_allowed = array();
