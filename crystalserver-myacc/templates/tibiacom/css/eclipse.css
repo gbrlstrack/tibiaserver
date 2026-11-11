@@ -122,8 +122,27 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
 .eclipse-site .side-panel__button span{background:none;color:inherit;font:inherit}
 .eclipse-site .side-panel__image{max-width:100%;height:auto}
 .eclipse-site .side-panel a:not(.side-panel__button){color:#f0c5cf}
-.eclipse-webshop{text-align:center}
-.eclipse-store-gem{width:84px;height:96px;object-fit:contain;filter:drop-shadow(0 0 18px #bd193e55);margin:4px auto}
+.eclipse-webshop {
+    --webshop-background: url('../images/eclipse/webshop-treasury.gif');
+    text-align: center;
+}
+.eclipse-webshop > .eclipse-panel-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 224px;
+    margin: 0 -8px -8px;
+    padding: 102px 10px 12px;
+    background-color: #100e13;
+    background-image: linear-gradient(180deg, transparent 33%, #100e13ad 59%, #100e13f0 100%), var(--webshop-background);
+    background-position: center, center 30%;
+    background-repeat: no-repeat;
+    background-size: 100% 100%, cover;
+    text-shadow: 0 1px 3px #000;
+}
+@media (prefers-reduced-motion: reduce) {
+    .eclipse-webshop { --webshop-background: url('../images/eclipse/webshop-treasury.png'); }
+}
 .eclipse-webshop h3{font:600 15px/1.3 Cinzel,Georgia,serif;margin:8px 0;text-transform:uppercase}
 .eclipse-webshop p{font-size:14px;line-height:1.4}
 .eclipse-webshop .eclipse-button{width:100%;font-size:13px;padding-left:4px;padding-right:4px}

@@ -93,7 +93,6 @@ foreach ($status as $eclipseWorld) {
         <section class="eclipse-panel eclipse-webshop">
             <h2 class="eclipse-heading"><?= eclipse_icon('cart'); ?>Webshop</h2>
             <div class="eclipse-panel-body">
-                <img class="eclipse-store-gem" src="<?= eclipse_escape($template_path); ?>/images/eclipse/icons/gem.png" alt="" width="84" height="96">
                 <h3>Conteúdo exclusivo</h3>
                 <p>Conheça os pacotes disponíveis na loja.</p>
                 <a class="eclipse-button" href="<?= eclipse_url(getLink('payments')); ?>">Obter Strack Coins</a>
