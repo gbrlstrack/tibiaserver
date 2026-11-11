@@ -76,7 +76,7 @@ foreach ($status as $eclipseWorld) {
     </main>
     <aside class="eclipse-right" aria-label="Comunidade e destaques">
         <section class="eclipse-panel">
-            <h2 class="eclipse-heading"><?= eclipse_icon('swords'); ?>Boosted</h2>
+            <h2 class="eclipse-heading">Boosted</h2>
             <div class="eclipse-boosted">
                 <?php foreach (['boosted_boss' => 'Boss', 'boosted_creature' => 'Criatura'] as $eclipseTable => $eclipseLabel):
                     $eclipseBoosted = eclipse_boosted($db, $eclipseTable);
