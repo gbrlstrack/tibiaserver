@@ -1,0 +1,80 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+
+{% if mode == 'list' %}
+    {% for group in groups %}
+        {% embed 'eclipse/components/table.html.twig' with {label: group.label, caption: group.label} %}
+            {% block head %}<thead><tr><th scope="col">Enquete</th><th scope="col">Encerramento</th></tr></thead>{% endblock %}
+            {% block rows %}
+                {% for row in group.polls %}
+                    <tr><th scope="row"><a href="{{ row.href|e }}">{{ row.question|e }}</a></th><td>{{ row.end|date('d/m/Y') }}</td></tr>
+                {% else %}
+                    <tr><td colspan="2">Nenhuma enquete neste grupo.</td></tr>
+                {% endfor %}
+            {% endblock %}
+        {% endembed %}
+    {% endfor %}
+    {% if login_url %}
+        {{ ui.alert('Entre na sua conta para votar.', 'info') }}
+        {{ ui.button({href: login_url, label: 'Entrar'}) }}
+    {% endif %}
+{% elseif mode == 'detail' %}
+    <article class="ec-article">
+        <h2>{{ poll.question|e }}</h2>
+        <div class="ec-content-richtext">{{ poll.description|raw }}</div>
+    </article>
+    <dl class="ec-stats">
+        {{ ui.stat('Início', poll.start|date('d/m/Y')) }}
+        {{ ui.stat('Encerramento', poll.end|date('d/m/Y')) }}
+        {{ ui.stat('Total de votos', poll.votes_all) }}
+    </dl>
+    {% if can_vote %}
+        <form class="ec-form" action="{{ vote_url|e }}" method="post">
+            <fieldset>
+                <legend>Escolha sua resposta</legend>
+                {% for answer in answers %}
+                    <label class="ec-content-choice"><input type="radio" name="answer" value="{{ answer.position|e }}"> {{ answer.answer|e }}</label>
+                {% endfor %}
+            </fieldset>
+            {{ ui.button({type: 'submit', name: 'continue', value: 'Submit', label: 'Votar'}) }}
+        </form>
+    {% elseif show_results %}
+        {% if already_voted %}{{ ui.alert('Você já votou nesta enquete.', 'info') }}{% endif %}
+        {% embed 'eclipse/components/table.html.twig' with {label: 'Resultado da enquete'} %}
+            {% block head %}<thead><tr><th scope="col">Resposta</th><th scope="col">Votos</th><th scope="col">Percentual</th></tr></thead>{% endblock %}
+            {% block rows %}
+                {% for answer in answers %}
+                    <tr><th scope="row">{{ answer.answer|e }}</th><td>{{ answer.votes|e }}</td><td>{{ answer.percent|e }}%</td></tr>
+                {% endfor %}
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+    {% if active %}<p class="ec-help">É necessário ter um personagem de nível {{ minimum_level|e }} ou maior para votar.</p>{% endif %}
+{% elseif mode == 'login' %}
+    {{ ui.alert('Entre na sua conta para votar.', 'info') }}
+    {{ ui.button({href: login_url, label: 'Entrar'}) }}
+{% elseif mode == 'admin' %}
+    {% if admin_step == 'blocked' %}
+        {{ ui.alert('Já existe uma enquete ativa.', 'warning') }}
+    {% else %}
+        <form class="ec-form" method="post" action="">
+            {% if admin_step == 'details' %}
+                {{ ui.field({id: 'poll-question', name: 'question', label: 'Pergunta'}) }}
+                {{ ui.field({id: 'poll-description', name: 'description', label: 'Descrição'}) }}
+                {{ ui.field({id: 'poll-end', name: 'end', label: 'Prazo em dias'}) }}
+                {% for index in answer_indexes %}
+                    {{ ui.field({id: 'poll-answer-' ~ index, name: index, label: 'Resposta ' ~ index}) }}
+                {% endfor %}
+                {{ ui.button({type: 'submit', name: 'finish', value: 'Submit', label: 'Criar enquete'}) }}
+            {% else %}
+                {{ ui.field({id: 'poll-answers', name: 'answers', label: 'Quantidade de respostas'}) }}
+                {{ ui.button({type: 'submit', name: 'submit', value: 'Submit', label: 'Continuar'}) }}
+            {% endif %}
+        </form>
+    {% endif %}
+{% else %}
+    {{ ui.empty('Enquete não encontrada', 'Veja as enquetes disponíveis na lista.') }}
+{% endif %}
+<div class="ec-actions">
+    {% if mode != 'list' %}{{ ui.button({href: '?subtopic=polls', label: 'Todas as enquetes', variant: 'silver'}) }}{% endif %}
+    {% if can_admin|default(false) %}{{ ui.button({href: '?subtopic=polls&control=true', label: 'Painel de enquetes', variant: 'silver'}) }}{% endif %}
+</div>

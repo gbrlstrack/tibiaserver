@@ -1,0 +1,7 @@
+{% if config('eclipse_enabled') %}
+    <article class="ec-article ec-content-reference ec-content-rules">
+        {% include '@legacy/rules.html.twig' with {eclipse_rules: true} %}
+    </article>
+{% else %}
+    {% include '@legacy/rules.html.twig' %}
+{% endif %}

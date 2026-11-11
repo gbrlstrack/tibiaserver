@@ -1,0 +1,50 @@
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    {% if canEdit %}
+        <form method="post" action="{{ getLink('spells')|e }}">
+            <input type="hidden" name="reload_spells" value="yes">
+            {{ ui.button({type: 'submit', label: 'Recarregar magias', variant: 'silver'}) }}
+        </form>
+    {% endif %}
+
+    <form class="ec-filters" action="{{ getLink('spells')|e }}" method="post">
+        {% set filters = [
+            {name: 'vocation', label: 'Vocação', choices: {'': 'Todas', 'Druid': 'Druid', 'Knight': 'Knight', 'Paladin': 'Paladin', 'Sorcerer': 'Sorcerer'}},
+            {name: 'group', label: 'Grupo', choices: {'': 'Todos', 'Attack': 'Ataque', 'Healing': 'Cura', 'Support': 'Suporte'}},
+            {name: 'type', label: 'Tipo', choices: {'': 'Todos', 'Instant': 'Instantânea', 'Rune': 'Runa'}},
+            {name: 'premium', label: 'Premium', choices: {'': 'Todos', 'yes': 'Sim', 'no': 'Não'}},
+            {name: 'sort', label: 'Ordenar por', choices: {'name': 'Nome', 'group': 'Grupo', 'type': 'Tipo', 'level': 'Nível', 'mana': 'Mana', 'price': 'Preço', 'premium': 'Premium'}}
+        ] %}
+        {% for filter in filters %}
+            {% set options = [] %}
+            {% for value, label in filter.choices %}
+                {% set options = options|merge([{value: value, label: label}]) %}
+            {% endfor %}
+            {{ ui.field({id: 'spell-filter-' ~ filter.name, name: filter.name, label: filter.label, type: 'select', options: options, value: attribute(post, filter.name)|default(filter.name == 'sort' ? 'name' : '')}) }}
+        {% endfor %}
+        {{ ui.button({type: 'submit', label: 'Filtrar magias'}) }}
+    </form>
+
+    {% embed 'eclipse/components/table.html.twig' with {label: 'Magias disponíveis'} %}
+        {% block head %}
+            <thead><tr>
+                {% for label in ['Magia', 'Grupo', 'Tipo', 'Nível', 'Mana', 'Preço', 'Premium'] %}
+                    <th scope="col">{{ label }}</th>
+                {% endfor %}
+            </tr></thead>
+        {% endblock %}
+        {% block rows %}
+            {% for spell in spells %}
+                <tr>
+                    <th scope="row"><a href="?subtopic=spells&amp;spell={{ spell.name|e('url') }}">{{ spell.name|e }}</a><br><code>{{ spell.words|e }}</code></th>
+                    <td>{{ spell.group|title|e }}</td><td>{{ spell.type|e }}</td><td>{{ spell.level|e }}</td>
+                    <td>{{ spell.mana|e }}</td><td>{{ spell.price|e }}</td><td>{{ spell.isPremium ? 'Sim' : 'Não' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7">Nenhuma magia corresponde aos filtros.</td></tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@legacy/spells.html.twig' %}
+{% endif %}

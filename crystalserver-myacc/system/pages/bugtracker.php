@@ -9,9 +9,17 @@
  */
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Bug tracker';
+$eclipseBugtracker = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
 
 if(!$logged)
 {
+	if ($eclipseBugtracker) {
+		$twig->display('eclipse/pages/content/bugtracker.html.twig', [
+			'mode' => 'guest',
+			'login_url' => '?subtopic=accountmanagement&redirect=' . BASE_URL . urlencode('?subtopic=bugtracker'),
+		]);
+		return;
+	}
 	echo  'You are not logged in. <a href="?subtopic=accountmanagement&redirect=' . BASE_URL . urlencode('?subtopic=bugtracker') . '">Log in</a> to post on the bug tracker.<br /><br />';
 	return;
 }
@@ -24,6 +32,15 @@ $showed = $post = $reply = false;
     $light = $config['lightborder'];
 
     $tags = array(1 => "[MAP]", "[WEBSITE]", "[CLIENT]", "[MONSTER]", "[NPC]", "[OTHER]");
+    if ($eclipseBugtracker) {
+        $renderEclipseReport = static function (string $mode, array $data = []) use ($twig, $tags): void {
+            $twig->display('eclipse/pages/content/bugtracker.html.twig', $data + [
+                'mode' => $mode, 'tags' => $tags,
+                'can_admin' => admin() && empty($_REQUEST['control']),
+                'admin_mode' => false,
+            ]);
+        };
+    }
 
     if(admin() and isset($_REQUEST['control']) && $_REQUEST['control'] == "true")
     {
@@ -35,6 +52,10 @@ $showed = $post = $reply = false;
 
         if(!empty($_REQUEST['id']) and is_numeric($_REQUEST['id']) and !empty($_REQUEST['acc']) and is_numeric($_REQUEST['acc']))
         {
+            if ($eclipseBugtracker && !$bug[2]) {
+                $renderEclipseReport('missing', ['admin_mode' => true]);
+                return;
+            }
             if(!empty($_REQUEST['reply']))
                 $reply=true;
 
@@ -42,6 +63,19 @@ $showed = $post = $reply = false;
             $account->load($_REQUEST['acc']);
             $account->isLoaded();
             $players = $account->getPlayersList();
+
+            if ($eclipseBugtracker && !$reply) {
+                $answers = $db->query('SELECT * FROM '.$db->tableName(TABLE_PREFIX . 'bugtracker').' where `account` = '.(int) $_REQUEST['acc'].' and `id` = '.(int) $_REQUEST['id'].' and `type` = 2 order by `reply`');
+                $playerNames = [];
+                foreach ($players as $player) {
+                    $playerNames[] = $player->getName();
+                }
+                $renderEclipseReport('detail', [
+                    'admin_mode' => true, 'report' => $bug[2], 'answers' => $answers, 'players' => $playerNames,
+                    'reply_url' => $bug[2]['status'] != 3 ? '?subtopic=bugtracker&control=true&id=' . (int) $_REQUEST['id'] . '&acc=' . (int) $_REQUEST['acc'] . '&reply=true' : '',
+                ]);
+                return;
+            }
 
             if(!$reply)
             {
@@ -102,8 +136,10 @@ $showed = $post = $reply = false;
 
                         if(!empty($error))
                         {
-                            foreach($error as $errors)
-                                echo ''.$errors.'<br>';
+                            if (!$eclipseBugtracker) {
+                                foreach($error as $errors)
+                                    echo ''.$errors.'<br>';
+                            }
                         }
                         else
                         {
@@ -113,10 +149,22 @@ $showed = $post = $reply = false;
                             header('Location: ?subtopic=bugtracker&control=true&id='.$_REQUEST['id'].'&acc='.$_REQUEST['acc'].'');
                         }
                     }
+                    if ($eclipseBugtracker) {
+                        $renderEclipseReport('reply', [
+                            'admin_mode' => true, 'errors' => $error ?? [],
+                            'description' => is_string($_POST['text'] ?? null) ? $_POST['text'] : '',
+                            'selected_status' => is_string($_POST['status'] ?? null) ? $_POST['status'] : '',
+                        ]);
+                        return;
+                    }
                     echo '<br><form method="post" action=""><table><tr><td><i>Description</i></td><td><textarea name="text" rows="15" cols="35"></textarea></td></tr><tr><td>Status[OPEN]</td><td><input type=radio name=status value=2></td></tr><tr><td>Status[CLOSED]</td><td><input type=radio name=status value=3></td></tr></table><br><input type="submit" name="finish" value="Submit" class="input2"/></form>';
                 }
                 else
                 {
+                    if ($eclipseBugtracker) {
+                        $renderEclipseReport('closed', ['admin_mode' => true]);
+                        return;
+                    }
                     echo '<br><span style="color: black"><b>You can\'t add answer to closed bug thread.</b></span>';
                 }
             }
@@ -125,6 +173,10 @@ $showed = $post = $reply = false;
         }
         if(!$post)
         {
+            if ($eclipseBugtracker) {
+                $renderEclipseReport('list', ['admin_mode' => true, 'reports' => $bug[1] ?? []]);
+                return;
+            }
             echo '<TABLE BORDER=0 CELLSPACING=1 CELLPADDING=4 WIDTH=100%><TR BGCOLOR='.$config['vdarkborder'].'><TD colspan=2 CLASS=white><B>Bug Tracker Admin</B></TD></TR>';
             $i=1;
             foreach($bug[1] as $report)
@@ -169,6 +221,15 @@ $showed = $post = $reply = false;
         {
             if(!empty($_REQUEST['reply']))
                 $reply=true;
+
+            if ($eclipseBugtracker && !$reply) {
+                $answers = $db->query('SELECT * FROM '.$db->tableName('myaac_bugtracker').' where `account` = '.$account_logged->getId().' and `id` = '.$id.' and `type` = 2 order by `reply`');
+                $renderEclipseReport('detail', [
+                    'report' => $bug[2], 'answers' => $answers,
+                    'reply_url' => $bug[2]['status'] != 3 ? '?subtopic=bugtracker&id=' . $id . '&reply=true' : '',
+                ]);
+                return;
+            }
 
             if(!$reply)
             {
@@ -221,8 +282,10 @@ $showed = $post = $reply = false;
 
                         if(!empty($error))
                         {
-                            foreach($error as $errors)
-                                echo ''.$errors.'<br>';
+                            if (!$eclipseBugtracker) {
+                                foreach($error as $errors)
+                                    echo ''.$errors.'<br>';
+                            }
                         }
                         else
                         {
@@ -232,10 +295,21 @@ $showed = $post = $reply = false;
                             header('Location: ?subtopic=bugtracker&id='.$id.'');
                         }
                     }
+                    if ($eclipseBugtracker) {
+                        $renderEclipseReport('reply', [
+                            'errors' => $error ?? [],
+                            'description' => is_string($_POST['text'] ?? null) ? $_POST['text'] : '',
+                        ]);
+                        return;
+                    }
                     echo '<br><form method="post" action=""><table><tr><td><i>Description</i></td><td><textarea name="text" rows="15" cols="35"></textarea></td></tr></table><br><input type="submit" name="finish" value="Submit" class="input2"/></form>';
                 }
                 else
                 {
+                    if ($eclipseBugtracker) {
+                        $renderEclipseReport('closed');
+                        return;
+                    }
                     echo '<br><span style="color: black"><b>You can\'t add answer to closed bug thread.</b></span>';
                 }
             }
@@ -244,6 +318,10 @@ $showed = $post = $reply = false;
         }
         elseif(!empty($_REQUEST['id']) and $bug[2] == NULL)
         {
+            if ($eclipseBugtracker) {
+                $renderEclipseReport('missing');
+                return;
+            }
             echo '<TABLE BORDER=0 CELLSPACING=1 CELLPADDING=4 WIDTH=100%><TR BGCOLOR='.$config['vdarkborder'].'><TD CLASS=white><B>Bug Tracker</B></TD></TR>';
             echo '<TR BGCOLOR="'.$dark.'"><td><i>Bug doesn\'t exist.</i></td></tr>';
             echo '</TABLE>';
@@ -254,6 +332,10 @@ $showed = $post = $reply = false;
         {
             if(!isset($_REQUEST['add']) || $_REQUEST['add'] != TRUE)
             {
+                if ($eclipseBugtracker) {
+                    $renderEclipseReport('list', ['reports' => $bug[1] ?? []]);
+                    return;
+                }
                 echo '<TABLE BORDER=0 CELLSPACING=1 CELLPADDING=4 WIDTH=100%><TR BGCOLOR='.$config['vdarkborder'].'><TD colspan=2 CLASS=white><B>Bug Tracker</B></TD></TR>';
                 foreach($bug[1] as $report)
                 {
@@ -310,8 +392,10 @@ $showed = $post = $reply = false;
 
                     if(!empty($error))
                     {
-                        foreach($error as $errors)
-                            echo ''.$errors.'<br>';
+                        if (!$eclipseBugtracker) {
+                            foreach($error as $errors)
+                                echo ''.$errors.'<br>';
+                        }
                     }
                     else
                     {
@@ -321,6 +405,15 @@ $showed = $post = $reply = false;
                         header('Location: ?subtopic=bugtracker&id='.$id_next.'');
                     }
 
+                }
+                if ($eclipseBugtracker) {
+                    $renderEclipseReport('report', [
+                        'errors' => $error ?? [],
+                        'subject' => is_string($_POST['subject'] ?? null) ? $_POST['subject'] : '',
+                        'description' => is_string($_POST['text'] ?? null) ? $_POST['text'] : '',
+                        'selected_tag' => is_string($_POST['tags'] ?? null) ? $_POST['tags'] : '',
+                    ]);
+                    return;
                 }
                 echo '<br><form method="post" action=""><table><tr><td><i>Subject</i></td><td><input type=text name="subject"/></td></tr><tr><td><i>Description</i></td><td><textarea name="text" rows="15" cols="35"></textarea></td></tr><tr><td>TAG</td><td><select name="tags"><option value="">SELECT</option>';
 

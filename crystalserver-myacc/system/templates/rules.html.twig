@@ -1,4 +1,13 @@
 <div class="BoxContent" style="background-image:url({{ template_path }}/images/global/content/scroll.gif);">
+{% if eclipse_rules|default(false) %}
+    <div class="ec-field">
+        <label for="option-select">Idioma das regras</label>
+        <select id="option-select" onchange="changeOption()">
+            <option value="1">English</option>
+            <option value="2">Português</option>
+        </select>
+    </div>
+{% else %}
     <div style="text-align: -webkit-center !important;">
         <table>
             <tbody>
@@ -19,6 +28,7 @@
         </table>
     </div>
 
+{% endif %}
     <div id="content1">
         <div class="BoxContent" style="background-image:url({{ template_path }}/images/global/content/scroll.gif);">
 	<div class="TableContainer">

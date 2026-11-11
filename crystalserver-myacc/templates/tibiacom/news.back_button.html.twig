@@ -1,1 +1,8 @@
-{% if config('eclipse_enabled') %}{% import 'eclipse/components/ui.html.twig' as ui %}<div class="ec-actions">{{ ui.button({href:getLink('news/archive'),label:'Arquivo de notícias',variant:'silver'}) }}</div>{% else %}{% include '@legacy/news.back_button.html.twig' %}{% endif %}
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    <form class="ec-actions" method="post" action="{{ getLink('news/archive')|e }}">
+        {{ ui.button({type: 'submit', label: 'Arquivo de notícias', variant: 'silver'}) }}
+    </form>
+{% else %}
+    {% include '@legacy/news.back_button.html.twig' %}
+{% endif %}

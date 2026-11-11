@@ -118,9 +118,10 @@ $title = 'Latest News';
 
 $cache = Cache::getInstance();
 $canEdit = hasFlag(FLAG_CONTENT_NEWS) || superAdmin();
+$eclipseNews = $template_name === 'tibiacom' && !empty($config['eclipse_enabled']);
 
 $news_cached = false;
-if($cache->enabled())
+if($cache->enabled() && (!$eclipseNews || !$canEdit))
 	$news_cached = News::getCached(NEWS);
 
 if(!$news_cached)
@@ -151,7 +152,7 @@ if(!$news_cached)
 	}
 
 	if($cache->enabled() && !$canEdit)
-		$cache->set('news_' . $template_name . '_' . TICKER, $tickers_content, 60 * 60);
+		$cache->set(News::cacheKey($template_name, TICKER, $eclipseNews), $tickers_content, 60 * 60);
 
 	$featured_article_db =$db->query('SELECT `id`, `title`, `article_text`, `article_image`, `hidden` FROM `' . TABLE_PREFIX . 'news` WHERE `type` = ' . ARTICLE . ($canEdit ? '' : ' AND `hidden` != 1') .' ORDER BY `date` DESC LIMIT 1');
 	$article = '';
@@ -174,7 +175,7 @@ if(!$news_cached)
 		}
 
 		if($cache->enabled() && !$canEdit)
-			$cache->set('news_' . $template_name . '_' . ARTICLE, $featured_article, 60 * 60);
+			$cache->set(News::cacheKey($template_name, ARTICLE, $eclipseNews), $featured_article, 60 * 60);
 	}
 }
 else {
@@ -241,7 +242,7 @@ if(!$news_cached)
 	ob_end_clean();
 
 	if($cache->enabled() && !$canEdit)
-		$cache->set('news_' . $template_name . '_' . NEWS, $tmp_content, 60 * 60);
+		$cache->set(News::cacheKey($template_name, NEWS, $eclipseNews), $tmp_content, 60 * 60);
 
 	echo $tmp_content;
 }
