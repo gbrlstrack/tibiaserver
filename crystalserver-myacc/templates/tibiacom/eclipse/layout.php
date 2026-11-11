@@ -91,7 +91,7 @@ foreach ($status as $eclipseWorld) {
         <?php include __DIR__ . '/../boxes/rank.php'; ?>
         <?php if (!empty($config['discord_link'])) { include __DIR__ . '/../boxes/discord.php'; } ?>
         <section class="eclipse-panel eclipse-webshop" aria-labelledby="eclipse-webshop-title">
-            <h2 id="eclipse-webshop-title" class="eclipse-heading"><?= eclipse_icon('cart'); ?>Webshop</h2>
+            <h2 id="eclipse-webshop-title" class="eclipse-heading"><span class="eclipse-webshop-mark" aria-hidden="true">✦</span> Webshop <span class="eclipse-webshop-mark" aria-hidden="true">✦</span></h2>
             <div class="eclipse-webshop-body">
                 <picture class="eclipse-webshop-media">
                     <source media="(prefers-reduced-motion: reduce)" srcset="<?= eclipse_escape($template_path); ?>/images/eclipse/webshop-treasury.png">
@@ -99,7 +99,6 @@ foreach ($status as $eclipseWorld) {
                 </picture>
                 <div class="eclipse-panel-body eclipse-webshop-content">
                     <h3>Conteúdo exclusivo</h3>
-                    <p>Conheça os pacotes disponíveis na loja.</p>
                     <a class="eclipse-button" href="<?= eclipse_url(getLink('payments')); ?>">Obter Strack Coins</a>
                 </div>
             </div>
