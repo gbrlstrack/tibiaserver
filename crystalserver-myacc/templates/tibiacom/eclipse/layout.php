@@ -25,21 +25,19 @@ foreach ($status as $eclipseWorld) {
     </a>
 </header>
 <div class="eclipse-grid">
-    <aside class="eclipse-left<?= $eclipseCompactMenu ? ' eclipse-left--compact' : ''; ?>" aria-label="Acesso e navegação">
-        <?php if (!$eclipseCompactMenu): ?>
-            <section class="eclipse-panel eclipse-login">
-                <h2 class="eclipse-heading"><?= $logged ? 'Minha conta' : 'Entrar'; ?></h2>
-                <div class="eclipse-panel-body">
-                    <a class="eclipse-button" href="<?= eclipse_url(getLink('account/manage')); ?>"><?= eclipse_icon('play'); ?><?= $logged ? 'Minha conta' : 'Entrar'; ?></a>
-                    <?php if (!$logged): ?>
-                        <a class="eclipse-button eclipse-button--silver" href="<?= eclipse_url(getLink('account/create')); ?>"><?= eclipse_icon('user-plus'); ?>Criar conta</a>
-                    <?php else: ?>
-                        <a class="eclipse-button eclipse-button--silver" href="<?= eclipse_url(getLink('account/logout')); ?>"><?= eclipse_icon('logout'); ?>Sair</a>
-                    <?php endif; ?>
-                </div>
-            </section>
-            <a class="eclipse-button eclipse-download" href="<?= eclipse_url(getLink('downloadclient')); ?>"><?= eclipse_icon('download'); ?>Baixar client</a>
-        <?php endif; ?>
+    <aside class="eclipse-left" aria-label="Acesso e navegação">
+        <section class="eclipse-panel eclipse-login">
+            <h2 class="eclipse-heading"><?= $logged ? 'Minha conta' : 'Entrar'; ?></h2>
+            <div class="eclipse-panel-body">
+                <a class="eclipse-button" href="<?= eclipse_url(getLink('account/manage')); ?>"><?= eclipse_icon('play'); ?><?= $logged ? 'Minha conta' : 'Entrar'; ?></a>
+                <?php if (!$logged): ?>
+                    <a class="eclipse-button eclipse-button--silver" href="<?= eclipse_url(getLink('account/create')); ?>"><?= eclipse_icon('user-plus'); ?>Criar conta</a>
+                <?php else: ?>
+                    <a class="eclipse-button eclipse-button--silver" href="<?= eclipse_url(getLink('account/logout')); ?>"><?= eclipse_icon('logout'); ?>Sair</a>
+                <?php endif; ?>
+            </div>
+        </section>
+        <a class="eclipse-button eclipse-download" href="<?= eclipse_url(getLink('downloadclient')); ?>"><?= eclipse_icon('download'); ?>Baixar client</a>
         <button class="eclipse-mobile-toggle eclipse-button eclipse-button--silver" type="button" aria-controls="eclipse-navigation" aria-expanded="false"><?= eclipse_icon('menu'); ?>Menu do site</button>
         <nav id="eclipse-navigation" class="eclipse-navigation" aria-label="Menu principal">
             <?php foreach ($eclipseSections as $eclipseCategoryName => $eclipseLinks): ?>
@@ -60,10 +58,6 @@ foreach ($status as $eclipseWorld) {
     </aside>
     <main id="eclipse-content" class="eclipse-center" tabindex="-1">
         <nav class="eclipse-utility eclipse-panel" aria-label="Links rápidos">
-            <?php if ($eclipseCompactMenu): ?>
-                <a href="<?= eclipse_url(getLink('account/manage')); ?>"><?= eclipse_icon('account'); ?><?= $logged ? 'Minha conta' : 'Entrar'; ?></a>
-                <?php if ($logged): ?><a href="<?= eclipse_url(getLink('account/logout')); ?>"><?= eclipse_icon('logout'); ?>Sair</a><?php endif; ?>
-            <?php endif; ?>
             <?php if (!empty($config['discord_link'])): ?><a href="<?= eclipse_url($config['discord_link']); ?>" target="_blank" rel="noopener noreferrer"><?= eclipse_icon('chat'); ?>Discord</a><?php endif; ?>
             <?php if (!empty($config['instagram_link'])): ?><a href="<?= eclipse_url('https://www.instagram.com/' . rawurlencode($config['instagram_link'])); ?>" target="_blank" rel="noopener noreferrer"><?= eclipse_icon('camera'); ?>Instagram</a><?php endif; ?>
             <a href="<?= eclipse_url(getLink('downloadclient')); ?>"><?= eclipse_icon('download'); ?>Download</a>

@@ -130,7 +130,6 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
 .eclipse-footer{padding:12px;text-align:center;color:var(--ec-muted);font-size:12px}
 .eclipse-footer a{color:#d7bac2}
 .eclipse-mobile-toggle{display:none!important}
-.eclipse-left--compact .eclipse-mobile-toggle{grid-column:1/-1}
 .eclipse-skip{position:fixed;top:-100px;left:16px;padding:10px;background:#31121e;z-index:10000}
 .eclipse-skip:focus{top:10px}
 .eclipse-site [hidden]{display:none!important}
