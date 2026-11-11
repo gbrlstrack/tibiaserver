@@ -321,20 +321,21 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 	$search_name = $player->getName();
 
 ?>
-<div class="row">
+<div class="row ec-admin-page">
 
 	<?php
 	if (isset($player) && $player->isLoaded()) {
 		$account = $player->getAccount();
 		?>
-		<form action="<?php echo $base . ((isset($id) && $id > 0) ? '&id=' . $id : ''); ?>" method="post" class="form-horizontal col-8">
+		<form action="<?php echo $base . ((isset($id) && $id > 0) ? '&id=' . $id : ''); ?>" method="post" class="form-horizontal col-12 col-lg-8">
 			<div class="">
 				<div class="box box-primary">
+                    <div class="box-header with-border"><h2 class="box-title">Editar personagem</h2></div>
 					<div class="box-body">
 
 
 
-							<nav>
+							<nav aria-label="Seções do personagem">
 								<div class="nav nav-tabs" id="nav-tab" role="tablist">
 									<button class="nav-link active" id="nav-player-tab" data-bs-toggle="tab" data-bs-target="#nav-player" type="button" role="tab" aria-controls="nav-player" aria-selected="true">Player</button>
 									<button class="nav-link" id="nav-stats-tab" data-bs-toggle="tab" data-bs-target="#nav-stats" type="button" role="tab" aria-controls="nav-stats" aria-selected="false">Stats</button>
@@ -347,13 +348,13 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 							<div class="tab-content" id="nav-tabContent">
 								<div class="tab-pane fade show active" id="nav-player" role="tabpanel" aria-labelledby="nav-player-tab">
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="name" class="control-label">Name</label>
 											<input type="text" class="form-control" id="name" name="name"
 												   autocomplete="off" style="cursor: auto;"
 												   value="<?php echo $player->getName(); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="account_id" class="control-label">Account id:</label>
 											<input type="text" class="form-control" id="account_id" name="account_id"
 												   autocomplete="off" style="cursor: auto;" size="8" maxlength="11"
@@ -361,7 +362,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="group" class="control-label">Group:</label>
 											<select name="group" id="group" class="form-control">
 												<?php foreach ($groups->getGroups() as $id => $group): ?>
@@ -369,7 +370,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 												<?php endforeach; ?>
 											</select>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="vocation" class="control-label">Vocation</label>
 											<select name="vocation" id="vocation" class="form-control">
 												<?php
@@ -382,7 +383,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 									</div>
 
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="sex" class="control-label">Sex:</label>
 											<select name="sex" id="sex" class="form-control">>
 												<?php foreach ($config['genders'] as $id => $sex): ?>
@@ -390,7 +391,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 												<?php endforeach; ?>
 											</select>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="town" class="control-label">Town:</label>
 											<select name="town" id="town" class="form-control">
 												<?php foreach ($config['towns'] as $id => $town): ?>
@@ -401,7 +402,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 									</div>
 
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="skull" class="control-label">Skull:</label>
 											<select name="skull" id="skull" class="form-control">
 												<?php
@@ -412,7 +413,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 												?>
 											</select>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="skull_time" class="control-label">Skull time:</label>
 											<input type="text" class="form-control" id="skull_time" name="skull_time"
 												   autocomplete="off" maxlength="11"
@@ -425,7 +426,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 											$bless = $player->checkBlessings($blesscount);
 											?>
 											<input type="hidden" name="blesscount" value="<?php echo $blesscount; ?>"/>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="blessings" class="control-label">Blessings:</label>
 												<div class="checkbox">
 													<?php
@@ -438,7 +439,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 											</div>
 										<?php endif; ?>
 										<?php if ($hasBlessingsColumn): ?>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="blessings" class="control-label">Blessings:</label>
 												<input type="text" class="form-control" id="blessings" name="blessings"
 													   autocomplete="off" maxlength="11"
@@ -446,7 +447,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 											</div>
 										<?php endif; ?>
 
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="balance" class="control-label">Bank Balance:</label>
 											<input type="text" class="form-control" id="balance" name="balance"
 												   autocomplete="off" maxlength="20"
@@ -454,12 +455,12 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="deleted" class="control-label">Deleted:</label>
 											<input type="checkbox" name="deleted" id="deleted"
 												   value="true" <?php echo($player->getCustomField($db->hasColumn('players', 'deletion') ? 'deletion' : 'deleted') == '1' ? ' checked' : ''); ?>/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="hidden" class="control-label">Hidden:</label>
 											<input type="checkbox" name="hidden" id="hidden"
 												   value="true" <?php echo($player->isHidden() ? ' checked' : ''); ?>/>
@@ -469,14 +470,14 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 								</div>
 								<div class="tab-pane fade" id="nav-stats" role="tabpanel" aria-labelledby="nav-stats-tab">
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="level" class="control-label">Level:</label>
 
 											<input type="text" class="form-control" id="level" name="level"
 												   autocomplete="off"
 												   style="cursor: auto;" value="<?php echo $player->getLevel(); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="magic_level" class="control-label">Magic level:</label>
 											<input type="text" class="form-control" id="magic_level" name="magic_level"
 												   autocomplete="off" size="8" maxlength="11" style="cursor: auto;"
@@ -484,14 +485,14 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="experience" class="control-label">Experience:</label>
 											<input type="text" class="form-control" id="experience" name="experience"
 												   autocomplete="off"
 												   style="cursor: auto;"
 												   value="<?php echo $player->getExperience(); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="mana_spent" class="control-label">Mana spent:</label>
 											<input type="text" class="form-control" id="mana_spent" name="mana_spent"
 												   autocomplete="off"
@@ -500,14 +501,14 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="health" class="control-label">Health:</label>
 											<input type="text" class="form-control" id="health" name="health"
 												   autocomplete="off"
 												   size="5" maxlength="11" style="cursor: auto;"
 												   value="<?php echo $player->getHealth(); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="health_max" class="control-label">Health max:</label>
 											<input type="text" class="form-control" id="health_max" name="health_max"
 												   autocomplete="off"
@@ -516,14 +517,14 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="mana" class="control-label">Mana:</label>
 											<input type="text" class="form-control" id="mana" name="mana"
 												   autocomplete="off" size="3"
 												   maxlength="11" style="cursor: auto;"
 												   value="<?php echo $player->getMana(); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="mana_max" class="control-label">Mana max:</label>
 											<input type="text" class="form-control" id="mana_max" name="mana_max"
 												   autocomplete="off"
@@ -532,14 +533,14 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="capacity" class="control-label">Capacity:</label>
 											<input type="text" class="form-control" id="capacity" name="capacity"
 												   autocomplete="off"
 												   size="3" maxlength="11" style="cursor: auto;"
 												   value="<?php echo $player->getCap(); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="soul" class="control-label">Soul:</label>
 											<input type="text" class="form-control" id="soul" name="soul"
 												   autocomplete="off" size="3"
@@ -547,7 +548,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 												   value="<?php echo $player->getSoul(); ?>"/>
 										</div>
 										<?php if ($db->hasColumn('players', 'stamina')): ?>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="stamina" class="control-label">Stamina:</label>
 												<input type="text" class="form-control" id="stamina" name="stamina"
 													   autocomplete="off"
@@ -557,7 +558,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 											</div>
 										<?php endif; ?>
 										<?php if ($db->hasColumn('players', 'offlinetraining_time')): ?>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="offlinetraining" class="control-label">Offline Training
 													Time:</label>
 												<input type="text" class="form-control" id="offlinetraining"
@@ -601,20 +602,20 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 									<?php ?>
 									<td>Position:</td>
 									<div class="row">
-										<div class="col-4">
+										<div class="col-12 col-md-4">
 											<label for="pos_x" class="control-label">X:</label>
 											<input type="text" class="form-control" id="pos_x" name="pos_x"
 												   autocomplete="off"
 												   maxlength="11" style="cursor: auto;"
 												   value="<?php echo $player->getPosX(); ?>"/>
 										</div>
-										<div class="col-4">
+										<div class="col-12 col-md-4">
 											<label for="pos_y" class="control-label">Y:</label>
 											<input type="text" class="form-control" id="pos_y" name="pos_y"
 												   autocomplete="off"
 												   maxlength="11" value="<?php echo $player->getPosY(); ?>"/>
 										</div>
-										<div class="col-4">
+										<div class="col-12 col-md-4">
 											<label for="pos_z" class="control-label">Z:</label>
 											<input type="text" class="form-control" id="pos_z" name="pos_z"
 												   autocomplete="off"
@@ -653,7 +654,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="look_type" class="control-label">Type:</label>
 											<input type="text" class="form-control" id="look_type" name="look_type"
 												   autocomplete="off"
@@ -661,7 +662,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 												   value="<?php echo $player->getLookType(); ?>"/>
 										</div>
 										<?php if ($hasLookAddons): ?>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="look_addons" class="control-label">Addons:</label>
 												<input type="text" class="form-control" id="look_addons"
 													   name="look_addons" autocomplete="off"
@@ -672,26 +673,26 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 								</div>
 								<div class="tab-pane fade" id="nav-misc" role="tabpanel" aria-labelledby="nav-misc-tab">
 									<div class="row">
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="created" class="control-label">Created:</label>
 											<input type="text" class="form-control" id="created" name="created"
 												   autocomplete="off"
 												   maxlength="10"
 												   value="<?php echo $player->getCustomField('created'); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="lastlogin" class="control-label">Last login:</label>
 											<input type="text" class="form-control" id="lastlogin" name="lastlogin"
 												   autocomplete="off"
 												   maxlength="20" value="<?php echo $player->getLastLogin(); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="lastlogout" class="control-label">Last logout:</label>
 											<input type="text" class="form-control" id="lastlogout" name="lastlogout"
 												   autocomplete="off"
 												   maxlength="20" value="<?php echo $player->getLastLogout(); ?>"/>
 										</div>
-										<div class="col-6">
+										<div class="col-12 col-md-6">
 											<label for="lastip" class="control-label">Last IP:</label>
                                             <input type="text" class="form-control" id="lastip" name="lastip"
                                                    autocomplete="off"
@@ -702,7 +703,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 									</div>
 									<?php if ($db->hasColumn('players', 'loss_experience')): ?>
 										<div class="row">
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="loss_experience" class="control-label">Experience
 													Loss:</label>
 												<input type="text" class="form-control" id="loss_experience"
@@ -710,19 +711,19 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 													   maxlength="11"
 													   value="<?php echo $player->getLossExperience(); ?>"/>
 											</div>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="loss_mana" class="control-label">Mana Loss:</label>
 												<input type="text" class="form-control" id="loss_mana"
 													   name="loss_mana" autocomplete="off"
 													   maxlength="11" value="<?php echo $player->getLossMana(); ?>"/>
 											</div>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="loss_skills" class="control-label">Skills Loss:</label>
 												<input type="text" class="form-control" id="loss_skills"
 													   name="loss_skills" autocomplete="off"
 													   maxlength="11" value="<?php echo $player->getLossSkills(); ?>"/>
 											</div>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="loss_containers" class="control-label">Containers
 													Loss:</label>
 												<input type="text" class="form-control" id="loss_containers"
@@ -730,7 +731,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 													   maxlength="11"
 													   value="<?php echo $player->getLossContainers(); ?>"/>
 											</div>
-											<div class="col-6">
+											<div class="col-12 col-md-6">
 												<label for="loss_items" class="control-label">Items Loss:</label>
 												<input type="text" class="form-control" id="loss_items"
 													   name="loss_items" autocomplete="off"
@@ -752,7 +753,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 							</div>
 					</div>
 					<input type="hidden" name="save" value="yes"/>
-					<div class="box-footer">
+					<div class="box-footer ec-admin-actions">
 						<a href="<?php echo ADMIN_URL; ?>?p=players"><span class="btn btn-danger"><i class="fa fa-remove"></i> Cancel</span></a>
 						<div class="pull-right">
 							<input type="submit" class="btn btn-success" value="Update">
@@ -762,7 +763,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 			</div>
 		</form>
 	<?php } ?>
-	<div class="col-4">
+	<div class="col-12 col-lg-4">
 		<div class="box box-primary">
 			<div class="box-header with-border">
 				<h3 class="box-title">Search Player:</h3>
@@ -775,10 +776,10 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 			<div class="box-body">
 				<form action="<?php echo $base; ?>" method="post">
 					<div class="input-group input-group-sm">
-						<input type="text" class="form-control" name="search_name" value="<?= escapeHtml($search_name) ?>"
+						<input type="text" class="form-control" name="search_name" aria-label="Nome ou ID do personagem" value="<?= escapeHtml($search_name) ?>"
 							   maxlength="32" size="32">
 						<span class="input-group-btn">
-                          <button type="submit" type="button" class="btn btn-success"><i class="fa fa-search"></i> Search</button>
+                          <button type="submit" class="btn btn-primary"><i class="fa fa-search" aria-hidden="true"></i> Search</button>
                         </span>
 					</div>
 				</form>
@@ -794,7 +795,7 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 					<div class="box-header">
 						<h3 class="box-title">Character List:</h3>
 					</div>
-					<div class="box-body no-padding">
+					<div class="box-body no-padding table-responsive" role="region" aria-label="Personagens da conta" tabindex="0">
 						<table class="table table-striped">
 							<tbody>
 							<tr>
