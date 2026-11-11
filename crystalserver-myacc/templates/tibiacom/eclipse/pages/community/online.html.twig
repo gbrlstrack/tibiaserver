@@ -1,0 +1,23 @@
+{% include 'eclipse/pages/community/world-filter.html.twig' %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:world.name|default(config.lua.serverName)} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <dl class="ec-community-stats ec-stats">
+            {{ ui.stat('Status',status.online ? 'Online' : 'Offline') }}
+            {% if status.online %}{{ ui.stat('Jogadores online',players|length) }}{% endif %}
+        </dl>
+        {% if status.online %}<dl class="ec-definitions"><dt>Recorde</dt><dd>{{ record|raw }}</dd><dt>Datacenter</dt><dd>Brasil · {{ current_date }}</dd></dl>{% endif %}
+        {% include 'eclipse/pages/community/skull-legend.html.twig' %}
+    {% endblock %}
+{% endembed %}
+{% if voc_online_count is not empty %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Vocações online'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            <dl class="ec-community-stats ec-stats">{% for vocation,count in voc_online_count %}{{ ui.stat(vocation,count) }}{% endfor %}</dl>
+        {% endblock %}
+    {% endembed %}
+{% endif %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Jogadores online'} %}
+    {% block body %}{% include 'eclipse/pages/community/player-table.html.twig' %}{% endblock %}
+{% endembed %}

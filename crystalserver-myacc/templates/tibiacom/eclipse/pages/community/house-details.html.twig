@@ -1,0 +1,17 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:houseName|default('Detalhes do imóvel')} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if errors is not empty %}
+            {% for error in errors %}{{ ui.alert(error,'error') }}{% endfor %}
+        {% else %}
+            {% if imgPath %}<img class="ec-community-image" src="{{ imgPath|e }}" alt="Planta de {{ houseName|e }}">{% endif %}
+            <dl class="ec-definitions">
+                <dt>Capacidade</dt><dd>{{ bedsMessage }}</dd>
+                <dt>Tamanho</dt><dd>{{ houseSize }} m²</dd>
+                {% if rentType != 'never' %}<dt>Aluguel ({{ rentType }})</dt><dd>{{ houseRent }} gold, debitados da conta bancária em {{ config.lua.serverName }}</dd>{% endif %}
+                <dt>Ocupação</dt><dd>{% if owner is not empty %}Alugada por {{ owner|raw }}{% else %}Sem proprietário{% endif %}</dd>
+            </dl>
+        {% endif %}
+        <div class="ec-actions">{{ ui.button({label:'Voltar à busca',href:getLink('houses'),variant:'silver'}) }}</div>
+    {% endblock %}
+{% endembed %}

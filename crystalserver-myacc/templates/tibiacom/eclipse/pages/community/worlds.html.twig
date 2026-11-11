@@ -1,0 +1,45 @@
+{% if world is empty %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Mundos disponíveis'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            <dl class="ec-stats ec-community-stats">{{ ui.stat('Recorde geral',overall_maximum) }}</dl>
+            {% if _worlds is empty %}
+                {{ ui.empty('Sem mundos','Nenhum mundo disponível para consulta.') }}
+            {% else %}
+                {% embed 'eclipse/components/table.html.twig' with {label:'Mundos'} %}
+                    {% block head %}<thead><tr><th scope="col">Mundo</th><th scope="col">Online</th><th scope="col">Localização</th><th scope="col">PvP</th></tr></thead>{% endblock %}
+                    {% block rows %}
+                        {% for item in _worlds %}
+                            <tr>
+                                <th scope="row"><a href="{{ (getLink('worlds') ~ '/' ~ item.name|url_encode)|e }}">{{ item.name }}</a></th>
+                                <td>{{ status[item.id].players|default(0) }}</td><td>{{ item.location }}</td><td>{{ getWorldType(item.type) }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endblock %}
+                {% endembed %}
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include 'eclipse/pages/community/world-filter.html.twig' with {worldFilterAction:getLink('worlds')} %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:world.name} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            <dl class="ec-stats ec-community-stats">
+                {{ ui.stat('Status',status.online ? 'Online' : 'Offline') }}
+                {% if status.online %}{{ ui.stat('Jogadores online',players|length) }}{% endif %}
+            </dl>
+            <dl class="ec-definitions">
+                {% if record is defined and record %}<dt>Recorde</dt><dd>{{ record|raw }}</dd>{% endif %}
+                <dt>Criação</dt><dd>{{ world.creation|date('m/Y') }}</dd>
+                <dt>Localização</dt><dd>{{ world.location }}</dd>
+                <dt>Tipo de PvP</dt><dd>{{ getWorldType(world.type) }}</dd>
+            </dl>
+            {% include 'eclipse/pages/community/skull-legend.html.twig' %}
+            {{ ui.button({label:'Todos os mundos',href:getLink('worlds'),variant:'silver'}) }}
+        {% endblock %}
+    {% endembed %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Jogadores online'} %}
+        {% block body %}{% include 'eclipse/pages/community/player-table.html.twig' %}{% endblock %}
+    {% endembed %}
+{% endif %}

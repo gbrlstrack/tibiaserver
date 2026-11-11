@@ -1,0 +1,23 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Banimentos registrados'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if limit|default(0) %}<p>Banimentos recentes · Limite configurado: {{ limit }}</p>{% endif %}
+        {% if rows is empty %}
+            {{ ui.empty('Sem banimentos','Não há banimentos registrados.') }}
+        {% else %}
+            {% embed 'eclipse/components/table.html.twig' with {label:'Banimentos'} %}
+                {% block head %}<thead><tr><th scope="col">Personagem</th><th scope="col">Tipo</th><th scope="col">Expiração</th><th scope="col">Motivo</th><th scope="col">Aplicado por</th></tr></thead>{% endblock %}
+                {% block rows %}
+                    {% for row in rows %}
+                        <tr>
+                            <th scope="row">{% if row.playerUrl %}<a href="{{ row.playerUrl|e }}">{{ row.player }}</a>{% else %}{{ row.player }}{% endif %}</th>
+                            <td>Banimento de conta</td><td>{{ row.expires ? row.expires|date('d/m/Y H:i:s') : 'Sem expiração' }}</td><td>{{ row.reason|e }}</td>
+                            <td>{% if row.authorUrl %}<a href="{{ row.authorUrl|e }}">{{ row.author }}</a>{% else %}{{ row.author }}{% endif %}<br><small>{{ row.issued|date('d/m/Y') }}</small></td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+        {% if pages %}{{ ui.pagination(pages) }}{% endif %}
+    {% endblock %}
+{% endembed %}

@@ -1,0 +1,35 @@
+<nav class="ec-tabs" aria-label="Níveis de achievements">
+    {% for grade in 1..4 %}<a href="#Grade+{{ grade }}">Grade {{ grade }}</a>{% endfor %}
+    <a href="#Secret+Achievements">Secret achievements</a>
+</nav>
+<div class="ec-article">
+    <p>Achievements são objetivos extras do jogo. Cada achievement público vale pontos de acordo com o grau de dificuldade.</p>
+    <ul><li>Grade 1: 1–3 pontos</li><li>Grade 2: 4–6 pontos</li><li>Grade 3: 7–9 pontos</li><li>Grade 4: 10 pontos</li></ul>
+</div>
+{% for grade in 1..4 %}
+    {% set publicAchievements = [] %}
+    {% for achievement in achievements %}
+        {% if achievement.grade == grade and not achievement.secret %}
+            {% set publicAchievements = publicAchievements|merge([achievement]) %}
+        {% endif %}
+    {% endfor %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Grade ' ~ grade,id:'Grade+' ~ grade} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            {% if publicAchievements is empty %}
+                {{ ui.empty('Sem achievements públicos','Não há achievements públicos neste grau.') }}
+            {% else %}
+                <dl class="ec-definitions">
+                    {% for achievement in publicAchievements %}<dt>{{ achievement.name }}</dt><dd>{{ achievement.description }}</dd>{% endfor %}
+                </dl>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% endfor %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Secret achievements',id:'Secret+Achievements'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <dl class="ec-stats ec-community-stats">{{ ui.stat('Achievements secretos',secret) }}</dl>
+        <p>Descubra os achievements secretos durante o jogo.</p>
+    {% endblock %}
+{% endembed %}

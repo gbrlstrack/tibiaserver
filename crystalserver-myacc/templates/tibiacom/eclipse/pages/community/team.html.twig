@@ -1,0 +1,39 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% set roles = {'god':'God','community manager':'Community Manager','gamemaster':'GameMaster','senior tutor':'Senior Tutor','tutor':'Tutor'} %}
+{% set visible = false %}
+{% for role,label in roles %}
+    {% for group in groupmember|reverse %}
+        {% if group.group_name == role and group.members is not empty %}
+            {% set visible = true %}
+            {% embed 'eclipse/components/panel.html.twig' with {heading:label,members:group.members} %}
+                {% block body %}
+                    {% embed 'eclipse/components/table.html.twig' with {label:heading} %}
+                        {% block head %}
+                            <thead><tr>
+                                {% if config.team_display_outfit %}<th scope="col">Outfit</th>{% endif %}
+                                <th scope="col">Personagem</th>
+                                {% if config.team_display_status %}<th scope="col">Status</th>{% endif %}
+                                {% if config.team_display_lastlogin %}<th scope="col">Último login</th>{% endif %}
+                                <th scope="col">Mundo</th>
+                                {% if config.account_country %}<th scope="col">País</th>{% endif %}
+                            </tr></thead>
+                        {% endblock %}
+                        {% block rows %}
+                            {% for member in members|reverse %}
+                                <tr>
+                                    {% if config.team_display_outfit %}<td>{% if member.outfit %}<img class="ec-community-outfit" src="{{ member.outfit|e }}" width="64" height="64" loading="lazy" alt="">{% endif %}</td>{% endif %}
+                                    <th scope="row">{{ member.link|raw }}</th>
+                                    {% if config.team_display_status %}<td class="{{ member.status ? 'ec-community-online' : 'ec-community-offline' }}">{{ member.status ? 'Online' : 'Offline' }}</td>{% endif %}
+                                    {% if config.team_display_lastlogin %}<td>{{ member.last_login|default('Nunca entrou') }}</td>{% endif %}
+                                    <td>{{ member.world_name|default(config.lua.serverName) }}</td>
+                                    {% if config.account_country %}<td>{{ member.flag_image|raw }}</td>{% endif %}
+                                </tr>
+                            {% endfor %}
+                        {% endblock %}
+                    {% endembed %}
+                {% endblock %}
+            {% endembed %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+{% if not visible %}{{ ui.empty('Equipe indisponível','Não há membros públicos para exibir.') }}{% endif %}
