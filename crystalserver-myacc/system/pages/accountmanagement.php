@@ -33,13 +33,18 @@ if (!$logged) {
         return;
     }
 
-    if (!empty($errors))
+    $useEclipseLogin = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
+    if ($useEclipseLogin) {
+        $title = 'Entrar na conta';
+    } elseif (!empty($errors)) {
         $twig->display('error_box.html.twig', array('errors' => $errors));
+    }
 
-    $twig->display('account.login.html.twig', array(
+    $twig->display($useEclipseLogin ? 'eclipse/pages/account/login.html.twig' : 'account.login.html.twig', array(
         'redirect' => isset($_REQUEST['redirect']) ? $_REQUEST['redirect'] : null,
         'account' => USE_ACCOUNT_NAME ? 'Name' : 'Number',
-        'account_login_by' => getAccountLoginByLabel(),
+        'account_login_by' => getAccountLoginByLabel($useEclipseLogin ? 'pt-BR' : 'en'),
+        'errors' => $errors ?? [],
         'error' => isset($errors[0]) ? $errors[0] : null
     ));
 

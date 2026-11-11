@@ -1598,19 +1598,20 @@ function getCustomPage($page, &$success)
   return $content;
 }
 
-function getAccountLoginByLabel()
+function getAccountLoginByLabel($locale = 'en')
 {
-  $ret = '';
-  if (config('account_login_by_email')) {
-    $ret = 'Email Address';
-    if (config('account_login_by_email_fallback')) {
-      $ret .= ' or ';
-    }
+  $portuguese = $locale === 'pt-BR';
+  $email = $portuguese ? 'E-mail' : 'Email Address';
+  $useEmail = config('account_login_by_email');
+  if ($useEmail && !config('account_login_by_email_fallback')) {
+    return $email;
   }
-  if (!config('account_login_by_email') || config('account_login_by_email_fallback')) {
-    $ret .= 'Account ' . (USE_ACCOUNT_NAME ? 'Name' : 'Number');
-  }
-  return $ret;
+
+  $account = $portuguese
+    ? (USE_ACCOUNT_NAME ? 'nome da conta' : 'número da conta')
+    : (USE_ACCOUNT_NAME ? 'Account Name' : 'Account Number');
+
+  return $useEmail ? $email . ($portuguese ? ' ou ' : ' or ') . $account : ucfirst($account);
 }
 
 function escapeHtml($html)

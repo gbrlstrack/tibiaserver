@@ -69,10 +69,10 @@ $tickerRows = [];
 foreach (['Novas áreas de caça e melhorias de qualidade de vida.','Ajustes de balanceamento e correções do mundo.','Eventos e desafios para a comunidade.'] as $text) { $tickerRows[]=['date'=>1794265200,'body_short'=>$text,'body'=>'<p>' . $text . '</p>','icon'=>1,'id'=>1]; }
 $tickers_content = $empty ? '' : $twig->render('news.tickers.html.twig',['tickers'=>$tickerRows,'canEdit'=>false]);
 $featured_article = '';
-$title = PAGE === 'news' ? 'Notícias' : 'Minha conta';
+$title = PAGE === 'news' ? 'Notícias' : ($config['eclipse_enabled'] ? 'Entrar na conta' : 'Account Management');
 $title = $fixtureOptions['title'] ?? $title;
 $content = $twig->render('news.html.twig', ['template_path'=>$template_path,'config'=>$config,'icon'=>1,'date'=>1794265200,'title'=>'Uma nova jornada começa','content'=>'<p>Esta é uma prévia local do novo portal, usando dados de teste. Notícias e indicadores reais continuam vindo do MyAAC.</p><p>Explore o mundo, acompanhe as novidades e participe da comunidade StrackOT.</p><img src="' . $template_path . '/images/eclipse/background.jpg" alt="Castelo sob o eclipse"><hr><h2>Atualizações do mundo</h2><p>O acabamento utiliza as imagens aprovadas: barras rubi, molduras prateadas e divisórias independentes.</p>','comments'=>null]);
-if (PAGE !== 'news') { $content=$twig->render('account.login.html.twig',['account_login_by'=>'Conta','redirect'=>'?subtopic=account/manage','error'=>null,'config'=>['lua'=>['serverName'=>'StrackOT']]]); }
+if (PAGE !== 'news') { $content=$twig->render($config['eclipse_enabled'] ? 'eclipse/pages/account/login.html.twig' : 'account.login.html.twig',['account_login_by'=>'E-mail','redirect'=>'?subtopic=account/manage','error'=>null,'config'=>['lua'=>['serverName'=>'StrackOT']]]); }
 if ($fixtureFragment !== null) { $content = $fixtureFragment; }
 ob_start();
 require 'templates/tibiacom/index.php';

@@ -1,0 +1,31 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+{% set loginErrors = errors|default([]) %}
+<div class="eclipse-account-access">
+    <form class="eclipse-account-form ec-form" action="{{ getLink('account/manage') }}" method="post">
+        {% if redirect is not null %}<input type="hidden" name="redirect" value="{{ redirect }}">{% endif %}
+        <input type="hidden" name="page" value="overview">
+        {% if loginErrors %}
+            <div id="eclipse-login-errors" class="ec-alert ec-alert--error" role="alert">
+                <strong>Não foi possível entrar na conta.</strong>
+                <ul>{% for message in loginErrors %}<li>{{ message|striptags }}</li>{% endfor %}</ul>
+            </div>
+        {% endif %}
+        <div class="ec-field">
+            <label for="eclipse-account-login">{{ account_login_by }}</label>
+            <input id="eclipse-account-login" type="text" name="account_login" maxlength="30" autocomplete="username" required{% if loginErrors %} aria-invalid="true" aria-describedby="eclipse-login-errors"{% endif %}>
+        </div>
+        <div class="ec-field">
+            <label for="eclipse-password-login">Senha</label>
+            <input id="eclipse-password-login" type="password" name="password_login" maxlength="29" autocomplete="current-password" required{% if loginErrors %} aria-invalid="true" aria-describedby="eclipse-login-errors"{% endif %}>
+        </div>
+        <label class="eclipse-remember" for="remember_me"><input id="remember_me" type="checkbox" name="remember_me" value="true"> Lembrar de mim</label>
+        <div class="eclipse-account-login-actions">
+            {{ ui.button({label:'Entrar',type:'submit'}) }}
+            <a href="{{ getLink('account/lost') }}">Recuperar conta</a>
+        </div>
+    </form>
+    <div class="eclipse-account-create">
+        <p>Ainda não tem uma conta?</p>
+        {{ ui.button({label:'Criar conta',href:getLink('account/create'),variant:'silver'}) }}
+    </div>
+</div>

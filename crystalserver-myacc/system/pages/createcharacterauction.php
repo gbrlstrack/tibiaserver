@@ -40,13 +40,15 @@ require SYSTEM . 'pages/char_bazaar/semifinishauction.php';
 if ($logged) {
     require SYSTEM . 'pages/char_bazaar/coins_balance.php';
 } else {
-    if (!empty($errors))
+    if (!$useEclipseBazaar && !empty($errors)) {
         $twig->display('error_box.html.twig', array('errors' => $errors));
+    }
 
-    $twig->display('account.login.html.twig', array(
+    $twig->display($useEclipseBazaar ? 'eclipse/pages/account/login.html.twig' : 'account.login.html.twig', array(
         'redirect' => isset($_REQUEST['redirect']) ? $_REQUEST['redirect'] : null,
         'account' => USE_ACCOUNT_NAME ? 'Name' : 'Number',
-        'account_login_by' => getAccountLoginByLabel(),
+        'account_login_by' => getAccountLoginByLabel($useEclipseBazaar ? 'pt-BR' : 'en'),
+        'errors' => $errors ?? [],
         'error' => isset($errors[0]) ? $errors[0] : null
     ));
     return;
