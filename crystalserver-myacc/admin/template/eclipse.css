@@ -54,6 +54,12 @@ body.eclipse-admin {
 .eclipse-admin .content-wrapper {
     min-height: calc(100vh - 104px);
 }
+.eclipse-admin .content-header > h1 {
+    display: flow-root;
+}
+.eclipse-admin .content {
+    clear: both;
+}
 .eclipse-admin .main-header .navbar,
 .eclipse-admin .main-header .logo {
     background: #32131f;
@@ -355,6 +361,12 @@ body.eclipse-admin {
 .eclipse-admin .ea-module {
     min-width: 0;
 }
+.eclipse-admin .ea-modules {
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+}
+.eclipse-admin .ea-module--donates {
+    grid-column: span 2;
+}
 .eclipse-admin .ea-module .ea-table {
     font-size: 14px;
 }
@@ -378,6 +390,9 @@ body.eclipse-admin {
     top: 10px;
 }
 @media (max-width: 767px) {
+    .eclipse-admin .ea-module--donates {
+        grid-column: auto;
+    }
     .eclipse-admin .content-header h1 {
         font-size: 22px;
         line-height: 1.5;
