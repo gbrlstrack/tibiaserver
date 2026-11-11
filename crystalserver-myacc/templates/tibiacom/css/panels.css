@@ -170,3 +170,40 @@
   font-weight: bold;
   font-variant-numeric: tabular-nums;
 }
+
+.eclipse-site #rank-panel .side-panel__players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.eclipse-site #rank-panel .side-panel__player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  text-align: left;
+}
+
+.eclipse-site #rank-panel .side-panel__player + .side-panel__player {
+  border-top: 1px solid var(--ec-line);
+}
+
+.eclipse-site #rank-panel .side-panel__portrait {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.eclipse-site #rank-panel .side-panel__player-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.eclipse-site #rank-panel .side-panel__player-text small {
+  color: var(--ec-muted);
+}
