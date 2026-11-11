@@ -1,5 +1,5 @@
 <?php
-global $db, $twig, $twig_loader, $status;
+global $config, $db, $twig, $twig_loader, $status;
 /**
  * Dashboard
  *

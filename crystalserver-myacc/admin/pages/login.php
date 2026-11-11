@@ -7,6 +7,7 @@
  * @copyright 2023 MyAAC
  */
 defined('MYAAC') or die('Direct access not allowed!');
+global $config, $twig, $twig_loader;
 $title = 'Login';
 $logout = '';
 if ($action == 'logout') {
