@@ -9,7 +9,8 @@ global $config, $db, $twig, $twig_loader, $status;
  */
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Dashboard';
-$eclipseAdmin = !empty($config['eclipse_enabled']);
+require_once __DIR__ . '/../template/eclipse/config.php';
+$eclipseAdmin = !empty($config['eclipse_admin_enabled']);
 if ($eclipseAdmin) {
     $twig_loader->addPath(__DIR__ . '/../template/eclipse/templates', 'eclipse_admin');
 }

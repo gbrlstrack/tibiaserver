@@ -20,7 +20,8 @@ if (isset($errors)) {
     }
 }
 
-$eclipseAdmin = !empty($config['eclipse_enabled']);
+require_once __DIR__ . '/../template/eclipse/config.php';
+$eclipseAdmin = !empty($config['eclipse_admin_enabled']);
 if ($eclipseAdmin) {
     $twig_loader->addPath(__DIR__ . '/../template/eclipse/templates', 'eclipse_admin');
 }
