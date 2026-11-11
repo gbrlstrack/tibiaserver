@@ -10,15 +10,18 @@ defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Version check';
 
 // fetch version
-$myaac_version = trim(@file_get_contents('https://raw.githubusercontent.com/zimbadev/crystalserver-myacc/refs/heads/main/VERSION'));
+$myaac_version = trim((string) @file_get_contents('https://raw.githubusercontent.com/zimbadev/crystalserver-myacc/refs/heads/main/VERSION'));
+echo '<section class="box ea-panel"><div class="box-header with-border"><h2 class="box-title">MyAAC version</h2></div><div class="box-body">';
 if (!$myaac_version) {
     warning('Error while fetching version info from https://github.com/zimbadev/crystalserver-aac<br/>
 	Please try again later.');
+    echo '</div></section>';
     return;
 }
 
 // compare them
 $version_compare = version_compare($myaac_version, MYAAC_VERSION);
+$myaac_version = htmlspecialchars($myaac_version, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 if ($version_compare == 0) {
     success('MyAAC latest version is ' . $myaac_version . '. You\'re using the latest version.
 	<br/>View CHANGELOG ' . generateLink(ADMIN_URL . '?p=changelog', 'here'));
@@ -31,3 +34,4 @@ if ($version_compare == 0) {
 		Latest version: <b>' . $myaac_version . '</b><br/>
 		Download available at: <a href="https://github.com/zimbadev/crystalserver-aac" target="_blank">github.com/zimbadev/crystalserver-aac</a>');
 }
+echo '</div></section>';
