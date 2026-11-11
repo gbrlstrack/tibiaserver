@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../payments/src/AccountWriter.php';
  */
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'My Auctions';
+$useEclipseBazaar = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
 
 if ($logged) {
     require SYSTEM . 'pages/char_bazaar/coins_balance.php';
@@ -15,33 +16,6 @@ if ($logged) {
 // // =====================================================
 // // EXECUTA O PROCESSAMENTO SEMIAUTOMÁTICO DO BAZAAR
 require SYSTEM . 'pages/char_bazaar/semifinishauction.php';
-if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $rows = [];
-    if ($logged) {
-        $getAuctionsbyAccount = $db->query(
-            "SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status`
-            FROM `myaac_charbazaar`
-            WHERE `account_old` = {$account_logged->getId()}
-            ORDER BY `date_start` DESC"
-        );
-        foreach ($getAuctionsbyAccount as $auction) {
-            $character = $db->query("SELECT `id`, `name`, `level` FROM `players` WHERE `id` = {$auction['player_id']}")->fetch();
-            $isOpen = strtotime($auction['date_end']) > time() && $auction['status'] == 0;
-            $rows[] = [
-                'id'=>$auction['id'],
-                'name'=>$character['name'],
-                'start'=>$auction['date_start'],
-                'end'=>$auction['date_end'],
-                'bid'=>number_format($auction['bid_price'], 0, ',', ','),
-                'status'=>$auction['status'] == 1 ? 'Encerrado' : ($auction['status'] == 2 ? 'Cancelado' : 'Aberto'),
-                'href'=>'?subtopic=' . ($isOpen ? 'currentcharactertrades' : 'pastcharactertrades') . '&details=' . $auction['id'],
-                'canCancel'=>$isOpen,
-            ];
-        }
-    }
-    $twig->display('eclipse/pages/bazaar/personal-auctions.html.twig', ['rows'=>$rows,'viewerLogged'=>$logged,'mode'=>'auctions']);
-    return;
-}
 // // =====================================================
 
 // Cancelamento da auction
@@ -73,7 +47,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? null) === 'canc
     $dataFimAuction = $getAuctionCancel['date_end'];
     $precoAuctionCreate = $config['bazaar_create'];
 
-    if ($account_logged->getId() != $idDonoAuctionCancel) {
+    if ($useEclipseBazaar) {
+        $ownsAuction = $account_logged->getId() == $idDonoAuctionCancel;
+        $twig->display('eclipse/pages/bazaar/result.html.twig', [
+            'heading' => $ownsAuction ? 'Leilão cancelado' : 'Não foi possível cancelar o leilão',
+            'message' => $ownsAuction
+                ? 'Seu personagem voltou para sua conta e a taxa de ' . $precoAuctionCreate . ' coins transferíveis foi devolvida.'
+                : 'Você só pode cancelar seus próprios leilões.',
+            'kind' => $ownsAuction ? 'success' : 'error',
+        ]);
+    } elseif ($account_logged->getId() != $idDonoAuctionCancel) {
         echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -134,6 +117,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? null) === 'canc
 
         }
     }
+
+if ($useEclipseBazaar) {
+    $rows = [];
+    if ($logged) {
+        $getAuctionsbyAccount = $db->query(
+            "SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status`
+            FROM `myaac_charbazaar`
+            WHERE `account_old` = {$account_logged->getId()}
+            ORDER BY `date_start` DESC"
+        );
+        foreach ($getAuctionsbyAccount as $auction) {
+            $character = $db->query("SELECT `id`, `name`, `level` FROM `players` WHERE `id` = {$auction['player_id']}")->fetch();
+            $isOpen = strtotime($auction['date_end']) > time() && $auction['status'] == 0;
+            $rows[] = [
+                'id'=>$auction['id'],
+                'name'=>$character['name'],
+                'start'=>$auction['date_start'],
+                'end'=>$auction['date_end'],
+                'bid'=>number_format($auction['bid_price'], 0, ',', ','),
+                'status'=>$auction['status'] == 1 ? 'Encerrado' : ($auction['status'] == 2 ? 'Cancelado' : 'Aberto'),
+                'href'=>'?subtopic=' . ($isOpen ? 'currentcharactertrades' : 'pastcharactertrades') . '&details=' . $auction['id'],
+                'canCancel'=>$isOpen,
+            ];
+        }
+    }
+    $twig->display('eclipse/pages/bazaar/personal-auctions.html.twig', ['rows'=>$rows,'viewerLogged'=>$logged,'mode'=>'auctions']);
+    return;
+}
 
     // Alerta caso esteja deslogado
     if ($logged == 0) {
