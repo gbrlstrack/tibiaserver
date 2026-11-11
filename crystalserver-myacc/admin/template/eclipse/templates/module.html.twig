@@ -1,0 +1,31 @@
+<section class="ea-panel ea-module" aria-labelledby="module-{{ kind|e }}-heading">
+    <h2 class="ea-heading" id="module-{{ kind|e }}-heading">{{ heading|e }}</h2>
+    <div class="ea-body">
+        {% if rows is iterable %}
+            <div class="ea-table-scroll" role="region" aria-label="{{ heading|e }}" tabindex="0">
+                <table class="ea-table">
+                    <thead><tr>
+                        <th scope="col">#</th>
+                        <th scope="col">{{ kind == 'lastlogin' ? 'Personagem' : 'Conta' }}</th>
+                        {% if kind == 'donates' %}<th scope="col">Email</th><th scope="col">Personagens</th>{% endif %}
+                        <th scope="col">{{ kind == 'lastlogin' ? 'Último login' : kind == 'donates' ? 'Total' : 'Coins' }}</th>
+                    </tr></thead>
+                    <tbody>
+                        {% for item in rows %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <th scope="row">{{ kind == 'lastlogin' or kind == 'donates' ? item.name|e : attribute(item, account_column)|e }}</th>
+                                {% if kind == 'donates' %}<td>{{ item.email|e }}</td><td>{{ item.players|raw }}</td>{% endif %}
+                                <td>{% if kind == 'lastlogin' %}{{ item.lastlogin > 0 ? item.lastlogin|date('d/m/Y H:i:s') : 'Nunca' }}{% elseif kind == 'donates' %}{{ item.value|e }}{% else %}{{ attribute(item, balance_column)|e }}{% endif %}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="{{ kind == 'donates' ? 5 : 3 }}">Nenhum registro disponível.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="ea-help">Dados indisponíveis neste servidor.</p>
+        {% endif %}
+    </div>
+</section>
