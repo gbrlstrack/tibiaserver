@@ -308,7 +308,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                                 ? ["Normal", "Tutor", "Senior Tutor", "Gamemaster", "Community Manager", "God"]
                                 : ["Normal", "Tutor", "Senior Tutor", "Gamemaster", "God"];
                             ?>
-                            <div class="col-6">
+                            <div class="col-12 col-md-6">
                                 <label for="group" class="control-label">Account Type:</label>
                                 <select name="group" id="group" class="form-control">
                                     <?php foreach ($acc_type as $id => $a_type): ?>

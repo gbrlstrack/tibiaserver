@@ -578,11 +578,11 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 											$i = 0;
 										}
 										echo '
-                    <div class="col-3">
+                    <div class="col-12 col-md-3">
                         <label for="skills[' . $id . ']" class="control-label">' . $info[0] . '</label>
                         <input type="text" class="form-control" id="skills[' . $id . ']" name="skills[' . $id . ']" maxlength="10" autocomplete="off" style="cursor: auto;" value="' . $player->getSkill($id) . '"/>
                     </div>
-                    <div class="col-3">
+                    <div class="col-12 col-md-3">
                       <label for="skills_tries[' . $id . ']" class="control-label">' . $info[0] . ' tries</label>
                         <input type="text" class="form-control" id="skills_tries[' . $id . ']" name="skills_tries[' . $id . ']" maxlength="10" autocomplete="off" style="cursor: auto;" value="' . $player->getSkillTries($id) . '"/>
                     </div>';
@@ -624,28 +624,28 @@ else if ($id > 0 && isset($player) && $player->isLoaded())
 									</div>
 									<td>Look:</td>
 									<div class="row">
-										<div class="col-3">
+										<div class="col-12 col-md-3">
 											<label for="look_head" class="control-label">Head: <span
 														id="look_head_val"></span></label>
 											<input type="range" min="0" max="132"
 												   value="<?php echo $player->getLookHead(); ?>"
 												   class="slider form-control" id="look_head" name="look_head">
 										</div>
-										<div class="col-3">
+										<div class="col-12 col-md-3">
 											<label for="look_body" class="control-label">Body: <span
 														id="look_body_val"></span></label>
 											<input type="range" min="0" max="132"
 												   value="<?php echo $player->getLookBody(); ?>"
 												   class="slider form-control" id="look_body" name="look_body">
 										</div>
-										<div class="col-3">
+										<div class="col-12 col-md-3">
 											<label for="look_legs" class="control-label">Legs: <span
 														id="look_legs_val"></span></label>
 											<input type="range" min="0" max="132"
 												   value="<?php echo $player->getLookLegs(); ?>"
 												   class="slider form-control" id="look_legs" name="look_legs">
 										</div>
-										<div class="col-3">
+										<div class="col-12 col-md-3">
 											<label for="look_feet" class="control-label">Feet: <span
 														id="look_feet_val"></span></label>
 											<input type="range" min="0" max="132"
