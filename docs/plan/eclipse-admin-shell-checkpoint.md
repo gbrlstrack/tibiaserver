@@ -6,7 +6,7 @@ O administrativo usa `admin/template/eclipse.css`, escopado a `.eclipse-admin`. 
 
 ## Configuração
 
-`admin/template/eclipse/config.php` resolve a opção `$config['eclipse_admin_enabled']`. O valor explícito em `config.local.php` tem prioridade. Quando ausente, a skin acompanha o template público `tibiacom` e a opção `eclipse_enabled`, cujo default é true nesse template. Outros templates permanecem com o administrativo legado. Definir `eclipse_admin_enabled=false` restaura a apresentação anterior do admin.
+`admin/template/eclipse/config.php` resolve a opção `$config['eclipse_admin_enabled']`. O valor explícito em `config.local.php` tem prioridade. Quando ausente, a skin acompanha o template público `tibiacom` e a opção `eclipse_enabled`, cujo default é true nesse template. Outros templates permanecem com o administrativo legado. Definir `eclipse_admin_enabled=false` restaura o shell, login, dashboard e módulos legados. Ajustes de marcação e responsividade nos editores e listagens compartilhados continuam ativos.
 
 Login, dashboard e shell carregam esse bootstrap próprio porque o admin não carrega o config do template público. Controllers de outras telas que precisem escolher um template Eclipse antes do shell devem carregar o mesmo arquivo.
 

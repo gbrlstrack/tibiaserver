@@ -1,6 +1,6 @@
 # StrackOT — melhoria de todas as telas com componentes Eclipse
 
-Data: 10/11/2026. Estado: plano preparado; nenhuma frente de implementação iniciada por este documento. Escopo: site MyAAC e, ao final, sua administração. Não inclui as telas do client CrystalOTC.
+Data: 10/11/2026. A implementação foi consolidada na branch de integração local. Consulte [eclipse-execucao.md](eclipse-execucao.md) para cobertura e pendências. As seções abaixo registram o plano original para o site MyAAC e sua administração.
 
 ## Resultado esperado
 
