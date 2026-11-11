@@ -90,8 +90,8 @@ foreach ($status as $eclipseWorld) {
         </section>
         <?php include __DIR__ . '/../boxes/rank.php'; ?>
         <?php if (!empty($config['discord_link'])) { include __DIR__ . '/../boxes/discord.php'; } ?>
-        <section class="eclipse-panel eclipse-webshop">
-            <h2 class="eclipse-heading"><?= eclipse_icon('cart'); ?>Webshop</h2>
+        <section class="eclipse-panel eclipse-webshop" aria-labelledby="eclipse-webshop-title">
+            <h2 id="eclipse-webshop-title" class="eclipse-webshop-title"><?= eclipse_icon('cart'); ?>Webshop</h2>
             <div class="eclipse-panel-body">
                 <h3>Conteúdo exclusivo</h3>
                 <p>Conheça os pacotes disponíveis na loja.</p>

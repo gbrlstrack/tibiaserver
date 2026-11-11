@@ -125,24 +125,32 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
 .eclipse-site .eclipse-webshop {
     --webshop-background: url('../images/eclipse/webshop-treasury.gif');
     background-color: #100e13;
-    background-image: linear-gradient(180deg, #100e1366, transparent 24%, transparent 43%, #100e1380 66%, #100e1366 100%), var(--webshop-background);
-    background-position: center, center 30%;
+    background-image: linear-gradient(180deg, #100e134d, transparent 24%, transparent 43%, #100e1380 66%, #100e1366 100%), var(--webshop-background);
+    background-position: center, center top;
     background-repeat: no-repeat;
     background-size: 100% 100%, cover;
     background-origin: border-box;
     text-align: center;
     text-shadow: 0 1px 3px #000;
 }
-.eclipse-site .eclipse-webshop > .eclipse-heading {
-    border-image: none;
-    background: linear-gradient(180deg, #631126a3, #2c0b1880);
+.eclipse-webshop-title {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 12px;
+    color: #f3edef;
+    font: 600 16px/1.25 Cinzel, Georgia, serif;
+    text-transform: uppercase;
 }
 .eclipse-webshop > .eclipse-panel-body {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: 224px;
-    padding: 94px 2px 4px;
+    min-height: 264px;
+    padding: 128px 2px 4px;
 }
 @media (prefers-reduced-motion: reduce) {
     .eclipse-site .eclipse-webshop { --webshop-background: url('../images/eclipse/webshop-treasury.png'); }
