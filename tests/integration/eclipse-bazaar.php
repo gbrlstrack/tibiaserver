@@ -92,3 +92,7 @@ $step4 = $twig->render('eclipse/pages/bazaar/create-step4.html.twig',$review);
 bazaarCheck(str_contains($step4,'name="auction_price" value="350"') && str_contains($step4,'name="auction_days" value="7"') && str_contains($step4,'name="auction_character" value="5"') && str_contains($step4,'name="auction_confirm" value="Confirm"'),'Auction review hidden fields lost');
 bazaarCheck(str_contains($step4,'42 coins transferíveis') && str_contains($step4,'308 coins transferíveis') && str_contains($step4,'step=5'),'Review values or final POST target changed');
 echo "PASS E09 review amounts and final confirmation POST\n";
+
+$balance = $twig->render('eclipse/pages/bazaar/coins-balance.html.twig',['coins'=>540,'transferable'=>0]);
+bazaarCheck(str_contains($balance,'540') && str_contains($balance,'Coins transferíveis') && str_contains($balance,'>0<'),'Transferable zero balance lost');
+echo "PASS E10 balances retain separate coin types and zero value\n";
