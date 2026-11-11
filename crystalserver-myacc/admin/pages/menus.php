@@ -95,7 +95,7 @@ if (isset($_REQUEST['template'])) {
 
 				<input class="color-picker" type="text" name="menu_color[' . $id . '][]" value="#' . $menu['color'] . '" />
 
-				<a class="btn btn-danger" id="remove-button-' . $id . '-' . $i . '"><i class="fas fa-trash-alt text-white" title="Remove"></i></a></li>';
+				<button type="button" class="btn btn-danger remove-button" aria-label="Remove menu item" id="remove-button-' . $id . '-' . $i . '"><i class="fas fa-trash-alt text-white" aria-hidden="true"></i></button></li>';
 
                 $i++;
                 $last_id[$id] = $i;
