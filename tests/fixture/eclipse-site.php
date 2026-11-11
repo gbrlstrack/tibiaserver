@@ -47,8 +47,11 @@ class EclipseFixtureStatement {
 class EclipseFixtureDatabase {
     public function query($sql) {
         global $empty;
+        if (strpos($sql, '`myaac_polls`') !== false) {
+            if (in_array('--poll-unavailable', $_SERVER['argv'], true)) { throw new PDOException('Poll query unavailable'); }
+            return new EclipseFixtureStatement($empty ? false : ['id'=>1,'question'=>'Qual evento você gostaria de ver na próxima temporada?']);
+        }
         if ($empty) { return new EclipseFixtureStatement(false); }
-        if (strpos($sql, 'z_polls') !== false) { return new EclipseFixtureStatement(['id'=>1,'question'=>'Qual evento você gostaria de ver na próxima temporada?']); }
         return new EclipseFixtureStatement(['boostname'=>strpos($sql,'boosted_boss') !== false ? 'Boss de teste' : 'Criatura de teste','looktype'=>128,'looktypeEx'=>0,'lookhead'=>0,'lookbody'=>0,'looklegs'=>0,'lookfeet'=>0,'lookaddons'=>0,'lookmount'=>0]);
     }
 }
@@ -81,7 +84,9 @@ $html = ob_get_clean();
 // substitute only the boosted thumbnail after rendering; no server handler is used.
 $html = str_replace('loading="lazy" src="#"', 'loading="eager" src="' . $template_path . '/images/eclipse/icons/swords.png"', $html);
 if ($config['eclipse_enabled']) {
-    foreach (['eclipse-grid','eclipse-content','eclipse-heading','eclipse.js','Webshop'] as $required) { if (strpos($html,$required)===false) { throw new RuntimeException('Missing component: ' . $required); } }
+    foreach (['eclipse-grid','eclipse-content','eclipse-heading','eclipse-right','eclipse-boosted','eclipse.js','Webshop','</body>'] as $required) { if (strpos($html,$required)===false) { throw new RuntimeException('Missing component: ' . $required); } }
+    $showPoll = PAGE === 'news' && !$empty && !in_array('--poll-unavailable', $argv, true);
+    if (str_contains($html, 'id="CurrentPollBox"') !== $showPoll) { throw new RuntimeException('Unexpected poll sidebar state'); }
     if ($empty && strpos($html,'Indisponível')===false) { throw new RuntimeException('Missing empty state'); }
     if ($logged && strpos($html,'>Sair</a>')===false) { throw new RuntimeException('Missing logout link'); }
 } elseif (strpos($html,'id="MenuColumn"')===false || strpos($html,'eclipse-grid')!==false) { throw new RuntimeException('Legacy rollback failed'); }

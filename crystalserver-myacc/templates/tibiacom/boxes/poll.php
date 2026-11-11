@@ -1,13 +1,15 @@
 <?php
 
-if(PAGE !== 'news') {
-	return;
+if (PAGE !== 'news') {
+    return;
 }
 
-$poll = $db->query('SELECT `id`, `question` FROM `z_polls` WHERE end > ' . time() . ' ORDER BY `end` LIMIT 1');
-if($poll->rowCount() > 0) {
-	$poll = $poll->fetch(PDO::FETCH_ASSOC);
-	$twig->display('poll-panel.html.twig', array(
-		'poll' => $poll
-	));
+try {
+    $poll = $db->query('SELECT `id`, `question` FROM `myaac_polls` WHERE `end` > ' . time() . ' ORDER BY `end`, `id` LIMIT 1')
+        ->fetch(PDO::FETCH_ASSOC);
+    if ($poll !== false) {
+        echo $twig->render('poll-panel.html.twig', ['poll' => $poll]);
+    }
+} catch (Throwable $error) {
+    error_log('Poll sidebar unavailable: ' . get_class($error) . ' (' . $error->getCode() . ')');
 }
