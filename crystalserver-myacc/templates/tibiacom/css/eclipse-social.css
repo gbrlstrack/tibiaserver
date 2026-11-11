@@ -69,6 +69,21 @@
     overflow: auto;
 }
 
+.eclipse-site .ec-article .forum-bbcode-code,
+.eclipse-site .ec-article .forum-bbcode-quote {
+    width: 100% !important;
+    background: #1b1d23 !important;
+    border: 1px solid #57535e !important;
+    color: var(--ec-text);
+    table-layout: fixed;
+}
+
+.eclipse-site .ec-article .forum-bbcode-code td,
+.eclipse-site .ec-article .forum-bbcode-quote td {
+    padding: 8px 12px;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 420px) {
     .eclipse-site .ec-forum-post {
         grid-template-columns: minmax(0, 1fr);
