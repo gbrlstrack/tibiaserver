@@ -37,10 +37,29 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
 .eclipse-site .eclipse-button--silver:disabled{border-image-source:url('../images/eclipse/button-silver-disabled.png')}
 .eclipse-download{width:100%;margin:0 0 16px}
 .eclipse-icon{display:inline-block!important;position:static!important;float:none!important;width:20px!important;height:20px!important;object-fit:contain;flex:none;vertical-align:middle}
-.eclipse-menu-links{padding:4px 8px}
-.eclipse-menu-link{display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid #36383d;padding:7px 4px;color:#eee!important;font-size:15px;font-weight:600;text-decoration:none}
+.eclipse-menu-links {
+    margin: 0 -8px -8px;
+}
+.eclipse-menu-link {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid #36383d;
+    padding: 7px 20px;
+    color: #eee !important;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
 .eclipse-menu-link:last-child{border-bottom:0}
-.eclipse-menu-link:hover{background:linear-gradient(90deg,#58172b77,transparent)}
+.eclipse-menu-link:is(:hover, :focus-visible) {
+    border-bottom-color: transparent;
+    background: linear-gradient(90deg, #541b30, #381521);
+}
+.eclipse-site .eclipse-menu-link:focus-visible {
+    outline-offset: -4px;
+}
 .eclipse-menu-link span{overflow-wrap:anywhere}
 .eclipse-chevron{margin-left:auto;color:#c9c9cc;font-size:22px}
 .eclipse-utility{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:2px 4px;min-height:42px;font-size:14px}
