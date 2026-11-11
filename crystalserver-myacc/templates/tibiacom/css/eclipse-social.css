@@ -42,6 +42,14 @@
     white-space: nowrap;
 }
 
+.eclipse-site .ec-forum-icon-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    margin-right: 12px;
+}
+
 .eclipse-site .ec-forum-post {
     display: grid;
     grid-template-columns: minmax(100px, 150px) minmax(0, 1fr);

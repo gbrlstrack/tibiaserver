@@ -1,0 +1,59 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading: heading} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% set editing = editor_action == 'edit_post' %}
+        {% set selectedPlayer = editing ? player_id : post_player_id %}
+        {% set playerOptions = [{value: 0, label: 'Selecione um personagem'}] %}
+        {% for player in players %}
+            {% set playerOptions = playerOptions|merge([{value: player.id, label: player.name}]) %}
+        {% endfor %}
+        <form action="{{ editing ? getLink('forum')|e : '?' }}" method="post" class="ec-form">
+            <input type="hidden" name="action" value="{{ editor_action|e }}">
+            <input type="hidden" name="save" value="save">
+            {% if editing %}
+                <input type="hidden" name="id" value="{{ post_id|e }}">
+            {% else %}
+                <input type="hidden" name="subtopic" value="forum">
+                {% if editor_action == 'new_thread' %}
+                    <input type="hidden" name="section_id" value="{{ section_id|e }}">
+                {% else %}
+                    <input type="hidden" name="thread_id" value="{{ thread_id|e }}">
+                {% endif %}
+            {% endif %}
+            {{ ui.field({id: 'forum-editor-author', name: 'char_id', label: 'Personagem', type: 'select', options: playerOptions, value: selectedPlayer}) }}
+            {{ ui.field({id: 'forum-editor-topic', name: 'topic', label: 'Assunto', maxlength: 60, value: editor_topic|default(post_topic|default(post_thread|default('')))}) }}
+            {% if not editing %}
+                <fieldset>
+                    <legend>Ícone do tópico</legend>
+                    {% for icon in 1..17 %}
+                        <label class="ec-forum-icon-option">
+                            <input type="radio" name="forum_iconid" value="{{ icon }}">
+                            <img src="{{ template_path|e }}/images/global/forum/icons/{{ 28 - icon }}.gif" width="15" height="15" alt="Ícone {{ icon }}">
+                        </label>
+                    {% endfor %}
+                    <label><input type="radio" name="forum_iconid" value="-1" checked> Sem ícone</label>
+                </fieldset>
+            {% endif %}
+            {{ ui.field({id: 'forum-editor-text', name: 'text', label: 'Mensagem', type: 'textarea', rows: 12, maxlength: 15000, value: editor_text|default(post_text), help: 'Até 15.000 caracteres. Formatação com [b], [i], [u], [url], [player], [img] e [code].'}) }}
+            <label><input type="checkbox" name="smile" value="1"{% if post_smile %} checked{% endif %}> Desativar smileys nesta publicação</label>
+            {% if canEdit %}
+                <label><input type="checkbox" name="html" value="1"{% if post_html %} checked{% endif %}> Habilitar HTML nesta publicação</label>
+            {% endif %}
+            <div class="ec-actions">
+                {{ ui.button({type: 'submit', name: editing ? '' : 'auction_confirm', label: editing ? 'Salvar publicação' : 'Publicar'}) }}
+                {{ ui.button({href: getLink('forum'), label: 'Voltar ao fórum', variant: 'silver'}) }}
+            </div>
+        </form>
+        {% if threads|default([]) %}
+            <details>
+                <summary>Publicações recentes</summary>
+                {% for thread in threads %}
+                    <article class="ec-article ec-section">
+                        <h3>{{ thread.name|e }}</h3>
+                        {{ thread.post|raw }}
+                    </article>
+                {% endfor %}
+            </details>
+        {% endif %}
+    {% endblock %}
+{% endembed %}

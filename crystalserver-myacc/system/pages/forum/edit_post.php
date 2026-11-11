@@ -84,6 +84,8 @@ if (Forum::canPost($account_logged)) {
                     'players' => $players_from_account,
                     'player_id' => $char_id,
                     'post_topic' => $canEdit ? $post_topic : htmlspecialchars($post_topic),
+                    'editor_topic' => $post_topic,
+                    'editor_text' => $text,
                     'post_text' => $canEdit ? $text : htmlspecialchars($text),
                     'post_smile' => $smile > 0,
                     'post_html' => $html > 0,
