@@ -1,0 +1,64 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:character.name} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <p>Nível {{ character.level }} · {{ vocation }} · {{ sex }} · {{ config.lua.serverName }}</p>
+        <div class="ec-bazaar-card-content">
+            {{ ui.avatar(outfit,character.name) }}
+            {% include 'eclipse/pages/bazaar/equipment.html.twig' with {equipment:equipment,soul:character.soul,capacity:character.cap} only %}
+            <dl class="ec-definitions">
+                <dt>Início</dt><dd>{{ auction.date_start|date('d/m/Y H:i:s') }}</dd>
+                <dt>Encerramento</dt><dd><time datetime="{{ auction.date_end|date('c') }}"{% if countdown %} data-ec-bazaar-deadline="{{ auction.date_end|date('U') }}"{% endif %}>{{ auction.date_end|date('d/m/Y H:i:s') }}</time></dd>
+                <dt>{{ history ? 'Lance vencedor' : 'Lance atual' }}</dt><dd>{{ (history ? auction.bid_price : auction.price)|number_format(0,',',',') }} coins transferíveis</dd>
+                {% if ownBid is not null %}<dt>Meu lance</dt><dd>{{ ownBid }} coins transferíveis</dd>{% endif %}
+            </dl>
+        </div>
+        {% if canBid %}
+            <form method="post" action="?subtopic=currentcharactertrades&amp;action=bid" class="ec-form ec-bazaar-bid">
+                <input type="hidden" name="auction_iden" value="{{ auction.id }}">
+                {{ ui.field({id:'ec-auction-maxbid',name:'maxbid',label:'Meu lance',type:'text',help:'O lance será revisado na próxima etapa.'}) }}
+                {{ ui.button({label:'Revisar lance',type:'submit',name:'auction_confirm',value:'Bid On Auction'}) }}
+            </form>
+        {% endif %}
+        <div class="ec-actions">
+            {% if ownAuction %}{{ ui.badge('Meu leilão') }}{% endif %}
+            {% if auction.status == 1 %}{{ ui.badge('Encerrado') }}{% elseif auction.status == 2 %}{{ ui.badge('Cancelado') }}{% endif %}
+            {{ ui.button({label:'Voltar',href:backUrl,variant:'silver'}) }}
+        </div>
+    {% endblock %}
+{% endembed %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Informações gerais'} %}
+    {% block body %}
+        <dl class="ec-definitions">
+            <dt>Vida</dt><dd>{{ character.health }}/{{ character.healthmax }}</dd>
+            <dt>Mana</dt><dd>{{ character.mana }}/{{ character.manamax }}</dd>
+            <dt>Capacidade</dt><dd>{{ character.cap }}</dd><dt>Soul</dt><dd>{{ character.soul }}</dd>
+            <dt>Blessings</dt><dd>{{ blessings }}/7 · Twist of Fate: {{ twist }}</dd>
+            <dt>Mounts</dt><dd>0</dd><dt>Outfits</dt><dd>0</dd><dt>Títulos</dt><dd>0</dd>
+            <dt>Criação</dt><dd>{{ character.created|date('d/m/Y H:i:s') }}</dd>
+            <dt>Experiência</dt><dd>{{ character.experience|number_format(0,',',',') }}</dd>
+            <dt>Gold</dt><dd>{{ character.balance }}</dd>
+            <dt>Charm expansion</dt><dd>{{ charmExpansion|raw }}</dd>
+            <dt>Charm points</dt><dd>{{ charmPoints }}</dd>
+            <dt>Unused charm points</dt><dd>{{ charmUsedPoints }}</dd>
+        </dl>
+        {% embed 'eclipse/components/table.html.twig' with {label:'Skills do personagem'} %}
+            {% block head %}<thead><tr><th scope="col">Skill</th><th scope="col">Nível</th><th scope="col">Progresso</th></tr></thead>{% endblock %}
+            {% block rows %}
+                {% for skill in skills %}<tr><th scope="row">{{ skill.label }}</th><td>{{ skill.level }}</td><td><progress max="100" value="{{ skill.percent }}" aria-label="{{ skill.label|e }}"></progress> {{ skill.percent }}%</td></tr>{% endfor %}
+            {% endblock %}
+        {% endembed %}
+    {% endblock %}
+{% endembed %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Resumo de itens'} %}{% block body %}<p>Em breve.</p>{% endblock %}{% endembed %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Charms'} %}
+    {% block body %}
+        <details><summary>Ver runas</summary><dl class="ec-definitions">{% for charm in charms %}<dt>Rune {{ charm.name }}</dt><dd>{{ charm.available ? 'Sim' : 'Não' }}</dd>{% endfor %}</dl></details>
+    {% endblock %}
+{% endembed %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Quests concluídas'} %}
+    {% block body %}
+        {% set completed = false %}
+        <ul>{% for name,done in quests %}{% if done %}{% set completed = true %}<li>{{ name }}</li>{% endif %}{% endfor %}</ul>
+        {% if not completed %}<p>Nenhuma quest concluída registrada.</p>{% endif %}
+    {% endblock %}
+{% endembed %}

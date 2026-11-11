@@ -193,6 +193,44 @@ $skillPercentages = [
     'shielding' => getSkillPercentage($character['skill_shielding_tries'], $character['skill_shielding']),
     'sword' => getSkillPercentage($character['skill_sword_tries'], $character['skill_sword'])
 ];
+
+if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+    $isCurrent = $subtopic === 'currentcharactertrades';
+    $endDay = date('Y-m-d', strtotime($getAuction['date_end']));
+    $viewerOwnsAuction = $logged && $account_logged->getId() == $getAuction['account_old'];
+    $skillRows = [];
+    foreach (['axe'=>'Axe Fighting','club'=>'Club Fighting','dist'=>'Distance Fighting','fishing'=>'Fishing','fist'=>'Fist Fighting','shielding'=>'Shielding','sword'=>'Sword Fighting'] as $key=>$label) {
+        $skillRows[] = ['label'=>$label, 'level'=>$character['skill_' . $key], 'percent'=>$skillPercentages[$key]];
+    }
+    $skillRows[] = ['label'=>'Magic Level', 'level'=>$character['maglevel'], 'percent'=>OTS_Player::getMagicLevelPercent($character)];
+    $charmRows = [];
+    foreach (['wound','enflame','poison','freeze','zap','curse','cripple','parry','dodge','adrenaline','numb','cleanse','bless','scavenge','gut','low_blow','divine','vamp','void'] as $charm) {
+        $charmRows[] = ['name'=>ucwords(str_replace('_', ' ', $charm)), 'available'=>$getCharm && !($charm < 1)];
+    }
+    $twig->display('eclipse/pages/bazaar/auction-details.html.twig', [
+        'auction'=>$getAuction,
+        'character'=>$character,
+        'vocation'=>$character_voc,
+        'sex'=>$character_sex,
+        'outfit'=>$outfit_url,
+        'equipment'=>$equipment,
+        'history'=>!$isCurrent,
+        'countdown'=>$isCurrent && ($showCounter ?? (date('Y-m-d', strtotime($endDay . ' - 1 days')) == date('Y-m-d'))),
+        'ownBid'=>$logged && isset($getAuctionBid['account_id']) ? number_format($getAuctionBid['bid'], 0, ',', ',') : null,
+        'canBid'=>$logged && $getAuction['status'] == 0 && strtotime($End) > strtotime($Hoje) && !$viewerOwnsAuction,
+        'ownAuction'=>$viewerOwnsAuction,
+        'blessings'=>$BlessCount,
+        'twist'=>$BlessTwist,
+        'charmPoints'=>$Charm_Points,
+        'charmUsedPoints'=>$Charm_UsedPoints,
+        'charmExpansion'=>$Charm_Expansion,
+        'skills'=>$skillRows,
+        'charms'=>$charmRows,
+        'quests'=>$quests,
+        'backUrl'=>'?subtopic=' . $subtopic,
+    ]);
+    return;
+}
 ?>
 
 <style>

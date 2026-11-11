@@ -30,3 +30,20 @@ $history = $twig->render('eclipse/pages/bazaar/auction-list.html.twig', ['cards'
 bazaarCheck(str_contains($history,'Lance vencedor') && str_contains($history,'Encerrado') && str_contains($history,'Cancelado') && str_contains($history,'Meu leilão'),'Auction history lost state or winning bid');
 bazaarCheck(!str_contains($history,'data-ec-bazaar-deadline') && !str_contains($history,'name="auction_confirm"'),'History exposed an active auction control');
 echo "PASS E03 finished and cancelled history without active auction controls\n";
+
+$detail = [
+    'auction'=>['id'=>35,'price'=>350,'bid_price'=>700,'date_start'=>1700000000,'date_end'=>1900000000,'status'=>0],
+    'character'=>['name'=>'Teste','level'=>120,'health'=>100,'healthmax'=>200,'mana'=>40,'manamax'=>80,'cap'=>500,'soul'=>100,'created'=>1700000000,'experience'=>8500000,'balance'=>1000],
+    'vocation'=>'Knight','sex'=>'Female','outfit'=>'','equipment'=>$auction['equipment'],
+    'history'=>false,'countdown'=>true,'ownBid'=>400,'canBid'=>true,'ownAuction'=>false,
+    'blessings'=>0,'twist'=>'no','charmPoints'=>2,'charmUsedPoints'=>0,'charmExpansion'=>'no',
+    'skills'=>[['label'=>'Sword Fighting','level'=>100,'percent'=>50]],
+    'charms'=>[['name'=>'Wound','available'=>true]],'quests'=>['Quest secreta'=>false,'Quest feita'=>true],
+    'backUrl'=>'?subtopic=currentcharactertrades',
+];
+$detailPage = $twig->render('eclipse/pages/bazaar/auction-details.html.twig',$detail);
+bazaarCheck(str_contains($detailPage,'name="maxbid"') && str_contains($detailPage,'action="?subtopic=currentcharactertrades&amp;action=bid"') && str_contains($detailPage,'name="auction_iden" value="35"'),'Auction bid form contract lost');
+bazaarCheck(str_contains($detailPage,'Quest feita') && !str_contains($detailPage,'Quest secreta') && str_contains($detailPage,'Sword Fighting'),'Auction details lost completed quest filter or skill');
+$ownDetail = $twig->render('eclipse/pages/bazaar/auction-details.html.twig',array_replace($detail,['canBid'=>false,'ownAuction'=>true]));
+bazaarCheck(!str_contains($ownDetail,'name="maxbid"') && str_contains($ownDetail,'Meu leilão'),'Owner received a bid field');
+echo "PASS E02 auction details, bid POST, owner state and completed quests\n";
