@@ -19,7 +19,11 @@ if (isset($errors)) {
     }
 }
 
-$twig->display('admin.login.html.twig', array(
+$eclipseAdmin = !empty($config['eclipse_enabled']);
+if ($eclipseAdmin) {
+    $twig_loader->addPath(__DIR__ . '/../template/eclipse/templates', 'eclipse_admin');
+}
+$twig->display($eclipseAdmin ? '@eclipse_admin/login.html.twig' : 'admin.login.html.twig', array(
     'logout' => $logout,
     'account' => USE_ACCOUNT_NAME ? 'Name' : 'Number',
     'account_login_by' => getAccountLoginByLabel(),

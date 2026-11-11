@@ -1,0 +1,16 @@
+{% import '@eclipse_admin/ui.html.twig' as ui %}
+<main class="ea-login">
+    <h1 class="ea-login-brand">StrackOT<small>Administração</small></h1>
+    <section class="ea-panel" aria-labelledby="admin-login-title">
+        <h2 class="ea-heading" id="admin-login-title">Entrar</h2>
+        {% if logout %}<div class="ea-body"><p class="ea-alert ea-alert--success" role="status">{{ logout|e }}</p></div>{% endif %}
+        <form class="ea-form" method="post">
+            {{ ui.field({id: 'account-name-input', name: 'account_login', label: account_login_by, type: 'email', autocomplete: 'username', required: true}) }}
+            {{ ui.field({id: 'admin-password', name: 'password_login', label: 'Senha', type: 'password', autocomplete: 'current-password', required: true}) }}
+            <label class="ea-remember" for="remember_me"><input type="checkbox" id="remember_me" name="remember_me" value="true"> Lembrar de mim</label>
+            <input type="hidden" name="admin" value="1">
+            <div class="ea-actions">{{ ui.button({type: 'submit', label: 'Entrar'}) }}</div>
+            <p class="ea-help">MyAAC v{{ myaac_version|e }}</p>
+        </form>
+    </section>
+</main>
