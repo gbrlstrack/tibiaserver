@@ -89,7 +89,7 @@
 								<select class="form-control" name="forum_section" id="forum_section">
 									<option value="-1">None</option>
 										{% for section in forum_boards %}
-									<option value="{{ section.id }}" {% if forum_section is defined and forum_section == section.id %}checked="yes"{% endif %}>{{ section.name }}</option>
+									<option value="{{ section.id }}"{% if forum_section is defined and forum_section == section.id %} selected{% endif %}>{{ section.name }}</option>
 										{% endfor %}
 								</select>
 							</div>
@@ -99,12 +99,13 @@
 						{% endif %}
 
 						<div class="form-group">
-							<label for="category" class="col-sm-2 control-label">Category</label>
-
-							<div class="col-sm-10">
+							<span id="news-category-label" class="col-sm-2 control-label">Category</span>
+							<div class="col-sm-10" role="group" aria-labelledby="news-category-label">
 								{% for id, cat in categories %}
-									<input type="radio" name="category" id="category" value="{{ id }}" {% if (category == 0 and id == 1) or (category == id) %}checked="yes"{% endif %}/>
-									<img src="{{ constant('BASE_URL') }}/images/news/icon_{{ cat.icon_id }}_small.gif" />
+									<label class="me-2">
+										<input type="radio" name="category" value="{{ id }}" aria-label="{{ cat.name }}"{% if (category == 0 and id == 1) or (category == id) %} checked{% endif %}/>
+										<img src="{{ constant('BASE_URL') }}/images/news/icon_{{ cat.icon_id }}_small.gif" alt="">
+									</label>
 								{% endfor %}
 							</div>
 						</div>

@@ -71,7 +71,8 @@
 	<div class="box-body">
 		<div class="row">
 			<div class="col-sm-12">
-				<table class="tb_datatable">
+				<div class="table-responsive" role="region" aria-label="Tickers" tabindex="0">
+				<table class="tb_datatable ea-table" aria-label="Tickers">
 					<thead>
 					<tr>
 						<th width="5%">ID</th>
@@ -101,7 +102,7 @@
 									</span>
 								</a>
 
-								<a href="?p=news&action=hide&id={{ ticker.id }}" class="ico" title="{% if news.hidden != 1 %}Hide{% else %}Show{% endif %}">
+								<a href="?p=news&action=hide&id={{ ticker.id }}" class="ico" title="{% if ticker.hidden != 1 %}Hide{% else %}Show{% endif %}">
 									{% if ticker.hidden != 1 %}
 										<span class="btn btn-primary btn-sm">
 											<i class="fa fa-eye"></i>
@@ -117,6 +118,7 @@
 					{% endfor %}
 					</tbody>
 				</table>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -132,7 +134,8 @@
 	<div class="box-body">
 		<div class="row">
 			<div class="col-sm-12">
-				<table class="tb_datatable">
+				<div class="table-responsive" role="region" aria-label="Articles" tabindex="0">
+				<table class="tb_datatable ea-table" aria-label="Articles">
 					<thead>
 					<tr>
 						<th width="5%">ID</th>
@@ -160,7 +163,7 @@
 										<i class="fa fa-trash"></i>
 									</span>
 								</a>
-								<a href="?p=news&action=hide&id={{ article.id }}" class="ico" title="{% if news.hidden != 1 %}Hide{% else %}Show{% endif %}">
+								<a href="?p=news&action=hide&id={{ article.id }}" class="ico" title="{% if article.hidden != 1 %}Hide{% else %}Show{% endif %}">
 									{% if article.hidden != 1 %}
 										<span class="btn btn-primary btn-sm">
 											<i class="fa fa-eye"></i>
@@ -176,6 +179,7 @@
 					{% endfor %}
 					</tbody>
 				</table>
+				</div>
 			</div>
 		</div>
 	</div>
