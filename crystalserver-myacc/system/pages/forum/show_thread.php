@@ -28,7 +28,7 @@ if (!Forum::hasAccess($thread_starter['section'])) {
 }
 
 $posts_count = $db->query("SELECT COUNT(`" . FORUM_TABLE_PREFIX . "forum`.`id`) AS posts_count FROM `players`, `" . FORUM_TABLE_PREFIX . "forum` WHERE `players`.`id` = `" . FORUM_TABLE_PREFIX . "forum`.`author_guid` AND `" . FORUM_TABLE_PREFIX . "forum`.`first_post` = " . (int)$thread_id)->fetch();
-for ($i = 0; $i < $posts_count['posts_count'] / $config['forum_threads_per_page']; $i++) {
+for ($i = 0; $i < $posts_count['posts_count'] / $config['forum_posts_per_page']; $i++) {
     $pages[] = ['label' => $i + 1, 'href' => getForumThreadLink($thread_id, $i), 'current' => $i === $_page];
     if ($i != $_page)
         $links_to_pages .= '<a href="' . getForumThreadLink($thread_id, $i) . '">' . ($i + 1) . '</a> ';
@@ -93,7 +93,7 @@ $twig->display('forum.show_thread.html.twig', array(
     'links_to_pages' => $links_to_pages,
     'pages' => $pages,
     'author_link' => getPlayerLink($thread_starter['name']),
-    'section' => array('id' => $posts[0]['section'], 'name' => $sections[$posts[0]['section']]['name']),
+    'section' => array('id' => $thread_starter['section'], 'name' => $sections[$thread_starter['section']]['name']),
     'thread_starter' => $thread_starter,
     'is_moderator' => Forum::isModerator()
 ));

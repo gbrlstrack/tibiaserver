@@ -92,3 +92,57 @@ foreach (['new_thread', 'new_post', 'edit_post'] as $action) {
     }
 }
 echo "PASS guild membership, upload, public/leader profile and forum editor contracts\n";
+
+// The thread controller must use the same page size for links and SQL.
+define('MYAAC', true);
+define('FORUM_TABLE_PREFIX', 'test_');
+class Forum
+{
+    public static function hasAccess($id) { return $id === 3; }
+    public static function isModerator() { return false; }
+}
+class OTS_Groups_List {}
+function getPlayerLink($name) { return '?player=' . rawurlencode($name); }
+function getForumThreadLink($thread, $page) { return '?thread=' . $thread . '&page=' . $page; }
+
+$sections = [3 => ['name' => 'Seção de teste']];
+$config = ['forum_threads_per_page' => 20, 'forum_posts_per_page' => 10];
+$_REQUEST = ['id' => 5, 'page' => 9];
+$db = new class {
+    public function hasColumn() { return false; }
+    public function query($sql)
+    {
+        if (strpos($sql, 'UPDATE') !== false) {
+            throw new RuntimeException('An empty page must not update views');
+        }
+        if (strpos($sql, 'OFFSET') !== false && strpos($sql, 'LIMIT 10 OFFSET 90') === false) {
+            throw new RuntimeException('Unexpected pagination query');
+        }
+        return new class($sql) {
+            private $sql;
+            public function __construct($sql) { $this->sql = $sql; }
+            public function fetch()
+            {
+                return strpos($this->sql, 'COUNT') !== false
+                    ? ['posts_count' => 15]
+                    : ['name' => 'Autor', 'section' => 3, 'post_topic' => 'Tópico'];
+            }
+            public function fetchAll() { return []; }
+        };
+    }
+};
+set_error_handler(static function ($level, $message) {
+    if (error_reporting() & $level) {
+        throw new RuntimeException($message);
+    }
+    return false;
+});
+ob_start();
+require $eclipseSiteRoot . '/system/pages/forum/show_thread.php';
+$html = ob_get_clean();
+restore_error_handler();
+$assertContains($html, ['Seção de teste', 'Nenhum post neste tópico']);
+if (array_column($pages, 'label') !== [1, 2]) {
+    throw new RuntimeException('Expected two pages for 15 posts');
+}
+echo "PASS forum controller pagination and empty page section\n";
