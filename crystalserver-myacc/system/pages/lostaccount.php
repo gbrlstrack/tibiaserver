@@ -1,5 +1,5 @@
 <?php
-global $db, $config, $action, $twig, $template_path;
+global $db, $config, $action, $twig, $template_path, $template_name;
 /**
  * Lost account
  *
@@ -11,8 +11,20 @@ global $db, $config, $action, $twig, $template_path;
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Lost Account Interface';
 $baseUrl = BASE_URL;
+$eclipseRecovery = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
+$recoveryNotice = static function ($message, $kind = 'error', $backHref = null) use ($twig) {
+    $twig->display('eclipse/pages/account/notice.html.twig', [
+        'message' => $message,
+        'kind' => $kind,
+        'back_href' => $backHref ?? getLink('account/lost'),
+    ]);
+};
 
 if (!$config['mail_enabled']) {
+    if ($eclipseRecovery) {
+        $recoveryNotice('A recuperação de conta está indisponível. Entre em contato com a equipe.', 'warning', getLink('account/manage'));
+        return;
+    }
     echo '<b>Account maker is not configured to send e-mails, you can\'t use Lost Account Interface. Contact with admin to get help.</b>';
     return;
 }
@@ -28,6 +40,10 @@ if ($action == '') {
 $email_rcv = stripslashes(trim($_REQUEST['email_rcv'] ?? ''));
 if ($action == 'step1' && $action_type == 'no_char') {
     if (empty($email_rcv)) {
+        if ($eclipseRecovery) {
+            $recoveryNotice('Informe o email da conta para continuar.');
+            return;
+        }
         echo 'Invalid action. Try again.<br/>';
 
         echo '<BR /><BR /><TABLE CELLSPACING=0 CELLPADDING=0 BORDER=0 WIDTH=100%><TR><TD><div style="text-align:center">
@@ -40,6 +56,10 @@ if ($action == 'step1' && $action_type == 'no_char') {
     $account->findByEMail($email_rcv);
 
     if (!$account || !$account->isLoaded()) {
+        if ($eclipseRecovery) {
+            $recoveryNotice('Não foi possível localizar uma conta com esse email.');
+            return;
+        }
         echo "Account with this e-mail doesn't exist.";
         return;
     }
@@ -60,17 +80,32 @@ if ($action == 'step1' && $action_type == 'no_char') {
             if (_mail($account_mail, $config['lua']['serverName'] . ' - Recover your account', $mailBody)) {
                 $account->setCustomField('email_code', $newcode);
                 $account->setCustomField('email_next', (time() + $config['email_lai_sec_interval']));
+                if ($eclipseRecovery) {
+                    $recoveryNotice('Enviamos as instruções de recuperação. Confira sua caixa de entrada e a pasta de spam.', 'success');
+                    return;
+                }
                 echo '<br />Details about steps required to recover your account has been sent to <b>' . $account_mail . '</b>. You should receive this email within 15 minutes. Please check your inbox/spam directory.';
             } else {
                 $account->setCustomField('email_next', (time() + 60));
+                if ($eclipseRecovery) {
+                    $recoveryNotice('Não foi possível enviar o email. Tente novamente mais tarde.');
+                    return;
+                }
                 echo '<br /><p class="error">An error occurred while sending email! Try again later or contact with admin. For Admin: More info can be found in system/logs/mailer-error.log</p>';
             }
+        } elseif ($eclipseRecovery) {
+            $recoveryNotice('Confira o email da conta e tente novamente.');
+            return;
         } else
             echo 'Invalid e-mail. Try again.';
     } else {
         $insec = $account->getCustomField('email_next') - time();
         $minutesleft = floor($insec / 60);
         $secondsleft = $insec - ($minutesleft * 60);
+        if ($eclipseRecovery) {
+            $recoveryNotice(sprintf('Aguarde %d min e %d s para solicitar outro email.', $minutesleft, $secondsleft), 'warning');
+            return;
+        }
         $timeleft = $minutesleft . ' minutes ' . $secondsleft . ' seconds';
         echo 'Account of e-mail (<b>' . $email_rcv . '</b>) received e-mail in last ' . ceil($config['email_lai_sec_interval'] / 60) . ' minutes. You must wait ' . $timeleft . ' before you can use Lost Account Interface again.';
     }
@@ -109,22 +144,43 @@ if ($action == 'step1' && $action_type == 'no_char') {
                         if (_mail($account_mail, $config['lua']['serverName'] . ' - Recover your account', $mailBody)) {
                             $account->setCustomField('email_code', $newcode);
                             $account->setCustomField('email_next', (time() + $config['email_lai_sec_interval']));
+                            if ($eclipseRecovery) {
+                                $recoveryNotice('Enviamos as instruções de recuperação. Confira sua caixa de entrada e a pasta de spam.', 'success');
+                                return;
+                            }
                             echo '<br />Details about steps required to recover your account has been sent to <b>' . $account_mail . '</b>. You should receive this email within 15 minutes. Please check your inbox/spam directory.';
                         } else {
                             $account->setCustomField('email_next', (time() + 60));
+                            if ($eclipseRecovery) {
+                                $recoveryNotice('Não foi possível enviar o email. Tente novamente mais tarde.');
+                                return;
+                            }
                             echo '<br /><p class="error">An error occurred while sending email! Try again later or contact with admin. For Admin: More info can be found in system/logs/mailer-error.log</p>';
                         }
+                    } elseif ($eclipseRecovery) {
+                        $recoveryNotice('Confira o email associado ao personagem e tente novamente.');
+                        return;
                     } else
                         echo 'Invalid e-mail to account of character <b>' . $nick . '</b>. Try again.';
                 } else {
                     $insec = $account->getCustomField('email_next') - time();
                     $minutesleft = floor($insec / 60);
                     $secondsleft = $insec - ($minutesleft * 60);
+                    if ($eclipseRecovery) {
+                        $recoveryNotice(sprintf('Aguarde %d min e %d s para solicitar outro email.', $minutesleft, $secondsleft), 'warning');
+                        return;
+                    }
                     $timeleft = $minutesleft . ' minutes ' . $secondsleft . ' seconds';
                     echo 'Account of selected character (<b>' . $nick . '</b>) received e-mail in last ' . ceil($config['email_lai_sec_interval'] / 60) . ' minutes. You must wait ' . $timeleft . ' before you can use Lost Account Interface again.';
                 }
+            } elseif ($eclipseRecovery) {
+                $recoveryNotice('Não foi possível localizar a conta desse personagem.');
+                return;
             } else
                 echo 'Player or account of player <b>' . $nick . '</b> doesn\'t exist.';
+        } elseif ($eclipseRecovery) {
+            $recoveryNotice('Confira o nome do personagem e tente novamente.');
+            return;
         } else
             echo 'Invalid player name format. If you have other characters on account try with other name.';
 
@@ -132,8 +188,14 @@ if ($action == 'step1' && $action_type == 'no_char') {
 				<a href="?subtopic=lostaccount&action=step1&action_type=email&nick=' . urlencode($nick) . '" border="0"><IMG SRC="' . $template_path . '/images/global/buttons/sbutton_back.gif" NAME="Back" ALT="Back" BORDER=0 WIDTH=120 HEIGHT=18></a></div>
 				</TD></TR></FORM></TABLE></TABLE>';
     } elseif ($action == 'checkcode') {
-        $code = trim($_REQUEST['code']);
+        $code = trim($_REQUEST['code'] ?? '');
         $character = stripslashes(trim($_REQUEST['character'] ?? ''));
+        if ($eclipseRecovery && (empty($code) || (empty($email_rcv) && empty($character)))) {
+            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                'heading' => 'Verificar código', 'stage' => 'checkcode', 'back_href' => getLink('account/lost'),
+            ]);
+            return;
+        }
         if (empty($code) || (empty($email_rcv) && empty($character)))
             echo 'Please enter code from e-mail and name of one character from account. Then press Submit.<BR>
 				<FORM ACTION="?subtopic=lostaccount&action=checkcode" METHOD=post>
@@ -160,6 +222,13 @@ if ($action == 'step1' && $action_type == 'no_char') {
             }
             if ($account->isLoaded()) {
                 if ($account->getCustomField('email_code') == $code) {
+                    if ($eclipseRecovery) {
+                        $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                            'heading' => 'Definir nova senha', 'stage' => 'setnewpassword',
+                            'character' => $character, 'email_rcv' => $email_rcv, 'code' => $code,
+                        ]);
+                        return;
+                    }
                     echo '<script type="text/javascript">
                     function validate_required(field,alerttxt) {
                         with (field) {
@@ -196,6 +265,13 @@ if ($action == 'step1' && $action_type == 'no_char') {
             } else
                 $error = 'Account of this character or this character doesn\'t exist.';
         }
+        if (!empty($error) && $eclipseRecovery) {
+            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                'heading' => 'Verificar código', 'stage' => 'checkcode', 'message' => $error,
+                'kind' => 'error', 'back_href' => getLink('account/lost'),
+            ]);
+            return;
+        }
         if (!empty($error))
             echo '<span style="color: red"><b>' . $error . '</b></span><br />Please enter code from e-mail and name of one character from account. Then press Submit.<BR>
 				<FORM ACTION="?subtopic=lostaccount&action=checkcode" METHOD=post>
@@ -215,6 +291,14 @@ if ($action == 'step1' && $action_type == 'no_char') {
         $code = $_REQUEST['code'];
         $character = stripslashes($_REQUEST['character']);
         echo '';
+        if ($eclipseRecovery && (empty($code) || (empty($email_rcv) && empty($character)) || empty($newpassword))) {
+            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                'heading' => 'Verificar código', 'stage' => 'checkcode',
+                'message' => 'Preencha os dados para continuar a recuperação.', 'kind' => 'error',
+                'back_href' => getLink('account/lost'),
+            ]);
+            return;
+        }
         if (empty($code) || (empty($email_rcv) && empty($character)) || empty($newpassword))
             echo '<span style="color: red"><b>Error. Try again.</b></span><br />Please enter code from e-mail and name of one character from account. Then press Submit.<BR>
 				<BR><FORM ACTION="?subtopic=lostaccount&action=checkcode" METHOD=post>
@@ -246,13 +330,15 @@ if ($action == 'step1' && $action_type == 'no_char') {
                         $account->setName($account->getCustomField('name'));
                         $account->save();
                         $account->setCustomField('email_code', '');
-                        echo 'New password to your account is below. Now you can login.<BR>
+                        if (!$eclipseRecovery) {
+                            echo 'New password to your account is below. Now you can login.<BR>
 					<INPUT TYPE=hidden NAME="character" VALUE="' . $character . '">
 					<TABLE CELLSPACING=1 CELLPADDING=4 BORDER=0 WIDTH=100%>
 					<TR><TD BGCOLOR="' . $config['vdarkborder'] . '" class="white"><B>Changed password</B></TD></TR>
 					<TR><TD BGCOLOR="' . $config['darkborder'] . '">
 					New password:&nbsp;<b>' . $newpassword . '</b><BR />
 					Account name:&nbsp;<i>(already on your e-mail)</i><BR />';
+                        }
 
                         $mailBody = '
 					<h3>Your account name and password!</h3>
@@ -262,7 +348,16 @@ if ($action == 'step1' && $action_type == 'no_char') {
 					<br />
 					<p><u>It\'s automatic e-mail from OTS Lost Account System. Do not reply!</u></p>';
 
-                        if (_mail($account->getCustomField('email'), $config['lua']['serverName'] . " - Your new password", $mailBody)) {
+                        $mailSent = _mail($account->getCustomField('email'), $config['lua']['serverName'] . " - Your new password", $mailBody);
+                        if ($eclipseRecovery) {
+                            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                                'heading' => 'Senha atualizada', 'stage' => 'complete',
+                                'message' => $mailSent ? 'A senha foi atualizada. Confira também o email da conta.' : 'A senha foi atualizada. A confirmação por email está indisponível.',
+                                'kind' => $mailSent ? 'success' : 'warning', 'back_href' => getLink('account/manage'),
+                            ]);
+                            return;
+                        }
+                        if ($mailSent) {
                             echo '<br /><small>New password work! Sent e-mail with your password and account name. You should receive this e-mail in 15 minutes. You can login now with new password!';
                         } else {
                             echo '<br /><p class="error">New password work! An error occurred while sending email! You will not receive e-mail with new password. For Admin: More info can be found in system/logs/mailer-error.log';
@@ -280,6 +375,13 @@ if ($action == 'step1' && $action_type == 'no_char') {
                     $error = 'Wrong code to change password.';
             } else
                 $error = 'Account of this character or this character doesn\'t exist.';
+        }
+        if (!empty($error) && $eclipseRecovery) {
+            $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                'heading' => 'Verificar código', 'stage' => 'checkcode', 'message' => $error,
+                'kind' => 'error', 'back_href' => getLink('account/lost'),
+            ]);
+            return;
         }
         if (!empty($error))
             echo '<span style="color: red"><b>' . $error . '</b></span><br />Please enter code from e-mail and name of one character from account. Then press Submit.<BR>

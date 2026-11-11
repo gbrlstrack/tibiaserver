@@ -1,0 +1,5 @@
+{% if config('eclipse_enabled') %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Gerar nova recovery key'} %}{% block body %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<dl class="ec-stats">{{ ui.stat('Custo',config.generate_new_reckey_price ~ ' ' ~ coin_name) }}{{ ui.stat('Saldo',coins ~ ' ' ~ coin_name) }}</dl>{{ ui.alert('A nova chave será enviada ao email da conta. Confirme o custo antes de continuar.','warning') }}<form class="ec-form ec-account-form" action="{{ getLink('account/register/new') }}" method="post"><input type="hidden" name="registeraccountsave" value="1">{{ ui.field({id:'reg_password',name:'reg_password',label:'Senha da conta',type:'password',maxlength:29,autocomplete:'current-password',required:true}) }}<div class="ec-actions">{{ ui.button({label:'Confirmar',type:'submit'}) }}{{ ui.button({label:'Voltar à conta',href:getLink('account/manage'),variant:'silver'}) }}</div></form>{% endblock %}{% endembed %}
+{% else %}{% include '@legacy/account.generate_new_recovery_key.html.twig' %}{% endif %}

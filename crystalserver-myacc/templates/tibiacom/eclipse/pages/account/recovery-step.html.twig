@@ -1,0 +1,52 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:heading} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if message|default('') %}{{ ui.alert(message,kind|default('info')) }}{% endif %}
+        {% if stage == 'sendcode' or stage == 'key' %}
+            <form class="ec-form" action="?subtopic=lostaccount&amp;action={{ stage == 'key' ? 'step2' : 'sendcode' }}" method="post">
+                {% if stage == 'sendcode' %}<input type="hidden" name="character" value="">{% endif %}
+                <div class="ec-field">
+                    <label for="recovery-nick">Personagem</label>
+                    <input id="recovery-nick" name="nick" value="{{ nick|e }}" readonly>
+                </div>
+                {% if stage == 'key' %}
+                    {{ ui.field({id:'recovery-key',name:'key',label:'Recovery key',autocomplete:'off',required:true}) }}
+                {% else %}
+                    {{ ui.field({id:'recovery-email',name:'email',label:'Email da conta',autocomplete:'email',required:true}) }}
+                {% endif %}
+                <div class="ec-actions">{{ ui.button({label:'Continuar',type:'submit'}) }}</div>
+            </form>
+        {% elseif stage == 'checkcode' %}
+            <form class="ec-form" action="?subtopic=lostaccount&amp;action=checkcode" method="post">
+                {{ ui.field({id:'recovery-code',name:'code',label:'Código recebido por email',autocomplete:'one-time-code',required:true}) }}
+                {{ ui.field({id:'recovery-character',name:'character',label:'Nome do personagem',required:true}) }}
+                <div class="ec-actions">{{ ui.button({label:'Verificar código',type:'submit'}) }}</div>
+            </form>
+        {% elseif stage == 'setnewpassword' or stage == 'step3' %}
+            <form class="ec-form" action="?subtopic=lostaccount&amp;action={{ stage }}" method="post" data-account-password-confirm>
+                <input type="hidden" name="character" value="{{ character|default('')|e }}">
+                {% if stage == 'step3' %}
+                    <input type="hidden" name="key" value="{{ recovery_key|e }}">
+                    <div class="ec-field"><label for="recovery-nick">Personagem</label><input id="recovery-nick" name="nick" value="{{ nick|e }}" readonly></div>
+                    {{ ui.field({id:'recovery-email',name:'email',label:'Novo email',type:'email',autocomplete:'email',required:true}) }}
+                {% else %}
+                    <input type="hidden" name="email_rcv" value="{{ email_rcv|e }}">
+                    <input type="hidden" name="code" value="{{ code|e }}">
+                {% endif %}
+                {{ ui.field({id:'passor',name:'passor',label:'Nova senha',type:'password',autocomplete:'new-password',required:true}) }}
+                {{ ui.field({id:'passor2',name:stage == 'step3' ? 'passor' : 'passor2',label:'Repita a nova senha',type:'password',autocomplete:'new-password',required:true}) }}
+                <div class="ec-actions">{{ ui.button({label:'Salvar nova senha',type:'submit'}) }}</div>
+            </form>
+        {% elseif stage == 'complete-key' %}
+            <form class="ec-form" action="?subtopic=accountmanagement" method="post">
+                <input type="hidden" name="character" value="">
+                <input type="hidden" name="account_login" value="{{ account_login|e }}">
+                <input type="hidden" name="password_login" value="{{ password_login|e }}">
+                <div class="ec-actions">{{ ui.button({label:'Entrar',type:'submit'}) }}</div>
+            </form>
+        {% endif %}
+        {% if back_href|default('') %}
+            <div class="ec-actions">{{ ui.button({label:'Voltar',href:back_href,variant:'silver'}) }}</div>
+        {% endif %}
+    {% endblock %}
+{% endembed %}

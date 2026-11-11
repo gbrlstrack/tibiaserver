@@ -1,0 +1,7 @@
+{% if config('eclipse_enabled') %}
+    {% import 'eclipse/components/ui.html.twig' as ui %}
+    {{ ui.alert('Selecione uma opção de recuperação para continuar.','warning') }}
+    <div class="ec-actions">{{ ui.button({label:'Voltar à recuperação',href:getLink('account/lost'),variant:'silver'}) }}</div>
+{% else %}
+    {% include '@legacy/account.lost.noaction.html.twig' %}
+{% endif %}

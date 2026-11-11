@@ -8,6 +8,9 @@
  * @copyright 2023 MyAAC
  */
 defined('MYAAC') or die('Direct access not allowed!');
+global $template_name;
+
+$eclipseEmail = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
 
 $email_new_time = $account_logged->getCustomField("email_new_time");
 
@@ -77,6 +80,14 @@ else
 				'description' => 'You have accepted <b>' . $account_logged->getEmail() . '</b> as your new email adress.'
 			));
 		}
+		elseif ($eclipseEmail)
+		{
+			if (($_POST['emailchangecancel'] ?? 0) != 1) {
+				$twig->display('eclipse/pages/account/email-change-request.html.twig', [
+					'email_new' => $email_new, 'email_new_time' => $email_new_time, 'ready' => true,
+				]);
+			}
+		}
 		else
 		{
 			$custom_buttons = '
@@ -111,6 +122,12 @@ else
 	}
 	else if(!isset($_POST['emailchangecancel']) || $_POST['emailchangecancel'] != 1)
 	{
+		if ($eclipseEmail) {
+			$twig->display('eclipse/pages/account/email-change-request.html.twig', [
+				'email_new' => $email_new, 'email_new_time' => $email_new_time, 'ready' => false,
+			]);
+			return;
+		}
 		$custom_buttons = '
 <table style="width:100%;" >
 	<tr align="center">

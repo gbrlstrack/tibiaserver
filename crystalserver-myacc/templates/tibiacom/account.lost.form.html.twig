@@ -1,0 +1,21 @@
+{% if config('eclipse_enabled') %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Recuperar acesso'} %}
+        {% block body %}
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            <form class="ec-form" action="?subtopic=lostaccount&amp;action=step1" method="post">
+                <input type="hidden" name="character" value="">
+                {{ ui.field({id:'recovery-nick',name:'nick',label:'Nome do personagem'}) }}
+                {{ ui.field({id:'recovery-email',name:'email_rcv',label:'Email da conta',autocomplete:'email',help:'Use o email se você ainda não tem um personagem.'}) }}
+                <fieldset class="ec-account-choices">
+                    <legend>Como você quer recuperar a conta?</legend>
+                    <label class="ec-account-choice" for="action_type_email"><input type="radio" name="action_type" id="action_type_email" value="email" required> Receber um código no email da conta</label>
+                    <label class="ec-account-choice" for="action_type_key"><input type="radio" name="action_type" id="action_type_key" value="reckey"> Usar minha recovery key</label>
+                    <label class="ec-account-choice" for="action_type_no_char"><input type="radio" name="action_type" id="action_type_no_char" value="no_char"> Recuperar uma conta sem personagem</label>
+                </fieldset>
+                <div class="ec-actions">{{ ui.button({label:'Continuar',type:'submit'}) }}{{ ui.button({label:'Voltar ao login',href:getLink('account/manage'),variant:'silver'}) }}</div>
+            </form>
+        {% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@legacy/account.lost.form.html.twig' %}
+{% endif %}

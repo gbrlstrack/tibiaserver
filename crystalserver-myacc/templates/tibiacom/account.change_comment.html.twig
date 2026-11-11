@@ -1,0 +1,13 @@
+{% if config('eclipse_enabled') %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Editar personagem'} %}{% block body %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+
+
+<form class="ec-form ec-account-form" action="{{ getLink('account/character/comment') }}" method="post">
+<input type="hidden" name="name" value="{{ player.getName() }}"><input type="hidden" name="changecommentsave" value="1">
+<dl class="ec-definitions"><dt>Personagem</dt><dd>{{ player.getName() }}</dd></dl>
+{% if not player.isMain() %}<input type="hidden" name="accountvisible" value="0"><label class="ec-account-choice" for="accountvisible"><input type="checkbox" name="accountvisible" id="accountvisible" value="1"{% if player.isHidden() %} checked{% endif %}> Ocultar informações da conta</label>{% if player.getCustomField('group_id') > 1 %}<p class="ec-help">Também será ocultado na página da equipe.</p>{% endif %}{% else %}{{ ui.alert('O personagem principal não pode ocultar a conta.','info') }}{% endif %}
+{{ ui.field({id:'character_comment',name:'comment',label:'Comentário',type:'textarea',value:player.getCustomField('comment'),rows:10,help:'Limite de 2000 caracteres e 50 linhas.'}) }}
+<div class="ec-actions">{{ ui.button({label:'Salvar alterações',type:'submit'}) }}{{ ui.button({label:'Voltar à conta',href:getLink('account/manage'),variant:'silver'}) }}</div>
+</form>{% endblock %}{% endembed %}
+{% else %}{% include '@legacy/account.change_comment.html.twig' %}{% endif %}

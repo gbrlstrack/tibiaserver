@@ -2,6 +2,7 @@
 global $action, $action_type, $config, $twig, $template_path;
 
 if ($action == 'step2') {
+    $recoveryError = null;
     $rec_key = trim($_REQUEST['key']);
     $nick = stripslashes($_REQUEST['nick']);
     if (Validator::characterName($nick)) {
@@ -14,6 +15,14 @@ if ($action == 'step2') {
             $account_key = $account->getCustomField('key');
             if (!empty($account_key)) {
                 if ($account_key == $rec_key) {
+                    if ($eclipseRecovery) {
+                        $twig->display('eclipse/pages/account/recovery-step.html.twig', [
+                            'heading' => 'Definir novo email e senha', 'stage' => 'step3',
+                            'nick' => $nick, 'recovery_key' => $rec_key,
+                            'back_href' => '?subtopic=lostaccount&action=step1&action_type=reckey&nick=' . urlencode($nick),
+                        ]);
+                        return;
+                    }
                     echo '<script type="text/javascript">
 					function validate_required(field,alerttxt)
 					{
@@ -70,13 +79,20 @@ if ($action == 'step2') {
 					' . $twig->render('buttons.submit.html.twig') . '</div>
 					</TD></TR></FORM></TABLE></TABLE>';
                 } else
-                    echo 'Wrong recovery key!';
+                    $recoveryError = 'Wrong recovery key!';
             } else
-                echo 'Account of this character has no recovery key!';
+                $recoveryError = 'Account of this character has no recovery key!';
         } else
-            echo 'Player or account of player <b>' . $nick . '</b> doesn\'t exist.';
+            $recoveryError = 'Player or account of player <b>' . $nick . '</b> doesn\'t exist.';
     } else
-        echo 'Invalid player name format. If you have other characters on account try with other name.';
+        $recoveryError = 'Invalid player name format. If you have other characters on account try with other name.';
+    if ($recoveryError !== null) {
+        if ($eclipseRecovery) {
+            $recoveryNotice(strip_tags($recoveryError), 'error', '?subtopic=lostaccount&action=step1&action_type=reckey&nick=' . urlencode($nick));
+            return;
+        }
+        echo $recoveryError;
+    }
     echo '<BR /><TABLE CELLSPACING=0 CELLPADDING=0 BORDER=0 WIDTH=100%><TR><TD><div style="text-align:center">
 				<a href="?subtopic=lostaccount&action=step1&action_type=reckey&nick=' . urlencode($nick) . '" border="0"><IMG SRC="' . $template_path . '/images/global/buttons/sbutton_back.gif" NAME="Back" ALT="Back" BORDER=0 WIDTH=120 HEIGHT=18></a></div>
 				</TD></TR></FORM></TABLE></TABLE>';

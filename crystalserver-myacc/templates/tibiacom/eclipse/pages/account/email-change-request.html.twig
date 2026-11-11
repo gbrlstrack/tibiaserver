@@ -1,0 +1,22 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Solicitação de troca de email'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <dl class="ec-definitions">
+            <dt>Novo email</dt><dd>{{ email_new|e }}</dd>
+            {% if not ready %}<dt>Disponível em</dt><dd>{{ email_new_time|date('d/m/Y H:i:s') }}</dd>{% endif %}
+        </dl>
+        <div class="ec-actions">
+            {% if ready %}
+                <form method="post" action="{{ getLink('account/email') }}">
+                    <input type="hidden" name="changeemailsave" value="1">
+                    {{ ui.button({label:'Confirmar novo email',type:'submit'}) }}
+                </form>
+            {% endif %}
+            <form method="post" action="{{ getLink('account/email') }}">
+                <input type="hidden" name="emailchangecancel" value="1">
+                {{ ui.button({label:'Cancelar solicitação',type:'submit',variant:'silver'}) }}
+            </form>
+            {{ ui.button({label:'Voltar à conta',href:getLink('account/manage'),variant:'silver'}) }}
+        </div>
+    {% endblock %}
+{% endembed %}

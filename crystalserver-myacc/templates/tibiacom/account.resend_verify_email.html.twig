@@ -1,0 +1,11 @@
+{% if config('eclipse_enabled') %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Confirmar reenvio de verificação'} %}{% block body %}
+{% import 'eclipse/components/ui.html.twig' as ui %}
+
+
+<form class="ec-form ec-account-form" action="{{ getLink('account/resend/verify') }}" method="post">
+<input type="hidden" name="confirmresend" value="1">
+<dl class="ec-definitions"><dt>Conta</dt><dd>{{ name }}</dd><dt>Email</dt><dd>{{ email }}</dd></dl>
+<div class="ec-actions">{{ ui.button({label:'Enviar verificação',type:'submit'}) }}{{ ui.button({label:'Voltar à conta',href:getLink('account/manage'),variant:'silver'}) }}</div>
+</form>{% endblock %}{% endembed %}
+{% else %}{% include '@legacy/account.resend_verify_email.html.twig' %}{% endif %}
