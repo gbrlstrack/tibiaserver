@@ -20,7 +20,7 @@
 @media (max-width: 650px) { .review-fields { grid-template-columns: minmax(0,1fr); } }
 </style>
 {% autoescape 'html' %}
-<div class="box"><div class="box-header"><h3 class="box-title">Revisão financeira e operação</h3></div><div class="box-body">
+<div class="box ec-admin-page"><div class="box-header"><h2 class="box-title">Revisão financeira e operação</h2></div><div class="box-body">
 <p>Ambiente: <strong>{{ environment == 'production' ? 'Produção' : 'Teste' }}</strong>. Analise os pagamentos que precisam de decisão e configure vendas, entregas e lançamento. As decisões ficam registradas no histórico.</p>
 {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div><p><a href="?p=payment_reviews">Recarregar e conferir pendências</a></p>{% endif %}
 {% if success %}<div class="alert alert-success" role="status">{{ success }}</div>{% endif %}
@@ -29,13 +29,13 @@
 <h4>Alertas do painel</h4><p>Atualizado em {{ operations_report.observed_at|date('d/m/Y H:i:s','UTC') }} UTC. Prazo de revisão: até 24 horas.</p>
 {% for alert in operations_report.alerts %}<div class="alert {{ alert.severity == 'critical' ? 'alert-danger' : 'alert-warning' }}"><a href="{{ alert.link }}">{{ alert.title }}</a>: {{ alert.count }}</div>{% else %}<p>Nenhum alerta detectado nesta consulta.</p>{% endfor %}
 <h4 class="review-label">Restituições previstas para o lançamento {{ fields.help('review-rights-help', 'Restituições previstas para o lançamento', 'Este resumo separa coins e dias VIP contratados para restituição, valores já entregues e quantidades pendentes ou bloqueadas para análise. O saldo atual da conta é uma informação diferente.') }}</h4><p>Quantidades separadas por benefício. Saldo atual da conta não representa o total restituído.</p>
-<table class="table table-striped"><thead><tr><th>Benefício</th><th>Total contratado</th><th>Já restituído</th><th>A entregar</th><th>Bloqueado para análise</th></tr></thead><tbody>
-{% for r in operations_report.rights %}<tr><td>{{ r.product_type == 'coins' ? 'Coins' : 'Dias VIP' }}</td><td>{{ r.contracted }}</td><td>{{ r.delivered }}</td><td>{{ r.pending }}</td><td>{{ r.blocked }}</td></tr>{% else %}<tr><td colspan="5">Nenhum direito registrado neste ambiente.</td></tr>{% endfor %}</tbody></table>
-{% if operations_report.verification_queue %}<details><summary>Notificações aguardando conferência técnica (50 mais antigas)</summary><table class="table"><tr><th>Evento</th><th>Pagamento</th><th>Causa</th><th>Tentativas</th></tr>{% for e in operations_report.verification_queue %}<tr><td>{{ e.id }}</td><td>{{ e.external_id }}</td><td>{{ e.last_error }}</td><td>{{ e.attempts }}</td></tr>{% endfor %}</table></details>{% endif %}
+<div class="table-responsive" role="region" aria-label="Restituições por benefício" tabindex="0"><table class="table table-striped"><thead><tr><th>Benefício</th><th>Total contratado</th><th>Já restituído</th><th>A entregar</th><th>Bloqueado para análise</th></tr></thead><tbody>
+{% for r in operations_report.rights %}<tr><td>{{ r.product_type == 'coins' ? 'Coins' : 'Dias VIP' }}</td><td>{{ r.contracted }}</td><td>{{ r.delivered }}</td><td>{{ r.pending }}</td><td>{{ r.blocked }}</td></tr>{% else %}<tr><td colspan="5">Nenhum direito registrado neste ambiente.</td></tr>{% endfor %}</tbody></table></div>
+{% if operations_report.verification_queue %}<details><summary>Notificações aguardando conferência técnica (50 mais antigas)</summary><div class="table-responsive" role="region" aria-label="Fila de notificações" tabindex="0"><table class="table"><tr><th>Evento</th><th>Pagamento</th><th>Causa</th><th>Tentativas</th></tr>{% for e in operations_report.verification_queue %}<tr><td>{{ e.id }}</td><td>{{ e.external_id }}</td><td>{{ e.last_error }}</td><td>{{ e.attempts }}</td></tr>{% endfor %}</table></div></details>{% endif %}
 <details><summary>Backups e exportações locais</summary><p>Destino configurável; padrão: /home/tibiaserver/payment-campaign-artifacts/. Os backups contêm dados privados. O painel exibe o registro de geração, sem abrir os arquivos.</p>{% for kind,item in operations_report.archive %}<p>{{ kind == 'archive_backup_created' ? 'Backup' : 'Exportação da auditoria' }}: {% if item %}{{ item.created_at|date('d/m/Y H:i:s','UTC') }} UTC · {{ item.metadata.restore_status|default('not_verified') }}{% else %}sem geração registrada{% endif %}</p>{% endfor %}</details>
 {% endif %}
 <h4>Pagamentos que precisam de análise ou já foram revisados</h4><p>{{ case_count|default(0) }} casos · página {{ page|default(1) }}. Casos abertos mais antigos aparecem primeiro.</p>
-<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Nº do caso</th><th>Pedido / ID da conta</th><th>Pagamento no provedor</th><th>Motivo da revisão</th><th>Situação da análise</th></tr></thead><tbody>
+<div class="table-responsive" role="region" aria-label="Casos de revisão financeira" tabindex="0"><table class="table table-striped"><thead><tr><th>Nº do caso</th><th>Pedido / ID da conta</th><th>Pagamento no provedor</th><th>Motivo da revisão</th><th>Situação da análise</th></tr></thead><tbody>
 {% for c in cases %}<tr><td><a href="?p=payment_reviews&amp;id={{ c.id }}">{{ c.id }}</a></td><td>{{ c.order_public_id }} / {{ c.account_id }}</td><td>{{ c.external_id }}<br>{{ c.payment_status }}</td><td>{{ c.reason }}</td><td>{{ c.state }}{% if c.resolution %} · {{ c.resolution }}{% endif %}</td></tr>{% else %}<tr><td colspan="5">Nenhum caso registrado.</td></tr>{% endfor %}
 </tbody></table></div>
 <p>{% if has_previous|default(false) %}<a class="btn btn-default" href="?p=payment_reviews&amp;page={{ page - 1 }}">Página anterior</a>{% endif %} {% if has_next|default(false) %}<a class="btn btn-default" href="?p=payment_reviews&amp;page={{ page + 1 }}">Próxima página</a>{% endif %}</p>
@@ -46,7 +46,7 @@
 <p>Entregue no beta: {{ case.original_delivery ? case.original_delivery.quantity : 0 }}. Previsto no lançamento: {{ case.right ? case.right.quantity : 0 }}. Restituído: {{ case.restitution ? case.restitution.quantity : 0 }}. Compensação: {{ case.compensation ? case.compensation.quantity : 0 }}.</p>
 <details><summary>Evidência financeira registrada</summary><pre>{{ case.evidence_json }}</pre></details>
 {% if case.state == 'open' %}
-<form class="review-form" method="post" action="?p=payment_reviews">
+<form class="review-form ea-form" method="post" action="?p=payment_reviews">
 <input type="hidden" name="action" value="resolve"><input type="hidden" name="id" value="{{ case.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_key }}">
 <div class="form-group"><div class="review-label"><label for="review-decision">Como resolver este pagamento</label> {{ fields.help('review-decision-help', 'Como resolver este pagamento', 'Escolha entre manter o caso em análise, cumprir os benefícios do contrato original, conceder uma compensação excepcional ou registrar uma solução realizada fora do sistema. Confira o efeito da opção escolhida abaixo.') }}</div>
 <select id="review-decision" name="decision" class="form-control" data-review-effect-target="review-decision-effect">
@@ -73,7 +73,7 @@
 {% endif %}
 <hr><h4 id="payment-operation">Operação dos pagamentos e cadastro do lançamento</h4><p>Fase atual: {{ {'beta':'Beta','reset_em_manutencao':'Manutenção para o lançamento','lancamento':'Lançamento oficial'}[operation.phase]|default(operation.phase) }}. Novas vendas: {{ operation.sales_enabled ? 'permitidas' : 'suspensas' }}. Entregas: {{ operation.deliveries_enabled ? 'permitidas' : 'suspensas' }}.</p>
 {% if launch %}<p>Lançamento: {{ launch.name }} ({{ launch.public_id }}). Situação do reset: {{ {'pending':'Pendente','completed':'Concluído'}[launch.reset_status]|default(launch.reset_status) }}.</p>{% endif %}
-<form class="review-form" method="post" action="?p=payment_reviews">
+<form class="review-form ea-form" method="post" action="?p=payment_reviews">
 <input type="hidden" name="action" value="phase"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action_key" value="{{ action_key }}"><input type="hidden" name="expected_revision" value="{{ operation.revision }}">
 <div class="form-group"><div class="review-label"><label for="review-operation-action">O que deseja fazer com os pagamentos</label> {{ fields.help('review-operation-action-help', 'Ação sobre pagamentos e lançamento', 'Selecione a operação desejada. Cadastrar um lançamento apenas cria a identidade usada pelas campanhas de restituição; entrar em manutenção suspende vendas e entregas. Cada opção apresenta seu efeito abaixo.') }}</div>
 <select id="review-operation-action" class="form-control" name="phase_action" required data-review-effect-target="review-operation-effect">
