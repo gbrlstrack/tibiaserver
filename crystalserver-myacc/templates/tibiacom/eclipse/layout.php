@@ -77,17 +77,6 @@ foreach ($status as $eclipseWorld) {
         <footer class="eclipse-footer"><?= template_footer(); ?></footer>
     </main>
     <aside class="eclipse-right" aria-label="Comunidade e destaques">
-        <?php if (in_array('donate', $eclipseBoxes, true)): ?>
-            <section class="eclipse-panel eclipse-webshop">
-                <h2 class="eclipse-heading"><?= eclipse_icon('cart'); ?>Webshop</h2>
-                <div class="eclipse-panel-body">
-                    <img class="eclipse-store-gem" src="<?= eclipse_escape($template_path); ?>/images/eclipse/icons/gem.png" alt="" width="96" height="112">
-                    <h3>Conteúdo exclusivo</h3>
-                    <p>Conheça os pacotes disponíveis na loja.</p>
-                    <a class="eclipse-button" href="<?= eclipse_url(getLink('payments')); ?>">Obter Strack Coins</a>
-                </div>
-            </section>
-        <?php endif; ?>
         <?php if (in_array('poll', $eclipseBoxes, true)) { include __DIR__ . '/../boxes/poll.php'; } ?>
         <section class="eclipse-panel">
             <h2 class="eclipse-heading"><?= eclipse_icon('swords'); ?>Boosted</h2>

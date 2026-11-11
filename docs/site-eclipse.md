@@ -11,7 +11,7 @@ Implementação local em 10/11/2026. O template continua identificado como `tibi
 - Menus vindos de `get_template_menus()`: preserva links, opções configuradas e visibilidade da loja. Categorias apresentadas na ordem Notícias, Conta, Biblioteca, Comunidade e demais seções existentes. Conteúdo dos links não foi traduzido ou regravado no banco.
 - Notícias e featured article mantêm seus providers. Tickers usam `details/summary` acessível, com ações administrativas existentes. Nenhum anúncio ou número ilustrativo foi inserido no conteúdo real.
 - Login Eclipse com labels, autocomplete e os mesmos campos/nomes do formulário anterior (`account_login`, `password_login`, `remember_me`, `redirect`, `page=overview`), mesma rota e POST. Processamento de autenticação não alterado. Template de login antigo mantido no ramo de rollback.
-- Webshop aponta a `payments`; enquete continua via provider existente; boosted mantém dados e URLs de outfit/item configuradas; indisponibilidade das tabelas é tratada. Demais widgets configurados continuam incluídos.
+- A coluna direita mostra a enquete quando ativa, os destaques Boosted e os demais widgets configurados para o Eclipse. O item `donate` da configuração é ignorado nessa coluna.
 - Wiki só aparece se houver URL configurada; não foi inventado um destino. Contagem online continua usando status real. Não foram adicionadas bandeiras sem um fluxo real de tradução.
 - Responsividade: desktop em três colunas, intermediário em duas com widgets abaixo, mobile em uma com menu expansível. Sem JavaScript o menu permanece acessível.
 

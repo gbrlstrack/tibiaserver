@@ -84,7 +84,8 @@ $html = ob_get_clean();
 // substitute only the boosted thumbnail after rendering; no server handler is used.
 $html = str_replace('loading="lazy" src="#"', 'loading="eager" src="' . $template_path . '/images/eclipse/icons/swords.png"', $html);
 if ($config['eclipse_enabled']) {
-    foreach (['eclipse-grid','eclipse-content','eclipse-heading','eclipse-right','eclipse-boosted','eclipse.js','Webshop','</body>'] as $required) { if (strpos($html,$required)===false) { throw new RuntimeException('Missing component: ' . $required); } }
+    foreach (['eclipse-grid','eclipse-content','eclipse-heading','eclipse-right','eclipse-boosted','eclipse.js','</body>'] as $required) { if (strpos($html,$required)===false) { throw new RuntimeException('Missing component: ' . $required); } }
+    if (str_contains($html, 'eclipse-webshop') || str_contains($html, 'id="donate-panel"')) { throw new RuntimeException('Unexpected webshop sidebar card'); }
     $showPoll = PAGE === 'news' && !$empty && !in_array('--poll-unavailable', $argv, true);
     if (str_contains($html, 'id="CurrentPollBox"') !== $showPoll) { throw new RuntimeException('Unexpected poll sidebar state'); }
     if ($empty && strpos($html,'Indisponível')===false) { throw new RuntimeException('Missing empty state'); }
