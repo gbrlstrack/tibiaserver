@@ -2,7 +2,13 @@
 
 $panelPlayers = [];
 $rankOutfitImagesUrl = $config['rank_outfit_images_url'] ?? $config['outfit_images_url'];
-foreach (getTopPlayers(5) as $player) {
+try {
+    $topPlayers = getTopPlayers(5);
+} catch (Throwable $error) {
+    error_log('Highscores sidebar unavailable: ' . get_class($error) . ' (' . $error->getCode() . ')');
+    $topPlayers = [];
+}
+foreach ($topPlayers as $player) {
     $outfit_url = '';
     if ($config['online_outfit']) {
         $outfit_url = $rankOutfitImagesUrl . '?id=' . $player['looktype']
@@ -16,7 +22,7 @@ foreach (getTopPlayers(5) as $player) {
         'name' => $player['name'],
         'url' => getPlayerLink($player['name'], false),
         'level' => $player['level'],
-        'vocation' => $config['vocations'][$player['vocation']],
+        'vocation' => $config['vocations'][$player['vocation']] ?? '',
         'outfit' => $outfit_url,
     ];
 }
@@ -25,5 +31,5 @@ $twig->display('rank.html.twig', [
     'title' => 'Highscores',
     'panel_id' => 'rank-panel',
     'players' => $panelPlayers,
-    'highscores_url' => BASE_URL . '?highscores',
+    'highscores_url' => getLink('highscores'),
 ]);

@@ -11,8 +11,8 @@ Implementação local em 10/11/2026. O template continua identificado como `tibi
 - O menu compacto do Eclipse organiza os links nas seções Notícias, Conta, Biblioteca, Comunidade, Custom, Suporte e Bazar de Chars. Itens sem rota nativa aparecem quando o menu do MyAAC tem um link cadastrado com o mesmo nome. Seções vazias ficam ocultas. Para mostrar o menu completo novamente, defina `$config['eclipse_compact_menu'] = false;` em `config.local.php`.
 - Notícias e featured article mantêm seus providers. Tickers usam `details/summary` acessível, com ações administrativas existentes. Nenhum anúncio ou número ilustrativo foi inserido no conteúdo real.
 - Login Eclipse com labels, autocomplete e os mesmos campos/nomes do formulário anterior (`account_login`, `password_login`, `remember_me`, `redirect`, `page=overview`), mesma rota e POST. Processamento de autenticação não alterado. Template de login antigo mantido no ramo de rollback.
-- A coluna direita mostra a enquete quando ativa, os destaques Boosted e os demais widgets configurados para o Eclipse. O item `donate` da configuração é ignorado nessa coluna.
-- Wiki só aparece se houver URL configurada; não foi inventado um destino. Contagem online continua usando status real. Não foram adicionadas bandeiras sem um fluxo real de tradução.
+- A coluna direita do Eclipse exibe Boosted, Highscores, Discord e Webshop nessa ordem. Discord usa a URL configurada e Webshop aponta para `payments`. O layout legado usa os widgets da configuração `boxes`.
+- Contagem online continua usando status real. Não foram adicionadas bandeiras sem um fluxo real de tradução.
 - Responsividade: desktop em três colunas, intermediário em duas com widgets abaixo, mobile em uma com menu expansível. Sem JavaScript o menu permanece acessível.
 
 ## Pontos de entrada
@@ -27,7 +27,6 @@ Em `config.local.php` do ambiente:
 
 ```php
 $config['eclipse_enabled'] = true;
-$config['eclipse_wiki_url'] = ''; // preencher somente com a URL oficial existente
 ```
 
 Para voltar à apresentação anterior, definir `eclipse_enabled` como `false`. Não há migração de banco associada à skin. Fazer backup/versionamento do template e do config local antes de publicar. Subir o template completo, incluindo fontes, imagens, PHP, Twig, CSS e JS; não apenas o CSS. Invalidar o cache Twig (`cache/twig-strackot/`) pelo procedimento operacional do ambiente, pois produção usa `auto_reload=false`; não apagar outras áreas de cache indiscriminadamente. O CSS/JS novo usa versão `20261110` nos links.

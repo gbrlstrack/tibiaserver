@@ -3,7 +3,6 @@
 // Set false in config.local.php to restore the legacy presentation.
 $config['eclipse_enabled'] = $config['eclipse_enabled'] ?? true;
 $config['eclipse_compact_menu'] = $config['eclipse_compact_menu'] ?? true;
-$config['eclipse_wiki_url'] = $config['eclipse_wiki_url'] ?? '';
 // Separate source for ranking portraits; deployments may override it in config.local.php.
 $config['rank_outfit_images_url'] = $config['rank_outfit_images_url'] ?? 'https://outfit-images.ots.me/latest_walk/animoutfit.php';
 // Boosted appearances also support item-based bosses (Canary/OTBR IDs).

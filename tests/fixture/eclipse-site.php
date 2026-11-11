@@ -23,12 +23,18 @@ $template_name = 'tibiacom';
 $template_path = 'file:///' . str_replace('\\', '/', $siteRoot) . '/templates/tibiacom';
 $empty = in_array('--empty', $argv, true);
 $logged = in_array('--logged', $argv, true);
-$config = ['eclipse_enabled' => !in_array('--legacy', $argv, true), 'eclipse_wiki_url' => '', 'boxes' => 'donate,poll,discord', 'gifts_system' => true, 'discord_link' => 'https://discord.gg/example', 'instagram_link' => 'strackot', 'status_bar' => true, 'template_allow_change' => false, 'allow_menu_animated' => false, 'background_image' => 'background-artwork.jpg', 'pace_load' => false, 'news_date_format' => 'd/m/Y', 'news_author' => false];
+$config = ['eclipse_enabled' => !in_array('--legacy', $argv, true), 'boxes' => 'donate,poll,discord', 'gifts_system' => true, 'discord_link' => 'https://discord.gg/example', 'instagram_link' => 'strackot', 'status_bar' => true, 'template_allow_change' => false, 'allow_menu_animated' => false, 'background_image' => 'background-artwork.jpg', 'pace_load' => false, 'news_date_format' => 'd/m/Y', 'news_author' => false, 'online_outfit' => false, 'vocations' => [1 => 'Knight']];
 require 'templates/tibiacom/config.php';
 $config['boosted_outfit_images_url'] = $template_path . '/images/eclipse/icons/swords.png';
 function config($key) { global $config; return $config[$key] ?? null; }
 function configLua($key) { return 'StrackOT'; }
 function getLink($route) { return '?subtopic=' . rawurlencode($route); }
+function getPlayerLink($name, $generate = true) { return getLink('characters/' . $name); }
+function getTopPlayers($limit = 5) {
+    global $empty;
+    if (in_array('--rank-unavailable', $_SERVER['argv'], true)) { throw new PDOException('Rank query unavailable'); }
+    return $empty ? [] : [['name'=>'Cavaleiro de exemplo','level'=>72,'vocation'=>1]];
+}
 function escapeHtml($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function template_place_holder($slot) { global $siteRoot; return $slot === 'head_start' ? '<meta charset="utf-8"><base href="file:///' . str_replace('\\','/',$siteRoot) . '/"><title>StrackOT — offline fixture</title>' : ''; }
 function tickers() { global $tickers_content, $featured_article; return PAGE === 'news' ? $tickers_content . $featured_article : ''; }
@@ -85,9 +91,15 @@ $html = ob_get_clean();
 $html = str_replace('loading="lazy" src="#"', 'loading="eager" src="' . $template_path . '/images/eclipse/icons/swords.png"', $html);
 if ($config['eclipse_enabled']) {
     foreach (['eclipse-grid','eclipse-content','eclipse-heading','eclipse-right','eclipse-boosted','eclipse.js','</body>'] as $required) { if (strpos($html,$required)===false) { throw new RuntimeException('Missing component: ' . $required); } }
-    if (str_contains($html, 'eclipse-webshop') || str_contains($html, 'id="donate-panel"')) { throw new RuntimeException('Unexpected webshop sidebar card'); }
-    $showPoll = PAGE === 'news' && !$empty && !in_array('--poll-unavailable', $argv, true);
-    if (str_contains($html, 'id="CurrentPollBox"') !== $showPoll) { throw new RuntimeException('Unexpected poll sidebar state'); }
+    $sidebarStart = strpos($html, '<aside class="eclipse-right"');
+    $sidebar = substr($html, $sidebarStart, strpos($html, '</aside>', $sidebarStart) - $sidebarStart);
+    $panelOrder = -1;
+    foreach (['eclipse-boosted', 'id="rank-panel"', 'id="discord-panel"', 'eclipse-webshop'] as $panel) {
+        $position = strpos($sidebar, $panel);
+        if ($position === false || $position <= $panelOrder) { throw new RuntimeException('Sidebar panel missing or out of order: ' . $panel); }
+        $panelOrder = $position;
+    }
+    if (str_contains($sidebar, 'id="CurrentPollBox"') || str_contains($sidebar, 'id="donate-panel"')) { throw new RuntimeException('Unexpected extra sidebar panel'); }
     if ($empty && strpos($html,'Indisponível')===false) { throw new RuntimeException('Missing empty state'); }
     if ($logged && strpos($html,'>Sair</a>')===false) { throw new RuntimeException('Missing logout link'); }
 } elseif (strpos($html,'id="MenuColumn"')===false || strpos($html,'eclipse-grid')!==false) { throw new RuntimeException('Legacy rollback failed'); }

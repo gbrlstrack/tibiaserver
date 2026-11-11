@@ -9,8 +9,6 @@ if (empty($config['gifts_system'])) {
 $eclipseCompactMenu = !empty($config['eclipse_compact_menu']);
 $eclipseSections = eclipse_menu_sections($eclipseMenus, $config['menu_categories'], $eclipseCompactMenu);
 $eclipseTitle = PAGE === 'news' ? 'Notícias' : $title;
-$eclipseBoxes = is_array($config['boxes']) ? $config['boxes'] : explode(',', $config['boxes']);
-$eclipseBoxes = array_values(array_unique(array_map('trim', $eclipseBoxes)));
 $twig_loader->prependPath(__DIR__ . '/../boxes/templates');
 $eclipseOnline = false;
 foreach ($status as $eclipseWorld) {
@@ -71,10 +69,12 @@ foreach ($status as $eclipseWorld) {
                 <?= template_place_holder('center_top') . $content; ?>
             </div>
         </section>
-        <footer class="eclipse-footer"><?= template_footer(); ?></footer>
+        <footer class="eclipse-footer">
+            <?= template_footer(); ?>
+            <?php if (!empty($config['template_allow_change'])) { echo template_form(); } ?>
+        </footer>
     </main>
     <aside class="eclipse-right" aria-label="Comunidade e destaques">
-        <?php if (in_array('poll', $eclipseBoxes, true)) { include __DIR__ . '/../boxes/poll.php'; } ?>
         <section class="eclipse-panel">
             <h2 class="eclipse-heading"><?= eclipse_icon('swords'); ?>Boosted</h2>
             <div class="eclipse-boosted">
@@ -88,15 +88,17 @@ foreach ($status as $eclipseWorld) {
                 <?php endforeach; ?>
             </div>
         </section>
-        <?php foreach ($eclipseBoxes as $eclipseBox):
-            if (in_array($eclipseBox, ['donate', 'poll'], true) || !preg_match('/^[a-z0-9_-]+$/i', $eclipseBox)) { continue; }
-            $eclipseBoxFile = __DIR__ . '/../boxes/' . $eclipseBox . '.php';
-            if (is_file($eclipseBoxFile)) { include $eclipseBoxFile; }
-        endforeach; ?>
-        <?php if (!empty($config['eclipse_wiki_url'])): ?>
-            <section class="eclipse-panel"><h2 class="eclipse-heading"><?= eclipse_icon('book'); ?>Wiki</h2><div class="eclipse-panel-body"><p>Guias, criaturas, itens e quests.</p><a class="eclipse-button" href="<?= eclipse_url($config['eclipse_wiki_url']); ?>">Explorar a Wiki</a></div></section>
-        <?php endif; ?>
-        <?php if (!empty($config['template_allow_change'])) { echo template_form(); } ?>
+        <?php include __DIR__ . '/../boxes/rank.php'; ?>
+        <?php if (!empty($config['discord_link'])) { include __DIR__ . '/../boxes/discord.php'; } ?>
+        <section class="eclipse-panel eclipse-webshop">
+            <h2 class="eclipse-heading"><?= eclipse_icon('cart'); ?>Webshop</h2>
+            <div class="eclipse-panel-body">
+                <img class="eclipse-store-gem" src="<?= eclipse_escape($template_path); ?>/images/eclipse/icons/gem.png" alt="" width="84" height="96">
+                <h3>Conteúdo exclusivo</h3>
+                <p>Conheça os pacotes disponíveis na loja.</p>
+                <a class="eclipse-button" href="<?= eclipse_url(getLink('payments')); ?>">Obter Strack Coins</a>
+            </div>
+        </section>
     </aside>
 </div>
 <?= template_place_holder('body_end'); ?>
