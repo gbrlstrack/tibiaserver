@@ -1,0 +1,318 @@
+[
+  {
+    "width": 390,
+    "scroll": 375,
+    "fonts": true,
+    "overflowing": [
+      {
+        "tag": "ASIDE",
+        "className": "control-sidebar control-sidebar-dark",
+        "width": 230,
+        "right": 605
+      },
+      {
+        "tag": "DIV",
+        "className": "tab-content",
+        "width": 230,
+        "right": 605
+      },
+      {
+        "tag": "DIV",
+        "className": "tab-pane active",
+        "width": 200,
+        "right": 590
+      },
+      {
+        "tag": "H3",
+        "className": "control-sidebar-heading",
+        "width": 200,
+        "right": 590
+      },
+      {
+        "tag": "UL",
+        "className": "control-sidebar-menu",
+        "width": 230,
+        "right": 605
+      },
+      {
+        "tag": "LI",
+        "className": "",
+        "width": 230,
+        "right": 605
+      },
+      {
+        "tag": "A",
+        "className": "",
+        "width": 230,
+        "right": 605
+      },
+      {
+        "tag": "svg",
+        "className": "[object SVGAnimatedString]",
+        "width": 35,
+        "right": 425
+      },
+      {
+        "tag": "path",
+        "className": "[object SVGAnimatedString]",
+        "width": 34.9989013671875,
+        "right": 424.9989013671875
+      },
+      {
+        "tag": "DIV",
+        "className": "menu-info",
+        "width": 155,
+        "right": 590
+      },
+      {
+        "tag": "H4",
+        "className": "control-sidebar-subheading",
+        "width": 155,
+        "right": 590
+      },
+      {
+        "tag": "P",
+        "className": "",
+        "width": 155,
+        "right": 590
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "scroll": 753,
+    "fonts": true,
+    "overflowing": [
+      {
+        "tag": "ASIDE",
+        "className": "control-sidebar control-sidebar-dark",
+        "width": 230,
+        "right": 983
+      },
+      {
+        "tag": "DIV",
+        "className": "tab-content",
+        "width": 230,
+        "right": 983
+      },
+      {
+        "tag": "DIV",
+        "className": "tab-pane active",
+        "width": 200,
+        "right": 968
+      },
+      {
+        "tag": "H3",
+        "className": "control-sidebar-heading",
+        "width": 200,
+        "right": 968
+      },
+      {
+        "tag": "UL",
+        "className": "control-sidebar-menu",
+        "width": 230,
+        "right": 983
+      },
+      {
+        "tag": "LI",
+        "className": "",
+        "width": 230,
+        "right": 983
+      },
+      {
+        "tag": "A",
+        "className": "",
+        "width": 230,
+        "right": 983
+      },
+      {
+        "tag": "svg",
+        "className": "[object SVGAnimatedString]",
+        "width": 35,
+        "right": 803
+      },
+      {
+        "tag": "path",
+        "className": "[object SVGAnimatedString]",
+        "width": 34.9989013671875,
+        "right": 802.9989013671875
+      },
+      {
+        "tag": "DIV",
+        "className": "menu-info",
+        "width": 155,
+        "right": 968
+      },
+      {
+        "tag": "H4",
+        "className": "control-sidebar-subheading",
+        "width": 155,
+        "right": 968
+      },
+      {
+        "tag": "P",
+        "className": "",
+        "width": 155,
+        "right": 968
+      }
+    ]
+  },
+  {
+    "width": 1024,
+    "scroll": 1009,
+    "fonts": true,
+    "overflowing": [
+      {
+        "tag": "ASIDE",
+        "className": "control-sidebar control-sidebar-dark",
+        "width": 230,
+        "right": 1239
+      },
+      {
+        "tag": "DIV",
+        "className": "tab-content",
+        "width": 230,
+        "right": 1239
+      },
+      {
+        "tag": "DIV",
+        "className": "tab-pane active",
+        "width": 200,
+        "right": 1224
+      },
+      {
+        "tag": "H3",
+        "className": "control-sidebar-heading",
+        "width": 200,
+        "right": 1224
+      },
+      {
+        "tag": "UL",
+        "className": "control-sidebar-menu",
+        "width": 230,
+        "right": 1239
+      },
+      {
+        "tag": "LI",
+        "className": "",
+        "width": 230,
+        "right": 1239
+      },
+      {
+        "tag": "A",
+        "className": "",
+        "width": 230,
+        "right": 1239
+      },
+      {
+        "tag": "svg",
+        "className": "[object SVGAnimatedString]",
+        "width": 35,
+        "right": 1059
+      },
+      {
+        "tag": "path",
+        "className": "[object SVGAnimatedString]",
+        "width": 34.9989013671875,
+        "right": 1058.9989013671875
+      },
+      {
+        "tag": "DIV",
+        "className": "menu-info",
+        "width": 155,
+        "right": 1224
+      },
+      {
+        "tag": "H4",
+        "className": "control-sidebar-subheading",
+        "width": 155,
+        "right": 1224
+      },
+      {
+        "tag": "P",
+        "className": "",
+        "width": 155,
+        "right": 1224
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "scroll": 1425,
+    "fonts": true,
+    "overflowing": [
+      {
+        "tag": "ASIDE",
+        "className": "control-sidebar control-sidebar-dark",
+        "width": 230,
+        "right": 1655
+      },
+      {
+        "tag": "DIV",
+        "className": "tab-content",
+        "width": 230,
+        "right": 1655
+      },
+      {
+        "tag": "DIV",
+        "className": "tab-pane active",
+        "width": 200,
+        "right": 1640
+      },
+      {
+        "tag": "H3",
+        "className": "control-sidebar-heading",
+        "width": 200,
+        "right": 1640
+      },
+      {
+        "tag": "UL",
+        "className": "control-sidebar-menu",
+        "width": 230,
+        "right": 1655
+      },
+      {
+        "tag": "LI",
+        "className": "",
+        "width": 230,
+        "right": 1655
+      },
+      {
+        "tag": "A",
+        "className": "",
+        "width": 230,
+        "right": 1655
+      },
+      {
+        "tag": "svg",
+        "className": "[object SVGAnimatedString]",
+        "width": 35,
+        "right": 1475
+      },
+      {
+        "tag": "path",
+        "className": "[object SVGAnimatedString]",
+        "width": 34.9989013671875,
+        "right": 1474.9989013671875
+      },
+      {
+        "tag": "DIV",
+        "className": "menu-info",
+        "width": 155,
+        "right": 1640
+      },
+      {
+        "tag": "H4",
+        "className": "control-sidebar-subheading",
+        "width": 155,
+        "right": 1640
+      },
+      {
+        "tag": "P",
+        "className": "",
+        "width": 155,
+        "right": 1640
+      }
+    ]
+  }
+]
