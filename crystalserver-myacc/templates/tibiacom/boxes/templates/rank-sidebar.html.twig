@@ -4,7 +4,11 @@
     <ul class="side-panel__players">
         {% for player in players %}
             <li class="side-panel__player">
-                {% if player.outfit %}
+                {% if player.outfit and eclipse_rank %}
+                    <div class="side-panel__portrait-slot" aria-hidden="true">
+                        <img class="eclipse-sidebar-sprite{{ padded_outfits ? ' eclipse-sidebar-sprite--padded' : '' }}" data-eclipse-sidebar-sprite src="{{ player.outfit }}" alt="" width="64" height="64" loading="lazy">
+                    </div>
+                {% elseif player.outfit %}
                     <img class="side-panel__portrait" src="{{ player.outfit }}" alt="" width="64" height="64">
                 {% endif %}
                 <div class="side-panel__player-text">

@@ -51,7 +51,7 @@ function getTotalPlayersOnline()
             rel="stylesheet"/>
     <?php } ?>
 
-    <link href="<?= $template_path; ?>/css/panels.css?v=22" rel="stylesheet" type="text/css"/>
+    <link href="<?= $template_path; ?>/css/panels.css?v=23" rel="stylesheet" type="text/css"/>
     <script src="<?= $template_path; ?>/js/panels.js?v=1"></script>
 
     <script>
@@ -267,7 +267,7 @@ function getTotalPlayersOnline()
     </script>
     <?php if (!empty($config['eclipse_enabled'])): ?>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse.css?v=20261111-webshop-contrast">
+        <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse.css?v=20261111-sprites">
         <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse-components.css?v=20261110-v1">
         <script defer src="<?= $template_path; ?>/js/eclipse-components.js?v=20261110-v1"></script>
         <?php foreach (['account', 'community', 'content', 'social', 'bazaar', 'commerce'] as $eclipseDomain): ?>

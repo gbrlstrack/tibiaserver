@@ -58,3 +58,8 @@ function eclipse_boosted_image(array $row): string
     $query['direction'] = 3;
     return (string) $config['boosted_outfit_images_url'] . '?' . http_build_query($query);
 }
+
+function eclipse_has_padded_outfit(string $url): bool
+{
+    return parse_url($url, PHP_URL_HOST) === 'outfit-images.ots.me';
+}

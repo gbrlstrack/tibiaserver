@@ -190,9 +190,43 @@ body.eclipse-site{--ec-bg:#101114;--ec-panel:#141619;--ec-text:#eeeef0;--ec-mute
     font: 700 14px/1.25 'Source Sans 3', Arial, sans-serif;
     text-transform: uppercase;
 }
-.eclipse-boosted{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 4px 4px;text-align:center}
+.eclipse-sidebar-sprite {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+/* The default outfit renderer anchors the artwork toward the lower right. */
+.eclipse-sidebar-sprite--padded { transform: translate(-17%, -18%); }
+.eclipse-boosted{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 4px 4px;text-align:center}
 .eclipse-boosted figure{min-width:0;margin:0}
-.eclipse-boosted figure>img{display:block;width:74px;height:74px;object-fit:contain;margin:0 auto 6px;border:1px solid #717079;background:#25272c}
+.eclipse-boosted-portrait {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: min(100%, 96px);
+    aspect-ratio: 1;
+    margin: 0 auto 6px;
+}
+.eclipse-boosted-portrait::before,
+.eclipse-boosted-portrait::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+}
+.eclipse-boosted-portrait::before {
+    inset: 7%;
+    z-index: -1;
+    background: radial-gradient(ellipse at 50% 60%, #3a2631, #15161b 76%);
+}
+.eclipse-boosted-portrait::after {
+    inset: 0;
+    background: url('../images/eclipse/boosted-portrait-frame.png') center / contain no-repeat;
+}
+.eclipse-boosted-portrait .eclipse-sidebar-sprite { width: 72%; height: 72%; }
+.eclipse-boosted-portrait .eclipse-sidebar-sprite--padded { transform: translate(-17%, -19%); }
 .eclipse-boosted figcaption{display:grid;gap:3px;font-size:13px;line-height:1.3}
 .eclipse-boosted figcaption span{overflow-wrap:anywhere;color:#c6c7cf}
 .eclipse-footer{padding:12px;text-align:center;color:var(--ec-muted);font-size:12px}

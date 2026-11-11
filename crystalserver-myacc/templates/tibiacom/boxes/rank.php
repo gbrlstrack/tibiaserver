@@ -1,7 +1,11 @@
 <?php
 
+require_once __DIR__ . '/../eclipse/helpers.php';
+
 $panelPlayers = [];
 $rankOutfitImagesUrl = $config['rank_outfit_images_url'] ?? $config['outfit_images_url'];
+$eclipseRank = !empty($config['eclipse_enabled']);
+$paddedOutfits = $eclipseRank && eclipse_has_padded_outfit((string) $rankOutfitImagesUrl);
 try {
     $topPlayers = getTopPlayers(5);
 } catch (Throwable $error) {
@@ -27,9 +31,11 @@ foreach ($topPlayers as $player) {
     ];
 }
 
-$twig->display('rank.html.twig', [
+$twig->display('rank-sidebar.html.twig', [
     'title' => 'Highscores',
     'panel_id' => 'rank-panel',
     'players' => $panelPlayers,
     'highscores_url' => getLink('highscores'),
+    'eclipse_rank' => $eclipseRank,
+    'padded_outfits' => $paddedOutfits,
 ]);

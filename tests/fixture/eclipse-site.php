@@ -25,7 +25,11 @@ $empty = in_array('--empty', $argv, true);
 $logged = in_array('--logged', $argv, true);
 $config = ['eclipse_enabled' => !in_array('--legacy', $argv, true), 'boxes' => 'donate,poll,discord', 'gifts_system' => true, 'discord_link' => 'https://discord.gg/example', 'instagram_link' => 'strackot', 'status_bar' => true, 'template_allow_change' => false, 'allow_menu_animated' => false, 'background_image' => 'background-artwork.jpg', 'pace_load' => false, 'news_date_format' => 'd/m/Y', 'news_author' => false, 'online_outfit' => false, 'vocations' => [1 => 'Knight']];
 require 'templates/tibiacom/config.php';
-$config['boosted_outfit_images_url'] = $template_path . '/images/eclipse/icons/swords.png';
+$sidebarSprites = in_array('--sidebar-sprites', $argv, true);
+$config['online_outfit'] = $sidebarSprites;
+if (!$sidebarSprites) {
+    $config['boosted_outfit_images_url'] = $template_path . '/images/eclipse/icons/swords.png';
+}
 function config($key) { global $config; return $config[$key] ?? null; }
 function configLua($key) { return 'StrackOT'; }
 function getLink($route) { return '?subtopic=' . rawurlencode($route); }
@@ -33,7 +37,7 @@ function getPlayerLink($name, $generate = true) { return getLink('characters/' .
 function getTopPlayers($limit = 5) {
     global $empty;
     if (in_array('--rank-unavailable', $_SERVER['argv'], true)) { throw new PDOException('Rank query unavailable'); }
-    return $empty ? [] : [['name'=>'Cavaleiro de exemplo','level'=>72,'vocation'=>1]];
+    return $empty ? [] : [['name'=>'Cavaleiro de exemplo','level'=>72,'vocation'=>1,'looktype'=>130,'lookhead'=>95,'lookbody'=>113,'looklegs'=>39,'lookfeet'=>115]];
 }
 function escapeHtml($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function template_place_holder($slot) { global $siteRoot; return $slot === 'head_start' ? '<meta charset="utf-8"><base href="file:///' . str_replace('\\','/',$siteRoot) . '/"><title>StrackOT — offline fixture</title>' : ''; }
@@ -58,7 +62,8 @@ class EclipseFixtureDatabase {
             return new EclipseFixtureStatement($empty ? false : ['id'=>1,'question'=>'Qual evento você gostaria de ver na próxima temporada?']);
         }
         if ($empty) { return new EclipseFixtureStatement(false); }
-        return new EclipseFixtureStatement(['boostname'=>strpos($sql,'boosted_boss') !== false ? 'Boss de teste' : 'Criatura de teste','looktype'=>128,'looktypeEx'=>0,'lookhead'=>0,'lookbody'=>0,'looklegs'=>0,'lookfeet'=>0,'lookaddons'=>0,'lookmount'=>0]);
+        $boss = strpos($sql, 'boosted_boss') !== false;
+        return new EclipseFixtureStatement(['boostname'=>$boss ? 'Boss de teste' : 'Criatura de teste','looktype'=>$boss ? 1031 : 19,'looktypeEx'=>0,'lookhead'=>0,'lookbody'=>0,'looklegs'=>0,'lookfeet'=>0,'lookaddons'=>0,'lookmount'=>0]);
     }
 }
 $db = new EclipseFixtureDatabase();

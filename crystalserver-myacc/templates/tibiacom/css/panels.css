@@ -189,12 +189,12 @@
   border-top: 1px solid var(--ec-line);
 }
 
-.eclipse-site #rank-panel .side-panel__portrait {
+.eclipse-site #rank-panel .side-panel__portrait-slot {
+  display: grid;
+  place-items: center;
   flex: 0 0 48px;
   width: 48px;
   height: 48px;
-  object-fit: contain;
-  image-rendering: pixelated;
 }
 
 .eclipse-site #rank-panel .side-panel__player-text {

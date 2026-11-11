@@ -22,7 +22,9 @@
         mobile.addEventListener('change', sync);
         sync();
     }
-    document.querySelectorAll('.eclipse-boosted img').forEach(image => {
-        image.addEventListener('error', () => { image.hidden = true; });
+    document.querySelectorAll('[data-eclipse-sidebar-sprite]').forEach(image => {
+        const hide = () => { image.hidden = true; };
+        image.addEventListener('error', hide, { once: true });
+        if (image.complete && image.naturalWidth === 0) hide();
     });
 })();

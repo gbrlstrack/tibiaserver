@@ -80,9 +80,15 @@ foreach ($status as $eclipseWorld) {
             <div class="eclipse-boosted">
                 <?php foreach (['boosted_boss' => 'Boss', 'boosted_creature' => 'Criatura'] as $eclipseTable => $eclipseLabel):
                     $eclipseBoosted = eclipse_boosted($db, $eclipseTable);
+                    $eclipseSprite = $eclipseBoosted ? eclipse_boosted_image($eclipseBoosted) : '';
+                    $eclipsePadded = empty($eclipseBoosted['looktypeEx']) && eclipse_has_padded_outfit($eclipseSprite);
                 ?>
                     <figure>
-                        <?php if ($eclipseBoosted): ?><img loading="lazy" src="<?= eclipse_url(eclipse_boosted_image($eclipseBoosted)); ?>" alt="" width="64" height="64"><?php endif; ?>
+                        <div class="eclipse-boosted-portrait" aria-hidden="true">
+                            <?php if ($eclipseSprite !== ''): ?>
+                                <img class="eclipse-sidebar-sprite<?= $eclipsePadded ? ' eclipse-sidebar-sprite--padded' : ''; ?>" data-eclipse-sidebar-sprite loading="lazy" src="<?= eclipse_url($eclipseSprite); ?>" alt="" width="64" height="64">
+                            <?php endif; ?>
+                        </div>
                         <figcaption><strong><?= $eclipseLabel; ?></strong><span><?= eclipse_escape($eclipseBoosted['boostname'] ?? 'Indisponível'); ?></span></figcaption>
                     </figure>
                 <?php endforeach; ?>
@@ -107,5 +113,5 @@ foreach ($status as $eclipseWorld) {
 </div>
 <?= template_place_holder('body_end'); ?>
 <div id="HelperDivContainer" role="tooltip"><div class="HelperDivArrow"></div><div id="HelperDivHeadline"></div><div id="HelperDivText"></div></div>
-<script defer src="<?= eclipse_escape($template_path); ?>/js/eclipse.js?v=20261110"></script>
+<script defer src="<?= eclipse_escape($template_path); ?>/js/eclipse.js?v=20261111-sprites"></script>
 <script src="<?= eclipse_escape($template_path); ?>/js/generic.js"></script>
