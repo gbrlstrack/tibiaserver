@@ -251,7 +251,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
 }
 
 ?>
-<div class="row">
+<div class="row ec-admin-page">
     <?php if (isset($account) && $account->isLoaded()) {
         $statement=$db->prepare('SELECT premdays,lastday,coins,coins_transferable FROM accounts WHERE id=?');
         $statement->execute([$account->getId()]);
@@ -265,21 +265,22 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
     ?>
 
     <form action="<?= $base . ((isset($id) && $id > 0) ? '&id=' . $id : ''); ?>" method="post"
-          class="form-horizontal col-md-8">
+          class="form-horizontal col-12 col-lg-8">
         <input type="hidden" name="financial_edit_token" value="<?= $financialEditToken ?>"/>
         <div class="">
             <div class="box box-primary">
+                <div class="box-header with-border"><h2 class="box-title">Editar conta</h2></div>
                 <div class="box-body">
                     <div class="row">
                         <?php if (USE_ACCOUNT_NAME): ?>
-                            <div class="col-4 mb-3">
+                            <div class="col-12 col-md-4 mb-3">
                                 <label for="name" class="control-label">Account Name:</label>
                                 <input type="text" class="form-control" id="name" name="name"
                                        autocomplete="off" style="cursor: auto;"
                                        value="<?= $account->getName(); ?>"/>
                             </div>
                         <?php endif; ?>
-                        <div class="col-5 mb-3">
+                        <div class="col-12 col-md-5 mb-3">
                             <label for="c_pass" class="control-label">Password: (check to change)</label>
                             <div class="input-group">
                                 <div class="input-group-addon btn">
@@ -291,7 +292,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                                        value=""/>
                             </div>
                         </div>
-                        <div class="col-3 mb-3">
+                        <div class="col-12 col-md-3 mb-3">
                             <label for="account_id" class="control-label">Account ID:</label>
                             <input type="text" class="form-control" id="account_id" name="account_id"
                                    autocomplete="off" style="cursor: auto;" size="8" maxlength="11" disabled
@@ -307,7 +308,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                                 ? ["Normal", "Tutor", "Senior Tutor", "Gamemaster", "Community Manager", "God"]
                                 : ["Normal", "Tutor", "Senior Tutor", "Gamemaster", "God"];
                             ?>
-                            <div class="col-6">
+                            <div class="col-12 col-md-6">
                                 <label for="group" class="control-label">Account Type:</label>
                                 <select name="group" id="group" class="form-control">
                                     <?php foreach ($acc_type as $id => $a_type): ?>
@@ -319,7 +320,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                             <?php
                         } elseif ($hasGroupColumn) {
                             ?>
-                            <div class="col-6 mb-3">
+                            <div class="col-12 col-md-6 mb-3">
                                 <label for="group" class="control-label">Account Type:</label>
                                 <select name="group" id="group" class="form-control">
                                     <?php
@@ -330,7 +331,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                                 </select>
                             </div>
                         <?php } ?>
-                        <div class="col-6 mb-3">
+                        <div class="col-12 col-md-6 mb-3">
                             <label for="web_flags" class="control-label">Website Access:</label>
                             <select name="web_flags" id="web_flags" class="form-control">
                                 <?php $web_acc = array("None", "Admin", "Super Admin", "(Admin + Super Admin)");
@@ -343,20 +344,20 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                     </div>
                     <div class="row">
                         <?php if ($hasSecretColumn): ?>
-                            <div class="col-6 mb-3">
+                            <div class="col-12 col-md-6 mb-3">
                                 <label for="secret" class="control-label">Secret:</label>
                                 <input type="text" class="form-control" id="secret" name="secret"
                                        autocomplete="off" style="cursor: auto;" size="8" maxlength="11"
                                        value="<?= $account->getCustomField('secret'); ?>"/>
                             </div>
                         <?php endif; ?>
-                        <div class="col-6 mb-3">
+                        <div class="col-12 col-md-6 mb-3">
                             <label for="email" class="control-label">Email:</label>
                             <input type="text" class="form-control" id="email" name="email"
                                    autocomplete="off" maxlength="20"
                                    value="<?= $account->getEMail(); ?>"/>
                         </div>
-                        <div class="col-6 mb-3">
+                        <div class="col-12 col-md-6 mb-3">
                             <label for="key" class="control-label">Key:</label>
                             <input type="text" class="form-control" id="key" name="key"
                                    autocomplete="off" style="cursor: auto;" size="8" maxlength="11"
@@ -364,7 +365,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-6 mb-3">
+                        <div class="col-12 col-md-6 mb-3">
                             <label for="p_days" class="control-label">
                                 <?= isVipSystemEnabled() ? 'VIP' : 'Premium' ?> Days:</label>
                             <input type="number" class="form-control" id="p_days" name="p_days"
@@ -375,7 +376,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                     <?php if ($hasCoinsColumn || $hasTransferableColumn): ?>
                         <div class="row">
                             <?php if ($hasCoinsColumn): ?>
-                                <div class="col-6 mb-3">
+                                <div class="col-12 col-md-6 mb-3">
                                     <label for="t_coins" class="control-label">Tibia Coins:</label>
                                     <input type="number" class="form-control" id="t_coins" name="t_coins"
                                            autocomplete="off" maxlength="5"
@@ -383,7 +384,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                                 </div>
                             <?php endif; ?>
                             <?php if ($hasTransferableColumn): ?>
-                                <div class="col-6 mb-3">
+                                <div class="col-12 col-md-6 mb-3">
                                     <label for="t_coins_transf" class="control-label">Tibia Coins
                                         (transferable):</label>
                                     <input type="number" class="form-control" id="t_coins_transf" name="t_coins_transf"
@@ -394,19 +395,19 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                         </div>
                     <?php endif; ?>
                     <div class="row">
-                        <div class="col-4 mb-3">
+                        <div class="col-12 col-md-4 mb-3">
                             <label for="rl_name" class="control-label">RL Name:</label>
                             <input type="text" class="form-control" id="rl_name" name="rl_name"
                                    autocomplete="off" maxlength="20"
                                    value="<?= $account->getRLName(); ?>"/>
                         </div>
-                        <div class="col-4 mb-3">
+                        <div class="col-12 col-md-4 mb-3">
                             <label for="rl_loca" class="control-label">Location:</label>
                             <input type="text" class="form-control" id="rl_loca" name="rl_loca"
                                    autocomplete="off" maxlength="20"
                                    value="<?= $account->getLocation(); ?>"/>
                         </div>
-                        <div class="col-4 mb-3">
+                        <div class="col-12 col-md-4 mb-3">
                             <label for="rl_country" class="control-label">Country:</label>
                             <select name="rl_country" id="rl_country" class="form-control">
                                 <?php foreach ($countries as $id => $a_type): ?>
@@ -417,19 +418,19 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-4 mb-3">
+                        <div class="col-12 col-md-4 mb-3">
                             <label for="phone" class="control-label">Phone:</label>
                             <input type="text" class="form-control" id="phone" name="phone"
                                    autocomplete="off" maxlength="14"
                                    value="<?= $account->getCustomField('phone'); ?>"/>
                         </div>
-                        <div class="col-4 mb-3">
+                        <div class="col-12 col-md-4 mb-3">
                             <label for="created" class="control-label">Created:</label>
                             <input type="text" class="form-control" id="created" name="created"
                                    autocomplete="off" maxlength="20"
                                    value="<?= $account->getCustomField('created'); ?>"/>
                         </div>
-                        <div class="col-4 mb-3">
+                        <div class="col-12 col-md-4 mb-3">
                             <label for="web_lastlogin" class="control-label">Web Last Login:</label>
                             <input type="text" class="form-control" id="web_lastlogin" name="web_lastlogin"
                                    autocomplete="off" maxlength="20"
@@ -438,7 +439,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                     </div>
 
                     <input type="hidden" name="save" value="yes"/>
-                    <div class="box-footer">
+                    <div class="box-footer ec-admin-actions">
                         <a href="<?= ADMIN_URL; ?>?p=accounts"><span class="btn btn-danger"><i
                                     class="fa fa-remove"></i> Cancel</span></a>
                         <div class="pull-right">
@@ -451,7 +452,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
     </form>
 </div>
 <?php } ?>
-<div class="col-md-4">
+<div class="col-12 col-lg-4">
     <div class="box box-primary">
         <div class="box-header with-border">
             <h3 class="box-title">Search Account:</h3>
@@ -464,11 +465,11 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
         <div class="box-body">
             <form action="<?= $base; ?>" method="post">
                 <div class="input-group input-group-sm">
-                    <input type="text" class="form-control" name="search_name"
+                    <input type="text" class="form-control" name="search_name" aria-label="Nome ou número da conta"
                            value="<?= escapeHtml($search_account) ?>"
                            maxlength="32" size="32">
                     <span class="input-group-btn">
-                          <button type="submit" type="button" class="btn btn-success"><i class="fa fa-search"></i> Search</button>
+                          <button type="submit" class="btn btn-primary"><i class="fa fa-search" aria-hidden="true"></i> Search</button>
                         </span>
                 </div>
             </form>
@@ -484,7 +485,7 @@ else if ($id > 0 && isset($account) && $account->isLoaded()) {
                 <div class="box-header">
                     <h3 class="box-title">Character List:</h3>
                 </div>
-                <div class="box-body no-padding">
+                <div class="box-body no-padding table-responsive" role="region" aria-label="Personagens da conta" tabindex="0">
                     <table class="table table-striped">
                         <tbody>
                         <tr>

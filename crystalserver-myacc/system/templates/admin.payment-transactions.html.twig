@@ -1,12 +1,12 @@
 {% autoescape 'html' %}
-<div class="row">
+<div class="row ec-admin-page">
   <div class="col-md-12">
     <div class="box">
       <div class="box-header">
-        <h3 class="box-title">Pedidos de pagamento — Mercado Pago</h3>
+        <h2 class="box-title">Pedidos de pagamento — Mercado Pago</h2>
       </div>
       <div class="box-body">
-        <form method="get" class="form-inline">
+        <form method="get" class="form-inline ec-admin-filters">
           <input type="hidden" name="p" value="pag_transactions">
           <label for="payment-environment">Ambiente</label>
           <select id="payment-environment" name="environment" class="form-control">
@@ -21,7 +21,7 @@
         {% else %}
           <p>{{ total }} pedido(s). Página {{ current_page }} de {{ total_pages }}.</p>
           <p>Um pedido criado ou pendente ainda não confirma pagamento. A coluna Entrega informa a concessão de Coins ou VIP.</p>
-          <div class="table-responsive">
+          <div class="table-responsive" role="region" aria-label="Pedidos de pagamento" tabindex="0">
             <table class="table table-striped">
               <thead>
                 <tr>
@@ -44,9 +44,9 @@
                     <td>{{ order.environment == 'production' ? 'Produção' : 'Teste' }}</td>
                     <td>{{ order.quantity }} {{ order.product_type == 'vip' ? 'dias de VIP' : 'Coins transferíveis' }}</td>
                     <td>{{ order.currency == 'BRL' ? 'R$' : order.currency }} {{ (order.amount_cents / 100)|number_format(2, ',', '.') }}</td>
-                    <td>{{ order.financial_status }}</td>
-                    <td>{{ order.delivery_status }}</td>
-                    <td>{{ order.checkout_state }}</td>
+                    <td><span class="label label-default">{{ order.financial_status }}</span></td>
+                    <td><span class="label label-default">{{ order.delivery_status }}</span></td>
+                    <td><span class="label label-default">{{ order.checkout_state }}</span></td>
                     <td>{{ order.created_at|date('d/m/Y H:i:s') }}</td>
                   </tr>
                 {% else %}
@@ -55,7 +55,7 @@
               </tbody>
             </table>
           </div>
-          <nav aria-label="Páginas de transações">
+          <nav class="ec-admin-actions" aria-label="Páginas de transações">
             {% if previous_url %}<a class="btn btn-default" href="{{ previous_url }}">Anterior</a>{% endif %}
             {% if next_url %}<a class="btn btn-default" href="{{ next_url }}">Próxima</a>{% endif %}
           </nav>
