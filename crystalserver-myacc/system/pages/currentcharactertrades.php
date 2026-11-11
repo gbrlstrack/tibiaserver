@@ -19,6 +19,7 @@ if ($logged) {
 $subtopic = $_GET['subtopic'] ?? null;
 $getPageDetails = $_GET['details'] ?? null;
 $getPageAction = $_GET['action'] ?? null;
+$useEclipseBazaar = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
 // GET PAGES
 
 /* CHAR BAZAAR CONFIG */
@@ -47,8 +48,24 @@ if ($logged) {
 ?>
 
 <?php
+if (!$getPageDetails && $getPageAction !== 'bid') {
+    $subtopic = 'currentcharactertrades';
+    $dateLimit = date('Y-m-d H:i:s');
+    $auctions = $db->query("SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status` FROM `myaac_charbazaar` WHERE `date_end` >= '{$dateLimit}' ORDER BY `date_start` DESC");
+    if ($useEclipseBazaar && !$getPageAction) {
+        $eclipseAuctionCards = true;
+        $auctionCards = [];
+        require SYSTEM . 'pages/char_bazaar/list_auctions.php';
+        $twig->display('eclipse/pages/bazaar/auction-list.html.twig', [
+            'cards'=>$auctionCards,
+            'history'=>false,
+            'viewerLogged'=>$logged,
+        ]);
+        return;
+    }
+}
 //FIRST PAGE - SHOW AUCTIONS
-if (!$getPageDetails) {
+if (!$getPageDetails && !($useEclipseBazaar && in_array($getPageAction, ['bid', 'bidfinish'], true))) {
     if (!$logged) {
         ?>
             <div class="SmallBox">
@@ -176,9 +193,6 @@ if (!$getPageDetails) {
                                 <table style="width:100%;">
                                     <tbody>
                                     <?php if ($getPageAction != 'bid') {
-                                    $subtopic = 'currentcharactertrades';
-                                    $dateLimit = date('Y-m-d H:i:s');
-                                    $auctions = $db->query("SELECT `id`, `account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status` FROM `myaac_charbazaar` WHERE `date_end` >= '{$dateLimit}' ORDER BY `date_start` DESC");
                                     //Exibe alerta se não houver nenhuma auction existente no momento
                                     if ($auctions->rowCount() == 0) {
                                             echo <<<HTML
@@ -237,6 +251,17 @@ if ($getPageAction == 'bid') {
     $getAuction = $getAuction->fetch();
     /* GET INFO CHARACTER END */
 
+    if ($useEclipseBazaar && (!$logged || !$getAuction || $getAuction['account_old'] == $account_logged->getId())) {
+        $message = !$logged ? 'Entre na sua conta para dar um lance.'
+            : (!$getAuction ? 'Leilão não encontrado.' : 'Você não pode dar um lance no seu próprio leilão.');
+        $twig->display('eclipse/pages/bazaar/result.html.twig', [
+            'heading' => 'Lance indisponível',
+            'message' => $message,
+            'kind' => 'error',
+            'actionHref' => '?subtopic=currentcharactertrades',
+        ]);
+        return;
+    }
 
     if ($logged && $getAuction['account_old'] != $account_logged->getId()) {
 
@@ -269,6 +294,19 @@ if ($getPageAction == 'bid') {
             $Verif_Price = 'true';
         } else {
             $Verif_Price = 'false';
+        }
+        if ($useEclipseBazaar) {
+            $twig->display('eclipse/pages/bazaar/bid-review.html.twig', [
+                'auction'=>$getAuction,
+                'character'=>$character,
+                'vocation'=>$character_voc,
+                'sex'=>$character_sex,
+                'bid'=>$Auction_maxbid,
+                'bidFee'=>$charbazaar_bid,
+                'validPrice'=>$Verif_Price == 'true',
+                'validCoins'=>$Verif_CoinsAcc == 'true',
+            ]);
+            return;
         }
         ?>
         <div class="TableContainer">
@@ -607,6 +645,10 @@ if ($getPageAction == 'bidfinish') {
 
         // VALIDAÇÃO: Verifica se valores são positivos
         if ($bid_iden <= 0 || $bid_max <= 0) {
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Lance inválido','message'=>'Dados inválidos fornecidos.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -643,6 +685,10 @@ if ($getPageAction == 'bidfinish') {
         
         // VALIDAÇÃO: Verifica se o leilão existe
         if ($getAuction->rowCount() == 0) {
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Lance inválido','message'=>'Leilão não encontrado.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -678,6 +724,10 @@ if ($getPageAction == 'bidfinish') {
 
         // VALIDAÇÃO: Verifica se usuário NÃO é o dono do leilão
         if ($idLogged == $getAuction['account_old']) {
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Lance inválido','message'=>'Você não pode dar bid no seu próprio leilão.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -717,6 +767,10 @@ if ($getPageAction == 'bidfinish') {
         // VALIDAÇÃO: Verifica se o bid é maior que o atual
         $minimumBid = ($countAuctionBid > 0) ? $getAuctionBid['bid'] + 1 : $getAuction['price'];
         if ($bid_max < $minimumBid) {
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Lance inválido','message'=>'Seu bid deve ser no mínimo ' . $minimumBid . ' coins.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -754,6 +808,10 @@ if ($getPageAction == 'bidfinish') {
         $totalCost = $bid_max + $charbazaar_bid; // verificação do valor mínimo real
 
         if ($accountBalance['coins_transferable'] < $totalCost) {
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Saldo insuficiente','message'=>'Saldo insuficiente. Necessário: ' . $totalCost . ' coins.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -841,6 +899,10 @@ if ($getPageAction == 'bidfinish') {
         } catch (Exception $e) {
             // Desfaz todas as operações em caso de erro
             $db->rollback();
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', ['heading'=>'Não foi possível enviar o lance','message'=>'Erro interno. Tente novamente.','kind'=>'error','actionHref'=>'?subtopic=currentcharactertrades']);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -873,6 +935,13 @@ if ($getPageAction == 'bidfinish') {
         }
 
         header('Location: ' . BASE_URL . '?subtopic=currentcharactertrades');
+    } elseif ($useEclipseBazaar) {
+        $twig->display('eclipse/pages/bazaar/result.html.twig', [
+            'heading' => 'Lance indisponível',
+            'message' => $logged ? 'Revise o lance antes de confirmar.' : 'Entre na sua conta para dar um lance.',
+            'kind' => 'error',
+            'actionHref' => '?subtopic=currentcharactertrades',
+        ]);
     }
 }
 ?>

@@ -1,0 +1,17 @@
+{% include 'eclipse/pages/bazaar/steps.html.twig' with {step:3} %}
+{% include 'eclipse/pages/bazaar/character-summary.html.twig' %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Configurar leilão'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <form method="post" action="?subtopic=createcharacterauction&amp;step=4" class="ec-form">
+            <input type="hidden" name="auction_character" value="{{ character.id }}">
+            <div class="ec-field"><label for="ec-auction-price">Preço em coins transferíveis</label><input id="ec-auction-price" name="auction_price" type="number" size="15" min="1" step="1" maxlength="2" required autofocus></div>
+            <div class="ec-field"><label for="ec-auction-days">Duração em dias</label><input id="ec-auction-days" name="auction_days" type="number" size="29" min="1" max="28" maxlength="2" required aria-describedby="ec-auction-days-help"><p class="ec-help" id="ec-auction-days-help">De 1 a 28 dias.</p></div>
+            <div id="auction_result"></div>
+            <div class="ec-actions">
+                {{ ui.button({label:'Revisar leilão',type:'submit',name:'auction_submit',value:'Next'}) }}
+                {{ ui.button({label:'Voltar',href:'?subtopic=createcharacterauction&step=1',variant:'silver'}) }}
+            </div>
+        </form>
+    {% endblock %}
+{% endembed %}

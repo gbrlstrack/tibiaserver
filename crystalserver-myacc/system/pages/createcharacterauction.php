@@ -30,6 +30,7 @@ require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Create Auction';
+$useEclipseBazaar = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
 
 // // =====================================================
 // // EXECUTA O PROCESSAMENTO SEMIAUTOMÁTICO DO BAZAAR
@@ -102,6 +103,16 @@ if ($getAuctionStep == '5') {
         // Validação: verifica se o preço e a data estão dentro dos limites
          if ( !is_numeric($auction_price) || !is_numeric($auction_days) || !is_numeric($auction_character) ||
          (int)$auction_price < 1 || (int)$auction_days < 1 || (int)$auction_days > 28) {
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                    'heading' => 'Criar leilão',
+                    'message' => 'Informe um preço e uma duração válidos para o leilão.',
+                    'kind' => 'error',
+                    'actionHref' => '?subtopic=createcharacterauction&step=1',
+                    'actionLabel' => 'Voltar à seleção de personagem',
+                ]);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -143,6 +154,16 @@ if ($getAuctionStep == '5') {
 
         // Validação: verifica se a conta logada possui o personagem
         if ($idLogged != $getCharacter['account_id']) {
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                    'heading' => 'Criar leilão',
+                    'message' => 'Você só pode criar leilões para seus personagens.',
+                    'kind' => 'error',
+                    'actionHref' => '?subtopic=createcharacterauction&step=1',
+                    'actionLabel' => 'Voltar à seleção de personagem',
+                ]);
+                return;
+            }
             echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -226,6 +247,16 @@ if ($getAuctionStep == '5') {
                 $update_character = $db->exec('UPDATE `players` SET `account_id` = ' . $account_new . ' WHERE `id` = ' . $getCharacter['id'] . '');
 
             });
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                    'heading' => 'Leilão criado',
+                    'message' => 'Seu leilão foi criado com sucesso.',
+                    'kind' => 'success',
+                    'actionHref' => '?subtopic=currentcharactertrades&details=' . $auctionId,
+                    'actionLabel' => 'Ver leilão',
+                ]);
+                return;
+            }
             ?>
         <div class="TableContainer">
             <div class="CaptionContainer">
@@ -299,6 +330,16 @@ if ($getAuctionStep == '5') {
         // Página de aviso de erro na criação do bazar
         else {
             $auctionSucesso = 0;
+            if ($useEclipseBazaar) {
+                $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                    'heading' => 'Criar leilão',
+                    'message' => 'Saldo de coins transferíveis insuficiente.',
+                    'kind' => 'error',
+                    'actionHref' => '?subtopic=createcharacterauction&step=1',
+                    'actionLabel' => 'Voltar à seleção de personagem',
+                ]);
+                return;
+            }
         ?>
         <div class="TableContainer">
             <div class="CaptionContainer">
@@ -367,6 +408,15 @@ if ($getAuctionStep == '5') {
         </div>
         <?php
         }
+    }
+    elseif ($useEclipseBazaar) {
+        $twig->display('eclipse/pages/bazaar/result.html.twig', [
+            'heading' => 'Criar leilão',
+            'message' => 'Revise os dados do leilão antes de confirmar.',
+            'kind' => 'error',
+            'actionHref' => '?subtopic=createcharacterauction&step=1',
+            'actionLabel' => 'Voltar à seleção de personagem',
+        ]);
     }
     /* CADASTRAR AUCTION END */
 }

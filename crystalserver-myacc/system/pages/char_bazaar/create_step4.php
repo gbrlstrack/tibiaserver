@@ -12,6 +12,16 @@ if (!empty($_POST['auction_price']) && !empty($_POST['auction_days'])) {
     /* VALIDAÇÃO CHARACTER */
     $idLogged = $account_logged->getCustomField('id');
     if ($idLogged != $getCharacter['account_id']) {
+        if ($useEclipseBazaar) {
+            $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                'heading' => 'Criar leilão',
+                'message' => 'Você só pode criar leilões para seus personagens.',
+                'kind' => 'error',
+                'actionHref' => '?subtopic=createcharacterauction&step=1',
+                'actionLabel' => 'Voltar à seleção de personagem',
+            ]);
+            return;
+        }
         echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -100,6 +110,23 @@ if (!empty($_POST['auction_price']) && !empty($_POST['auction_days'])) {
         $auction_pricetaxtwo = number_format($auction_pricetaxtwo, 0, ',', ',');
         $auction_finalprice = $_POST['auction_price'] - $auction_pricetaxtwo;
         $auction_finalprice = number_format($auction_finalprice, 0, ',', ',');
+    }
+    if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+        $twig->display('eclipse/pages/bazaar/create-step4.html.twig', [
+            'character'=>$getCharacter,
+            'vocation'=>$character_voc,
+            'sex'=>$character_sex,
+            'premium'=>$character_prem,
+            'magicPercent'=>OTS_Player::getMagicLevelPercent($getCharacter),
+            'price'=>$_POST['auction_price'],
+            'days'=>$_POST['auction_days'],
+            'taxPercent'=>$charbazaar_tax,
+            'taxAmount'=>$auction_pricetaxtwo,
+            'netPrice'=>$auction_finalprice,
+            'endDate'=>$auction_end,
+            'startDate'=>date('d M Y'),
+        ]);
+        return;
     }
     ?>
 

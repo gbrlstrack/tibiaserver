@@ -8,6 +8,35 @@ $title = 'My Bids';
 // Executa o processamento semiautomático do bazar
 require SYSTEM . 'pages/char_bazaar/semifinishauction.php';
 
+if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+    $rows = [];
+    if ($logged) {
+        require SYSTEM . 'pages/char_bazaar/coins_balance.php';
+        $bids = $db->query("SELECT id, account_id, auction_id, bid, date FROM myaac_charbazaar_bid WHERE account_id = {$account_logged->getId()} ORDER BY date DESC")->fetchAll();
+        foreach ($bids as $bid) {
+            $auction = $db->query("SELECT id, account_old, account_new, player_id, price, date_end, date_start, bid_account, bid_price, status FROM myaac_charbazaar WHERE id = {$bid['auction_id']}")->fetch();
+            $character = $db->query("SELECT id, name, level FROM players WHERE id = {$auction['player_id']}")->fetch();
+            $statusLabel = 'Aguardando';
+            if ($auction['status'] == 1) {
+                $statusLabel = $auction['account_new'] == $account_logged->getId() ? 'Vencedor' : 'Encerrado';
+            } elseif ($auction['status'] == 2) {
+                $statusLabel = 'Cancelado';
+            }
+            $rows[] = [
+                'id'=>$auction['id'],
+                'name'=>$character['name'],
+                'end'=>$auction['date_end'],
+                'bid'=>number_format($bid['bid'], 0, ',', ','),
+                'status'=>$statusLabel,
+                'href'=>'?subtopic=' . (strtotime($auction['date_end']) > time() ? 'currentcharactertrades' : 'pastcharactertrades') . '&details=' . $auction['id'],
+                'canCancel'=>false,
+            ];
+        }
+    }
+    $twig->display('eclipse/pages/bazaar/personal-auctions.html.twig', ['rows'=>$rows,'viewerLogged'=>$logged,'mode'=>'bids']);
+    return;
+}
+
 if (!$logged) {
     echo <<<HTML
         <div class="SmallBox">

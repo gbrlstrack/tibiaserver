@@ -1,0 +1,6 @@
+<div class="ec-bazaar-equipment" aria-label="Equipamento">
+    {% for slot in [2,1,3,6,4,5,9,7,10] %}<div class="ec-bazaar-slot">{{ equipment[slot]|raw }}</div>{% endfor %}
+    <div class="ec-bazaar-slot" title="Soul">Soul<br>{{ soul }}</div>
+    <div class="ec-bazaar-slot" title="Boots">{{ equipment[8]|raw }}</div>
+    <div class="ec-bazaar-slot" title="Capacidade">Cap<br>{{ capacity }}</div>
+</div>

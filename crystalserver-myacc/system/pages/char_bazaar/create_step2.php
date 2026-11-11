@@ -16,6 +16,16 @@ if (isset($_POST['auction_submit']) && isset($_POST['auction_character'])) {
     if ($idLogged == $getCharacter['account_id']) {
         $next_truecount++;
     } else {
+        if ($useEclipseBazaar) {
+            $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                'heading' => 'Criar leilão',
+                'message' => 'Você só pode criar leilões para seus personagens.',
+                'kind' => 'error',
+                'actionHref' => '?subtopic=createcharacterauction&step=1',
+                'actionLabel' => 'Voltar à seleção de personagem',
+            ]);
+            return;
+        }
         echo <<<HTML
             <div class="SmallBox">
                 <div class="MessageContainer">
@@ -161,6 +171,23 @@ if (isset($_POST['auction_submit']) && isset($_POST['auction_character'])) {
     }
     /* GET CHARACTER ONLINE */
 
+    if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+        $twig->display('eclipse/pages/bazaar/create-step2.html.twig', [
+            'character'=>$getCharacter,
+            'canContinue'=>$next_truecount == 9,
+            'checks'=>[
+                ['label'=>'O personagem deve ter ao menos nível 8.','result'=>$verif_level],
+                ['label'=>'O personagem não pode possuir frags.','result'=>$verif_frags],
+                ['label'=>'A conta precisa cobrir a taxa de criação de ' . $charbazaar_create . ' coins.','result'=>$verif_coins],
+                ['label'=>'O personagem não pode possuir casa.','result'=>$verif_house],
+                ['label'=>'O personagem não pode ter vínculo ou convite de guilda.','result'=>$verif_guild],
+                ['label'=>'O personagem não pode ter ofertas no market.','result'=>$verif_market],
+                ['label'=>'A conta deve estar registrada.','result'=>$verif_registered],
+                ['label'=>'O personagem deve estar offline.','result'=>$verif_online],
+            ],
+        ]);
+        return;
+    }
 
     ?>
     <div id="ProgressBar">
@@ -385,4 +412,12 @@ if (isset($_POST['auction_submit']) && isset($_POST['auction_character'])) {
         </table>
     </form>
     <?php
+} elseif ($useEclipseBazaar) {
+    $twig->display('eclipse/pages/bazaar/result.html.twig', [
+        'heading' => 'Criar leilão',
+        'message' => 'Selecione um personagem para continuar.',
+        'kind' => 'error',
+        'actionHref' => '?subtopic=createcharacterauction&step=1',
+        'actionLabel' => 'Voltar à seleção de personagem',
+    ]);
 }

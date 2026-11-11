@@ -1,0 +1,31 @@
+{% import 'eclipse/components/ui.html.twig' as ui %}
+<article class="ec-bazaar-card" aria-labelledby="ec-auction-{{ card.id }}">
+    <header class="ec-bazaar-card-heading">
+        <div>
+            <h3 id="ec-auction-{{ card.id }}"><a href="{{ card.detailsUrl|e }}">{{ card.name }}</a></h3>
+            <p>Nível {{ card.level }} · {{ card.vocation }} · {{ card.sex }} · {{ card.world }}</p>
+        </div>
+        {% if card.status %}{{ ui.badge(card.status) }}{% elseif card.isNew %}{{ ui.badge('Novo') }}{% endif %}
+    </header>
+    <div class="ec-bazaar-card-content">
+        {{ ui.avatar(card.outfit,card.name) }}
+        {% include 'eclipse/pages/bazaar/equipment.html.twig' with {equipment:card.equipment,soul:card.soul,capacity:card.capacity} only %}
+        <dl class="ec-definitions">
+            <dt>Início</dt><dd>{{ card.start|date(history ? 'd/m/Y' : 'd/m/Y H:i:s') }}</dd>
+            <dt>Encerramento</dt><dd><time datetime="{{ card.end|date('c') }}"{% if card.countdown %} data-ec-bazaar-deadline="{{ card.end }}"{% endif %}>{{ card.end|date(history ? 'd/m/Y' : 'd/m/Y H:i:s') }}</time></dd>
+            <dt>{{ history ? 'Lance vencedor' : 'Lance atual' }}</dt><dd>{{ card.price }} coins transferíveis</dd>
+            {% if card.ownBid is not null %}<dt>Meu lance</dt><dd>{{ card.ownBid }} coins transferíveis</dd>{% endif %}
+        </dl>
+    </div>
+    <div class="ec-actions">
+        {% if card.ownAuction %}{{ ui.badge('Meu leilão') }}{% endif %}
+        {% if card.canViewByPost %}
+            <form action="{{ card.detailsUrl|e }}" method="post">
+                <input type="hidden" name="auction_iden" value="{{ card.id }}">
+                {{ ui.button({label:'Ver detalhes',type:'submit',name:'auction_confirm',value:'View Details'}) }}
+            </form>
+        {% else %}
+            {{ ui.button({label:'Ver detalhes',href:card.detailsUrl,variant:'silver'}) }}
+        {% endif %}
+    </div>
+</article>

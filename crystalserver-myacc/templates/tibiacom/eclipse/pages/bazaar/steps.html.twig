@@ -1,0 +1,5 @@
+<ol class="ec-stepper" aria-label="Etapas do leilão">
+    {% for label in ['Selecionar personagem','Verificar personagem','Configurar leilão','Confirmar leilão'] %}
+        <li{% if loop.index == step %} aria-current="step"{% endif %}>{{ label }}</li>
+    {% endfor %}
+</ol>

@@ -1,0 +1,25 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:character.name} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <dl class="ec-stats"><div>{{ ui.stat('Nível',character.level) }}</div><div>{{ ui.stat('Vocação',vocation) }}</div><div>{{ ui.stat('Sexo',sex) }}</div></dl>
+        <dl class="ec-definitions">
+            <dt>Conta</dt><dd>{{ premium|raw }}</dd>
+            <dt>Vida</dt><dd>{{ character.health }}/{{ character.healthmax }}</dd>
+            <dt>Mana</dt><dd>{{ character.mana }}/{{ character.manamax }}</dd>
+            <dt>Capacidade</dt><dd>{{ character.cap }}</dd><dt>Soul</dt><dd>{{ character.soul }}</dd>
+            <dt>Blessings</dt><dd>—</dd><dt>Mounts</dt><dd>—</dd><dt>Outfits</dt><dd>—</dd><dt>Títulos</dt><dd>—</dd>
+            <dt>Criação</dt><dd>{{ character.created|date('d/m/Y H:i:s') }}</dd>
+            <dt>Experiência</dt><dd>{{ character.experience|number_format(0,',',',') }}</dd>
+            <dt>Gold</dt><dd>{{ character.balance }}</dd>
+        </dl>
+        {% embed 'eclipse/components/table.html.twig' with {label:'Skills do personagem'} %}
+            {% block head %}<thead><tr><th scope="col">Skill</th><th scope="col">Nível</th><th scope="col">Progresso</th></tr></thead>{% endblock %}
+            {% block rows %}
+                {% for field,label in {'axe':'Axe Fighting','club':'Club Fighting','dist':'Distance Fighting','fishing':'Fishing','fist':'Fist Fighting','shielding':'Shielding','sword':'Sword Fighting'} %}
+                    <tr><th scope="row">{{ label }}</th><td>{{ attribute(character,'skill_' ~ field) }}</td><td>{{ attribute(character,'skill_' ~ field ~ '_tries') }}%</td></tr>
+                {% endfor %}
+                <tr><th scope="row">Magic Level</th><td>{{ character.maglevel }}</td><td>{{ magicPercent }}%</td></tr>
+            {% endblock %}
+        {% endembed %}
+    {% endblock %}
+{% endembed %}

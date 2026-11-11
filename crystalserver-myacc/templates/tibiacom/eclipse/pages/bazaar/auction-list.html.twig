@@ -1,0 +1,19 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading:history ? 'Histórico de leilões' : 'Leilões atuais'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if not history %}
+            <div class="ec-bazaar-list-intro">
+                <p>Leilões usam coins transferíveis. Entre na conta para dar um lance ou criar um leilão.</p>
+                {% if not viewerLogged %}{{ ui.button({label:'Entrar',href:getLink('account/manage'),variant:'silver'}) }}{% endif %}
+            </div>
+        {% endif %}
+        {% if cards is empty %}
+            {{ ui.empty(history ? 'Sem leilões encerrados' : 'Sem leilões disponíveis','Novos resultados aparecerão nesta página.') }}
+            {% if not history %}{{ ui.button({label:'Criar leilão',href:getLink('createcharacterauction')}) }}{% endif %}
+        {% else %}
+            <div class="ec-bazaar-auctions">
+                {% for card in cards %}{% include 'eclipse/pages/bazaar/auction-card.html.twig' %}{% endfor %}
+            </div>
+        {% endif %}
+    {% endblock %}
+{% endembed %}

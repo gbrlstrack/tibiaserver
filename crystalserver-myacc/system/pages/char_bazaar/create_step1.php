@@ -5,6 +5,15 @@ $players = array();
 $account_players = $account_logged->getPlayersList();
 /* PLAYERS END */
 
+if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+    $choices = [];
+    foreach ($account_players as $player) {
+        $choices[] = ['value'=>$player->getId(), 'label'=>$player->getName() . ' | Level ' . $player->getLevel() . ' | Vocation: ' . $player->getVocationName()];
+    }
+    $twig->display('eclipse/pages/bazaar/create-step1.html.twig', ['choices'=>$choices]);
+    return;
+}
+
 ?>
 <div id="ProgressBar">
     <div id="MainContainer">

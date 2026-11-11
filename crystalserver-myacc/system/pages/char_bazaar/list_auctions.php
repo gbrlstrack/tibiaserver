@@ -115,6 +115,36 @@ foreach ($auctions as $auction) { /* LOOP AUCTIONS */
     $Hoje = date('Y-m-d H:i:s');
     $End = date('Y-m-d H:i:s', strtotime($auction['date_end']));
 
+    if (!empty($eclipseAuctionCards)) {
+        $isCurrent = $subtopic === 'currentcharactertrades';
+        $isFinished = !$isCurrent && strtotime($Hoje) >= strtotime($End);
+        $endDay = date('Y-m-d', strtotime($auction['date_end']));
+        $countdown = $isCurrent && ($showCounter ?? (date('Y-m-d', strtotime($endDay . ' - 1 days')) === date('Y-m-d')));
+        $auctionCards[] = [
+            'id' => (int) $auction['id'],
+            'detailsUrl' => '?subtopic=' . $subtopic . '&details=' . (int) $auction['id'],
+            'name' => $character['name'],
+            'level' => $character['level'],
+            'vocation' => $character_voc,
+            'sex' => $character_sex,
+            'world' => $config['lua']['serverName'],
+            'outfit' => $outfit_url,
+            'equipment' => $equipment,
+            'soul' => $character['soul'],
+            'capacity' => $character['cap'],
+            'start' => strtotime($auction['date_start']),
+            'end' => strtotime($auction['date_end']),
+            'countdown' => $countdown,
+            'price' => number_format($isCurrent ? $auction['price'] : $auction['bid_price'], 0, ',', ','),
+            'ownBid' => $logged && isset($getAuctionBid['account_id']) ? number_format($getAuctionBid['bid'], 0, ',', ',') : null,
+            'isNew' => $ribbon_status !== '',
+            'ownAuction' => $logged && $auction['account_old'] == $account_logged->getId(),
+            'canViewByPost' => $isCurrent && $logged && $auction['account_old'] != $account_logged->getId(),
+            'status' => $isFinished ? ($auction['status'] == 2 ? 'Cancelado' : 'Encerrado') : null,
+        ];
+        continue;
+    }
+
     ?>
     <tr>
         <td>

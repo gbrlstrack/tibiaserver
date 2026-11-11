@@ -1,0 +1,17 @@
+{% include 'eclipse/pages/bazaar/steps.html.twig' with {step:1} %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Selecionar personagem'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {% if choices is empty %}
+            {{ ui.empty('Sem personagens','A conta não possui personagens para selecionar.') }}
+        {% else %}
+            <form method="post" action="?subtopic=createcharacterauction&amp;step=2" class="ec-form">
+                {{ ui.field({id:'ec-auction-character',name:'auction_character',label:'Personagem',type:'select',options:choices}) }}
+                <div class="ec-actions">
+                    {{ ui.button({label:'Continuar',type:'submit',name:'auction_submit',value:'Next'}) }}
+                    {{ ui.button({label:'Cancelar',href:getLink('currentcharactertrades'),variant:'silver'}) }}
+                </div>
+            </form>
+        {% endif %}
+    {% endblock %}
+{% endembed %}
