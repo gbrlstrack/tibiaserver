@@ -1,0 +1,397 @@
+@font-face {
+    font-family: "Cinzel";
+    src: url("../../templates/tibiacom/fonts/eclipse/cinzel.ttf") format("truetype");
+    font-weight: 400 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Source Sans 3";
+    src: url("../../templates/tibiacom/fonts/eclipse/source-sans-3.ttf") format("truetype");
+    font-weight: 200 900;
+    font-display: swap;
+}
+
+body.eclipse-admin {
+    --ea-background: #101114;
+    --ea-panel: #1a1c21;
+    --ea-text: #eeeef0;
+    --ea-muted: #bdc0c7;
+    --ea-border: #484a52;
+    --ea-ruby: #68172e;
+    margin: 0;
+    background: var(--ea-background);
+    color: var(--ea-text);
+    font: 16px/1.5 "Source Sans 3", Arial, sans-serif;
+}
+.eclipse-admin *,
+.eclipse-admin *::before,
+.eclipse-admin *::after {
+    box-sizing: border-box;
+}
+.eclipse-admin a {
+    color: #f0c5cf;
+}
+.eclipse-admin a:hover {
+    color: #fff;
+}
+.eclipse-admin :focus-visible {
+    outline: 2px solid #f3bdcb;
+    outline-offset: 3px;
+}
+.eclipse-admin h1,
+.eclipse-admin h2,
+.eclipse-admin h3,
+.eclipse-admin .box-title {
+    color: var(--ea-text);
+    font-family: "Cinzel", Georgia, serif;
+}
+.eclipse-admin .wrapper,
+.eclipse-admin .content-wrapper,
+.eclipse-admin .main-footer {
+    background: var(--ea-background);
+    color: var(--ea-text);
+}
+.eclipse-admin .content-wrapper {
+    min-height: calc(100vh - 104px);
+}
+.eclipse-admin .main-header .navbar,
+.eclipse-admin .main-header .logo {
+    background: #32131f;
+    color: #eee;
+}
+.eclipse-admin .main-header .navbar .sidebar-toggle:hover,
+.eclipse-admin .main-header .logo:hover {
+    background: #521a2b;
+}
+.eclipse-admin .main-header .navbar a,
+.eclipse-admin .main-header .logo {
+    color: #eee;
+}
+.eclipse-admin .main-sidebar,
+.eclipse-admin .control-sidebar,
+.eclipse-admin .control-sidebar-bg,
+.eclipse-admin .sidebar-menu .treeview-menu {
+    background: #181a1f;
+}
+.eclipse-admin .sidebar-menu > li.header {
+    color: var(--ea-muted);
+    background: #111318;
+}
+.eclipse-admin .sidebar-menu > li > a,
+.eclipse-admin .sidebar-menu .treeview-menu a {
+    color: #dddde2;
+}
+.eclipse-admin .sidebar-menu > li.active > a,
+.eclipse-admin .sidebar-menu > li:hover > a,
+.eclipse-admin .sidebar-menu .treeview-menu > li.active > a {
+    color: #fff;
+    background: #361923;
+    border-left-color: #b64663;
+}
+.eclipse-admin .main-footer {
+    border-top: 1px solid var(--ea-border);
+}
+.eclipse-admin .content-header small,
+.eclipse-admin .text-muted {
+    color: var(--ea-muted) !important;
+}
+.eclipse-admin .ea-panel,
+.eclipse-admin .box,
+.eclipse-admin .modal-content {
+    background: var(--ea-panel);
+    color: var(--ea-text);
+    border: 1px solid #676970;
+    border-radius: 2px;
+    box-shadow: 0 3px 12px #0005;
+    margin-bottom: 18px;
+}
+.eclipse-admin .ea-heading,
+.eclipse-admin .box-header {
+    margin: 0;
+    padding: 10px 16px;
+    border: 0 solid transparent;
+    border-image: url("../../templates/tibiacom/images/eclipse/title-wide.png") 20 36 fill stretch;
+    color: #f4ecef;
+    font: 600 18px/1.3 "Cinzel", Georgia, serif;
+}
+.eclipse-admin .box-header .box-title {
+    font-size: 18px;
+    line-height: 1.3;
+}
+.eclipse-admin .box-header.with-border,
+.eclipse-admin .modal-header,
+.eclipse-admin .modal-footer {
+    border-color: var(--ea-border);
+}
+.eclipse-admin .ea-body,
+.eclipse-admin .box-body {
+    padding: 16px;
+}
+.eclipse-admin .box-footer {
+    background: #202228;
+    color: var(--ea-text);
+    border-top: 1px solid var(--ea-border);
+}
+.eclipse-admin .ea-button,
+.eclipse-admin .btn-primary,
+.eclipse-admin .btn-success {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 5px 14px;
+    border: solid transparent;
+    border-width: 7px 12px;
+    border-image: url("../../templates/tibiacom/images/eclipse/button-ruby-default.png") 35 48 fill stretch;
+    border-radius: 0;
+    background: transparent;
+    color: #f4edef;
+    font: 600 14px/1.3 "Cinzel", Georgia, serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.eclipse-admin .ea-button:hover,
+.eclipse-admin .btn-primary:hover,
+.eclipse-admin .btn-success:hover {
+    border-image-source: url("../../templates/tibiacom/images/eclipse/button-ruby-hover.png");
+    color: #fff;
+}
+.eclipse-admin .ea-button:active,
+.eclipse-admin .btn-primary:active,
+.eclipse-admin .btn-success:active {
+    border-image-source: url("../../templates/tibiacom/images/eclipse/button-ruby-pressed.png");
+}
+.eclipse-admin .ea-button--silver {
+    border-image-source: url("../../templates/tibiacom/images/eclipse/button-silver-default.png");
+}
+.eclipse-admin .ea-button--silver:hover {
+    border-image-source: url("../../templates/tibiacom/images/eclipse/button-silver-hover.png");
+}
+.eclipse-admin .ea-button:disabled {
+    cursor: default;
+    border-image-source: url("../../templates/tibiacom/images/eclipse/button-ruby-disabled.png");
+    color: #bdb4b9;
+}
+.eclipse-admin .ea-button--silver:disabled {
+    border-image-source: url("../../templates/tibiacom/images/eclipse/button-silver-disabled.png");
+}
+.eclipse-admin .btn-default,
+.eclipse-admin .btn-secondary {
+    min-height: 38px;
+    background: #33363e;
+    border: 1px solid #777984;
+    color: #eee;
+}
+.eclipse-admin .ea-form {
+    display: grid;
+    gap: 16px;
+    max-width: 760px;
+}
+.eclipse-admin .ea-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+.eclipse-admin .ea-field > label,
+.eclipse-admin .control-label {
+    font-weight: 600;
+}
+.eclipse-admin .ea-field input,
+.eclipse-admin .ea-field select,
+.eclipse-admin .ea-field textarea {
+    width: 100%;
+}
+.eclipse-admin input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+.eclipse-admin select,
+.eclipse-admin textarea,
+.eclipse-admin .form-control {
+    max-width: 100%;
+    min-height: 38px;
+    padding: 7px 10px;
+    border: 1px solid #747681;
+    border-radius: 3px;
+    background: #111318;
+    color: #eeeef0;
+    font: inherit;
+}
+.eclipse-admin input[type="checkbox"],
+.eclipse-admin input[type="radio"] {
+    accent-color: #ad3655;
+}
+.eclipse-admin input::placeholder,
+.eclipse-admin textarea::placeholder {
+    color: #b4b5bf;
+}
+.eclipse-admin .ea-actions,
+.eclipse-admin .ec-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+}
+.eclipse-admin .ec-admin-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin: 16px 0;
+}
+.eclipse-admin .ec-admin-page {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.eclipse-admin .ea-table-scroll,
+.eclipse-admin .table-responsive {
+    max-width: 100%;
+    overflow: auto;
+}
+.eclipse-admin .ea-table,
+.eclipse-admin .table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--ea-text);
+    font-variant-numeric: tabular-nums;
+}
+.eclipse-admin .ea-table th,
+.eclipse-admin .ea-table td,
+.eclipse-admin .table th,
+.eclipse-admin .table td {
+    padding: 10px 12px;
+    border-color: #41434b !important;
+    text-align: left;
+    vertical-align: top;
+    color: inherit;
+    background: transparent;
+    box-shadow: none;
+}
+.eclipse-admin .ea-table th,
+.eclipse-admin .table th {
+    color: #f2e9ed;
+    background: #361a25;
+}
+.eclipse-admin .ea-table tbody tr:nth-child(odd),
+.eclipse-admin .table-striped > tbody > tr:nth-of-type(odd) {
+    background: #22252b;
+    color: inherit;
+}
+.eclipse-admin .ea-alert,
+.eclipse-admin .alert {
+    margin: 12px 0;
+    padding: 12px 16px;
+    border: 1px solid #747782;
+    border-left-width: 4px;
+    background: #282b33;
+    color: #f0eef2;
+}
+.eclipse-admin .ea-alert--error,
+.eclipse-admin .alert-danger {
+    border-color: #d56880;
+    background: #3e1c27;
+}
+.eclipse-admin .ea-alert--success,
+.eclipse-admin .alert-success {
+    border-color: #82b68b;
+}
+.eclipse-admin .ea-alert--warning,
+.eclipse-admin .alert-warning {
+    border-color: #d9b77b;
+}
+.eclipse-admin .ea-help {
+    color: var(--ea-muted);
+    font-size: 14px;
+}
+.eclipse-admin .ea-stats,
+.eclipse-admin .ea-modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+.eclipse-admin .ea-stat {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #64616b;
+    background: #22242a;
+}
+.eclipse-admin .ea-stat dt {
+    color: var(--ea-muted);
+    font-weight: 400;
+}
+.eclipse-admin .ea-stat dd {
+    margin: 5px 0 0;
+    color: #f1e9ec;
+    font-size: 28px;
+}
+.eclipse-admin .ea-login {
+    max-width: 460px;
+    margin: min(12vh, 100px) auto;
+    padding: 0 16px;
+}
+.eclipse-admin .ea-login .ea-form {
+    padding: 20px;
+}
+.eclipse-admin .ea-login .ea-actions .ea-button {
+    flex: 1 1 auto;
+}
+.eclipse-admin .ea-login-brand {
+    text-align: center;
+    margin: 0 0 24px;
+    font: 600 28px/1.3 "Cinzel", Georgia, serif;
+}
+.eclipse-admin .ea-login-brand small {
+    display: block;
+    margin-top: 6px;
+    font: 16px/1.4 "Source Sans 3", Arial, sans-serif;
+    color: var(--ea-muted);
+}
+.eclipse-admin .ea-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.eclipse-admin .ea-module {
+    min-width: 0;
+}
+.eclipse-admin .ea-module .ea-table {
+    font-size: 14px;
+}
+.eclipse-admin .ea-module td {
+    overflow-wrap: anywhere;
+}
+.eclipse-admin .ea-skip {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    padding: 10px;
+    background: #4b1628;
+    z-index: 10000;
+}
+.eclipse-admin .ea-skip:focus {
+    top: 10px;
+}
+@media (max-width: 767px) {
+    .eclipse-admin .content-header h1 {
+        font-size: 22px;
+        line-height: 1.5;
+    }
+    .eclipse-admin .content {
+        padding: 12px 10px;
+    }
+    .eclipse-admin .ea-table th,
+    .eclipse-admin .ea-table td {
+        padding: 8px;
+    }
+    .eclipse-admin .ea-actions > .ea-button {
+        flex: 1 1 140px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .eclipse-admin * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
