@@ -1,0 +1,24 @@
+{% include 'eclipse/pages/bazaar/steps.html.twig' with {step:4} %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Confirmar leilão'} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        <dl class="ec-definitions">
+            <dt>Personagem</dt><dd>{{ character.name }}</dd>
+            <dt>Preço inicial</dt><dd>{{ price }} coins transferíveis</dd>
+            <dt>Taxa ({{ taxPercent }}%)</dt><dd>{{ taxAmount }} coins transferíveis</dd>
+            <dt>Total</dt><dd>{{ netPrice }} coins transferíveis</dd>
+            <dt>Duração</dt><dd>{{ days }} dias</dd>
+            <dt>Início</dt><dd>{{ startDate }}</dd><dt>Encerramento</dt><dd>{{ endDate }}</dd>
+        </dl>
+        <form method="post" action="?subtopic=createcharacterauction&amp;step=5">
+            <input type="hidden" name="auction_price" value="{{ price|e }}">
+            <input type="hidden" name="auction_days" value="{{ days|e }}">
+            <input type="hidden" name="auction_character" value="{{ character.id }}">
+            <div class="ec-actions">
+                {{ ui.button({label:'Confirmar leilão',type:'submit',name:'auction_confirm',value:'Confirm'}) }}
+                {{ ui.button({label:'Cancelar',href:'?subtopic=createcharacterauction&step=1',variant:'silver'}) }}
+            </div>
+        </form>
+    {% endblock %}
+{% endembed %}
+{% include 'eclipse/pages/bazaar/character-summary.html.twig' %}

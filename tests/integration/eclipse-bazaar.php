@@ -86,3 +86,9 @@ $wizard = ['character'=>$wizardCharacter,'vocation'=>'Knight','sex'=>'Female','p
 $step3 = $twig->render('eclipse/pages/bazaar/create-step3.html.twig',$wizard);
 bazaarCheck(str_contains($step3,'name="auction_price"') && str_contains($step3,'name="auction_days"') && str_contains($step3,'max="28"') && str_contains($step3,'step=4'),'Auction configuration constraints or target changed');
 echo "PASS E08 auction configuration fields and duration limit\n";
+
+$review = $wizard + ['price'=>350,'days'=>7,'taxPercent'=>12,'taxAmount'=>'42','netPrice'=>'308','startDate'=>'10 Nov 2026','endDate'=>'17 Nov 2026'];
+$step4 = $twig->render('eclipse/pages/bazaar/create-step4.html.twig',$review);
+bazaarCheck(str_contains($step4,'name="auction_price" value="350"') && str_contains($step4,'name="auction_days" value="7"') && str_contains($step4,'name="auction_character" value="5"') && str_contains($step4,'name="auction_confirm" value="Confirm"'),'Auction review hidden fields lost');
+bazaarCheck(str_contains($step4,'42 coins transferíveis') && str_contains($step4,'308 coins transferíveis') && str_contains($step4,'step=5'),'Review values or final POST target changed');
+echo "PASS E09 review amounts and final confirmation POST\n";
