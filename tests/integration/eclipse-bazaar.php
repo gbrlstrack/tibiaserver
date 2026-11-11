@@ -64,3 +64,8 @@ $ownBids = $twig->render('eclipse/pages/bazaar/personal-auctions.html.twig',['ro
 bazaarCheck(str_contains($ownBids,'Meus lances') && str_contains($ownBids,'Vencedor') && str_contains($ownBids,'350 coins transferíveis'),'Personal bid or outcome lost');
 bazaarCheck(!str_contains($ownBids,'auction_cancel_id'),'Bid owner received seller cancellation control');
 echo "PASS E05 personal bids and winning state without seller action\n";
+
+$step1 = $twig->render('eclipse/pages/bazaar/create-step1.html.twig',['choices'=>[['value'=>5,'label'=>'Meu personagem | Level 100']]]);
+bazaarCheck(str_contains($step1,'name="auction_character"') && str_contains($step1,'value="5"') && str_contains($step1,'name="auction_submit" value="Next"'),'Auction selection POST changed');
+bazaarCheck(str_contains($step1,'step=2') && str_contains($step1,'aria-current="step"'),'Auction selection route or step lost');
+echo "PASS E06 character selection and next-step POST\n";
