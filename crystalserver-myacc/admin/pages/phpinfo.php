@@ -15,4 +15,8 @@ if (!function_exists('phpinfo')) { ?>
 	<?php return;
 }
 ?>
-<iframe src="<?php echo BASE_URL; ?>admin/tools/phpinfo.php" width="1024" height="550"/>
+<div class="box ea-panel">
+    <div class="box-body">
+        <iframe title="PHP configuration" src="<?php echo BASE_URL; ?>admin/tools/phpinfo.php" width="1024" height="550" style="width:100%;max-width:100%;border:0;"></iframe>
+    </div>
+</div>

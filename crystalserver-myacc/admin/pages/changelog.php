@@ -22,4 +22,4 @@ $Parsedown = new Parsedown();
 
 $changelog = $Parsedown->text($changelog); # prints: <p>Hello <em>Parsedown</em>!</p>
 
-echo '<div>' . $changelog . '</div>';
+echo '<article class="box ea-panel"><div class="box-body ea-prose">' . $changelog . '</div></article>';
