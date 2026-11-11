@@ -283,6 +283,28 @@ body.eclipse-admin {
     background: #22252b;
     color: inherit;
 }
+
+.eclipse-admin .dataTables_wrapper .dataTables_paginate .paginate_button {
+    color: var(--ea-text) !important;
+    border-color: var(--ea-border);
+}
+
+.eclipse-admin .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.eclipse-admin .dataTables_wrapper .dataTables_paginate .paginate_button:not(.disabled):hover {
+    background: var(--ea-ruby) !important;
+    border-color: #bd6980;
+}
+
+.eclipse-admin .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+    color: var(--ea-muted) !important;
+    background: transparent;
+    border-color: transparent;
+}
+
+.eclipse-admin .dataTables_wrapper .dataTables_paginate .paginate_button:focus-visible {
+    outline: 2px solid #f3bdcb;
+    outline-offset: -2px;
+}
 .eclipse-admin .ea-alert,
 .eclipse-admin .alert {
     margin: 12px 0;
