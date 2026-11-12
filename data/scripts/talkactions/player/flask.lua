@@ -13,7 +13,10 @@ function flask.onSay(player, words, param)
 		player:kv():remove("talkaction.potions.flask")
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You will receive flasks.")
 		player:getPosition():sendMagicEffect(CONST_ME_REDSMOKE)
+	else
+		return true
 	end
+	player:sendItemToggleState()
 	return true
 end
 

@@ -66,6 +66,14 @@ function Player.sendExtendedOpcode(self, opcode, buffer)
 	return true
 end
 
+function Player:sendItemToggleState()
+	-- Auto-loot preference is sent even before purchase so a newly delivered pouch
+	-- can show its border as soon as it appears in the Store Inbox.
+	local autoLoot = configManager.getBoolean(configKeys.AUTOLOOT) and not self:kv():get("lootPouch.autoLootDisabled")
+	local flasks = not self:kv():get("talkaction.potions.flask")
+	return self:sendExtendedOpcode(174, (autoLoot and "1" or "0") .. (flasks and "1" or "0"))
+end
+
 APPLY_SKILL_MULTIPLIER = true
 local addSkillTriesFunc = Player.addSkillTries
 function Player.addSkillTries(...)

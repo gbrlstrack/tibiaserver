@@ -5616,11 +5616,12 @@ bool Player::isConcoctionActive(Concoction_t concotion) const {
 }
 
 bool Player::checkAutoLoot(bool isBoss) {
-	if (!g_configManager().getBoolean(AUTOLOOT)) {
+	if (isBoss || !g_configManager().getBoolean(AUTOLOOT)) {
 		return false;
 	}
 
-	return !isBoss && getLootPouch() != nullptr;
+	const auto disabled = kv()->get("lootPouch.autoLootDisabled");
+	return !(disabled && disabled->get<bool>()) && getLootPouch() != nullptr;
 }
 
 bool Player::checkChainSystem() const {

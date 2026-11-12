@@ -12,7 +12,6 @@ function feature.onSay(player, words, param)
 		player:sendCancelMessage("You must carry a Loot Pouch from the Store to use !autoloot.")
 		return true
 	end
-	-- Older executables used features.autoloot; the pouch implementation does not.
 	-- Check the running engine instead of reporting success from config.lua alone.
 	if not player.getAutoLootStatus then
 		local legacyValue = player:getFeature(Features.AutoLoot)
@@ -34,7 +33,7 @@ function feature.onSay(player, words, param)
 	if status.acceptedOnly and status.filterCount == 0 then
 		message = message .. " Your accepted list is empty: no drops will be collected. Add items or switch Quick Loot to skip listed items."
 	end
-	message = message .. " Collection is automatic with a Loot Pouch; on/off is not required."
+	message = message .. " Use the Loot Pouch context menu to change auto loot."
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message)
 	return true
 end
