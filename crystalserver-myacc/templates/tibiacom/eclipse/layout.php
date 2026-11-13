@@ -1,6 +1,7 @@
 <?php
 defined('MYAAC') or die('Direct access not allowed!');
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/boosted-sprite.php';
 require_once __DIR__ . '/navigation.php';
 $eclipseMenus = get_template_menus();
 if (empty($config['gifts_system'])) {
@@ -81,12 +82,12 @@ foreach ($status as $eclipseWorld) {
                 <?php foreach (['boosted_boss' => 'Boss', 'boosted_creature' => 'Criatura'] as $eclipseTable => $eclipseLabel):
                     $eclipseBoosted = eclipse_boosted($db, $eclipseTable);
                     $eclipseSprite = $eclipseBoosted ? eclipse_boosted_image($eclipseBoosted) : '';
-                    $eclipsePadded = empty($eclipseBoosted['looktypeEx']) && eclipse_has_padded_outfit($eclipseSprite);
+                    $eclipseSpriteStyle = $eclipseSprite !== '' ? eclipse_boosted_sprite_style($eclipseSprite) : '';
                 ?>
                     <figure>
                         <div class="eclipse-boosted-portrait" aria-hidden="true">
                             <?php if ($eclipseSprite !== ''): ?>
-                                <img class="eclipse-sidebar-sprite<?= $eclipsePadded ? ' eclipse-sidebar-sprite--padded' : ''; ?>" data-eclipse-sidebar-sprite loading="lazy" src="<?= eclipse_url($eclipseSprite); ?>" alt="" width="64" height="64">
+                                <img class="eclipse-sidebar-sprite" data-eclipse-sidebar-sprite loading="lazy" src="<?= eclipse_url($eclipseSprite); ?>" alt="" width="64" height="64"<?= $eclipseSpriteStyle === '' ? '' : ' style="' . eclipse_escape($eclipseSpriteStyle) . '"'; ?>>
                             <?php endif; ?>
                         </div>
                         <figcaption><strong><?= $eclipseLabel; ?></strong><span><?= eclipse_escape($eclipseBoosted['boostname'] ?? 'Indisponível'); ?></span></figcaption>
