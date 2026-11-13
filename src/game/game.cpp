@@ -12420,15 +12420,20 @@ void Game::playerCyclopediaHouseBid(uint32_t playerId, uint32_t houseId, uint64_
 	if (!house) {
 		return;
 	}
+	if (house->getState() != CyclopediaHouseState::Available) {
+		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(BidErrorMessage::Internal));
+		return;
+	}
 
+	const bool isCurrentBidder = house->getBidder() == player->getGUID() || house->getBidderName() == player->getName();
 	const auto accountHouseCount = g_game().map.houses.getHouseCountByAccount(player->getAccountId());
 	const auto maxHousesLimit = g_configManager().getNumber(MAX_HOUSES_LIMIT);
-	if (accountHouseCount >= maxHousesLimit) {
+	if (!isCurrentBidder && accountHouseCount >= maxHousesLimit) {
 		player->sendFYIBox(fmt::format("You have reached the maximum number of houses you can own or bid on. The limit is {}.", maxHousesLimit));
 		return;
 	}
 
-	if (getHighestBidCountByPlayerName(player->getName()) >= 1) {
+	if (!isCurrentBidder && getHighestBidCountByPlayerName(player->getName()) >= 1) {
 		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(BidErrorMessage::OnlyOneHouseSameTime));
 		return;
 	}
@@ -12436,6 +12441,11 @@ void Game::playerCyclopediaHouseBid(uint32_t playerId, uint32_t houseId, uint64_
 	auto ret = player->canBidHouse(houseId);
 	if (ret != BidErrorMessage::NoError) {
 		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(ret));
+		return;
+	}
+	if (bidValue == 0 || (isCurrentBidder && bidValue < house->getHighestBid())) {
+		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(BidErrorMessage::Internal));
+		return;
 	}
 
 	ret = BidErrorMessage::NotEnoughMoney;
@@ -12710,18 +12720,22 @@ bool Game::processBankAuction(std::shared_ptr<Player> player, const std::shared_
 		return false;
 	}
 
-	uint64_t balance = player->getBankBalance();
-	if (!replace && balance < (house->getRent() + bid)) {
-		return false;
-	}
-
-	if (balance < bid) {
-		return false;
-	}
-
+	const uint64_t balance = player->getBankBalance();
 	if (replace) {
-		player->setBankBalance(player->getBankBalance() - (bid - house->getInternalBid()));
+		const uint64_t currentBid = house->getInternalBid();
+		if (bid > currentBid) {
+			const uint64_t additionalAmount = bid - currentBid;
+			if (balance < additionalAmount) {
+				return false;
+			}
+			player->setBankBalance(balance - additionalAmount);
+		} else {
+			player->setBankBalance(balance + currentBid - bid);
+		}
 	} else {
+		if (balance < (house->getRent() + bid)) {
+			return false;
+		}
 		player->setBankBalance(player->getBankBalance() - (house->getRent() + bid));
 	}
 

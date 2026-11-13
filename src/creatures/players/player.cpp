@@ -12361,10 +12361,11 @@ BidErrorMessage Player::canBidHouse(uint32_t houseId) {
 	if (!isPremium()) {
 		return Premium;
 	}
-	if (getAccount()->getHouseBidId() != 0) {
+	const bool isCurrentBidder = house->getBidder() == getGUID() || house->getBidderName() == getName();
+	if (getAccount()->getHouseBidId() != 0 && getAccount()->getHouseBidId() != houseId && !isCurrentBidder) {
 		return OnlyOneBid;
 	}
-	if (getBankBalance() < (house->getRent() + house->getHighestBid())) {
+	if (!isCurrentBidder && getBankBalance() < (house->getRent() + house->getHighestBid())) {
 		return NotEnoughMoney;
 	}
 	if (house->isGuildhall()) {
