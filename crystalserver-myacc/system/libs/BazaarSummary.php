@@ -1,6 +1,34 @@
 <?php
 defined('MYAAC') or die('Direct access not allowed!');
 
+/** Read only the auction's item names without building or writing the full item cache. */
+function bazaarItemNames(array $ids, string $path): array
+{
+    $pending = array_fill_keys(array_map('intval', $ids), true);
+    $names = [];
+    if (!$pending || !is_readable($path)) return $names;
+    $reader = new XMLReader();
+    if (!$reader->open($path, null, LIBXML_NONET)) return $names;
+    try {
+        while ($pending && $reader->read()) {
+            if ($reader->nodeType !== XMLReader::ELEMENT || $reader->name !== 'item') continue;
+            $name = $reader->getAttribute('name');
+            if ($name === null || $name === '') continue;
+            $first = (int)($reader->getAttribute('fromid') ?: $reader->getAttribute('id'));
+            $last = (int)($reader->getAttribute('toid') ?: $first);
+            foreach ($pending as $id => $_) {
+                if ($id >= $first && $id <= $last) {
+                    $names[$id] = $name;
+                    unset($pending[$id]);
+                }
+            }
+        }
+    } finally {
+        $reader->close();
+    }
+    return $names;
+}
+
 /** Saved current data only. The auction schema has no collection/item snapshot. */
 function bazaarSavedSummary($db, int $playerId, bool $history): array
 {
