@@ -4,6 +4,7 @@
     <p>Equipamento, mochila e depot conforme o último salvamento do personagem. Inbox e recompensas não estão incluídos.</p>
     <p>Cada entrada corresponde a um item ou uma pilha. Quantidades dentro das pilhas e atributos individuais não estão detalhados.</p>
     {% for location in savedSummary.locations %}
+        {% set locationIndex = loop.index %}
         <h3>{{ location.label }}</h3>
         {% if not location.available %}
             <p>Informações indisponíveis.</p>
@@ -12,9 +13,15 @@
         {% else %}
             <ul class="ec-bazaar-items" aria-label="{{ location.label }}">
                 {% for item in location.items %}
-                    <li class="ec-bazaar-slot ec-bazaar-item" title="{{ item.name }}">
-                        <img src="{{ item.image }}" class="item_image" width="32" height="32" loading="lazy" alt="{{ item.name }}" title="{{ item.name }}">
+                    <li class="ec-bazaar-slot ec-bazaar-item" tabindex="0" aria-describedby="ec-item-tip-{{ locationIndex }}-{{ loop.index }}">
+                        <img src="{{ item.image }}" width="32" height="32" loading="lazy" alt="{{ item.name }}">
                         {% if item.entries > 1 %}<span class="ec-bazaar-item-count" aria-label="{{ item.entries }} itens ou pilhas">{{ item.entries }}</span>{% endif %}
+                        <div class="ec-item-tooltip" id="ec-item-tip-{{ locationIndex }}-{{ loop.index }}" role="tooltip" hidden>
+                            <div class="ec-item-tooltip-heading"><img src="{{ item.image }}" width="32" height="32" alt=""><strong>{{ item.name }}</strong></div>
+                            {% if item.description %}<p>{{ item.description }}</p>{% else %}<p class="ec-item-tooltip-muted">Sem descrição no catálogo.</p>{% endif %}
+                            {% if item.stats %}<dl>{% for stat in item.stats %}<dt>{{ stat.label }}</dt><dd>{{ stat.value }}</dd>{% endfor %}</dl>{% endif %}
+                            <small>{{ location.label }} · {{ item.entries }} {{ item.entries == 1 ? 'item ou pilha' : 'itens ou pilhas' }}</small>
+                        </div>
                     </li>
                 {% endfor %}
             </ul>

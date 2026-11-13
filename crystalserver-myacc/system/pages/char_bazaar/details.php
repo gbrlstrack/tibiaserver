@@ -202,10 +202,13 @@ if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']
     foreach ($savedSummary['locations'] as $location) {
         foreach ($location['items'] as $item) $summaryItemIds[] = $item['id'];
     }
-    $summaryItemNames = bazaarItemNames($summaryItemIds, $config['data_path'] . 'items/items.xml');
+    $summaryItemDetails = bazaarItemDetails($summaryItemIds, $config['data_path'] . 'items/items.xml');
     foreach ($savedSummary['locations'] as &$location) {
         foreach ($location['items'] as &$item) {
-            $item['name'] = $summaryItemNames[$item['id']] ?? 'Item desconhecido (' . $item['id'] . ')';
+            $metadata = $summaryItemDetails[$item['id']] ?? [];
+            $item['name'] = $metadata['name'] ?? 'Item desconhecido (' . $item['id'] . ')';
+            $item['description'] = $metadata['description'] ?? '';
+            $item['stats'] = $metadata['stats'] ?? [];
             $item['image'] = $config['item_images_url'] . $item['id'] . '.gif';
         }
         unset($item);

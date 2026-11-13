@@ -1,8 +1,8 @@
 <?php
 defined('MYAAC') or die('Direct access not allowed!');
 
-/** Read only the auction's item names without building or writing the full item cache. */
-function bazaarItemNames(array $ids, string $path): array
+/** Read only the auction's item metadata without building or writing the full item cache. */
+function bazaarItemDetails(array $ids, string $path): array
 {
     $pending = array_fill_keys(array_map('intval', $ids), true);
     $names = [];
@@ -16,12 +16,31 @@ function bazaarItemNames(array $ids, string $path): array
             if ($name === null || $name === '') continue;
             $first = (int)($reader->getAttribute('fromid') ?: $reader->getAttribute('id'));
             $last = (int)($reader->getAttribute('toid') ?: $first);
+            $matches = [];
             foreach ($pending as $id => $_) {
                 if ($id >= $first && $id <= $last) {
-                    $names[$id] = $name;
+                    $matches[] = $id;
                     unset($pending[$id]);
                 }
             }
+            if (!$matches) continue;
+            $attributes = [];
+            if (!$reader->isEmptyElement) {
+                $depth = $reader->depth;
+                while ($reader->read()) {
+                    if ($reader->nodeType === XMLReader::END_ELEMENT && $reader->depth === $depth) break;
+                    if ($reader->nodeType === XMLReader::ELEMENT && $reader->name === 'attribute') {
+                        $attributes[strtolower($reader->getAttribute('key') ?? '')] = $reader->getAttribute('value') ?? '';
+                    }
+                }
+            }
+            $stats = [];
+            foreach (['attack' => 'Ataque', 'defense' => 'Defesa', 'armor' => 'Armadura', 'weight' => 'Peso'] as $key => $label) {
+                if (!isset($attributes[$key])) continue;
+                $value = $key === 'weight' ? number_format((float)$attributes[$key] / 100, 2, ',', '.') . ' oz' : $attributes[$key];
+                $stats[] = ['label' => $label, 'value' => $value];
+            }
+            foreach ($matches as $id) $names[$id] = ['name' => $name, 'description' => $attributes['description'] ?? '', 'stats' => $stats];
         }
     } finally {
         $reader->close();
