@@ -18,7 +18,7 @@
                         {% if item.entries > 1 %}<span class="ec-bazaar-item-count" aria-label="{{ item.entries }} itens ou pilhas">{{ item.entries }}</span>{% endif %}
                         <div class="ec-item-tooltip" id="ec-item-tip-{{ locationIndex }}-{{ loop.index }}" role="tooltip" hidden>
                             <div class="ec-item-tooltip-heading"><img src="{{ item.image }}" width="32" height="32" alt=""><strong>{{ item.name }}</strong></div>
-                            {% if item.description %}<p>{{ item.description }}</p>{% else %}<p class="ec-item-tooltip-muted">Sem descrição no catálogo.</p>{% endif %}
+                            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
                             {% if item.stats %}<dl>{% for stat in item.stats %}<dt>{{ stat.label }}</dt><dd>{{ stat.value }}</dd>{% endfor %}</dl>{% endif %}
                             <small>{{ location.label }} · {{ item.entries }} {{ item.entries == 1 ? 'item ou pilha' : 'itens ou pilhas' }}</small>
                         </div>
