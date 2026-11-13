@@ -116,6 +116,24 @@ Execução iniciada em 13/11/2026, a pedido de Strack. Plano:
   apagar o cache compartilhado. Logout, redirecionamento HTTP completo e
   entrega real dos emails continuam fora desses testes CLI.
 
+## Frente E — Regressão de pagamentos e liquidação
+
+- `payments/tests/service.php`: aprovado no MariaDB sintético. Cobre catálogo,
+  autorização, idempotência, confirmação pendente/aprovada, entrega, ledger,
+  reembolso, VIP, rollback e concorrência de entrega/gasto.
+- `payments/tests/page.php`: 24 verificações aprovadas, incluindo sessão exigida,
+  preço/benefício definidos no servidor, CSRF, pedido alheio, duplo envio,
+  retorno forjado sem crédito, checkout pronto/incerto e escape do HTML.
+- A primeira execução de `page.php` falhou por um teste desatualizado que
+  contava a palavra `disabled` dentro do CSS junto com os atributos HTML.
+  Corrigido para contar os botões desabilitados dos formulários via DOM/XPath;
+  não houve mudança na lógica de compras para resolver esse teste.
+- `payments/tests/bazaar-writers.php`: aprovado, dois workers sintéticos
+  concorrentes liquidam venda/reembolso uma única vez e transferem o vencedor.
+- Nenhum provedor foi acionado, nenhuma cobrança real foi feita e não foram
+  usados saldos reais. Criação e lance completos via HTTP e retorno real do
+  provedor ainda não foram exercitados nesta execução.
+
 ## Pendências de validação
 
 Atualizar esta seção após as frentes B/C e regressões D/E. Cadastro pelo site,

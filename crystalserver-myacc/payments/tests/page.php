@@ -63,7 +63,13 @@ $render = function (array $state) use ($twig): string {
 };
 $disabled = $controller->view(99401, [], 'GET', $session, false);
 $html = $render($disabled);
-$check(substr_count($html, 'class="payment-card"') === 12 && substr_count($html, 'disabled') === 12, 'catalog and disabled state rendered');
+$document = new DOMDocument();
+$previousErrors = libxml_use_internal_errors(true);
+$document->loadHTML($html, LIBXML_NONET);
+libxml_clear_errors(); libxml_use_internal_errors($previousErrors);
+$xpath = new DOMXPath($document);
+$cards = '//form[contains(concat(" ",normalize-space(@class)," ")," payment-card ")]';
+$check($xpath->query($cards)->length === 12 && $xpath->query($cards . '//button[@disabled]')->length === 12, 'catalog and disabled state rendered');
 $check(str_contains($html, 'minmax(180px,1fr)') && str_contains($html, 'overflow-x:auto'), 'responsive catalog/history layout');
 $pending = $render($fakeReturn);
 $check(str_contains($pending, '?subtopic=payments&amp;order=' . $order['public_id']), 'history and refresh links use the explicit payment route');
