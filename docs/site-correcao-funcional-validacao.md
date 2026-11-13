@@ -139,6 +139,44 @@ Execução iniciada em 13/11/2026, a pedido de Strack. Plano:
   overflow horizontal ou exceções JavaScript. Nenhuma chave real foi gerada,
   substituída ou capturada, e nenhum email foi enviado nessa validação visual.
 
+## Confirmação de criação de leilão — etapa 5 — 13/11/2026
+
+- URL relatada por Strack: `?subtopic=createcharacterauction&step=5`.
+  Sem sessão, respondeu HTTP 200 com login. A falha de confirmação dependia
+  de sessão e POST; não foram usados personagens reais para reproduzi-la.
+- Inspeção somente de schema/configuração identificou `bazaar_accountid=1`,
+  mas a conta 1 não existia. A confirmação transferia o personagem para esse
+  ID e não tratava exceções de transação. Reproduzido com banco descartável.
+- Criada a conta técnica comum `myaac_bazaar_escrow`, ID 8, tipo 1, sem email,
+  sem privilégios e com senha aleatória não divulgada. O override local
+  `bazaar_accountid=8` foi aplicado em `config.local.php`, arquivo ignorado
+  pelo Git. Não foram movidos personagens existentes nem alterados coins.
+  Backup privado anterior: `/tmp/strack-bazaar-config-flZRDS`.
+- A confirmação verifica a existência da conta de custódia e trata falhas
+  com rollback e mensagem Eclipse. Sucesso só é indicado após commit.
+  O saldo exatamente igual à taxa de criação passa a ser aceito.
+- Rejeitados preço/duração/ID fracionários ou fora dos limites e personagem
+  inexistente sem warnings. Mantida a verificação de proprietário sob lock.
+- Removido do Eclipse o CSS legado que alterava todos os formulários;
+  auto reload localizado garante os templates atuais nas etapas do wizard.
+- `php tests/integration/site-auction-create.php`: aprovado com o controller
+  real, schema real do servidor e tabela de leilões sintética. Cobre GET sem
+  POST, entrada inválida, personagem alheio/inexistente, custódia ausente,
+  transferência forçada a falhar, rollback de taxa/ledger/leilão/personagem,
+  saldo insuficiente, saldo exato, sucesso e confirmação repetida sem cobrança
+  ou leilão duplicado. Cada execução remove seu banco em `finally`.
+- `php tests/integration/eclipse-bazaar.php`: regressão dos templates aprovada.
+- Estados de acesso direto, falha, saldo insuficiente e sucesso conferidos em
+  Chromium a 1280 e 390 px: painel/alerta/botão Eclipse, sem markup legado,
+  overflow horizontal ou exceções JavaScript. Lint PHP e diff check aprovados.
+- URL pública voltou a ser consultada: HTTP 200, sem o override global de
+  estilos. Confirmada a existência da custódia configurada. Nenhum leilão
+  real foi criado para testar a confirmação.
+- Em outro ambiente, `bazaar_accountid` deve apontar para uma conta de custódia
+  existente, de uso técnico. Não copiar o ID 8 sem conferir a base de destino.
+  A conta técnica pode passar a custodiar personagens reais após o uso do
+  bazar; não a excluir ou restaurar o override antigo sem verificar leilões.
+
 ## Frente E — Regressão de pagamentos e liquidação
 
 - `payments/tests/service.php`: aprovado no MariaDB sintético. Cobre catálogo,

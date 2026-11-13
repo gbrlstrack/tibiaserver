@@ -1,3 +1,4 @@
+<?php if (($template_name ?? '') !== 'tibiacom' || empty($config['eclipse_enabled'])): ?>
 <style>
     form {
         display: block;
@@ -19,6 +20,7 @@
         text-align: center;
     }
 </style>
+<?php endif; ?>
 
 <?php
 require_once __DIR__ . '/../../payments/src/AccountWriter.php';
@@ -31,10 +33,15 @@ require_once __DIR__ . '/../../payments/src/AccountWriter.php';
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Create Auction';
 $useEclipseBazaar = ($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']);
+if ($useEclipseBazaar) {
+    $title = 'Criar leilão';
+    $twig = clone $twig;
+    $twig->enableAutoReload();
+}
 
 // // =====================================================
 // // EXECUTA O PROCESSAMENTO SEMIAUTOMÁTICO DO BAZAAR
-require SYSTEM . 'pages/char_bazaar/semifinishauction.php';
+require_once SYSTEM . 'pages/char_bazaar/semifinishauction.php';
 // // =====================================================
 
 if ($logged) {
@@ -66,6 +73,7 @@ $getAuctionStep = $_GET['step'] ?? null;
 /* REDIRECT TO STEP 1 */
 if (empty($getAuctionStep) || $getAuctionStep < 1 || $getAuctionStep > 5) {
     header('Location: ' . BASE_URL . '?subtopic=createcharacterauction&step=1');
+    return;
 }
 /* REDIRECT TO STEP 1 END */
 
@@ -98,13 +106,12 @@ if ($getAuctionStep == '5') {
     /* CADASTRAR AUCTION */
     if (isset($_POST['auction_confirm']) && isset($_POST['auction_price']) && isset($_POST['auction_days']) && isset($_POST['auction_character'])) {
         $idLogged = $account_logged->getId(); // Para uso na validação de personagem
-        $auction_price =  $_POST['auction_price'];
-        $auction_days =  $_POST['auction_days'];
-        $auction_character = $_POST['auction_character'];
+        $auction_price = filter_var($_POST['auction_price'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+        $auction_days = filter_var($_POST['auction_days'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 28]]);
+        $auction_character = filter_var($_POST['auction_character'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
 
         // Validação: verifica se o preço e a data estão dentro dos limites
-         if ( !is_numeric($auction_price) || !is_numeric($auction_days) || !is_numeric($auction_character) ||
-         (int)$auction_price < 1 || (int)$auction_days < 1 || (int)$auction_days > 28) {
+         if ($auction_price === false || $auction_days === false || $auction_character === false) {
             if ($useEclipseBazaar) {
                 $twig->display('eclipse/pages/bazaar/result.html.twig', [
                     'heading' => 'Criar leilão',
@@ -155,7 +162,7 @@ if ($getAuctionStep == '5') {
         $getCharacter = $getCharacter->fetch();
 
         // Validação: verifica se a conta logada possui o personagem
-        if ($idLogged != $getCharacter['account_id']) {
+        if (!$getCharacter || $idLogged != $getCharacter['account_id']) {
             if ($useEclipseBazaar) {
                 $twig->display('eclipse/pages/bazaar/result.html.twig', [
                     'heading' => 'Criar leilão',
@@ -227,28 +234,47 @@ if ($getAuctionStep == '5') {
         // Essa variável controla a renderização da página de sucesso logo abaixo
         $auctionSucesso = 0;
 
-        if ($getCoinsAccountLogged['coins_transferable'] > $charbazaar_create) {
+        if ($getCoinsAccountLogged['coins_transferable'] >= $charbazaar_create) {
 
-            \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $account_logged, $charbazaar_create, $account_old, $account_new, $player_id, $price, $date_end, $date_start, $getCharacter, &$auctionSucesso, &$auctionId) {
-                \Crystal\Payments\AccountWriter::lock($db, (int)$account_logged->getId());
+            try {
+                \Crystal\Payments\AccountWriter::transaction($db, function () use ($db, $account_logged, $charbazaar_create, $account_old, $account_new, $player_id, $price, $date_end, $date_start, $getCharacter, &$auctionSucesso, &$auctionId) {
+                    \Crystal\Payments\AccountWriter::lock($db, (int)$account_logged->getId());
                     $playerLock = $db->prepare('SELECT account_id FROM players WHERE id=? FOR UPDATE');
                     $playerLock->execute([$player_id]);
                     if ((int)$playerLock->fetchColumn() !== (int)$account_logged->getId()) throw new DomainException('character_owner_changed');
+                    $escrow = $db->prepare('SELECT id FROM accounts WHERE id=?');
+                    $escrow->execute([(int)$account_new]);
+                    if (!$escrow->fetchColumn()) throw new DomainException('bazaar_escrow_unavailable');
+                    \Crystal\Payments\AccountWriter::changeCoins($db, (int)$account_logged->getId(), 'coins_transferable', -(int)$charbazaar_create, 'Bazaar auction creation');
+
+                    $insert_auction = $db->exec('INSERT INTO `myaac_charbazaar`
+        (`account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status`)
+        VALUES (' . $db->quote($account_old) . ', ' . $db->quote($account_new) . ', ' . $db->quote($player_id) . ', ' . $db->quote($price) . ', ' . $db->quote($date_end) . ', ' . $db->quote($date_start) . ', 0, 0, 0)');
+
+                    $getAuctionId = $db->query("SELECT `id` FROM `myaac_charbazaar` WHERE `account_old` = " . $db->quote($account_old) . " AND `player_id` = " . $db->quote($player_id) . " ORDER BY `id` DESC LIMIT 1");
+                    $auctionIdRow = $getAuctionId->fetch();
+
+                    $auctionId = $auctionIdRow ? $auctionIdRow['id'] : 0;
+
+                    $update_character = $db->exec('UPDATE `players` SET `account_id` = ' . $account_new . ' WHERE `id` = ' . $getCharacter['id'] . '');
+
+                });
                 $auctionSucesso = 1;
-                \Crystal\Payments\AccountWriter::changeCoins($db, (int)$account_logged->getId(), 'coins_transferable', -(int)$charbazaar_create, 'Bazaar auction creation');
-
-                $insert_auction = $db->exec('INSERT INTO `myaac_charbazaar`
-    (`account_old`, `account_new`, `player_id`, `price`, `date_end`, `date_start`, `bid_account`, `bid_price`, `status`)
-    VALUES (' . $db->quote($account_old) . ', ' . $db->quote($account_new) . ', ' . $db->quote($player_id) . ', ' . $db->quote($price) . ', ' . $db->quote($date_end) . ', ' . $db->quote($date_start) . ', 0, 0, 0)');
-
-                $getAuctionId = $db->query("SELECT `id` FROM `myaac_charbazaar` WHERE `account_old` = " . $db->quote($account_old) . " AND `player_id` = " . $db->quote($player_id) . " ORDER BY `id` DESC LIMIT 1");
-                $auctionIdRow = $getAuctionId->fetch();
-
-                $auctionId = $auctionIdRow ? $auctionIdRow['id'] : 0;
-
-                $update_character = $db->exec('UPDATE `players` SET `account_id` = ' . $account_new . ' WHERE `id` = ' . $getCharacter['id'] . '');
-
-            });
+            } catch (Throwable $error) {
+                $auctionSucesso = 0;
+                error_log('Bazaar auction creation failed: ' . get_class($error));
+                $failureMessage = $error instanceof DomainException && $error->getMessage() === 'insufficient_coins'
+                    ? 'Saldo de coins transferíveis insuficiente.'
+                    : 'Não foi possível criar o leilão. Nenhuma taxa foi cobrada nesta tentativa. Volte à seleção para conferir os dados.';
+                if ($useEclipseBazaar) {
+                    $twig->display('eclipse/pages/bazaar/result.html.twig', [
+                        'heading' => 'Leilão não criado', 'message' => $failureMessage, 'kind' => 'error',
+                        'actionHref' => '?subtopic=createcharacterauction&step=1',
+                        'actionLabel' => 'Voltar à seleção de personagem',
+                    ]);
+                } else $twig->display('error_box.html.twig', ['errors' => [$failureMessage]]);
+                return;
+            }
             if ($useEclipseBazaar) {
                 $twig->display('eclipse/pages/bazaar/result.html.twig', [
                     'heading' => 'Leilão criado',
