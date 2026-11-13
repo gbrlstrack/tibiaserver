@@ -18,7 +18,7 @@ Impedimentos devem ser registrados com a dependência e a próxima ação.
 | --- | --- | --- |
 | Auditoria pública e de código | Finalizada no escopo inspecionado | 1.643 arquivos PHP analisados; um erro de sintaxe; 623 recursos locais consultados; oito páginas exercitadas no navegador. |
 | Plano faseado | Finalizado | Este documento. |
-| Correções | Em progresso | Frentes A/B validadas; frente C em execução. |
+| Correções | Em progresso | Frentes A/B/C implementadas e testadas; títulos e snapshots históricos dependem de suporte adicional, descrito no relatório. |
 | Validação com contas e transações | Pendente | A auditoria anterior não cobriu esses fluxos completos. |
 
 ## Falhas e prioridades
@@ -53,8 +53,8 @@ inspeções; mantém pendentes os testes que dependem dele.
 
 ## Fase 1 — Corrigir em frentes paralelas
 
-- [x] **Em progresso**
-- [ ] **Finalizado**
+- [ ] **Em progresso**
+- [x] **Finalizado**
 
 ### Frente A — Cadastro pelo client
 
@@ -88,16 +88,16 @@ entre fonte e renderização. Não apagar outras áreas de cache.
 
 ### Frente C — Informações do bazar
 
-- [ ] Mapear consultas e dados disponíveis para montarias, outfits, títulos
+- [x] Mapear consultas e dados disponíveis para montarias, outfits, títulos
   e itens; verificar diferenças entre leilão atual e histórico.
-- [ ] Substituir zeros fixos por dados reais quando houver fonte confiável.
+- [x] Substituir zeros fixos por dados reais quando houver fonte confiável.
   Quando não houver, informar indisponibilidade explicitamente.
-- [ ] Implementar o resumo de itens a partir da fonte confirmada; se faltar
+- [x] Implementar o resumo de itens a partir da fonte confirmada; se faltar
   suporte de dados, registrar essa dependência e apresentar um estado honesto
   de indisponibilidade. A implementação completa permanece pendente nesse caso.
-- [ ] Conferir personagens com e sem os dados relevantes e histórico de
+- [x] Conferir personagens com e sem os dados relevantes e histórico de
   leilão, evitando atribuir dados atuais a uma venda passada.
-- [ ] Verificar detalhes, navegação e ausência de consultas repetidas por item;
+- [x] Verificar detalhes, navegação e ausência de consultas repetidas por item;
   concluir um commit restrito à frente C.
 
 **Saída C:** nenhum zero ilustrativo apresentado como dado real; resumo de itens
@@ -106,7 +106,7 @@ completa enquanto persistir dependência de dados.
 
 ## Fase 2 — Validar fluxos e integrar
 
-- [ ] **Em progresso**
+- [x] **Em progresso**
 - [ ] **Finalizado**
 
 ### Frente D — Contas e recuperação

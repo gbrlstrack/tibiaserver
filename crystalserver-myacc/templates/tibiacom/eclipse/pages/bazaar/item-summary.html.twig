@@ -1,0 +1,22 @@
+{% if savedSummary.historical %}
+    <p>O conteúdo dos itens no momento deste leilão não foi registrado e está indisponível.</p>
+{% else %}
+    <p>Equipamento, mochila e depot conforme o último salvamento do personagem. Inbox e recompensas não estão incluídos.</p>
+    <p>Cada entrada corresponde a um item ou uma pilha. Quantidades dentro das pilhas e atributos individuais não estão detalhados.</p>
+    {% for location in savedSummary.locations %}
+        <h3>{{ location.label }}</h3>
+        {% if not location.available %}
+            <p>Informações indisponíveis.</p>
+        {% elseif location.items is empty %}
+            <p>Nenhum item salvo neste local.</p>
+        {% else %}
+            {% embed 'eclipse/components/table.html.twig' with {label:location.label} %}
+                {% block head %}<thead><tr><th scope="col">Item</th><th scope="col">Itens ou pilhas</th></tr></thead>{% endblock %}
+                {% block rows %}
+                    {% for item in location.items %}<tr><td>{{ item.name }} ({{ item.id }})</td><td>{{ item.entries }}</td></tr>{% endfor %}
+                {% endblock %}
+            {% endembed %}
+            {% if location.truncated %}<p>Exibindo os primeiros 250 tipos de itens deste local.</p>{% endif %}
+        {% endif %}
+    {% endfor %}
+{% endif %}

@@ -25,18 +25,18 @@ $getDepotItems = $getDepotItems->fetch();
 $BlessCount = 0;
 for ($b = 1; $b < 8; $b++) {
     if ($character["blessings$b"] >= 1) {
-        $BlessCount = $BlessCount++;
+        ++$BlessCount;
     }
 }
 $BlessTwist = ($character['blessings8'] >= 1) ? 'yes' : 'no';
 /* GET BLESS END */
 
 /* GET CHARM CHARACTER */
-$getCharm = $db->query("SELECT `player_id`, `charm_points`, `UsedRunesBit` FROM `player_charms` WHERE `player_id` = {$getAuction['player_id']}");
+$getCharm = $db->query("SELECT `player_id`, `charm_points`, `UsedRunesBit`, `UnlockedRunesBit`, `charm_expansion` FROM `player_charms` WHERE `player_id` = {$getAuction['player_id']}");
 $getCharm = $getCharm->fetch();
 
 $Charm_Points = $getCharm['charm_points'] ?? '0';
-$Charm_UsedPoints = $getCharm['UsedRunesBit'] ?? '0';
+$Charm_UsedPoints = substr_count(decbin((int)($getCharm['UsedRunesBit'] ?? 0)), '1');
 $Charm_Expansion = isset($getCharm['charm_expansion']) && $getCharm['charm_expansion'] == 1
     ? "<img src='{$template_path}/images/premiumfeatures/icon_yes.png'> yes"
     : "<img src='{$template_path}/images/premiumfeatures/icon_no.png'> no";
@@ -195,6 +195,14 @@ $skillPercentages = [
 ];
 
 if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled'])) {
+    require_once LIBS . 'BazaarSummary.php';
+    $history = $subtopic !== 'currentcharactertrades' || (int)$getAuction['status'] !== 0 || strtotime($getAuction['date_end']) <= time();
+    $savedSummary = bazaarSavedSummary($db, (int)$getAuction['player_id'], $history);
+    foreach ($savedSummary['locations'] as &$location) {
+        foreach ($location['items'] as &$item) $item['name'] = getItemNameById($item['id']) ?: 'Item';
+        unset($item);
+    }
+    unset($location);
     $isCurrent = $subtopic === 'currentcharactertrades';
     $endDay = date('Y-m-d', strtotime($getAuction['date_end']));
     $viewerOwnsAuction = $logged && $account_logged->getId() == $getAuction['account_old'];
@@ -203,18 +211,18 @@ if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']
         $skillRows[] = ['label'=>$label, 'level'=>$character['skill_' . $key], 'percent'=>$skillPercentages[$key]];
     }
     $skillRows[] = ['label'=>'Magic Level', 'level'=>$character['maglevel'], 'percent'=>OTS_Player::getMagicLevelPercent($character)];
-    $charmRows = [];
-    foreach (['wound','enflame','poison','freeze','zap','curse','cripple','parry','dodge','adrenaline','numb','cleanse','bless','scavenge','gut','low_blow','divine','vamp','void'] as $charm) {
-        $charmRows[] = ['name'=>ucwords(str_replace('_', ' ', $charm)), 'available'=>$getCharm && !($charm < 1)];
-    }
-    $twig->display('eclipse/pages/bazaar/auction-details.html.twig', [
+    $charmRows = bazaarCharmRows((int)($getCharm['UnlockedRunesBit'] ?? 0));
+    $bazaarTwig = clone $twig;
+    $bazaarTwig->enableAutoReload();
+    $bazaarTwig->display('eclipse/pages/bazaar/auction-details.html.twig', [
+        'savedSummary'=>$savedSummary,
         'auction'=>$getAuction,
         'character'=>$character,
         'vocation'=>$character_voc,
         'sex'=>$character_sex,
         'outfit'=>$outfit_url,
         'equipment'=>$equipment,
-        'history'=>!$isCurrent,
+        'history'=>$history,
         'countdown'=>$isCurrent && ($showCounter ?? (date('Y-m-d', strtotime($endDay . ' - 1 days')) == date('Y-m-d'))),
         'ownBid'=>$logged && isset($getAuctionBid['account_id']) ? number_format($getAuctionBid['bid'], 0, ',', ',') : null,
         'canBid'=>$logged && $getAuction['status'] == 0 && strtotime($End) > strtotime($Hoje) && !$viewerOwnsAuction,

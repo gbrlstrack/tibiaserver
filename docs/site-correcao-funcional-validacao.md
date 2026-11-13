@@ -67,6 +67,37 @@ Execução iniciada em 13/11/2026, a pedido de Strack. Plano:
   foco por teclado, imagens, link de detalhes e ausência de erros JavaScript
   ou overflow horizontal. Nenhuma conta ou dado de jogo foi alterado.
 
+## Frente C — Bazar
+
+- `BazaarSummary.php` consulta montarias/outfits salvos e agrupa itens de
+  equipamento/mochila e depot, com quatro consultas de dados, sem consulta
+  por item. Saída limitada a 250 tipos por local, com aviso de truncamento.
+- A tabela mostra itens ou pilhas, sem confundir o subtipo persistido
+  (quantidade, cargas ou tipo de fluido) com a quantidade de objetos.
+  Inbox/recompensas e atributos individuais ficam explicitamente fora do resumo.
+- Zero só aparece após consulta que confirma coleção vazia. Fonte ausente
+  aparece como indisponível. Títulos continuam indisponíveis: falta integrar
+  KV, regras de validade e definições do servidor; nenhuma contagem foi inventada.
+- Leilão encerrado/cancelado ou rota histórica não consulta as coleções/itens
+  atuais como se fossem históricos. Informa a ausência de snapshot; outros
+  dados legados do personagem são identificados como atuais. Implementar um
+  retrato completo no momento do leilão exigirá uma evolução própria de schema
+  e captura; não há como reconstruir retroativamente snapshots inexistentes.
+- Durante a revisão foram corrigidos três erros adjacentes de exibição:
+  incremento de blessings que se anulava, expansão de charm não selecionada
+  na consulta e runas marcadas disponíveis pela comparação de texto com número.
+  As 25 runas agora seguem `UnlockedRunesBit` e `charmRune_t`; runas em uso
+  são a contagem dos bits de `UsedRunesBit`, não pontos de charm disponíveis.
+- Auto reload localizado também aplicado ao template de detalhes, evitando
+  servir o layout compilado antigo após essa correção.
+- `php tests/integration/site-bazaar.php`: aprovado com consultas reais em
+  banco descartável, isolamento de personagens, grupos de itens, coleções
+  vazias/ausentes, histórico sem consultas atuais, limite de saída, bits de
+  runas e renderização Twig real com escape de nomes.
+- Inspeção somente de schema confirmou em produção todas as colunas usadas.
+  Existem zero leilões no banco real; detalhes foram validados com fixtures,
+  sem criar leilões fictícios no site.
+
 ## Pendências de validação
 
 Atualizar esta seção após as frentes B/C e regressões D/E. Cadastro pelo site,

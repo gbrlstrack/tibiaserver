@@ -2,6 +2,7 @@
     {% block body %}
         {% import 'eclipse/components/ui.html.twig' as ui %}
         <p>Nível {{ character.level }} · {{ vocation }} · {{ sex }} · {{ config.lua.serverName }}</p>
+        {% if history %}<p>Os dados do personagem abaixo são atuais e podem ter mudado após o leilão. Coleções e itens históricos estão indisponíveis.</p>{% endif %}
         <div class="ec-bazaar-card-content">
             {{ ui.avatar(outfit,character.name) }}
             {% include 'eclipse/pages/bazaar/equipment.html.twig' with {equipment:equipment,soul:character.soul,capacity:character.cap} only %}
@@ -33,14 +34,17 @@
             <dt>Mana</dt><dd>{{ character.mana }}/{{ character.manamax }}</dd>
             <dt>Capacidade</dt><dd>{{ character.cap }}</dd><dt>Soul</dt><dd>{{ character.soul }}</dd>
             <dt>Blessings</dt><dd>{{ blessings }}/7 · Twist of Fate: {{ twist }}</dd>
-            <dt>Mounts</dt><dd>0</dd><dt>Outfits</dt><dd>0</dd><dt>Títulos</dt><dd>0</dd>
+            <dt>Montarias salvas</dt><dd>{{ savedSummary.mounts is not null ? savedSummary.mounts : 'Indisponível' }}</dd>
+            <dt>Outfits salvos</dt><dd>{{ savedSummary.outfits is not null ? savedSummary.outfits : 'Indisponível' }}</dd>
+            <dt>Títulos</dt><dd>Indisponível</dd>
             <dt>Criação</dt><dd>{{ character.created|date('d/m/Y H:i:s') }}</dd>
             <dt>Experiência</dt><dd>{{ character.experience|number_format(0,',',',') }}</dd>
             <dt>Gold</dt><dd>{{ character.balance }}</dd>
             <dt>Charm expansion</dt><dd>{{ charmExpansion|raw }}</dd>
             <dt>Charm points</dt><dd>{{ charmPoints }}</dd>
-            <dt>Unused charm points</dt><dd>{{ charmUsedPoints }}</dd>
+            <dt>Runas em uso</dt><dd>{{ charmUsedPoints }}</dd>
         </dl>
+        <p>As coleções refletem os desbloqueios salvos. Outfits padrão disponíveis a todos não entram nessa contagem.</p>
         {% embed 'eclipse/components/table.html.twig' with {label:'Skills do personagem'} %}
             {% block head %}<thead><tr><th scope="col">Skill</th><th scope="col">Nível</th><th scope="col">Progresso</th></tr></thead>{% endblock %}
             {% block rows %}
@@ -49,7 +53,7 @@
         {% endembed %}
     {% endblock %}
 {% endembed %}
-{% embed 'eclipse/components/panel.html.twig' with {heading:'Resumo de itens'} %}{% block body %}<p>Em breve.</p>{% endblock %}{% endembed %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Resumo de itens'} %}{% block body %}{% include 'eclipse/pages/bazaar/item-summary.html.twig' %}{% endblock %}{% endembed %}
 {% embed 'eclipse/components/panel.html.twig' with {heading:'Charms'} %}
     {% block body %}
         <details><summary>Ver runas</summary><dl class="ec-definitions">{% for charm in charms %}<dt>Rune {{ charm.name }}</dt><dd>{{ charm.available ? 'Sim' : 'Não' }}</dd>{% endfor %}</dl></details>
