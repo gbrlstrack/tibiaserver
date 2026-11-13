@@ -19,7 +19,7 @@ Impedimentos devem ser registrados com a dependência e a próxima ação.
 | Auditoria pública e de código | Finalizada no escopo inspecionado | 1.643 arquivos PHP analisados; um erro de sintaxe; 623 recursos locais consultados; oito páginas exercitadas no navegador. |
 | Plano faseado | Finalizado | Este documento. |
 | Correções | Em progresso | Frentes A/B/C implementadas e testadas; títulos e snapshots históricos dependem de suporte adicional, descrito no relatório. |
-| Validação com contas e transações | Pendente | A auditoria anterior não cobriu esses fluxos completos. |
+| Validação com contas e transações | Parcial | Cadastro legado, recuperação por chave, login/sessão e pagamentos sintéticos testados. Fluxos externos e HTTP completos pendentes no relatório. |
 
 ## Falhas e prioridades
 
@@ -111,6 +111,10 @@ completa enquanto persistir dependência de dados.
 
 ### Frente D — Contas e recuperação
 
+- [x] Testar controllers reais de recuperação por chave, confirmação no servidor,
+  chave/código incorretos, identidade preservada e login/sessão com a nova senha
+  no banco descartável; commit `6e11539d`. Os checks abaixo exigem escopo maior.
+
 - [ ] Validar cadastro pelo site, login, logout e redirecionamento após login
   com contas de teste no ambiente isolado.
 - [ ] Validar recuperação por email e recovery key, códigos inválidos,
@@ -121,21 +125,26 @@ completa enquanto persistir dependência de dados.
 
 ### Frente E — Pagamentos e leilões
 
-- [ ] Validar catálogo e comportamento para visitante e usuário autenticado.
-- [ ] Em modo de teste, validar início, retorno, confirmação repetida e falha
-  de pagamento; conferir saldo e impedir crédito duplicado.
+- [x] Executar regressões sintéticas de serviço, página e liquidação concorrente
+  de leilões; corrigir o teste de botões desatualizado, commit `a82128f6`.
+
+- [x] Validar catálogo e comportamento para visitante e usuário autenticado
+  pelos controllers de pagamentos com sessão sintética.
+- [x] Em modo sintético, validar início, retorno, confirmação repetida e falha
+  de pagamento; conferir saldo e impedir crédito duplicado. O ciclo com
+  provedor externo continua pendente no relatório.
 - [ ] Em ambiente isolado, validar criação, lance, encerramento e permissões
   do bazar, além da exibição corrigida pela frente C.
 - [ ] Registrar falhas adicionais e os testes específicos das correções.
 
 ### Integração e regressão
 
-- [ ] Integrar as frentes concluídas, revisar diffs e executar os testes
+- [x] Integrar as frentes concluídas, revisar diffs e executar os testes
   existentes apropriados às partes alteradas.
-- [ ] Repetir lint PHP após as correções; exigir ausência de erros de sintaxe.
-- [ ] Conferir rotas públicas, recursos, download, console JavaScript e imagens.
-- [ ] Conferir desktop e celular, busca de criaturas e páginas alteradas.
-- [ ] Consolidar evidências, limitações e commits em
+- [x] Repetir lint PHP após as correções; exigir ausência de erros de sintaxe.
+- [x] Conferir rotas públicas, recursos, download, console JavaScript e imagens.
+- [x] Conferir desktop e celular, busca de criaturas e páginas alteradas.
+- [x] Consolidar evidências, limitações e commits em
   `docs/site-correcao-funcional-validacao.md` durante a execução.
 
 **Saída:** correções integradas com regressão aprovada. Fluxos sem ambiente,
@@ -155,7 +164,7 @@ credencial ou confirmação externa necessários continuam pendentes e identific
 Sequência recomendada: **fase 0 → A/B/C em paralelo → integração e validações
 finais D/E → fase 3**. D/E podem antecipar inspeções e preparação de cenários
 enquanto A/B/C avançam. O paralelismo é uma divisão de trabalho; este plano
-não iniciou agentes nem executou essas frentes.
+não iniciou agentes; nesta execução as frentes foram realizadas em sequência.
 
 Evitar edição simultânea de arquivos compartilhados, migrações concorrentes ou
 testes que alterem os mesmos saldos/personagens. Cada frente entrega seu diff e
@@ -164,20 +173,22 @@ arquivos daquela ação e preservando alterações preexistentes.
 
 ## Fase 3 — Publicar, acompanhar e encerrar
 
-- [ ] **Em progresso**
+- [x] **Em progresso**
 - [ ] **Finalizado**
 
-- [ ] Conferir escopo final, evidências e procedimento de retorno; resolver
+- [x] Conferir escopo final, evidências e procedimento de retorno; resolver
   com Strack decisões de produto ou de dados surgidas durante a implementação.
-- [ ] Confirmar a autorização aplicável para publicação quando chegar a essa
-  etapa; este pedido entrega o plano e não inicia publicação.
-- [ ] Publicar as revisões validadas e executar eventual atualização direcionada
+- [x] Registrar a autorização de Strack para seguir com as correções.
+  O checkout é o mesmo servido pelo site; não houve publicação em outro host.
+- [x] Aplicar as correções no checkout servido e executar atualização direcionada
   de cache conforme o diagnóstico da frente B.
-- [ ] Repetir consultas públicas, busca de criaturas, download e consultas do
-  protocolo do client; conferir logs após a publicação.
+- [x] Repetir consultas públicas, busca de criaturas, download e consultas do
+  protocolo do client.
+- [ ] Conferir logs privados do servidor e completar a validação externa descrita
+  no relatório.
 - [ ] Registrar resultado das verificações e observações de erros do servidor.
   Se houver regressão, executar o retorno e repetir as verificações afetadas.
-- [ ] Atualizar os checks, relatório e commits finais. Listar explicitamente
+- [x] Atualizar os checks, relatório e commits finais. Listar explicitamente
   qualquer funcionalidade ainda pendente e sua dependência.
 
 **Critério de encerramento:** A/B/C resolvidas no escopo acordado, fluxos D/E

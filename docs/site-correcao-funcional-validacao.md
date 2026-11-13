@@ -134,8 +134,49 @@ Execução iniciada em 13/11/2026, a pedido de Strack. Plano:
   usados saldos reais. Criação e lance completos via HTTP e retorno real do
   provedor ainda não foram exercitados nesta execução.
 
-## Pendências de validação
+## Conferência final do site servido
 
-Atualizar esta seção após as frentes B/C e regressões D/E. Cadastro pelo site,
-login/logout, recuperação com entrega real de email e retorno de pagamento por
-provedor externo não estão comprovados por testes do serviço de cadastro legado.
+- As alterações estão no checkout servido pelo nginx em
+  `/var/www/crystalserver-myacc`; esse caminho aponta para este repositório.
+  Não houve push nem deploy para outro host.
+- Lint completo: **1.651 arquivos PHP, zero erros**. As alterações posteriores
+  de recuperação e do teste de pagamentos também passaram por lint direcionado.
+- 33 rotas públicas válidas responderam HTTP 200; 623 recursos locais
+  responderam HTTP 200. A sonda adicional `?downloadclient&step=...` deu 404
+  por usar formato de rota incorreto; a rota correta
+  `?subtopic=downloadclient&step=downloadagreement` foi conferida e respondeu 200.
+- Endpoint legado: entrada vazia retorna erro JSON com HTTP 200; consulta
+  `getaccountcreationstatus` retorna mundo StrackOT e formato JSON válido.
+- Download mantém o redirecionamento 302 para o instalador publicado; o
+  instalador já havia respondido 200 na auditoria inicial.
+- Oito páginas conferidas novamente em navegador: notícias, cadastro,
+  recuperação, criaturas, ranking, calendário, pagamentos e personagem.
+  Sem exceções JavaScript, imagens quebradas ou overflow horizontal em
+  1280/390 px; busca de criaturas visível e filtrando as 553 entradas.
+- Nenhum leilão ou conta fictícia foi criado em produção para validar detalhes.
+  Não foi declarada análise dos logs privados do nginx/PHP-FPM.
+
+## Commits das ações
+
+- `1b89e07c`: cadastro legado, transação e testes reais em banco sintético.
+- `0cdb4b72`: atualização localizada do catálogo e busca de criaturas.
+- `728cf7ec`: coleções, itens e correções de dados exibidos no bazar.
+- `6e11539d`: confirmação de senha e identidade na recuperação.
+- `a82128f6`: regressão de pagamentos contando botões pelo DOM.
+
+## Pendências explícitas
+
+- Títulos e snapshots de coleções/itens históricos exigem suporte adicional.
+  A interface informa indisponibilidade; o resumo atual de equipamento,
+  mochila e depot está implementado e testado.
+- Cadastro pelo site, logout e redirecionamentos HTTP completos não foram
+  exercitados de ponta a ponta nesta execução. Login e restauração da sessão
+  foram exercitados com os controllers reais em banco descartável.
+- Recuperação por chave foi testada com alteração de senha/email; confirmação
+  inválida e código inválido também foram testados. Entrega real de email e
+  ciclo completo por código recebido em uma caixa postal continuam pendentes.
+- Pagamentos foram testados por serviços/controllers e respostas sintéticas,
+  sem cobranças. O ciclo com provedor externo e criação/lance de leilão por
+  HTTP em ambiente isolado continuam pendentes.
+- Por essas limitações, as fases 2 e 3 do plano não são marcadas como
+  finalizadas, mesmo com as correções A/B/C aplicadas e verificadas.
