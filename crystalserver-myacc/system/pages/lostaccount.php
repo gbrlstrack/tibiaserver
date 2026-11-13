@@ -12,6 +12,10 @@ defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Lost Account Interface';
 $baseUrl = BASE_URL;
 $eclipseRecovery = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
+if ($eclipseRecovery) {
+    $twig = clone $twig;
+    $twig->enableAutoReload();
+}
 $recoveryNotice = static function ($message, $kind = 'error', $backHref = null) use ($twig) {
     $twig->display('eclipse/pages/account/notice.html.twig', [
         'message' => $message,
@@ -287,6 +291,12 @@ if ($action == 'step1' && $action_type == 'no_char') {
 				' . $twig->render('buttons.submit.html.twig') . '</div>
 				</TD></TR></FORM></TABLE></TABLE>';
     } elseif ($action == 'setnewpassword') {
+        if (!is_string($_REQUEST['passor'] ?? null) || !is_string($_REQUEST['passor2'] ?? null)
+            || $_REQUEST['passor'] === '' || $_REQUEST['passor'] !== $_REQUEST['passor2']) {
+            if ($eclipseRecovery) $recoveryNotice('As senhas precisam ser preenchidas e iguais.');
+            else echo 'Please enter matching passwords.';
+            return;
+        }
         $newpassword = $_REQUEST['passor'];
         $code = $_REQUEST['code'];
         $character = stripslashes($_REQUEST['character']);

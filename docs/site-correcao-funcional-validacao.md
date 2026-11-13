@@ -98,6 +98,24 @@ Execução iniciada em 13/11/2026, a pedido de Strack. Plano:
   Existem zero leilões no banco real; detalhes foram validados com fixtures,
   sem criar leilões fictícios no site.
 
+## Frente D — Recuperação e autenticação
+
+- Corrigido o nome do campo de confirmação (`passor2`) no formulário Eclipse
+  e no formulário legado de recovery key. Ambos enviavam duas vezes `passor`.
+- Recuperação por chave e por código agora rejeita confirmação ausente ou
+  diferente no servidor, mesmo sem JavaScript, antes de alterar a conta.
+- Preservado o nome da conta na recuperação por chave: `getAccount()` a carrega
+  por ID sem o campo `name`; salvar sem repô-lo poderia apagar esse identificador.
+- O botão Entrar após recuperação usa email/nome/número conforme a configuração
+  efetiva de login, em vez de sempre usar o ID numérico da conta.
+- O teste de cadastro foi ampliado com controllers reais: chave incorreta,
+  código incorreto, confirmação ausente/diferente, preservação do nome, nova
+  senha/email, identidade do botão Entrar, rejeição da senha antiga, login com
+  a nova senha e restauração da sessão. Tudo em banco sintético, sem envio de email.
+- Auto reload localizado na recuperação atualiza o formulário servido sem
+  apagar o cache compartilhado. Logout, redirecionamento HTTP completo e
+  entrega real dos emails continuam fora desses testes CLI.
+
 ## Pendências de validação
 
 Atualizar esta seção após as frentes B/C e regressões D/E. Cadastro pelo site,

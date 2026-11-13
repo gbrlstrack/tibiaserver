@@ -69,7 +69,7 @@ if ($action == 'step2') {
 					<TR><TD BGCOLOR="' . $config['darkborder'] . '">
 					<span style="margin-right: 44px">Character name:</span><INPUT TYPE=text NAME="nick" VALUE="' . $nick . '" SIZE="40" readonly="readonly"><BR />
 					<span style="margin-right: 55px">New password:</span><INPUT id="passor" TYPE=password NAME="passor" VALUE="" SIZE="40"><BR>
-					<span style="margin-right: 5px">Repeat new password:</span><INPUT id="passor2" TYPE=password NAME="passor" VALUE="" SIZE="40"><BR>
+						<span style="margin-right: 5px">Repeat new password:</span><INPUT id="passor2" TYPE=password NAME="passor2" VALUE="" SIZE="40"><BR>
 					<span style="margin-right: 19px">New e-mail address:</span><INPUT id="email" TYPE=text NAME="email" VALUE="" SIZE="40"><BR>
 					<INPUT TYPE=hidden NAME="key" VALUE="' . $rec_key . '">
 					</TD></TR>

@@ -34,7 +34,7 @@
                     <input type="hidden" name="code" value="{{ code|e }}">
                 {% endif %}
                 {{ ui.field({id:'passor',name:'passor',label:'Nova senha',type:'password',autocomplete:'new-password',required:true}) }}
-                {{ ui.field({id:'passor2',name:stage == 'step3' ? 'passor' : 'passor2',label:'Repita a nova senha',type:'password',autocomplete:'new-password',required:true}) }}
+                {{ ui.field({id:'passor2',name:'passor2',label:'Repita a nova senha',type:'password',autocomplete:'new-password',required:true}) }}
                 <div class="ec-actions">{{ ui.button({label:'Salvar nova senha',type:'submit'}) }}</div>
             </form>
         {% elseif stage == 'complete-key' %}

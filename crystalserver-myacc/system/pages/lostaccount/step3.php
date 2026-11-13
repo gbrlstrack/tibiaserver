@@ -2,6 +2,12 @@
 global $action, $config, $twig, $template_path, $config_salt_enabled;
 
 if ($action == 'step3') {
+    if (!is_string($_REQUEST['passor'] ?? null) || !is_string($_REQUEST['passor2'] ?? null)
+        || $_REQUEST['passor'] === '' || $_REQUEST['passor'] !== $_REQUEST['passor2']) {
+        if ($eclipseRecovery) $recoveryNotice('As senhas precisam ser preenchidas e iguais.');
+        else echo 'Please enter matching passwords.';
+        return;
+    }
     $recoveryError = null;
     $rec_key = trim($_REQUEST['key']);
     $nick = stripslashes($_REQUEST['nick']);
@@ -20,6 +26,8 @@ if ($action == 'step3') {
                     if (Validator::password($new_pass)) {
                         if (Validator::email($new_email)) {
                             $account->setEMail($new_email);
+                            // getAccount() loads by ID without the name field.
+                            if (USE_ACCOUNT_NAME) $account->setName($account->getCustomField('name'));
 
                             $tmp_new_pass = $new_pass;
                             if ($config_salt_enabled) {
@@ -69,7 +77,7 @@ if ($action == 'step3') {
                                 $twig->display('eclipse/pages/account/recovery-step.html.twig', [
                                     'heading' => 'Conta recuperada', 'stage' => 'complete-key',
                                     'message' => $mailSent ? 'Email e senha atualizados. Confira também o email da conta.' : 'Email e senha atualizados.',
-                                    'kind' => 'success', 'account_login' => $account->getId(), 'password_login' => $new_pass,
+                                    'kind' => 'success', 'account_login' => config('account_login_by_email') ? $new_email : (USE_ACCOUNT_NAME ? $account->getName() : $account->getNumber()), 'password_login' => $new_pass,
                                 ]);
                                 return;
                             }

@@ -6,6 +6,7 @@ if (!str_contains($settings['db_dsn'], '/tmp/crystal-payments-test/') || !str_co
 $root = dirname(__DIR__, 2);
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+$_SERVER['REQUEST_URI'] = '/?account/manage';
 require $root . '/crystalserver-myacc/common.php';
 // Reset all local configuration; never initialize the production connection.
 require BASE . 'config.php';
@@ -24,6 +25,7 @@ require LIBS . 'pot/OTS.php';
 require LIBS . 'ClientAccountCreation.php';
 define('USE_ACCOUNT_NAME', true);
 define('USE_ACCOUNT_NUMBER', false);
+define('BASE_URL', 'http://synthetic.test/');
 $twig = new Twig\Environment(new Twig\Loader\ArrayLoader(['success.html.twig' => 'created']));
 $database = 'site_functional_test_' . bin2hex(random_bytes(4));
 $config['database_name'] = $database;
@@ -37,7 +39,8 @@ try {
     $schema = preg_replace('/DELIMITER \/\/\s*(.*?)DELIMITER ;/s', '$1', file_get_contents($root . '/schema.sql'));
     $schema = str_replace('//', ';', $schema);
     $db->exec($schema);
-    $db->exec("ALTER TABLE accounts ADD created INT DEFAULT 0, ADD rlname VARCHAR(255) DEFAULT '', ADD location VARCHAR(255) DEFAULT '', ADD country VARCHAR(2) DEFAULT '', ADD web_flags INT DEFAULT 0, ADD salt VARCHAR(20) DEFAULT ''");
+    $db->exec("ALTER TABLE accounts ADD created INT DEFAULT 0, ADD rlname VARCHAR(255) DEFAULT '', ADD location VARCHAR(255) DEFAULT '', ADD country VARCHAR(2) DEFAULT '', ADD web_flags INT DEFAULT 0, ADD salt VARCHAR(20) DEFAULT '', ADD `key` VARCHAR(50) DEFAULT '', ADD email_code VARCHAR(50) DEFAULT '', ADD email_next BIGINT DEFAULT 0, ADD web_lastlogin INT DEFAULT 0");
+    $db->exec("ALTER TABLE accounts ADD phone VARCHAR(15) DEFAULT ''");
     $db->exec("ALTER TABLE players ADD created INT DEFAULT 0, ADD comment TEXT DEFAULT '', ADD deleted TINYINT DEFAULT 0, ADD hidden TINYINT DEFAULT 0");
     $db->exec('CREATE TABLE myaac_account_actions (id INT AUTO_INCREMENT PRIMARY KEY, account_id INT, ip BIGINT, ipv6 VARBINARY(16), date INT, action TEXT) ENGINE=InnoDB');
     $db->exec('CREATE TABLE myaac_monsters (name VARCHAR(255)) ENGINE=InnoDB');
@@ -79,7 +82,54 @@ try {
     verify(($result['Success'] ?? false) === true, 'single-sample client contract');
     $config['client_account_creation_enabled'] = false;
     verify(clientAccountCreationResponse((object)$base)['Success'] === false, 'disabled integration respected');
-    echo "PASS: real POT registration, credentials, character, validation, duplicate rejection, rollback after partial writes, single/multiple vocations and disabled service\n";
+    // Exercise the real recovery controller, without sending email or using real accounts.
+    $twig = new Twig\Environment(new Twig\Loader\FilesystemLoader(TEMPLATES . 'tibiacom'));
+    $twig->addGlobal('logged', false); $twig->addGlobal('account_logged', null);
+    $twig->addFunction(new Twig\TwigFunction('getLink', static fn($route) => BASE_URL . '?' . $route));
+    $template_name = 'tibiacom'; $template_path = 'templates/tibiacom';
+    $config['eclipse_enabled'] = true; $eclipseRecovery = true; $config_salt_enabled = true;
+    $config['account_login_by_email'] = true; $config['account_login_by_email_fallback'] = false;
+    $recoveryNotice = static function ($message, ...$rest) { echo $message; };
+    $savedAccount = $account;
+    $db->exec("UPDATE accounts SET `key`='synthetic-recovery-key',email_next=9999999999 WHERE id=" . (int)$savedAccount['id']);
+    $recovery = ['nick' => 'Test Adventurer', 'key' => 'synthetic-recovery-key', 'email' => 'recovered@example.test', 'passor' => 'RecoveredPassword123', 'passor2' => 'RecoveredPassword123'];
+    $action = 'step3';
+    foreach (['DifferentPassword123', null] as $confirmation) {
+        $_REQUEST = array_replace($recovery, ['passor2' => $confirmation]);
+        ob_start(); require SYSTEM . 'pages/lostaccount/step3.php'; $html = ob_get_clean();
+        verify(str_contains($html, 'iguais'), 'server rejects missing/mismatched confirmation');
+        verify($db->query('SELECT password FROM accounts WHERE id=' . (int)$savedAccount['id'])->fetchColumn() === $savedAccount['password'], 'no password change on mismatch');
+    }
+    $_REQUEST = array_replace($recovery, ['key' => 'invalid']);
+    ob_start(); require SYSTEM . 'pages/lostaccount/step3.php'; $html = ob_get_clean();
+    verify(str_contains($html, 'Wrong recovery key'), 'wrong key rejected');
+    $_REQUEST = $recovery;
+    ob_start(); require SYSTEM . 'pages/lostaccount/step3.php'; $html = ob_get_clean();
+    verify(str_contains($html, 'value="recovered@example.test"'), 'login after recovery uses configured email identity');
+    verify($db->query('SELECT name FROM accounts WHERE id=' . (int)$savedAccount['id'])->fetchColumn() === $savedAccount['name'], 'recovery preserves account name');
+    $form = $twig->render('eclipse/pages/account/recovery-step.html.twig', ['heading' => 'Reset', 'stage' => 'step3', 'nick' => 'Test Adventurer', 'recovery_key' => 'synthetic-recovery-key']);
+    verify(substr_count($form, 'name="passor"') === 1 && substr_count($form, 'name="passor2"') === 1, 'distinct confirmation field names');
+    $config['mail_enabled'] = true;
+    $_REQUEST = ['passor' => 'AnotherPassword123', 'passor2' => 'Mismatch123', 'code' => 'invalid', 'character' => 'Test Adventurer'];
+    $action = 'setnewpassword';
+    ob_start(); require SYSTEM . 'pages/lostaccount.php'; $html = ob_get_clean();
+    verify(str_contains($html, 'iguais'), 'email recovery also validates confirmation');
+    $_REQUEST['passor2'] = $_REQUEST['passor'];
+    ob_start(); require SYSTEM . 'pages/lostaccount.php'; $html = ob_get_clean();
+    verify(str_contains($html, 'Wrong code'), 'invalid email code rejected');
+    // Login uses the actual session/password manager, with hooks but no plugins/cache.
+    require SYSTEM . 'hooks.php'; $hooks = new Hooks();
+    $cache = new class { public function enabled() { return false; } };
+    session_save_path(sys_get_temp_dir()); session_start(); $_SESSION = [];
+    $_REQUEST = []; $_POST = ['account_login' => 'recovered@example.test', 'password_login' => $base['Password']];
+    OTS_Account::$cache = []; // Simulate separate HTTP requests in this CLI process.
+    require SYSTEM . 'login.php'; verify(!$logged, 'old password rejected after recovery');
+    $_POST['password_login'] = $recovery['passor'];
+    OTS_Account::$cache = [];
+    require SYSTEM . 'login.php'; verify($logged && $account_logged->getId() === (int)$savedAccount['id'], 'new password authenticates recovered account');
+    $_POST = []; require SYSTEM . 'login.php'; verify($logged, 'authenticated session restored');
+    session_destroy();
+    echo "PASS: POT registration, validation, duplicates, rollback, vocations, disabled service; recovery confirmation/key/code, correct login identity, old/new passwords and session restore\n";
 } finally {
     $admin->exec('DROP DATABASE `' . $database . '`');
 }
