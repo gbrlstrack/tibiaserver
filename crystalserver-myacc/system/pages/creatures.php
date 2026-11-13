@@ -2,11 +2,17 @@
 $title = 'Creatures';
 $race = filter_input(INPUT_GET, 'race');
 $eclipseCreatures = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
+if ($eclipseCreatures) {
+    // The legacy catalogue is also used through the @legacy namespace. Refresh
+    // this page's templates as the web user, without clearing shared caches.
+    $creaturesTwig = clone $twig;
+    $creaturesTwig->enableAutoReload();
+}
 
 if (empty($race)) {
 	$monsterquery = $SQL->query('SELECT `boostname`, `looktype`, `lookfeet` , `looklegs` , `lookhead` , `lookbody` , `lookaddons` , `lookmount`   FROM `boosted_creature`')->fetch();
 	if ($eclipseCreatures && !$monsterquery) {
-		$twig->display('eclipse/pages/content/creatures.html.twig', ['mode' => 'list']);
+		$creaturesTwig->display('eclipse/pages/content/creatures.html.twig', ['mode' => 'list']);
 		return;
 	}
 
@@ -25,7 +31,7 @@ if (empty($race)) {
 	$replaces['boosted_monster_image'] = "{$config['outfit_images_url']}?id={$monstertype}&addons={$monsteraddons}&head={$monsterhead}&body={$monsterbody}&legs={$monsterlegs}&feet={$monsterfeet}&mount={$monstermount}";
 
 	if ($eclipseCreatures) {
-		$twig->display('eclipse/pages/content/creatures.html.twig', $replaces + ['mode' => 'list']);
+		$creaturesTwig->display('eclipse/pages/content/creatures.html.twig', $replaces + ['mode' => 'list']);
 	} else {
 		echo $twig->render('library/library.html.twig', $replaces);
 	}
@@ -35,7 +41,7 @@ if (empty($race)) {
 
 if (!ctype_alnum($race)) {
 	if ($eclipseCreatures) {
-		$twig->display('eclipse/pages/content/creatures.html.twig', ['mode' => 'missing']);
+		$creaturesTwig->display('eclipse/pages/content/creatures.html.twig', ['mode' => 'missing']);
 	} else {
 		echo 'Race contains illegal letters (a-z, A-Z and 0-9 only!).';
 	}
@@ -44,7 +50,7 @@ if (!ctype_alnum($race)) {
 
 $file = 'library/' . $race . '.html.twig';
 if ($eclipseCreatures) {
-	$twig->display('eclipse/pages/content/creatures.html.twig', [
+	$creaturesTwig->display('eclipse/pages/content/creatures.html.twig', [
 		'mode' => file_exists(SYSTEM . 'templates/' . $file) ? 'detail' : 'missing',
 		'creature_template' => $file,
 	]);

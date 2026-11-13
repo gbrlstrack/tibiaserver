@@ -18,7 +18,7 @@ Impedimentos devem ser registrados com a dependência e a próxima ação.
 | --- | --- | --- |
 | Auditoria pública e de código | Finalizada no escopo inspecionado | 1.643 arquivos PHP analisados; um erro de sintaxe; 623 recursos locais consultados; oito páginas exercitadas no navegador. |
 | Plano faseado | Finalizado | Este documento. |
-| Correções | Em progresso | Frente A implementada e testada em banco descartável; B/C em execução. |
+| Correções | Em progresso | Frentes A/B validadas; frente C em execução. |
 | Validação com contas e transações | Pendente | A auditoria anterior não cobriu esses fluxos completos. |
 
 ## Falhas e prioridades
@@ -73,14 +73,14 @@ para testar a integração com o executável distribuído.
 
 ### Frente B — Catálogo e busca de criaturas
 
-- [ ] Comparar template fonte, template compilado e HTML servido para localizar
+- [x] Comparar template fonte, template compilado e HTML servido para localizar
   a divergência; confirmar ou descartar a hipótese de cache desatualizado.
-- [ ] Corrigir a origem da divergência. Se necessário, invalidar somente o
+- [x] Corrigir a origem da divergência. Se necessário, invalidar somente o
   cache Twig identificado e documentar como evitar a repetição na publicação.
-- [ ] Conferir carregamento do JavaScript, seletor da grade e exibição da busca.
-- [ ] Testar busca com resultado, sem resultado e limpeza do campo; conferir
+- [x] Conferir carregamento do JavaScript, seletor da grade e exibição da busca.
+- [x] Testar busca com resultado, sem resultado e limpeza do campo; conferir
   imagens, links de detalhes e navegação pelo teclado em desktop e celular.
-- [ ] Registrar evidências e concluir um commit dos arquivos alterados na frente B.
+- [x] Registrar evidências e concluir um commit dos arquivos alterados na frente B.
   Se a solução for exclusivamente operacional, registrar o procedimento em `docs/`.
 
 **Saída B:** busca visível e funcional no HTML servido, sem divergência conhecida

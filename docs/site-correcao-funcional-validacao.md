@@ -48,6 +48,25 @@ Execução iniciada em 13/11/2026, a pedido de Strack. Plano:
 - Lint dos arquivos PHP alterados aprovado. Envio real de email e integração
   do endpoint legado com um executável que o utilize não foram exercitados.
 
+## Frente B — Criaturas
+
+- Diagnóstico confirmado pelo caminho calculado pelo próprio Twig: fonte de
+  11/11/2026 e compilado de 26/10/2026 para o mesmo catálogo.
+- A tentativa de invalidar o arquivo pelo usuário web via sudo não foi
+  executada: o ambiente exige senha. Nenhum cache foi apagado por essa tentativa.
+- A página agora clona o ambiente Twig e ativa auto reload apenas nas
+  renderizações de criaturas. O servidor web recompilou o catálogo ao servir
+  a primeira consulta; não foi necessário apagar caches compartilhados.
+- `tools/refresh-twig-template.php` permite inspecionar os caminhos reais sem
+  banco. A opção `--apply` faz backup privado em `/tmp` e invalida somente os
+  templates nomeados; exige execução por usuário com permissão no cache.
+  Após publicação ou retorno de um template, usar essa ferramenta como seu
+  proprietário, ou o auto reload localizado nas páginas que o habilitam.
+- `tests/integration/site-creatures.cjs` aprovado no site servido em 1280 e
+  390 px: 553 criaturas, busca com resultado, nenhum resultado, limpar busca,
+  foco por teclado, imagens, link de detalhes e ausência de erros JavaScript
+  ou overflow horizontal. Nenhuma conta ou dado de jogo foi alterado.
+
 ## Pendências de validação
 
 Atualizar esta seção após as frentes B/C e regressões D/E. Cadastro pelo site,
