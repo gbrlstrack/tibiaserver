@@ -1,0 +1,55 @@
+# Correção funcional do site — execução e validação
+
+Execução iniciada em 13/11/2026, a pedido de Strack. Plano:
+[site-correcao-funcional.md](plan/site-correcao-funcional.md).
+
+## Preparação e evidências
+
+- Checkout inicialmente limpo, revisão inicial `8e99bbbb`.
+- Reproduzidos HTTP 500 em `/clientcreateaccount.php` e HTTP 200 no catálogo
+  com campo de busca oculto e sem `.ec-content-creature-grid` no HTML.
+- Confirmado cache compilado de `library/library.html.twig` de 26/10/2026,
+  anterior ao ramo Eclipse do fonte. O Twig em produção não faz auto reload.
+- Template do bazar contém três zeros literais e “Em breve”. As tabelas
+  `player_mounts`, `player_outfits`, `player_items` e `player_depotitems`
+  representam dados salvos atuais; `myaac_charbazaar` não registra snapshot
+  desses dados. Títulos dependem do KV do servidor e regras de validade;
+  não se pode deduzir contagem confiável de uma coluna simples.
+- ZIP do client distribuído, versão 0.2.11: `init.lua` usa o cadastro do site
+  (`Services.accountRegistration`); `Services.createAccount` para o endpoint
+  legado está comentado. Não foi necessário alterar ou republicar o client.
+- Testes de escrita usam MariaDB isolado em `/tmp/crystal-payments-test/`,
+  sem porta de rede. O teste de cadastro cria um banco aleatório
+  `site_functional_test_*`, importa `schema.sql`, adiciona campos auxiliares
+  MyAAC e o remove em `finally`. Não inicializa a conexão de produção.
+- Retorno de código: reverter exclusivamente o commit da frente afetada.
+  Templates recompilados devem ser invalidados de forma direcionada após
+  eventual retorno. Os dados sintéticos não são criados no site real.
+
+## Frente A — Cadastro pelo client
+
+- Removido erro de sintaxe. Endpoint reduzido a bootstrap, entrada JSON e
+  resposta JSON; lógica extraída para `system/libs/ClientAccountCreation.php`
+  para teste com as classes reais POT e CreateCharacter.
+- Requisições inválidas, campos ausentes e ações desconhecidas produzem erro
+  JSON. A opção `client_account_creation_enabled` passa a ser respeitada.
+- Email, senha, nome, sexo, vocação e cidade são validados antes da gravação.
+  Com várias vocações, o protocolo legado precisa fornecer `Vocation` com a
+  chave numérica configurada; sem seleção retorna erro e não cria conta vazia.
+  Com um único sample, a seleção é automática, preservando esse contrato.
+- Conta, personagem, equipamento e logs são criados em uma transação. Erros
+  restauram o buffer de saída e fazem rollback. Removida a consulta externa
+  de geolocalização durante a transação e o log de respostas com senhas.
+- Teste: `php tests/integration/site-client-account.php` aprovado. Exercita
+  status, sugestões, validações, cadastro real via POT, hash/salt, vínculo e
+  vocação do personagem, duplicidade de email/nome, seleção única/múltipla,
+  serviço desabilitado e falha forçada por trigger ao copiar equipamento.
+  Essa falha não deixa conta, personagem ou logs parciais.
+- Lint dos arquivos PHP alterados aprovado. Envio real de email e integração
+  do endpoint legado com um executável que o utilize não foram exercitados.
+
+## Pendências de validação
+
+Atualizar esta seção após as frentes B/C e regressões D/E. Cadastro pelo site,
+login/logout, recuperação com entrega real de email e retorno de pagamento por
+provedor externo não estão comprovados por testes do serviço de cadastro legado.

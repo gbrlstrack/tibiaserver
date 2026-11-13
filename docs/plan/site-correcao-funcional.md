@@ -4,7 +4,8 @@ Data: 13/11/2026. Solicitante: Strack.
 
 Objetivo: corrigir as falhas confirmadas na auditoria e validar os fluxos que
 ainda não foram exercitados de ponta a ponta. Este documento organiza o trabalho;
-não representa execução das correções nem publicação.
+acompanha a execução iniciada em 13/11/2026. Evidências em
+[site-correcao-funcional-validacao.md](../site-correcao-funcional-validacao.md).
 
 ## Acompanhamento
 
@@ -17,7 +18,7 @@ Impedimentos devem ser registrados com a dependência e a próxima ação.
 | --- | --- | --- |
 | Auditoria pública e de código | Finalizada no escopo inspecionado | 1.643 arquivos PHP analisados; um erro de sintaxe; 623 recursos locais consultados; oito páginas exercitadas no navegador. |
 | Plano faseado | Finalizado | Este documento. |
-| Correções | Pendente | Nenhum arquivo funcional alterado nesta entrega. |
+| Correções | Em progresso | Frente A implementada e testada em banco descartável; B/C em execução. |
 | Validação com contas e transações | Pendente | A auditoria anterior não cobriu esses fluxos completos. |
 
 ## Falhas e prioridades
@@ -33,17 +34,17 @@ Os caminhos abaixo são relativos a `crystalserver-myacc/`.
 ## Fase 0 — Preparar a execução e preservar evidências
 
 - [ ] **Em progresso**
-- [ ] **Finalizado**
+- [x] **Finalizado**
 
-- [ ] Reproduzir A, B e C no início da execução; registrar data, revisão,
+- [x] Reproduzir A, B e C no início da execução; registrar data, revisão,
   URL, resposta e diferença entre fonte local e comportamento publicado.
-- [ ] Mapear instruções adicionais, configuração efetiva, diretório de cache
+- [x] Mapear instruções adicionais, configuração efetiva, diretório de cache
   Twig e arquivos envolvidos, sem copiar credenciais para relatórios.
-- [ ] Confirmar os contratos de cadastro do client e as fontes de dados do
+- [x] Confirmar os contratos de cadastro do client e as fontes de dados do
   bazar, incluindo o que é dado atual e o que é retrato do momento do leilão.
-- [ ] Preparar ambiente isolado, contas e personagens de teste, e meio de
+- [x] Preparar ambiente isolado, contas e personagens de teste, e meio de
   testar pagamentos sem cobrança real. Registrar o que não estiver disponível.
-- [ ] Registrar o estado anterior dos arquivos e o procedimento de retorno
+- [x] Registrar o estado anterior dos arquivos e o procedimento de retorno
   de cada correção. Planejar limpeza apenas dos dados criados pelos testes.
 
 **Saída:** reprodução documentada, mapa de arquivos, ambiente de teste definido
@@ -52,19 +53,19 @@ inspeções; mantém pendentes os testes que dependem dele.
 
 ## Fase 1 — Corrigir em frentes paralelas
 
-- [ ] **Em progresso**
+- [x] **Em progresso**
 - [ ] **Finalizado**
 
 ### Frente A — Cadastro pelo client
 
-- [ ] Corrigir a estrutura inválida e revisar o fluxo completo do endpoint;
+- [x] Corrigir a estrutura inválida e revisar o fluxo completo do endpoint;
   remover o erro de sintaxe, por si só, não comprova que o cadastro funciona.
-- [ ] Conferir bootstrap, validações, formato das requisições/respostas e
+- [x] Conferir bootstrap, validações, formato das requisições/respostas e
   tratamento de campos ausentes, ações desconhecidas e entradas inválidas.
-- [ ] Testar consulta de status e validações do protocolo sem alterar contas.
-- [ ] Em ambiente isolado, testar cadastro válido, email/personagem duplicado
+- [x] Testar consulta de status e validações do protocolo sem alterar contas.
+- [x] Em ambiente isolado, testar cadastro válido, email/personagem duplicado
   e falha durante a criação; verificar que não ficam registros parciais.
-- [ ] Registrar evidências e concluir um commit restrito à frente A.
+- [x] Registrar evidências e concluir um commit restrito à frente A.
 
 **Saída A:** lint aprovado, respostas do protocolo verificadas e criação
 completa validada em ambiente isolado. Registrar separadamente eventual limitação
