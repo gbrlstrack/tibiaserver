@@ -1,0 +1,11 @@
+<ol class="ec-account-history" aria-label="Histórico de ações da conta">
+    {% for action in actions %}
+        <li class="ec-account-history-entry">
+            <p class="ec-account-history-action">{{ action.action|striptags|trim }}</p>
+            <div class="ec-account-history-meta">
+                <time datetime="{{ action.date|date('c') }}">{{ action.date|date('d/m/Y · H:i:s') }}</time>
+                <span>IP <code>{{ action.ip|default('Indisponível') }}</code></span>
+            </div>
+        </li>
+    {% endfor %}
+</ol>

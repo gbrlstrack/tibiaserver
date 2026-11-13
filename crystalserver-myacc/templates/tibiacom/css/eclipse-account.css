@@ -160,6 +160,51 @@
 .ec-signup-hook { width: 100%; }
 .ec-account-signup .g-recaptcha { max-width: 100%; overflow-x: auto; }
 
+.eclipse-site .ec-account-history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 480px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+.eclipse-site .ec-account-history-entry {
+    position: relative;
+    margin: 0 0 8px;
+    padding: 14px 16px 14px 28px;
+    border: 1px solid #3e3742;
+    border-left: 2px solid #9d6075;
+    border-radius: 3px;
+    background: #1c1c23;
+}
+.eclipse-site .ec-account-history-entry::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 21px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #d49aae;
+}
+.eclipse-site .ec-account-history-action {
+    margin: 0 0 8px;
+    color: #eee6eb;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.eclipse-site .ec-account-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    color: #aaa5b0;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.eclipse-site .ec-account-history-meta code { color: #c8becb; font-size: inherit; }
+
 @media (max-width: 600px) {
     .eclipse-site .ec-account-legacy-form td.LabelV,
     .eclipse-site .ec-account-legacy-form td.LabelV + td {

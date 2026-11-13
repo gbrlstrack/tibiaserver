@@ -271,7 +271,7 @@ function getTotalPlayersOnline()
         <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse-components.css?v=20261110-v1">
         <script defer src="<?= $template_path; ?>/js/eclipse-components.js?v=20261110-v1"></script>
         <?php foreach (['account', 'community', 'content', 'social', 'bazaar', 'commerce'] as $eclipseDomain): ?>
-            <?php $eclipseDomainVersion = $eclipseDomain === 'account' ? '20261113-recovery-key' : ($eclipseDomain === 'bazaar' ? '20261113-item-tooltip' : '20261110-v1'); ?>
+            <?php $eclipseDomainVersion = $eclipseDomain === 'account' ? '20261113-action-history' : ($eclipseDomain === 'bazaar' ? '20261113-item-tooltip' : '20261110-v1'); ?>
             <?php if (is_file(__DIR__ . '/css/eclipse-' . $eclipseDomain . '.css')): ?><link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse-<?= $eclipseDomain; ?>.css?v=<?= $eclipseDomainVersion; ?>"><?php endif; ?>
             <?php if (is_file(__DIR__ . '/js/eclipse-' . $eclipseDomain . '.js')): ?><script defer src="<?= $template_path; ?>/js/eclipse-<?= $eclipseDomain; ?>.js?v=<?= $eclipseDomainVersion; ?>"></script><?php endif; ?>
         <?php endforeach; ?>

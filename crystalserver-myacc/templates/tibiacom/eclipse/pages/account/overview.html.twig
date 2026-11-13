@@ -130,14 +130,7 @@
     {% block body %}
         {% import 'eclipse/components/ui.html.twig' as ui %}
         {% if actions|length %}
-            {% embed 'eclipse/components/table.html.twig' with {label:'Histórico de ações da conta'} %}
-                {% block head %}<thead><tr><th scope="col">Ação</th><th scope="col">Data</th><th scope="col">IP</th></tr></thead>{% endblock %}
-                {% block rows %}
-                    {% for action in actions %}
-                        <tr><td>{{ action.action }}</td><td>{{ action.date|date('d/m/Y H:i:s') }}</td><td>{{ action.ip }}</td></tr>
-                    {% endfor %}
-                {% endblock %}
-            {% endembed %}
+            {% include 'eclipse/pages/account/action-history.html.twig' with {actions:actions} only %}
         {% else %}
             {{ ui.empty('Sem ações registradas','O histórico aparecerá aqui quando houver registros.') }}
         {% endif %}
