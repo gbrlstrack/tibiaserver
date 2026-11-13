@@ -198,8 +198,16 @@ if (($template_name ?? null) === 'tibiacom' && !empty($config['eclipse_enabled']
     require_once LIBS . 'BazaarSummary.php';
     $history = $subtopic !== 'currentcharactertrades' || (int)$getAuction['status'] !== 0 || strtotime($getAuction['date_end']) <= time();
     $savedSummary = bazaarSavedSummary($db, (int)$getAuction['player_id'], $history);
+    require_once LIBS . 'items.php';
+    Items::load();
+    if (!$history && empty(Items::$items) && Items::loadFromXML()) {
+        Items::load();
+    }
     foreach ($savedSummary['locations'] as &$location) {
-        foreach ($location['items'] as &$item) $item['name'] = getItemNameById($item['id']) ?: 'Item';
+        foreach ($location['items'] as &$item) {
+            $item['name'] = getItemNameById($item['id']) ?: 'Item desconhecido (' . $item['id'] . ')';
+            $item['image'] = $config['item_images_url'] . $item['id'] . '.gif';
+        }
         unset($item);
     }
     unset($location);

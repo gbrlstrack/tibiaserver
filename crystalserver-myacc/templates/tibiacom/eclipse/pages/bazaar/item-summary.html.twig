@@ -13,7 +13,7 @@
             {% embed 'eclipse/components/table.html.twig' with {label:location.label} %}
                 {% block head %}<thead><tr><th scope="col">Item</th><th scope="col">Itens ou pilhas</th></tr></thead>{% endblock %}
                 {% block rows %}
-                    {% for item in location.items %}<tr><td>{{ item.name }} ({{ item.id }})</td><td>{{ item.entries }}</td></tr>{% endfor %}
+                    {% for item in location.items %}<tr><td><img src="{{ item.image }}" class="item_image" width="32" height="32" loading="lazy" alt="{{ item.name }}" title="{{ item.name }}"></td><td>{{ item.entries }}</td></tr>{% endfor %}
                 {% endblock %}
             {% endembed %}
             {% if location.truncated %}<p>Exibindo os primeiros 250 tipos de itens deste local.</p>{% endif %}
