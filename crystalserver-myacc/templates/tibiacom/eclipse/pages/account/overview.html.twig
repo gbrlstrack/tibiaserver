@@ -126,7 +126,7 @@
     {% endblock %}
 {% endembed %}
 
-{% embed 'eclipse/components/panel.html.twig' with {heading:'Histórico de ações'} %}
+{% embed 'eclipse/components/panel.html.twig' with {heading:'Histórico de ações', hidden:true} %}
     {% block body %}
         {% import 'eclipse/components/ui.html.twig' as ui %}
         {% if actions|length %}
