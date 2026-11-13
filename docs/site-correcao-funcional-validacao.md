@@ -116,6 +116,29 @@ Execução iniciada em 13/11/2026, a pedido de Strack. Plano:
   apagar o cache compartilhado. Logout, redirecionamento HTTP completo e
   entrega real dos emails continuam fora desses testes CLI.
 
+## Ajuste de layout da recovery key — 13/11/2026
+
+- A pedido de Strack, padronizados os retornos de geração de chave e de
+  solicitação de nova chave, que ainda utilizavam `success.html.twig` legado
+  ou mensagens soltas. Agora usam painel, alertas e botões Eclipse compartilhados.
+- Formulários preservam rotas e nomes dos campos. Erros usam os alertas da
+  área de conta; a exibição inicial, o sucesso, a falha de email e o estado
+  indisponível seguem o mesmo padrão visual.
+- A chave gerada aparece em bloco selecionável, com quebra de texto em celular.
+  A mensagem distingue chave gerada com falha no envio de email de falha na
+  substituição da chave. Não foram alteradas as regras de geração ou cobrança.
+- Twig atualizado apenas nessas renderizações, e versão dos assets de conta
+  alterada para `20261113-recovery-key` para atualizar o CSS no navegador.
+- Lint aprovado nos dois controllers e no template PHP principal.
+- Renderização dos controllers com conta e chave fictícias: formulário inicial,
+  chave gerada, falha de envio, senha incorreta, formulário de substituição,
+  substituição bem-sucedida, substituição com falha e solicitação indisponível.
+  Conferidos nomes dos campos e preservação da chave quando o envio falha.
+- Oito estados conferidos em Chromium a 1280 e 390 px e capturas de sucesso
+  inspecionadas visualmente: painéis/botões compartilhados, sem layout legado,
+  overflow horizontal ou exceções JavaScript. Nenhuma chave real foi gerada,
+  substituída ou capturada, e nenhum email foi enviado nessa validação visual.
+
 ## Frente E — Regressão de pagamentos e liquidação
 
 - `payments/tests/service.php`: aprovado no MariaDB sintético. Cobre catálogo,

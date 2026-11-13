@@ -73,6 +73,20 @@
     object-fit: contain;
 }
 
+.eclipse-site .ec-account-recovery-key {
+    display: block;
+    padding: 16px;
+    margin: 0 0 16px;
+    border: 1px solid var(--ec-line);
+    background: var(--ec-panel);
+    color: var(--ec-text);
+    font-size: clamp(18px, 3vw, 24px);
+    letter-spacing: .08em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
 .eclipse-site .ec-account-signup {
     padding: 8px 0;
     gap: 20px;

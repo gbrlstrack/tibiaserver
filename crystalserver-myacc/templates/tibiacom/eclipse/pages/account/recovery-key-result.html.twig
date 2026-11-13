@@ -1,0 +1,19 @@
+{% embed 'eclipse/components/panel.html.twig' with {heading: heading} %}
+    {% block body %}
+        {% import 'eclipse/components/ui.html.twig' as ui %}
+        {{ ui.alert(message, kind|default('success')) }}
+        {% if generated_key|default('') %}
+            <p id="recovery-key-label">Sua recovery key</p>
+            <code class="ec-account-recovery-key" aria-labelledby="recovery-key-label">{{ generated_key }}</code>
+            <p>Guarde esta chave em um local seguro. Ela permite recuperar sua conta se você perder o acesso ao email.</p>
+            {% if mail_sent is same as(true) %}
+                {{ ui.alert('Uma cópia também foi enviada para ' ~ account_email ~ '.', 'success') }}
+            {% elseif mail_sent is same as(false) %}
+                {{ ui.alert('A chave foi gerada, mas não foi possível enviar a cópia por email. Guarde a chave exibida acima.', 'warning') }}
+            {% endif %}
+        {% endif %}
+        <div class="ec-actions">
+            {{ ui.button({label:'Voltar à conta',href:getLink('account/manage'),variant:'silver'}) }}
+        </div>
+    {% endblock %}
+{% endembed %}

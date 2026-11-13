@@ -9,6 +9,12 @@
  */
 defined('MYAAC') or die('Direct access not allowed!');
 
+$useEclipseRecoveryKey = ($template_name ?? '') === 'tibiacom' && !empty($config['eclipse_enabled']);
+$recoveryKeyTwig = clone $twig;
+if ($useEclipseRecoveryKey) {
+    $title = 'Recovery key';
+    $recoveryKeyTwig->enableAutoReload();
+}
 $show_form = true;
 $reg_password = $_POST['reg_password'] ?? '';
 $reg_password = encrypt(($config_salt_enabled ? $account_logged->getCustomField('salt') : '') . $reg_password);
@@ -58,15 +64,28 @@ if ($save == "1") {
 
                 $account_logged->logAction("Generated recovery key{$resultInfo['log']}.");
                 $message = '';
+                $recoveryKeyMailSent = null;
 
                 if ($config['mail_enabled'] && $config['send_mail_when_generate_reckey']) {
                     $mailBody = $twig->render('mail.account.register.html.twig', array(
                         'recovery_key' => $new_rec_key
                     ));
-                    if (_mail($account_logged->getEMail(), configLua('serverName') . " - Recovery Key", $mailBody))
+                    $recoveryKeyMailSent = _mail($account_logged->getEMail(), configLua('serverName') . " - Recovery Key", $mailBody);
+                    if ($recoveryKeyMailSent)
                         $message = '<br /><small>Your recovery key were send on email address <b>' . $account_logged->getEMail() . '</b>.</small>';
                     else
                         $message = '<br /><p class="error">An error occurred while sending email. For Admin: More info can be found in system/logs/mailer-error.log</p>';
+                }
+
+                if ($useEclipseRecoveryKey) {
+                    $recoveryKeyTwig->display('eclipse/pages/account/recovery-key-result.html.twig', [
+                        'heading' => 'Recovery key gerada',
+                        'message' => 'Sua conta foi registrada. Guarde a chave abaixo e não a compartilhe.',
+                        'generated_key' => $new_rec_key,
+                        'mail_sent' => $recoveryKeyMailSent,
+                        'account_email' => $account_logged->getEMail(),
+                    ]);
+                    return;
                 }
 
                 $twig->display('success.html.twig', [
@@ -83,7 +102,11 @@ if ($save == "1") {
 if ($show_form) {
     if (!empty($errors)) {
         //show errors
-        $twig->display('error_box.html.twig', ['errors' => $errors]);
+        if ($useEclipseRecoveryKey) {
+            $recoveryKeyTwig->display('eclipse/pages/account/notice.html.twig', [
+                'message' => strip_tags(implode(' ', $errors)), 'kind' => 'error',
+            ]);
+        } else $twig->display('error_box.html.twig', ['errors' => $errors]);
     }
 
     $countries = [];
@@ -100,7 +123,7 @@ if ($show_form) {
     }
 
     //show form
-    $twig->display('account.generate_recovery_key.html.twig', [
+    $recoveryKeyTwig->display('account.generate_recovery_key.html.twig', [
         'can_update_public_info' => $can_update_info,
         'countries' => $countries,
         'account_country' => $account_country ?? '',
