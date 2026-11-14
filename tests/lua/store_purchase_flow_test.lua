@@ -398,3 +398,57 @@ reset()
 player.failCharge = true
 assert(not player:makeCoinTransaction(refundOffer) and player.coins == 100 and #history == 0)
 print("PASS: S2 refunds by coin type (normal, transferable, combined) and refund failure")
+
+-- S3: runPurchase (validate -> charge -> deliver -> refund) ------------------
+local runOffer = addOffer({ type = Types.OFFER_TYPE_MOUNT, price = 30 })
+local savedHandlers = GameStore.PurchaseHandlers[Types.OFFER_TYPE_MOUNT]
+local trace
+local function useHandlers(options)
+	GameStore.PurchaseHandlers[Types.OFFER_TYPE_MOUNT] = {
+		validate = function()
+			trace[#trace + 1] = "validate"
+			if options.refuse then GameStore.reject("Refused.") end
+		end,
+		deliver = function(_, _, delivered)
+			trace[#trace + 1] = "deliver"
+			delivered[#delivered + 1] = "first"
+			if options.failDelivery then GameStore.reject("Inbox full.") end
+			if options.crash then error("crash") end
+			delivered[#delivered + 1] = "second"
+		end,
+		undo = function(_, _, delivered)
+			trace[#trace + 1] = "undo:" .. #delivered
+			if options.failUndo then error("undo crash") end
+		end,
+	}
+end
+
+reset(); trace = {}; useHandlers({ refuse = true })
+expectError(buy(runOffer), Codes.STORE_ERROR_PURCHASE, "Refused")
+assert(player.coins == 100 and #history == 0 and #trace == 1, "validation refusal must not charge or deliver")
+
+reset(); trace = {}; useHandlers({}); player.failCharge = true
+expectError(buy(runOffer), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(player.coins == 100 and #trace == 1, "charge failure must not deliver")
+
+reset(); trace = {}; useHandlers({ failDelivery = true })
+expectError(buy(runOffer), Codes.STORE_ERROR_PURCHASE, "Inbox full%. Nothing was charged")
+assert(player.coins == 100 and refunds() == 1 and trace[3] == "undo:1", "partial delivery must be undone and refunded")
+
+reset(); trace = {}; useHandlers({ crash = true })
+expectError(buy(runOffer), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(player.coins == 100 and refunds() == 1 and #logs.warn == 1)
+
+reset(); trace = {}; useHandlers({ failDelivery = true }); player.failRefund = true
+expectError(buy(runOffer), Codes.STORE_ERROR_NETWORK, "history")
+assert(player.coins == 70 and #logs.error == 1, "refund failure must be logged and uncertain")
+
+reset(); trace = {}; useHandlers({ failDelivery = true, failUndo = true })
+expectError(buy(runOffer), Codes.STORE_ERROR_NETWORK, "history")
+assert(player.coins == 70 and refunds() == 0 and #logs.error == 1, "failed undo must keep the charge for support")
+
+reset(); trace = {}; useHandlers({})
+expectSuccess(buy(runOffer))
+assert(player.coins == 70 and #history == 1 and #trace == 2, "success: one debit, one delivery")
+GameStore.PurchaseHandlers[Types.OFFER_TYPE_MOUNT] = savedHandlers
+print("PASS: S3 runPurchase refusal, charge failure, partial delivery refund, refund failure and success")

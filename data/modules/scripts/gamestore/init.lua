@@ -453,6 +453,82 @@ function GameStore.getExpBoostPrice(player)
 	return GameStore.ExpBoostValues[count], count
 end
 
+local transactionSummaryTypes = {
+	GameStore.OfferTypes.OFFER_TYPE_HOUSE,
+	GameStore.OfferTypes.OFFER_TYPE_EXPBOOST,
+	GameStore.OfferTypes.OFFER_TYPE_PREYBONUS,
+	GameStore.OfferTypes.OFFER_TYPE_BLESSINGS,
+	GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS,
+	GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS,
+}
+
+-- Purchase pattern (docs/store-protocol.md, D1): validate -> charge -> deliver -> refund if delivery fails.
+-- Runs inside the parseBuyStoreOffer pcall and throws GameStore.reject/uncertain on failure.
+-- handlers:
+--   validate(player, offer)             only reads state; refuses with GameStore.reject before any charge
+--   deliver(player, offer, delivered)    only effects; records what it created in `delivered` and throws on failure
+--   undo(player, offer, delivered)       removes what deliver recorded (partial delivery included)
+--   desc                                 extra history description passed to makeCoinTransaction
+--   message(player, offer, charge, delivered) success message (default "You have purchased X for N coins.")
+--   summary(player, offer)               cyclopedia summary (default for the transactionSummaryTypes)
+-- Returns the `delivered` table and the charge details after the success message was queued.
+function GameStore.runPurchase(player, offer, handlers)
+	if handlers.validate then
+		handlers.validate(player, offer)
+	end
+
+	local charged, charge = player:makeCoinTransaction(offer, handlers.desc)
+	if not charged then
+		player:showInfoModal("Error", "Purchase transaction error")
+		GameStore.reject("Purchase transaction error. Nothing was charged.")
+	end
+
+	local delivered = {}
+	local deliverOk, deliverError = pcall(handlers.deliver, player, offer, delivered)
+	if not deliverOk then
+		local reason = type(deliverError) == "table" and deliverError.message or "Your purchase could not be delivered."
+		if type(deliverError) ~= "table" then
+			logger.warn("[GameStore.runPurchase] - Delivery of '{}' failed due to a script error. Stacktrace: {}", offer.name, deliverError)
+		end
+
+		if handlers.undo then
+			local undoOk, undoError = pcall(handlers.undo, player, offer, delivered)
+			if not undoOk then
+				-- Refunding now could leave the delivery with the player for free: keep the charge for support to review
+				logger.error("[GameStore.runPurchase] - Could not undo the partial delivery of '{}' for player {} (account {}); the charge was kept. Error: {}", offer.name, player:getName(), player:getAccountId(), type(undoError) == "table" and undoError.message or undoError)
+				GameStore.uncertain("Your purchase could not be completed. Please check your transaction history and contact support.")
+			end
+		end
+
+		if player:refundCoinTransaction(offer, charge) then
+			GameStore.reject(reason .. " Nothing was charged.")
+		end
+
+		logger.error("[GameStore.runPurchase] - Refund of '{}' failed for player {} (account {}, {} coins)", offer.name, player:getName(), player:getAccountId(), charge and charge.price or offer.price)
+		GameStore.uncertain("Your purchase could not be delivered and the refund failed. Please check your transaction history and contact support.")
+	end
+
+	if handlers.summary then
+		handlers.summary(player, offer)
+	elseif table.contains(transactionSummaryTypes, offer.type) then
+		insertPlayerTransactionSummary(player, offer)
+	end
+
+	local playerId = player:getId()
+	local message
+	if handlers.message then
+		message = handlers.message(player, offer, charge, delivered)
+	else
+		message = string.format("You have purchased %s for %d coins.", offer.name, charge and charge.price or offer.price)
+	end
+	sendUpdatedStoreBalances(playerId)
+	addPlayerEvent(sendStorePurchaseSuccessful, 650, playerId, message)
+	return delivered, charge
+end
+
+-- Offer types already migrated to GameStore.runPurchase, by offer type
+GameStore.PurchaseHandlers = {}
+
 function parseBuyStoreOffer(playerId, msg, isExhausted)
 	local player = Player(playerId)
 	if not player then
@@ -513,8 +589,12 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 	-- Handled errors are thrown to indicate that the purchase has failed;
 	-- Handled errors have a code index and unhandled errors do not
 	local bankingLicenseItem
+	local purchaseHandlers = GameStore.PurchaseHandlers[offer.type]
 	local pcallOk, pcallError = pcall(function()
-		if offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE then
+		if purchaseHandlers then
+			-- Migrated offer types: charge, delivery, refund and the success message happen in runPurchase
+			GameStore.runPurchase(player, offer, purchaseHandlers)
+		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE then
 			GameStore.processItemPurchase(player, offer.itemtype, offer.count or 1, offer.movable, offer.setOwner)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE then
 			if offer.disabled or player:getBankingLicense() then
@@ -595,6 +675,10 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 		end
 
 		return queueSendStoreAlertToUser(alertMessage, 500, playerId, storeError)
+	end
+
+	if purchaseHandlers then
+		return true
 	end
 
 	if table.contains({ GameStore.OfferTypes.OFFER_TYPE_HOUSE, GameStore.OfferTypes.OFFER_TYPE_EXPBOOST, GameStore.OfferTypes.OFFER_TYPE_PREYBONUS, GameStore.OfferTypes.OFFER_TYPE_BLESSINGS, GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS, GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS }, offer.type) then
