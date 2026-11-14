@@ -18,7 +18,7 @@ O cliente trava a compra (`pending`) até receber uma dessas respostas. Um camin
 nenhuma delas deixa a loja presa no cliente, então qualquer novo `return` em `onRecvbyte`/`parseBuyStoreOffer`
 para o opcode `0xFC` precisa enviar `0xE0`. Isso vale também para as recusas antes do despacho:
 Rookgaard sem categoria na loja, exhaust, oferta inexistente ou inválida, saldo insuficiente, erro tratado
-(`error({ code = ..., message = ... })`) ou não tratado dentro do `pcall`, e falha de cobrança.
+(`GameStore.reject`/`GameStore.uncertain`) ou não tratado dentro do `pcall`, e falha de cobrança.
 
 Mensagens auxiliares (`0xDF`/`0xF2` de saldo, `sendCancelMessage`, `showInfoModal`) podem acompanhar a resposta,
 mas não a substituem.
@@ -65,8 +65,23 @@ etapa configurada da oferta; na etapa 1 nada além de `offerId` e `productType` 
 | `0xFD` | OpenTransactionHistory | `u32 página, u32 total, u8 n` + entradas |
 | `0xFE` | CompletePurchase | `u8 0, string message` (+ saldos em clientes < 1200) — terminal |
 
-`errorType` (`GameStore.StoreErrors`): `0` purchase, `1` network (padrão de `queueSendStoreAlertToUser`),
-`2` history, `3` transfer, `4` information.
+`errorType` (`GameStore.StoreErrors`): `0` purchase, `1` network, `2` history, `3` transfer, `4` information.
+`queueSendStoreAlertToUser` não tem código padrão: toda chamada informa o seu.
+
+### Códigos de erro (D2)
+
+| Situação | Código | Cliente |
+|----------|--------|---------|
+| Recusa antes de cobrar (validação, saldo, cobrança recusada) | `PURCHASE` (0) | Libera, mostra a mensagem |
+| Entrega falhou e o estorno deu certo | `PURCHASE` (0) | Libera, "nada foi cobrado" |
+| Estorno falhou, erro não tratado (script) depois de cobrar | `NETWORK` (1) | Incerto, aponta para o histórico |
+| Aviso sem compra em andamento (exhaust, Rook) | `INFORMATION` (4) | Libera se houver compra pendente |
+| Histórico / transferência | `HISTORY` (2) / `TRANSFER` (3) | Sem mudança |
+
+No servidor, `GameStore.reject(message)` lança uma recusa (`PURCHASE`) e `GameStore.uncertain(message)` um
+resultado incerto (`NETWORK`), ambos como `error({ storeError = código, message = ... })`. O `pcall` de
+`parseBuyStoreOffer` envia o `storeError` recebido; um erro sem `storeError` (script quebrou) sai como `NETWORK`
+e é logado.
 
 ## Compra configurável em duas etapas
 
@@ -99,9 +114,23 @@ recebido durante o exhaust é recusado com `sendCancelMessage`; no caso de `0xFC
 servidor também envia `0xE0`. A etapa 2 de uma compra configurável (`productType > 0`) não é bloqueada pelo
 exhaust, porque continua uma compra já iniciada.
 
-### Entrega e cobrança
+### Cobrança e entrega (D1)
 
-Entrega e cobrança não são atômicas. O padrão da loja é: validar (incluindo `canPayForOffer`), entregar, chamar
-`makeCoinTransaction` e, se ela retornar falso, desfazer a entrega e responder `0xE0`
-(`error({ code = 1, message = ... })` dentro do `pcall`). Em falha não se cria resumo de transação nem mensagem
-de sucesso.
+Toda compra segue **validar → cobrar → entregar → estornar se a entrega falhar**
+(`GameStore.runPurchase(player, offer, { validate, deliver, undo })`):
+
+1. **Validar**: tudo que pode recusar a compra (saldo, capacidade, inbox, já possui, limites, PZ, sexo) roda antes
+   de cobrar e só lê estado. Recusa → `0xE0` `PURCHASE`.
+2. **Cobrar**: `makeCoinTransaction`. O débito é atômico no banco (`SELECT … FOR UPDATE`). Falhou → `0xE0`
+   `PURCHASE`; nada foi entregue.
+3. **Entregar**: só efeitos; `deliver` registra o que criou (itens, flags) para `undo` desfazer uma entrega parcial.
+4. **Estornar**: se a entrega falhar, `undo` desfaz o que foi entregue e `refundCoinTransaction` devolve as coins
+   pelo mesmo tipo da cobrança e grava `store_history` com `HISTORY_TYPE_REFUND`. Estorno ok → `0xE0` `PURCHASE`
+   ("nothing was charged"). Estorno falhou → `logger.error` e `0xE0` `NETWORK` (resultado incerto, conferir o
+   histórico).
+
+Mensagem de sucesso (`0xFE`), saldo atualizado e resumo de transação só saem depois da entrega completa. O pior caso
+passa a ser "cobrou e não entregou", visível no histórico; nunca "entregou de graça".
+
+Exceções: Premium/VIP usa `purchaseStorePremium`, que cobra e entrega numa transação em C++. Temple teleport valida
+e cobra antes; a entrega não falha.
