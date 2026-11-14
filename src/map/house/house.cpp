@@ -120,25 +120,7 @@ void House::setOwner(uint32_t guid, bool updateDatabase /* = true*/, const std::
 		tryTransferOwnership(player, false);
 	}
 
-	if (guid != 0) {
-		std::string strRentPeriod = asLowerCaseString(g_configManager().getString(HOUSE_RENT_PERIOD));
-		time_t currentTime = time(nullptr);
-		if (strRentPeriod == "yearly") {
-			currentTime += 24 * 60 * 60 * 365;
-		} else if (strRentPeriod == "monthly") {
-			currentTime += 24 * 60 * 60 * 30;
-		} else if (strRentPeriod == "weekly") {
-			currentTime += 24 * 60 * 60 * 7;
-		} else if (strRentPeriod == "daily") {
-			currentTime += 24 * 60 * 60;
-		} else {
-			currentTime = 0;
-		}
-
-		paidUntil = currentTime;
-	} else {
-		paidUntil = 0;
-	}
+	paidUntil = guid != 0 ? calculatePaidUntil(getTimeNow()) : 0;
 
 	rentWarnings = 0;
 
@@ -160,6 +142,24 @@ void House::setOwner(uint32_t guid, bool updateDatabase /* = true*/, const std::
 	}
 
 	updateDoorDescription();
+}
+
+time_t House::calculatePaidUntil(time_t now) {
+	const auto period = asLowerCaseString(g_configManager().getString(HOUSE_RENT_PERIOD));
+	constexpr time_t day = 24 * 60 * 60;
+	if (period == "yearly") {
+		return now + day * 365;
+	}
+	if (period == "monthly") {
+		return now + day * 30;
+	}
+	if (period == "weekly") {
+		return now + day * 7;
+	}
+	if (period == "daily") {
+		return now + day;
+	}
+	return 0;
 }
 
 void House::updateDoorDescription() const {
@@ -553,41 +553,23 @@ void House::resetTransferItem() {
 	}
 }
 
-void House::calculateBidEndDate(uint8_t daysToEnd) {
-	auto currentTimeMs = std::chrono::system_clock::now().time_since_epoch();
-
-	auto now = std::chrono::system_clock::time_point(
-		std::chrono::duration_cast<std::chrono::milliseconds>(currentTimeMs)
-	);
-
-	// Truncate to whole days since epoch
-	days daysSinceEpoch = std::chrono::duration_cast<days>(now.time_since_epoch());
-
-	// Get today's date at 00:00:00 UTC
-	auto todayMidnight = std::chrono::system_clock::time_point(daysSinceEpoch);
-
-	std::chrono::system_clock::time_point targetDay = todayMidnight + days(daysToEnd);
-
+uint32_t House::calculateBidEndDate(uint8_t daysToEnd) {
+	const auto now = getTimeNow();
+	auto target = *std::localtime(&now);
 	const auto serverSaveTime = g_configManager().getString(GLOBAL_SERVER_SAVE_TIME);
-
-	std::vector<int32_t> params = vectorAtoi(explodeString(serverSaveTime, ":"));
-	int32_t hour = params.front();
-	int32_t min = 0;
-	int32_t sec = 0;
-	if (params.size() > 1) {
-		min = params[1];
-
-		if (params.size() > 2) {
-			sec = params[2];
-		}
+	const auto params = vectorAtoi(explodeString(serverSaveTime, ":"));
+	target.tm_mday += daysToEnd;
+	target.tm_hour = params.empty() ? 6 : params[0];
+	target.tm_min = params.size() > 1 ? params[1] : 0;
+	target.tm_sec = params.size() > 2 ? params[2] : 0;
+	target.tm_isdst = -1;
+	auto end = std::mktime(&target);
+	if (end <= now) {
+		++target.tm_mday;
+		target.tm_isdst = -1;
+		end = std::mktime(&target);
 	}
-	std::chrono::system_clock::time_point targetTime = targetDay + std::chrono::hours(hour) + std::chrono::minutes(min) + std::chrono::seconds(sec);
-
-	std::time_t resultTime = std::chrono::system_clock::to_time_t(targetTime);
-	std::tm* localTime = std::localtime(&resultTime);
-	auto bidEndDate = static_cast<uint32_t>(std::mktime(localTime));
-
-	this->m_bidEndDate = bidEndDate;
+	return static_cast<uint32_t>(end);
 }
 
 std::shared_ptr<HouseTransferItem> HouseTransferItem::createHouseTransferItem(const std::shared_ptr<House> &house) {
@@ -847,15 +829,6 @@ std::vector<std::shared_ptr<House>> Houses::getAllHousesByPlayerId(uint32_t play
 	return playerHouses;
 }
 
-std::shared_ptr<House> Houses::getHouseByBidderName(const std::string &bidderName) {
-	for (const auto &[id, house] : houseMap) {
-		if (house->getBidderName() == bidderName) {
-			return house;
-		}
-	}
-	return nullptr;
-}
-
 uint16_t Houses::getHouseCountByAccount(uint32_t accountId) {
 	uint16_t count = 0;
 	for (const auto &[id, house] : houseMap) {
@@ -864,6 +837,14 @@ uint16_t Houses::getHouseCountByAccount(uint32_t accountId) {
 		}
 	}
 	return count;
+}
+
+bool Houses::hasLeadingBidOnOtherHouse(uint32_t accountId, uint32_t clientId) const {
+	return std::ranges::any_of(houseMap, [accountId, clientId](const auto &entry) {
+		const auto &house = entry.second;
+		return house->getClientId() != clientId && house->getState() == CyclopediaHouseState::Available
+			&& house->getBidder() > 0 && house->getBidderAccountId() == accountId;
+	});
 }
 
 bool Houses::loadHousesXML(const std::string &filename) {
@@ -920,7 +901,9 @@ bool Houses::loadHousesXML(const std::string &filename) {
 		house->setMaxBeds(maxBeds);
 
 		house->setOwner(0, false);
-		addHouseClientId(house->getClientId(), house);
+		if (house->getClientId() != 0) {
+			addHouseClientId(house->getClientId(), house);
+		}
 	}
 	return true;
 }

@@ -39,6 +39,7 @@
 #include "creatures/players/wheel/player_wheel.hpp"
 #include "enums/player_wheel.hpp"
 #include "database/databasetasks.hpp"
+#include "database/database.hpp"
 #include "game/scheduling/dispatcher.hpp"
 #include "game/scheduling/events_scheduler.hpp"
 #include "game/scheduling/save_manager.hpp"
@@ -635,6 +636,7 @@ void Game::start(ServiceManager* manager) {
 	g_dispatcher().cycleEvent(
 		EVENT_LUA_GARBAGE_COLLECTION, [this] { g_luaEnvironment().collectGarbage(); }, "Calling GC"
 	);
+	g_dispatcher().cycleEvent(1000, [this] { settleHouseAuctions(); }, "Game::settleHouseAuctions");
 	auto marketItemsPriceIntervalMinutes = g_configManager().getNumber(MARKET_REFRESH_PRICES);
 	if (marketItemsPriceIntervalMinutes > 0) {
 		auto marketItemsPriceIntervalMS = marketItemsPriceIntervalMinutes * 60000;
@@ -12369,7 +12371,7 @@ void Game::playerCyclopediaHousesByTown(uint32_t playerId, const std::string &to
 			}
 
 			const std::string &houseTown = town->getName();
-			if (houseTown == townName) {
+			if (houseTown == townName && house->getClientId() != 0) {
 				houses.emplace(house->getClientId(), house);
 			}
 		}
@@ -12377,123 +12379,238 @@ void Game::playerCyclopediaHousesByTown(uint32_t playerId, const std::string &to
 		auto playerHouses = g_game().map.houses.getAllHousesByPlayerId(player->getGUID());
 		if (playerHouses.size()) {
 			for (const auto &playerHouse : playerHouses) {
-				if (!playerHouse) {
+			if (!playerHouse || playerHouse->getClientId() == 0) {
 					continue;
 				}
 				houses.emplace(playerHouse->getClientId(), playerHouse);
 			}
 		}
-		const auto house = g_game().map.houses.getHouseByBidderName(player->getName());
-		if (house) {
-			houses.emplace(house->getClientId(), house);
+		for (const auto &[id, house] : map.houses.getHouses()) {
+			if (house->getBidder() == player->getGUID() && house->getClientId() != 0) {
+				houses.emplace(house->getClientId(), house);
+			}
 		}
 	}
 	player->sendCyclopediaHouseList(houses);
 }
 
-int32_t Game::getHighestBidCountByPlayerName(const std::string &playerName) {
-	int count = 0;
-	const auto &housesList = g_game().map.houses.getHouses();
-	for (const auto &it : housesList) {
-		const auto &house = it.second;
-		const std::string &bidderName = house->getBidderName();
+namespace {
+// The caller holds the online player's save lock throughout the transaction.
+bool creditHouseAuctionBalance(uint32_t guid, uint32_t worldId, uint64_t refund, const std::shared_ptr<Player> &onlinePlayer) {
+	if (refund == 0) {
+		return true;
+	}
+	auto &db = g_database();
+	if (!onlinePlayer) {
+		return db.executeQuery(fmt::format(
+			"UPDATE `players` SET `balance` = `balance` + {} WHERE `id` = {} AND `world_id` = {}",
+			refund, guid, worldId
+		));
+	}
+	const auto balance = onlinePlayer->getBankBalance();
+	return refund <= std::numeric_limits<uint64_t>::max() - balance && db.executeQuery(fmt::format(
+		"UPDATE `players` SET `balance` = {} WHERE `id` = {} AND `world_id` = {}",
+		balance + refund, guid, worldId
+	));
+}
+}
 
-		if (bidderName == playerName) {
-			++count;
+void Game::settleHouseAuctions() {
+	const auto now = getTimeNow();
+	const auto worldId = worlds().getCurrentWorld()->id;
+	std::lock_guard auctionLock(map.houses.getAuctionMutex());
+	for (const auto &[houseId, house] : map.houses.getHouses()) {
+		if (!house->isAuctionExpired(now)) {
+			continue;
+		}
+
+		const uint32_t winnerId = house->getBidder();
+		const auto winner = getPlayerByGUID(winnerId);
+		std::optional<Player::PlayerLock> winnerLock;
+		if (winner) {
+			winnerLock.emplace(winner);
+		}
+		bool winnerExists = false;
+		uint32_t ownerId = 0;
+		time_t paidUntil = 0;
+		uint64_t refund = 0;
+		if (!DBTransaction::executeWithinTransaction([&] {
+			auto &db = g_database();
+			const auto storedHouse = db.storeQuery(fmt::format(
+				"SELECT `state`, `bidder`, `bid_end_date`, `highest_bid`, `internal_bid` FROM `houses` "
+				"WHERE `id` = {} AND `world_id` = {} AND `owner` = 0 FOR UPDATE", houseId, worldId
+			));
+			if (!storedHouse) {
+				return false;
+			}
+			if (storedHouse->getNumber<uint32_t>("bidder") != winnerId
+				|| storedHouse->getNumber<uint32_t>("bid_end_date") != house->getBidEndDate()
+				|| storedHouse->getNumber<CyclopediaHouseState>("state") != CyclopediaHouseState::Available) {
+				return false;
+			}
+			const auto storedWinner = db.storeQuery(fmt::format(
+				"SELECT (SELECT `id` FROM `players` WHERE `id` = {} AND `world_id` = {} FOR UPDATE) IS NOT NULL AS `winner_exists`",
+				winnerId, worldId
+			));
+			if (!storedWinner) {
+				return false;
+			}
+			winnerExists = storedWinner->getNumber<bool>("winner_exists");
+			ownerId = winnerExists ? winnerId : 0;
+			paidUntil = winnerExists ? House::calculatePaidUntil(now) : 0;
+			const auto price = storedHouse->getNumber<uint64_t>("highest_bid");
+			const auto limit = storedHouse->getNumber<uint64_t>("internal_bid");
+			refund = limit - std::min(limit, price);
+			if (winnerExists && !creditHouseAuctionBalance(winnerId, worldId, refund, winner)) {
+				return false;
+			}
+			return db.executeQuery(fmt::format(
+				"UPDATE `houses` SET `owner` = {}, `paid` = {}, `warnings` = 0, `new_owner` = -1, `state` = {}, "
+				"`bidder` = 0, `bidder_name` = '', `highest_bid` = 0, `internal_bid` = 0, `bid_end_date` = 0, `bid_rent` = NULL, `transfer_status` = 0 "
+				"WHERE `id` = {} AND `world_id` = {}",
+				ownerId, paidUntil, enumToValue(winnerExists ? CyclopediaHouseState::Rented : CyclopediaHouseState::Available), houseId, worldId
+			));
+		})) {
+			g_logger().error("Failed to settle house auction {}", houseId);
+			continue;
+		}
+
+		house->setOwner(ownerId, false);
+		house->setPaidUntil(paidUntil);
+		house->setBidder(0);
+		house->setBidderName("");
+		house->setBidderAccountId(0);
+		house->setBidRent(0);
+		house->setHighestBid(0);
+		house->setInternalBid(0);
+		house->setBidHolderLimit(0);
+		house->setBidEndDate(0);
+		house->setTransferStatus(false);
+		if (winnerExists && winner) {
+			winner->setBankBalance(winner->getBankBalance() + refund);
+			winner->sendResourceBalance(RESOURCE_BANK, winner->getBankBalance());
 		}
 	}
-
-	return count;
 }
 
 void Game::playerCyclopediaHouseBid(uint32_t playerId, uint32_t houseId, uint64_t bidValue) {
-	if (!g_configManager().getBoolean(CYCLOPEDIA_HOUSE_AUCTION)) {
-		return;
-	}
-
-	std::shared_ptr<Player> player = getPlayerByID(playerId);
+	const auto player = getPlayerByID(playerId);
 	if (!player) {
 		return;
 	}
-
+	std::lock_guard auctionLock(map.houses.getAuctionMutex());
+	const auto fail = [&](BidErrorMessage error) {
+		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(error));
+	};
+	const auto eligibility = player->canBidHouse(houseId);
+	if (eligibility != BidErrorMessage::NoError) {
+		fail(eligibility);
+		return;
+	}
+	if (bidValue == 0 || bidValue > 9007199254740991ULL) { // Largest exact integer in the client's Lua.
+		fail(BidErrorMessage::InvalidAmount);
+		return;
+	}
 	const auto house = g_game().map.houses.getHouseByClientId(houseId);
-	if (!house) {
-		return;
-	}
-	if (house->getState() != CyclopediaHouseState::Available) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(BidErrorMessage::Internal));
-		return;
-	}
-
-	const bool isCurrentBidder = house->getBidder() == player->getGUID() || house->getBidderName() == player->getName();
-	const auto accountHouseCount = g_game().map.houses.getHouseCountByAccount(player->getAccountId());
-	const auto maxHousesLimit = g_configManager().getNumber(MAX_HOUSES_LIMIT);
-	if (!isCurrentBidder && accountHouseCount >= maxHousesLimit) {
-		player->sendFYIBox(fmt::format("You have reached the maximum number of houses you can own or bid on. The limit is {}.", maxHousesLimit));
-		return;
-	}
-
-	if (!isCurrentBidder && getHighestBidCountByPlayerName(player->getName()) >= 1) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(BidErrorMessage::OnlyOneHouseSameTime));
-		return;
-	}
-
-	auto ret = player->canBidHouse(houseId);
-	if (ret != BidErrorMessage::NoError) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(ret));
-		return;
-	}
-	if (bidValue == 0 || (isCurrentBidder && bidValue < house->getHighestBid())) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(BidErrorMessage::Internal));
-		return;
-	}
-
-	ret = BidErrorMessage::NotEnoughMoney;
-	auto retSuccess = BidSuccessMessage::BidSuccess;
-	if (house->getBidderName().empty()) {
-		if (!processBankAuction(player, house, bidValue)) {
-			player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(ret));
-			return;
-		}
-
-		house->setHighestBid(0);
-		house->setInternalBid(bidValue);
-		house->setBidHolderLimit(bidValue);
-		house->setBidderName(player->getName());
-		house->setBidder(player->getGUID());
-		house->calculateBidEndDate(g_configManager().getNumber(DAYS_TO_CLOSE_BID));
-	} else if (house->getBidderName() == player->getName()) {
-		if (!processBankAuction(player, house, bidValue, true)) {
-			player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(ret));
-			return;
-		}
-
-		house->setInternalBid(bidValue);
-		house->setBidHolderLimit(bidValue);
-	} else if (bidValue <= house->getInternalBid()) {
-		house->setHighestBid(bidValue);
-		retSuccess = BidSuccessMessage::LowerBid;
-	} else {
-		if (!processBankAuction(player, house, bidValue)) {
-			player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(ret));
-			return;
-		}
-
-		house->setHighestBid(house->getInternalBid() + 1);
-		house->setInternalBid(bidValue);
-		house->setBidHolderLimit(bidValue);
-		house->setBidderName(player->getName());
-		house->setBidder(player->getGUID());
-	}
-
-	const auto &town = g_game().map.towns.getTown(house->getTownId());
+	const auto &town = map.towns.getTown(house->getTownId());
 	if (!town) {
+		fail(BidErrorMessage::Unavailable);
+		return;
+	}
+	const uint32_t oldBidderId = house->getBidder();
+	const auto oldLimit = house->getInternalBid();
+	const auto oldPrice = house->getHighestBid();
+	const auto playerIdGuid = player->getGUID();
+	const bool isCurrentBidder = oldBidderId == playerIdGuid;
+	if (oldLimit > std::numeric_limits<uint64_t>::max() - house->getBidRent()) {
+		fail(BidErrorMessage::Internal);
+		return;
+	}
+	if ((isCurrentBidder && bidValue < oldPrice) || (!isCurrentBidder && bidValue <= oldPrice)) {
+		fail(BidErrorMessage::TooLow);
 		return;
 	}
 
-	const std::string houseTown = town->getName();
-	player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(retSuccess), true);
-	playerCyclopediaHousesByTown(playerId, houseTown);
+	const bool leads = isCurrentBidder || oldBidderId == 0 || bidValue > oldLimit;
+	const auto rent = isCurrentBidder || !leads ? house->getBidRent() : house->getRent();
+	const auto price = isCurrentBidder || oldBidderId == 0 ? oldPrice : (leads ? oldLimit + 1 : bidValue);
+	const auto limit = leads ? bidValue : oldLimit;
+	const auto bidderId = leads ? playerIdGuid : oldBidderId;
+	const auto bidderName = leads ? player->getName() : house->getBidderName();
+	const auto end = oldBidderId != 0 ? house->getBidEndDate() : House::calculateBidEndDate(
+		std::clamp<int32_t>(g_configManager().getNumber(DAYS_TO_CLOSE_BID), 0, 255)
+	);
+	const auto displacedBidder = leads && !isCurrentBidder ? getPlayerByGUID(oldBidderId) : nullptr;
+	const auto refund = leads && !isCurrentBidder && oldBidderId != 0 ? oldLimit + house->getBidRent() : 0;
+	{
+		const Player::PlayerLock playerLock(player);
+		std::optional<Player::PlayerLock> displacedBidderLock;
+		if (displacedBidder) {
+			displacedBidderLock.emplace(displacedBidder);
+		}
+		const auto balance = player->getBankBalance();
+		const auto debit = isCurrentBidder ? (bidValue > oldLimit ? bidValue - oldLimit : 0) : bidValue + house->getRent();
+		const auto returned = isCurrentBidder && bidValue < oldLimit ? oldLimit - bidValue : 0;
+		if (balance < debit || returned > std::numeric_limits<uint64_t>::max() - (balance - debit)) {
+			fail(BidErrorMessage::NotEnoughMoney);
+			return;
+		}
+		const auto newBalance = balance - debit + returned;
+		const auto worldId = worlds().getCurrentWorld()->id;
+		if (!DBTransaction::executeWithinTransaction([&] {
+			auto &db = g_database();
+			DBInsert ensureHouse("INSERT IGNORE INTO `houses` (`id`, `owner`, `name`, `world_id`) VALUES ");
+			if (!ensureHouse.addRow(fmt::format("{},0,{},{}", house->getId(), db.escapeString(house->getName()), worldId)) || !ensureHouse.execute()) {
+				return false;
+			}
+			const auto storedHouse = db.storeQuery(fmt::format(
+				"SELECT `bidder`, `highest_bid`, `internal_bid` FROM `houses` WHERE `id` = {} AND `world_id` = {} "
+				"AND `owner` = 0 AND `state` = 0 FOR UPDATE", house->getId(), worldId
+			));
+			if (!storedHouse || storedHouse->getNumber<uint32_t>("bidder") != oldBidderId
+				|| storedHouse->getNumber<uint64_t>("highest_bid") != oldPrice
+				|| storedHouse->getNumber<uint64_t>("internal_bid") != oldLimit) {
+				return false;
+			}
+			if (leads && !db.executeQuery(fmt::format(
+				"UPDATE `players` SET `balance` = {} WHERE `id` = {} AND `world_id` = {}", newBalance, playerIdGuid, worldId
+			))) {
+				return false;
+			}
+			if (refund != 0 && !creditHouseAuctionBalance(oldBidderId, worldId, refund, displacedBidder)) {
+				return false;
+			}
+			return db.executeQuery(fmt::format(
+				"UPDATE `houses` SET `bidder` = {}, `bidder_name` = {}, `highest_bid` = {}, `internal_bid` = {}, "
+				"`bid_end_date` = {}, `bid_rent` = {} WHERE `id` = {} AND `world_id` = {}",
+				bidderId, db.escapeString(bidderName), price, limit, end, rent, house->getId(), worldId
+			));
+		})) {
+			fail(BidErrorMessage::Internal);
+			return;
+		}
+		if (leads) {
+			player->setBankBalance(newBalance);
+			player->sendResourceBalance(RESOURCE_BANK, newBalance);
+		}
+		if (displacedBidder) {
+			displacedBidder->setBankBalance(displacedBidder->getBankBalance() + refund);
+			displacedBidder->sendResourceBalance(RESOURCE_BANK, displacedBidder->getBankBalance());
+		}
+	}
+
+	house->setHighestBid(price);
+	house->setInternalBid(limit);
+	house->setBidHolderLimit(limit);
+	house->setBidderName(bidderName);
+	house->setBidder(bidderId);
+	house->setBidEndDate(end);
+	house->setBidRent(rent);
+	if (leads) {
+		house->setBidderAccountId(player->getAccountId());
+	}
+	player->sendHouseAuctionMessage(houseId, HouseAuctionType::Bid, enumToValue(leads ? BidSuccessMessage::BidSuccess : BidSuccessMessage::LowerBid), true);
+	playerCyclopediaHousesByTown(playerId, town->getName());
 }
 
 void Game::playerCyclopediaHouseMoveOut(uint32_t playerId, uint32_t houseId, uint32_t timestamp) {
@@ -12503,7 +12620,6 @@ void Game::playerCyclopediaHouseMoveOut(uint32_t playerId, uint32_t houseId, uin
 
 	std::shared_ptr<Player> player = getPlayerByID(playerId);
 	if (!player) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::MoveOut, enumToValue(TransferErrorMessage::Internal));
 		return;
 	}
 
@@ -12531,7 +12647,6 @@ void Game::playerCyclopediaHouseCancelMoveOut(uint32_t playerId, uint32_t houseI
 
 	std::shared_ptr<Player> player = getPlayerByID(playerId);
 	if (!player) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::CancelMoveOut, enumToValue(TransferErrorMessage::Internal));
 		return;
 	}
 
@@ -12559,7 +12674,6 @@ void Game::playerCyclopediaHouseTransfer(uint32_t playerId, uint32_t houseId, ui
 
 	const std::shared_ptr<Player> &owner = getPlayerByID(playerId);
 	if (!owner) {
-		owner->sendHouseAuctionMessage(houseId, HouseAuctionType::Transfer, enumToValue(TransferErrorMessage::Internal));
 		return;
 	}
 
@@ -12588,7 +12702,7 @@ void Game::playerCyclopediaHouseTransfer(uint32_t playerId, uint32_t houseId, ui
 		return;
 	}
 
-	house->setBidderName(newOwnerName);
+	house->setBidderName(newOwner->getName());
 	house->setBidder(newOwner->getGUID());
 	house->setInternalBid(bidValue);
 	house->setBidEndDate(timestamp);
@@ -12604,7 +12718,6 @@ void Game::playerCyclopediaHouseCancelTransfer(uint32_t playerId, uint32_t house
 
 	const std::shared_ptr<Player> &player = getPlayerByID(playerId);
 	if (!player) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::CancelTransfer, enumToValue(TransferErrorMessage::Internal));
 		return;
 	}
 
@@ -12647,7 +12760,6 @@ void Game::playerCyclopediaHouseAcceptTransfer(uint32_t playerId, uint32_t house
 
 	const std::shared_ptr<Player> &player = getPlayerByID(playerId);
 	if (!player) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::AcceptTransfer, enumToValue(AcceptTransferErrorMessage::Internal));
 		return;
 	}
 
@@ -12663,11 +12775,9 @@ void Game::playerCyclopediaHouseAcceptTransfer(uint32_t playerId, uint32_t house
 		return;
 	}
 
-	if (!processBankAuction(player, house, house->getInternalBid())) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::AcceptTransfer, enumToValue(AcceptTransferErrorMessage::Frozen));
-		return;
-	}
-
+	const auto amount = house->getInternalBid() + house->getRent();
+	player->setBankBalance(player->getBankBalance() - amount);
+	player->sendResourceBalance(RESOURCE_BANK, player->getBankBalance());
 	house->setTransferStatus(true);
 	player->sendHouseAuctionMessage(houseId, HouseAuctionType::AcceptTransfer, enumToValue(ret));
 	playerCyclopediaHousesByTown(playerId, "");
@@ -12680,13 +12790,12 @@ void Game::playerCyclopediaHouseRejectTransfer(uint32_t playerId, uint32_t house
 
 	const std::shared_ptr<Player> &player = getPlayerByID(playerId);
 	if (!player) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Transfer, enumToValue(TransferErrorMessage::Internal));
 		return;
 	}
 
 	const auto house = g_game().map.houses.getHouseByClientId(houseId);
 	if (!house || house->getBidder() != player->getGUID() || house->getState() != CyclopediaHouseState::Transfer) {
-		player->sendHouseAuctionMessage(houseId, HouseAuctionType::Transfer, enumToValue(TransferErrorMessage::NotHouseOwner));
+		player->sendHouseAuctionMessage(houseId, HouseAuctionType::RejectTransfer, enumToValue(TransferErrorMessage::NotHouseOwner));
 		return;
 	}
 
@@ -12709,49 +12818,6 @@ void Game::playerCyclopediaHouseRejectTransfer(uint32_t playerId, uint32_t house
 	house->setTransferStatus(false);
 	player->sendHouseAuctionMessage(houseId, HouseAuctionType::RejectTransfer, enumToValue(TransferErrorMessage::Success));
 	playerCyclopediaHousesByTown(playerId, "");
-}
-
-bool Game::processBankAuction(std::shared_ptr<Player> player, const std::shared_ptr<House> &house, uint64_t bid, bool replace /* = false*/) {
-	if (!player || !house) {
-		return false;
-	}
-
-	if (bid <= 0) {
-		return false;
-	}
-
-	const uint64_t balance = player->getBankBalance();
-	if (replace) {
-		const uint64_t currentBid = house->getInternalBid();
-		if (bid > currentBid) {
-			const uint64_t additionalAmount = bid - currentBid;
-			if (balance < additionalAmount) {
-				return false;
-			}
-			player->setBankBalance(balance - additionalAmount);
-		} else {
-			player->setBankBalance(balance + currentBid - bid);
-		}
-	} else {
-		if (balance < (house->getRent() + bid)) {
-			return false;
-		}
-		player->setBankBalance(player->getBankBalance() - (house->getRent() + bid));
-	}
-
-	player->sendResourceBalance(RESOURCE_BANK, player->getBankBalance());
-	if (house->getBidderName() != player->getName()) {
-		const auto otherPlayer = g_game().getPlayerByName(house->getBidderName());
-		if (!otherPlayer) {
-			uint32_t bidderGuid = IOLoginData::getGuidByName(house->getBidderName());
-			IOLoginData::increaseBankBalance(bidderGuid, (house->getBidHolderLimit() + house->getRent()));
-		} else {
-			otherPlayer->setBankBalance(otherPlayer->getBankBalance() + (house->getBidHolderLimit() + house->getRent()));
-			otherPlayer->sendResourceBalance(RESOURCE_BANK, otherPlayer->getBankBalance());
-		}
-	}
-
-	return true;
 }
 
 void Game::loadSpecialTiles() {

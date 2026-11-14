@@ -98,10 +98,16 @@ enum class BidErrorMessage : uint8_t {
 	Premium = 5,
 	Guildhall = 6,
 	OnlyOneBid = 7,
+	Unavailable = 8,
+	Ended = 9,
+	TooLow = 10,
 	OnlyOneHouseSameTime = 11,
+	HouseLimit = 12,
 	NotEnoughMoney = 17,
 	NotEnoughGuildMoney = 21,
 	Internal = 24,
+	Disabled = 26,
+	InvalidAmount = 27,
 };
 
 // Bytes to:

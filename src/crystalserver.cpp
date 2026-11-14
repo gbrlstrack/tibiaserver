@@ -91,6 +91,7 @@ int CrystalServer::run() {
 				g_game().worlds().load();
 				loadThisWorld();
 				loadMaps();
+				g_game().settleHouseAuctions();
 
 				logger.info("Initializing gamestate...");
 				g_game().setGameState(GAME_STATE_INIT);

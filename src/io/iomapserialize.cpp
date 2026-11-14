@@ -18,6 +18,7 @@
 #include "io/iomapserialize.hpp"
 
 #include "config/configmanager.hpp"
+#include "creatures/players/player.hpp"
 #include "io/iologindata.hpp"
 #include "game/game.hpp"
 #include "items/bed.hpp"
@@ -283,7 +284,11 @@ void IOMapSerialize::saveTile(PropWriteStream &stream, const std::shared_ptr<Til
 bool IOMapSerialize::loadHouseInfo() {
 	Database &db = Database::getInstance();
 
-	DBResult_ptr result = db.storeQuery(fmt::format("SELECT `id`, `owner`, `new_owner`, `bidder`, `bidder_name`, `highest_bid`, `internal_bid`, `bid_end_date`, `state`, `transfer_status` FROM `houses` WHERE `world_id` = {}", g_game().worlds().getCurrentWorld()->id));
+	const auto worldId = g_game().worlds().getCurrentWorld()->id;
+	DBResult_ptr result = db.storeQuery(fmt::format(
+		"SELECT h.*, p.`account_id` AS `bidder_account_id`, p.`name` AS `current_bidder_name`, h.`bid_rent` IS NOT NULL AS `has_bid_rent` "
+		"FROM `houses` h LEFT JOIN `players` p ON p.`id` = h.`bidder` AND p.`world_id` = h.`world_id` WHERE h.`world_id` = {}", worldId
+	));
 	if (!result) {
 		return false;
 	}
@@ -299,8 +304,8 @@ bool IOMapSerialize::loadHouseInfo() {
 		auto newOwner = result->getNumber<int32_t>("new_owner");
 		uint32_t bidder = result->getNumber<uint32_t>("bidder");
 		std::string bidderName = result->getString("bidder_name");
-		uint32_t highestBid = result->getNumber<uint32_t>("highest_bid");
-		uint32_t internalBid = result->getNumber<uint32_t>("internal_bid");
+		uint64_t highestBid = result->getNumber<uint64_t>("highest_bid");
+		uint64_t internalBid = result->getNumber<uint64_t>("internal_bid");
 		uint32_t bidEndDate = result->getNumber<uint32_t>("bid_end_date");
 		auto state = static_cast<CyclopediaHouseState>(result->getNumber<uint16_t>("state"));
 		auto transferStatus = result->getNumber<bool>("transfer_status");
@@ -317,18 +322,6 @@ bool IOMapSerialize::loadHouseInfo() {
 				g_logger().debug("Setting house id '{}' owner to player GUID '{}'", houseId, newOwner);
 				house->setOwner(newOwner);
 			}
-		} else if (state == CyclopediaHouseState::Available && timeNow > bidEndDate && bidder > 0) {
-			g_logger().debug("[BID] - Setting house id '{}' owner to player GUID '{}'", houseId, bidder);
-			if (highestBid < internalBid) {
-				uint32_t diff = internalBid - highestBid;
-				IOLoginData::increaseBankBalance(bidder, diff);
-			}
-			house->setOwner(bidder);
-			bidder = 0;
-			bidderName = "";
-			highestBid = 0;
-			internalBid = 0;
-			bidEndDate = 0;
 		} else if (state == CyclopediaHouseState::Transfer && timeNow > bidEndDate && bidder > 0) {
 			g_logger().debug("[TRANSFER] - Removing house id '{}' from owner GUID '{}' and transfering to new owner GUID '{}'", houseId, owner, bidder);
 			if (transferStatus) {
@@ -351,9 +344,22 @@ bool IOMapSerialize::loadHouseInfo() {
 		} else {
 			house->setOwner(owner, false);
 			house->setState(state);
+			house->setPaidUntil(result->getNumber<uint32_t>("paid"));
+			house->setPayRentWarnings(result->getNumber<uint32_t>("warnings"));
+		}
+		const auto currentBidderName = result->getString("current_bidder_name");
+		if (bidder != 0 && !currentBidderName.empty()) {
+			bidderName = currentBidderName;
 		}
 		house->setBidder(bidder);
 		house->setBidderName(bidderName);
+		house->setBidderAccountId(bidder != 0 ? result->getNumber<uint32_t>("bidder_account_id") : 0);
+		if (bidder != 0 && state == CyclopediaHouseState::Available) {
+			const auto bidRent = result->getNumber<bool>("has_bid_rent") ? result->getNumber<uint32_t>("bid_rent") : house->getRent();
+			house->setBidRent(bidRent);
+		} else {
+			house->setBidRent(0);
+		}
 		house->setHighestBid(highestBid);
 		house->setInternalBid(internalBid);
 		house->setBidHolderLimit(internalBid);
@@ -376,6 +382,7 @@ bool IOMapSerialize::loadHouseInfo() {
 }
 
 bool IOMapSerialize::saveHouseInfo() {
+	std::lock_guard auctionLock(g_game().map.houses.getAuctionMutex());
 	bool success = DBTransaction::executeWithinTransaction([]() {
 		return SaveHouseInfoGuard();
 	});
@@ -392,12 +399,12 @@ bool IOMapSerialize::SaveHouseInfoGuard() {
 	const auto worldId = static_cast<int>(g_game().worlds().getCurrentWorld()->id);
 
 	std::ostringstream query;
-	DBInsert houseUpdate("INSERT INTO `houses` (`id`, `owner`, `paid`, `warnings`, `name`, `town_id`, `rent`, `size`, `beds`, `bidder`, `bidder_name`, `highest_bid`, `internal_bid`, `bid_end_date`, `state`, `transfer_status`, `world_id`) VALUES ");
-	houseUpdate.upsert({ "owner", "paid", "warnings", "name", "town_id", "rent", "size", "beds", "bidder", "bidder_name", "highest_bid", "internal_bid", "bid_end_date", "state", "transfer_status" });
+	DBInsert houseUpdate("INSERT INTO `houses` (`id`, `owner`, `paid`, `warnings`, `name`, `town_id`, `rent`, `size`, `beds`, `bidder`, `bidder_name`, `highest_bid`, `internal_bid`, `bid_end_date`, `bid_rent`, `state`, `transfer_status`, `world_id`) VALUES ");
+	houseUpdate.upsert({ "owner", "paid", "warnings", "name", "town_id", "rent", "size", "beds", "bidder", "bidder_name", "highest_bid", "internal_bid", "bid_end_date", "bid_rent", "state", "transfer_status" });
 
 	for (const auto &[key, house] : g_game().map.houses.getHouses()) {
 		auto stateValue = magic_enum::enum_integer(house->getState());
-		std::string values = fmt::format("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", house->getId(), house->getOwner(), house->getPaidUntil(), house->getPayRentWarnings(), db.escapeString(house->getName()), house->getTownId(), house->getRent(), house->getSize(), house->getBedCount(), house->getBidder(), db.escapeString(house->getBidderName()), house->getHighestBid(), house->getInternalBid(), house->getBidEndDate(), std::to_string(stateValue), (house->getTransferStatus() ? 1 : 0), worldId);
+		std::string values = fmt::format("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", house->getId(), house->getOwner(), house->getPaidUntil(), house->getPayRentWarnings(), db.escapeString(house->getName()), house->getTownId(), house->getRent(), house->getSize(), house->getBedCount(), house->getBidder(), db.escapeString(house->getBidderName()), house->getHighestBid(), house->getInternalBid(), house->getBidEndDate(), house->getBidRent(), std::to_string(stateValue), (house->getTransferStatus() ? 1 : 0), worldId);
 
 		if (!houseUpdate.addRow(values)) {
 			return false;

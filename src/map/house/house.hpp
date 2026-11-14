@@ -23,6 +23,8 @@
 #include "game/movement/position.hpp"
 #include "enums/player_cyclopedia.hpp"
 
+#include <mutex>
+
 class House;
 class BedItem;
 class Player;
@@ -292,7 +294,7 @@ public:
 		return m_bidHolderLimit;
 	}
 
-	void calculateBidEndDate(uint8_t daysToEnd);
+	static uint32_t calculateBidEndDate(uint8_t daysToEnd);
 	void setBidEndDate(uint32_t bidEndDate) {
 		this->m_bidEndDate = bidEndDate;
 	}
@@ -300,6 +302,28 @@ public:
 	uint32_t getBidEndDate() const {
 		return m_bidEndDate;
 	}
+
+	bool isAuctionExpired(time_t now) const {
+		return owner == 0 && m_state == CyclopediaHouseState::Available && m_bidder > 0 && m_bidEndDate <= now;
+	}
+
+	uint32_t getBidderAccountId() const {
+		return m_bidderAccountId;
+	}
+
+	void setBidderAccountId(uint32_t accountId) {
+		m_bidderAccountId = accountId;
+	}
+
+	uint32_t getBidRent() const {
+		return m_bidRent;
+	}
+
+	void setBidRent(uint32_t rentValue) {
+		m_bidRent = rentValue;
+	}
+
+	static time_t calculatePaidUntil(time_t now);
 
 	void setState(CyclopediaHouseState state) {
 		this->m_state = state;
@@ -369,9 +393,11 @@ private:
 	Position posEntry = {};
 
 	// House Auction
-	uint32_t m_clientId;
+	uint32_t m_clientId = 0;
 	int32_t m_bidder = 0;
 	std::string m_bidderName = "";
+	uint32_t m_bidderAccountId = 0;
+	uint32_t m_bidRent = 0;
 	uint64_t m_highestBid = 0;
 	uint64_t m_internalBid = 0;
 	uint64_t m_bidHolderLimit = 0;
@@ -430,10 +456,13 @@ public:
 
 	std::shared_ptr<House> getHouseByPlayerId(uint32_t playerId) const;
 	std::vector<std::shared_ptr<House>> getAllHousesByPlayerId(uint32_t playerId);
-	std::shared_ptr<House> getHouseByBidderName(const std::string &bidderName);
 	uint16_t getHouseCountByAccount(uint32_t accountId);
 
 	bool loadHousesXML(const std::string &filename);
+	bool hasLeadingBidOnOtherHouse(uint32_t accountId, uint32_t clientId) const;
+	std::mutex &getAuctionMutex() {
+		return auctionMutex;
+	}
 
 	void payHouses(RentPeriod_t rentPeriod) const;
 
@@ -442,6 +471,7 @@ public:
 	}
 
 private:
+	std::mutex auctionMutex;
 	HouseMap houseMap;
 	HouseMap houseMapClientId;
 };

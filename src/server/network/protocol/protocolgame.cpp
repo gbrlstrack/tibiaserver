@@ -76,6 +76,8 @@
 #include "enums/container_type.hpp"
 #include "enums/player_wheel.hpp"
 
+#include <nlohmann/json.hpp>
+
 /*
  * NOTE: This namespace is used so that we can add functions without having to declare them in the ".hpp/.hpp" file
  * Do not use functions only in the .cpp scope without having a namespace, it may conflict with functions in other files of the same name
@@ -11391,6 +11393,51 @@ void ProtocolGame::parseCyclopediaHouseAuction(NetworkMessage &msg) {
 			g_game().playerCyclopediaHouseRejectTransfer(player->getID(), houseId);
 			break;
 		}
+		case 8: {
+			if (isOTC) {
+				sendCyclopediaHouseCatalogue();
+			}
+			break;
+		}
+	}
+}
+
+void ProtocolGame::sendCyclopediaHouseCatalogue() {
+	nlohmann::json catalogue = nlohmann::json::array();
+	for (const auto &[id, house] : g_game().map.houses.getHouses()) {
+		if (house->getClientId() == 0) {
+			continue;
+		}
+		const auto &town = g_game().map.towns.getTown(house->getTownId());
+		if (!town) {
+			continue;
+		}
+		const auto &entry = house->getEntryPosition();
+		catalogue.push_back({
+			{ "id", house->getClientId() },
+			{ "name", house->getName() },
+			{ "city", town->getName() },
+			{ "rent", house->getRent() },
+			{ "beds", std::max(0, house->getMaxBeds()) },
+			{ "sqm", house->getSize() },
+			{ "gh", house->isGuildhall() },
+			{ "position", { { "x", entry.x }, { "y", entry.y }, { "z", entry.z } } },
+		});
+	}
+
+	const auto payload = catalogue.dump(-1, ' ', true, nlohmann::json::error_handler_t::replace);
+	constexpr size_t chunkSize = 12000;
+	for (size_t offset = 0; offset < payload.size(); offset += chunkSize) {
+		auto chunk = payload.substr(offset, chunkSize);
+		if (payload.size() > chunkSize) {
+			const char prefix = offset == 0 ? 'S' : (offset + chunkSize >= payload.size() ? 'E' : 'P');
+			chunk.insert(chunk.begin(), prefix);
+		}
+		NetworkMessage msg;
+		msg.addByte(0x32);
+		msg.addByte(175);
+		msg.addString(chunk);
+		writeToOutputBuffer(msg);
 	}
 }
 
@@ -11406,7 +11453,7 @@ void ProtocolGame::sendCyclopediaHouseList(HouseMap houses) {
 		auto stateValue = magic_enum::enum_integer(houseState);
 		msg.addByte(stateValue);
 		if (houseState == CyclopediaHouseState::Available) {
-			bool bidder = houseData->getBidderName() == player->getName();
+			const bool bidder = houseData->getBidder() == player->getGUID();
 			msg.addString(houseData->getBidderName());
 			msg.addByte(bidder);
 			uint8_t disableIndex = enumToValue(player->canBidHouse(clientId));
@@ -11420,22 +11467,22 @@ void ProtocolGame::sendCyclopediaHouseList(HouseMap houses) {
 				}
 			}
 		} else if (houseState == CyclopediaHouseState::Rented) {
-			auto ownerName = IOLoginData::getNameByGuid(houseData->getOwner());
+			const auto &ownerName = houseData->getOwnerName();
 			msg.addString(ownerName);
 			msg.add<uint32_t>(houseData->getPaidUntil());
 
-			bool rented = ownerName.compare(player->getName()) == 0;
+			const bool rented = houseData->getOwner() == player->getGUID();
 			msg.addByte(rented);
 			if (rented) {
 				msg.addByte(0);
 				msg.addByte(0);
 			}
 		} else if (houseState == CyclopediaHouseState::Transfer) {
-			auto ownerName = IOLoginData::getNameByGuid(houseData->getOwner());
+			const auto &ownerName = houseData->getOwnerName();
 			msg.addString(ownerName);
 			msg.add<uint32_t>(houseData->getPaidUntil());
 
-			bool isOwner = ownerName.compare(player->getName()) == 0;
+			const bool isOwner = houseData->getOwner() == player->getGUID();
 			msg.addByte(isOwner);
 			if (isOwner) {
 				msg.addByte(0); // ?
@@ -11446,7 +11493,7 @@ void ProtocolGame::sendCyclopediaHouseList(HouseMap houses) {
 			msg.addByte(0); // ?
 			msg.add<uint64_t>(houseData->getInternalBid());
 
-			bool isNewOwner = player->getName() == houseData->getBidderName();
+			const bool isNewOwner = player->getGUID() == houseData->getBidder();
 			msg.addByte(isNewOwner);
 			if (isNewOwner) {
 				uint8_t disableIndex = enumToValue(player->canAcceptTransferHouse(clientId));
@@ -11458,11 +11505,11 @@ void ProtocolGame::sendCyclopediaHouseList(HouseMap houses) {
 				msg.addByte(0); // Cancel Transfer Error
 			}
 		} else if (houseState == CyclopediaHouseState::MoveOut) {
-			auto ownerName = IOLoginData::getNameByGuid(houseData->getOwner());
+			const auto &ownerName = houseData->getOwnerName();
 			msg.addString(ownerName);
 			msg.add<uint32_t>(houseData->getPaidUntil());
 
-			bool isOwner = ownerName.compare(player->getName()) == 0;
+			const bool isOwner = houseData->getOwner() == player->getGUID();
 			msg.addByte(isOwner);
 			if (isOwner) {
 				msg.addByte(0); // ?

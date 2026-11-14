@@ -12351,9 +12351,15 @@ void Player::addDeflectCondition(std::string source, ConditionType_t conditionTy
 
 BidErrorMessage Player::canBidHouse(uint32_t houseId) {
 	using enum BidErrorMessage;
+	if (!g_configManager().getBoolean(CYCLOPEDIA_HOUSE_AUCTION)) {
+		return Disabled;
+	}
 	const auto house = g_game().map.houses.getHouseByClientId(houseId);
-	if (!house) {
-		return Internal;
+	if (!house || house->getOwner() != 0 || house->getState() != CyclopediaHouseState::Available) {
+		return Unavailable;
+	}
+	if (house->isAuctionExpired(getTimeNow())) {
+		return Ended;
 	}
 	if (getPlayerVocationEnum() == Vocation_t::VOCATION_NONE) {
 		return Rookgaard;
@@ -12361,15 +12367,21 @@ BidErrorMessage Player::canBidHouse(uint32_t houseId) {
 	if (!isPremium()) {
 		return Premium;
 	}
-	const bool isCurrentBidder = house->getBidder() == getGUID() || house->getBidderName() == getName();
-	if (getAccount()->getHouseBidId() != 0 && getAccount()->getHouseBidId() != houseId && !isCurrentBidder) {
-		return OnlyOneBid;
+	const bool isCurrentBidder = house->getBidder() == getGUID();
+	const auto accountId = getAccountId();
+	if (!isCurrentBidder) {
+		if (g_game().map.houses.getHouseCountByAccount(accountId) >= g_configManager().getNumber(MAX_HOUSES_LIMIT)) {
+			return HouseLimit;
+		}
+		if (house->getBidderAccountId() == accountId || g_game().map.houses.hasLeadingBidOnOtherHouse(accountId, houseId)) {
+			return OnlyOneHouseSameTime;
+		}
 	}
 	if (!isCurrentBidder && getBankBalance() < (house->getRent() + house->getHighestBid())) {
 		return NotEnoughMoney;
 	}
 	if (house->isGuildhall()) {
-		if (getGuildRank() && getGuildRank()->level != GUILDLEVEL_LEADER) {
+		if (!getGuildRank() || getGuildRank()->level != GUILDLEVEL_LEADER) {
 			return Guildhall;
 		}
 		if (getGuild() && getGuild()->getBankBalance() < (house->getRent() + house->getHighestBid())) {
@@ -12425,7 +12437,9 @@ AcceptTransferErrorMessage Player::canAcceptTransferHouse(uint32_t houseId) {
 	if (getPlayerVocationEnum() == Vocation_t::VOCATION_NONE) {
 		return Rookgaard;
 	}
-	if (getBankBalance() < (house->getRent() + house->getInternalBid())) {
+	const auto balance = getBankBalance();
+	const auto rent = house->getRent();
+	if (balance < rent || balance - rent < house->getInternalBid()) {
 		return Frozen;
 	}
 	if (house->getTransferStatus()) {
