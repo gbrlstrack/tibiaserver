@@ -660,3 +660,57 @@ expectSuccess(freeRename)
 assert(player.coins == 0 and player:getName() == "Brightmoon" and freeRename.successes[1]:find("renamed successfully"))
 assert(rename.price == 250, "the catalog offer must keep its price")
 print("PASS: S6 name change charges, renames, refunds a failed rename and keeps the free namelock rename")
+
+-- S7: hireling purchase (validate -> charge -> deliver lamp and record) -----------
+local HirelingStep = GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_HIRELING
+local nextHirelingId, failPersist = 100, false
+local storeQuery = db.storeQuery
+db.storeQuery = function(sql)
+	if sql:find("FROM `player_hirelings`") and not failPersist then
+		nextHirelingId = nextHirelingId + 1
+		return nextHirelingId
+	end
+	return storeQuery(sql)
+end
+Result = { getNumber = function(id) return id end, free = function() end }
+local function lamps()
+	local count = 0
+	for _, item in ipairs(player:getStoreInbox():getItems()) do
+		if item.id == HIRELING_LAMP then count = count + 1 end
+	end
+	return count
+end
+
+reset()
+PLAYER_HIRELINGS, HIRELINGS = {}, {}
+local hirelingOffer = addOffer({ type = Types.OFFER_TYPE_HIRELING, price = 50 })
+local hirelingStep1 = buy(hirelingOffer)
+assert(#hirelingStep1.requests == 1 and player.coins == 100)
+
+expectError(buy(hirelingOffer, HirelingStep, "x1", HIRELING_SEX.FEMALE), Codes.STORE_ERROR_PURCHASE)
+assert(player.coins == 100 and player:getHirelingsCount() == 0, "invalid name refused before the charge")
+
+player.failCharge = true
+expectError(buy(hirelingOffer, HirelingStep, "alfred", HIRELING_SEX.FEMALE), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(player:getHirelingsCount() == 0 and lamps() == 0)
+player.failCharge = false
+
+failPersist = true
+expectError(buy(hirelingOffer, HirelingStep, "alfred", HIRELING_SEX.FEMALE), Codes.STORE_ERROR_PURCHASE, "hireling lamp, try again later%. Nothing was charged")
+assert(player.coins == 100 and refunds() == 1 and player:getHirelingsCount() == 0 and lamps() == 0)
+failPersist = false
+
+local hired = buy(hirelingOffer, HirelingStep, "alfred", HIRELING_SEX.FEMALE)
+expectSuccess(hired)
+assert(player.coins == 50 and player:getHirelingsCount() == 1 and lamps() == 1 and player.summaries == 1)
+assert(player:getHirelings()[1].name == "Alfred" and player:getHirelings()[1].sex == HIRELING_SEX.FEMALE)
+assert(hired.successes[1] == "You have successfully bought Alfred")
+
+for i = 2, GameStore.ItemLimit.HIRELING do
+	player.coins = 50
+	expectSuccess(buy(hirelingOffer, HirelingStep, "alfred", HIRELING_SEX.MALE))
+end
+player.coins = 50
+expectError(buy(hirelingOffer, HirelingStep, "alfred", HIRELING_SEX.MALE), Codes.STORE_ERROR_PURCHASE, "more than")
+assert(player.coins == 50)
+print("PASS: S7 hireling purchase validates, charges, delivers and refunds a failed delivery")

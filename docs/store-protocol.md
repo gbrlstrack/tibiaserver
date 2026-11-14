@@ -99,8 +99,9 @@ Cliente                                    Servidor
 
 - **Hireling Apprentice** (`OFFER_TYPE_HIRELING`): etapa 1 checa versão do cliente e limite de 10 hirelings e
   responde `0xE1` com `productType = 3`. Na etapa 2 (`productType = 3`, `name`, `sex`) o servidor revalida versão,
-  limite e saldo, valida o nome, entrega (lâmpada no Store Inbox + registro em `player_hirelings`) e só então
-  cobra; se a cobrança falhar, a entrega é desfeita (lâmpada removida, registro apagado) e o cliente recebe `0xE0`.
+  limite, saldo e nome, cobra e entrega (lâmpada no Store Inbox + registro em `player_hirelings`) via
+  `GameStore.runPurchase`; se a entrega falhar, ela é desfeita (lâmpada removida, registro apagado), a cobrança é
+  estornada e o cliente recebe `0xE0`.
 - **Character Name Change** (`OFFER_TYPE_NAMECHANGE`): etapa 1 responde `0xE1` com `productType = 1`; a etapa 2
   (`productType = 1`, `name`) valida zona de proteção e nome, cobra, renomeia e só então responde `0xFE`; se o
   nome não mudar, estorna (personagem com namelock renomeia de graça). O `changeName` desconecta o jogador, então

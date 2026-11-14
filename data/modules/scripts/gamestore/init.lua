@@ -2120,36 +2120,25 @@ GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_TEMPLE] = {
 	end,
 }
 
--- Undoes Player:addNewHireling when the purchase cannot be charged
+-- Undoes Player:addNewHireling when the delivery cannot be completed; returns false when the record stays
 local function rollbackHirelingDelivery(hireling, lamp)
 	if lamp then
 		lamp:remove()
 	end
 	if not DeleteHireling(hireling) then
 		logger.error("[GameStore.processHirelingPurchase] failed to roll back hireling '{}' (id {})", hireling.name, hireling.id)
+		return false
 	end
+	return true
 end
 
 function GameStore.processHirelingPurchase(player, offer, productType, hirelingName, chosenSex)
 	if player:getClient().version < 1200 then
-		return error({ code = 1, message = "You cannot buy hirelings on client 10, please relog on client 12 and try again." })
+		GameStore.reject("You cannot buy hirelings on client 10, please relog on client 12 and try again.")
 	end
 
 	if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_HIRELING then
-		-- Step 1 checks may be stale by now: validate again before delivering
-		if player:getHirelingsCount() >= GameStore.ItemLimit.HIRELING then
-			return error({ code = 1, message = "You cannot have more than " .. GameStore.ItemLimit.HIRELING .. " hirelings." })
-		end
-
-		if not player:canPayForOffer(offer.price, offer.coinType) then
-			return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
-		end
-
-		local result = GameStore.canUseHirelingName(hirelingName)
-		if not result.ability then
-			return error({ code = 1, message = result.reason })
-		end
-
+		local requestedName = hirelingName
 		hirelingName = hirelingName:lower():gsub("(%l)(%w*)", function(a, b)
 			return string.upper(a) .. b
 		end)
@@ -2158,24 +2147,46 @@ function GameStore.processHirelingPurchase(player, offer, productType, hirelingN
 			chosenSex = HIRELING_SEX.MALE
 		end
 
-		-- Delivery and charge cannot be atomic: deliver, charge, and undo the delivery if the charge fails
-		local hireling, lamp = player:addNewHireling(hirelingName, chosenSex)
-		if not hireling then
-			return error({ code = 1, message = "Error delivering your hireling lamp, try again later." })
-		end
+		GameStore.runPurchase(player, offer, {
+			desc = hirelingName,
+			-- Step 1 checks may be stale by now: validate again before charging
+			validate = function()
+				if player:getHirelingsCount() >= GameStore.ItemLimit.HIRELING then
+					GameStore.reject("You cannot have more than " .. GameStore.ItemLimit.HIRELING .. " hirelings.")
+				end
 
-		if not player:makeCoinTransaction(offer, hirelingName) then
-			rollbackHirelingDelivery(hireling, lamp)
-			return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
-		end
+				if not player:canPayForOffer(offer.price, offer.coinType) then
+					GameStore.reject("You don't have enough coins. Your purchase has been cancelled.")
+				end
 
-		local message = "You have successfully bought " .. hirelingName
-		player:createTransactionSummary(offer.type, 1)
-		return addPlayerEvent(sendStorePurchaseSuccessful, 650, player:getId(), message)
+				local result = GameStore.canUseHirelingName(requestedName)
+				if not result.ability then
+					GameStore.reject(result.reason)
+				end
+			end,
+			deliver = function(_, _, delivered)
+				local hireling, lamp = player:addNewHireling(hirelingName, chosenSex)
+				if not hireling then
+					GameStore.reject("Error delivering your hireling lamp, try again later.")
+				end
+				delivered.hireling, delivered.lamp = hireling, lamp
+			end,
+			undo = function(_, _, delivered)
+				if delivered.hireling and not rollbackHirelingDelivery(delivered.hireling, delivered.lamp) then
+					error("could not delete the hireling record")
+				end
+			end,
+			summary = function()
+				player:createTransactionSummary(offer.type, 1)
+			end,
+			message = function()
+				return "You have successfully bought " .. hirelingName
+			end,
+		})
 		-- If not, we ask him to do!
 	else
 		if player:getHirelingsCount() >= GameStore.ItemLimit.HIRELING then
-			return error({ code = 1, message = "You cannot have more than " .. GameStore.ItemLimit.HIRELING .. " hirelings." })
+			GameStore.reject("You cannot have more than " .. GameStore.ItemLimit.HIRELING .. " hirelings.")
 		end
 		-- TODO: Use the correct dialog (byte 0xDB) on client 1205+
 		-- for compatibility, request name using the change name dialog
