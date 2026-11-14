@@ -241,9 +241,21 @@ function GameStore.fuzzySearchOffer(searchString)
 	return results
 end
 
+-- The error code is mandatory: it tells the client whether the purchase was refused (PURCHASE)
+-- or may have been charged (NETWORK). See docs/store-protocol.md.
 local function queueSendStoreAlertToUser(message, delay, playerId, storeErrorCode)
-	storeErrorCode = storeErrorCode and storeErrorCode or GameStore.StoreErrors.STORE_ERROR_NETWORK
 	addPlayerEvent(sendStoreError, delay, playerId, storeErrorCode, message)
+end
+
+-- Typed purchase errors, thrown inside the parseBuyStoreOffer pcall.
+-- reject: the purchase was refused and nothing was charged (or the charge was refunded).
+function GameStore.reject(message)
+	error({ storeError = GameStore.StoreErrors.STORE_ERROR_PURCHASE, message = message })
+end
+
+-- uncertain: coins may have been taken without delivery; the client points the player to the history.
+function GameStore.uncertain(message)
+	error({ storeError = GameStore.StoreErrors.STORE_ERROR_NETWORK, message = message })
 end
 
 function onRecvbyte(player, msg, byte)
@@ -457,7 +469,7 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 	end
 
 	if not offer then
-		return queueSendStoreAlertToUser("This offer is unavailable [1]", 350, playerId, GameStore.StoreErrors.STORE_ERROR_INFORMATION)
+		return queueSendStoreAlertToUser("This offer is unavailable [1]", 350, playerId, GameStore.StoreErrors.STORE_ERROR_PURCHASE)
 	end
 
 	-- All guarding conditions under which the offer should not be processed must be included here
@@ -483,7 +495,7 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 			and not offer.id
 		)
 	then
-		return queueSendStoreAlertToUser("This offer is unavailable [1]", 350, playerId, GameStore.StoreErrors.STORE_ERROR_INFORMATION)
+		return queueSendStoreAlertToUser("This offer is unavailable [1]", 350, playerId, GameStore.StoreErrors.STORE_ERROR_PURCHASE)
 	end
 
 	-- At this point the purchase is assumed to be formatted correctly
@@ -494,7 +506,7 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 	end
 	-- Check if offer can be honored
 	if offerPrice > 0 and not player:canPayForOffer(offerPrice, offerCoinType) then
-		return queueSendStoreAlertToUser("You don't have enough coins. Your purchase has been cancelled.", 250, playerId)
+		return queueSendStoreAlertToUser("You don't have enough coins. Your purchase has been cancelled.", 250, playerId, GameStore.StoreErrors.STORE_ERROR_PURCHASE)
 	end
 
 	-- Use pcall to catch unhandled errors and send an alert to the user because the client expects it at all times; (OTClient will unlock UI)
@@ -570,14 +582,19 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 	end)
 
 	if not pcallOk then
-		local alertMessage = pcallError.code and pcallError.message or "Something went wrong. Your purchase has been cancelled."
-
-		-- unhandled error
-		if not pcallError.code then
+		local alertMessage = "Something went wrong. Your purchase has been cancelled."
+		local storeError = GameStore.StoreErrors.STORE_ERROR_NETWORK
+		if type(pcallError) == "table" and pcallError.storeError then
+			alertMessage, storeError = pcallError.message, pcallError.storeError
+		elseif type(pcallError) == "table" and pcallError.code then
+			-- Legacy handled error ({ code = ... }): a refusal until every offer type uses GameStore.reject/uncertain
+			alertMessage, storeError = pcallError.message, GameStore.StoreErrors.STORE_ERROR_PURCHASE
+		else
+			-- unhandled error: the script may have stopped after charging, so the result is uncertain
 			logger.warn("[parseBuyStoreOffer] - Purchase failed due to an unhandled script error. Stacktrace: {}", pcallError)
 		end
 
-		return queueSendStoreAlertToUser(alertMessage, 500, playerId)
+		return queueSendStoreAlertToUser(alertMessage, 500, playerId, storeError)
 	end
 
 	if table.contains({ GameStore.OfferTypes.OFFER_TYPE_HOUSE, GameStore.OfferTypes.OFFER_TYPE_EXPBOOST, GameStore.OfferTypes.OFFER_TYPE_PREYBONUS, GameStore.OfferTypes.OFFER_TYPE_BLESSINGS, GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS, GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS }, offer.type) then
@@ -590,7 +607,7 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 				bankingLicenseItem:remove()
 			end
 			player:showInfoModal("Error", "Purchase transaction error")
-			return queueSendStoreAlertToUser("Purchase transaction error", 350, playerId)
+			return queueSendStoreAlertToUser("Purchase transaction error", 350, playerId, GameStore.StoreErrors.STORE_ERROR_PURCHASE)
 		end
 		if bankingLicenseItem then
 			-- Only paid certificates grant access to banking commands.

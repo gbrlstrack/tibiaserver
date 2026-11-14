@@ -1,0 +1,369 @@
+-- Run from the repository root with LuaJIT; no game or database connection.
+-- Exercises the real gamestore/init.lua purchase flow (docs/store-protocol.md, D1/D2).
+
+-- Engine stubs -------------------------------------------------------------
+Player = {}
+MESSAGE_LOOK, MESSAGE_EVENT_ADVANCE, MESSAGE_FAILURE = 1, 2, 3
+CONST_SLOT_FIRST, CONST_SLOT_LAST, CONST_SLOT_BACKPACK, CONST_SLOT_STORE_INBOX = 1, 11, 3, 11
+ITEM_ATTRIBUTE_NAME, ITEM_ATTRIBUTE_DESCRIPTION, ITEM_ATTRIBUTE_STORE, ITEM_ATTRIBUTE_OWNER, ITEM_ATTRIBUTE_DATE, ITEM_ATTRIBUTE_CHARGES = 1, 2, 3, 4, 5, 6
+INDEX_WHEREEVER, RETURNVALUE_NOERROR, FLAG_NOLIMIT = -1, 0, 1
+PLAYERSEX_FEMALE, PLAYERSEX_MALE = 0, 1
+TILESTATE_PROTECTIONZONE, CONDITION_INFIGHT, CONDITIONID_DEFAULT = 1, 2, 0
+CONST_ME_TELEPORT, CONST_ME_POFF, CONST_ME_MAGIC_BLUE, CONST_ME_MAGIC_GREEN = 1, 2, 3, 4
+ITEM_DECORATION_KIT = 23398
+ITEM_HEALTH_CASK_START, ITEM_HEALTH_CASK_END = 25879, 25883
+ITEM_MANA_CASK_START, ITEM_MANA_CASK_END = 25889, 25893
+ITEM_SPIRIT_CASK_START, ITEM_SPIRIT_CASK_END = 25899, 25902
+HIRELING_LAMP = 29432
+function systemTime() return 123456 end
+function string:trim() return self:match("^%s*(.-)%s*$") end
+function string:split(separator)
+	local result = {}
+	for value in (self .. separator):gmatch("(.-)" .. separator) do
+		result[#result + 1] = value
+	end
+	return result
+end
+function table.contains(values, target)
+	for _, value in pairs(values) do
+		if value == target then return true end
+	end
+	return false
+end
+local stackable = { [3031] = 100 }
+function ItemType(id)
+	return {
+		getWeight = function() return 1 end,
+		isStackable = function() return stackable[id] ~= nil end,
+		getStackSize = function() return stackable[id] or 1 end,
+		getCharges = function() return 0 end,
+		getName = function() return "item " .. id end,
+	}
+end
+function MonsterType() return nil end
+function Condition() return {} end
+SERVER_NAME = "Test"
+function Npc() return nil end
+
+local logs = { warn = {}, error = {} }
+logger = {
+	warn = function(fmt, ...) logs.warn[#logs.warn + 1] = fmt end,
+	error = function(fmt, ...) logs.error[#logs.error + 1] = fmt end,
+	debug = function() end,
+	info = function() end,
+}
+
+local history = {}
+local failHistory = false
+db = {
+	query = function(sql)
+		if sql:find("INSERT INTO `store_history`") then
+			if failHistory then return false end
+			history[#history + 1] = sql
+		end
+		return true
+	end,
+	storeQuery = function() return false end,
+	escapeString = function(value) return "'" .. tostring(value) .. "'" end,
+}
+
+local config = { STORE_COMBINED_COINS = false, STORE_COIN_TYPE = 0 }
+configKeys = setmetatable({}, { __index = function(_, key) return key end })
+configManager = {
+	getBoolean = function(key) return config[key] == true end,
+	getNumber = function(key) return type(config[key]) == "number" and config[key] or 0 end,
+}
+
+local function newItem(id, count, children)
+	local item = { id = id, count = count or 1, attributes = {}, custom = {}, children = children }
+	function item:getId() return self.id end
+	function item:setAttribute(key, value) self.attributes[key] = value end
+	function item:setCustomAttribute(key, value) self.custom[key] = value end
+	function item:getCustomAttribute(key) return self.custom[key] end
+	function item:setOwner(owner) self.owner = owner:getGuid() end
+	function item:getOwnerId() return self.owner end
+	function item:isContainer() return self.children ~= nil end
+	function item:getMaxCapacity() return self.capacity or 20 end
+	function item:getSize() return #self:getItems() end
+	function item:getItem(index) return self:getItems()[index + 1] end
+	function item:getItems()
+		local result = {}
+		for _, child in ipairs(self.children or {}) do
+			if not child.removed then result[#result + 1] = child end
+		end
+		return result
+	end
+	-- failAfter = n: the n+1-th delivery into this container fails
+	function item:accept()
+		if self.failAfter then
+			if self.failAfter <= 0 then return false end
+			self.failAfter = self.failAfter - 1
+		end
+		return true
+	end
+	function item:addItemEx(child)
+		if not self:accept() then return 1 end
+		self.children[#self.children + 1] = child
+		return RETURNVALUE_NOERROR
+	end
+	function item:addItem(childId, childCount)
+		if not self:accept() then return nil end
+		local child = newItem(childId, childCount)
+		self.children[#self.children + 1] = child
+		return child
+	end
+	function item:remove() self.removed = true; return true end
+	return item
+end
+
+local failCreation = false
+Game = {
+	getNormalizedPlayerName = function() return nil end,
+	createItem = function(id, count) if not failCreation then return newItem(id, count) end end,
+}
+
+local events = {}
+function addPlayerEvent(fn, delay, playerId, ...)
+	events[#events + 1] = { fn = fn, args = { ... } }
+end
+
+-- Load the production scripts ----------------------------------------------
+CORE_DIRECTORY = "data"
+dofile("data/libs/functions/functions.lua")
+dofile("data/libs/systems/features.lua")
+dofile("data/libs/systems/banking_license.lua")
+dofile("data/libs/functions/player.lua")
+dofile("data/libs/systems/hireling.lua")
+dofile("data/modules/scripts/gamestore/gamestore.lua")
+function sendUpdatedStoreBalances() end
+function sendStoreBalanceUpdating() end
+
+local Codes = GameStore.StoreErrors
+local Types = GameStore.OfferTypes
+
+-- Test player: coins live in the account mock, as in AccountRepositoryDB
+local player
+local function newPlayer()
+	local p = setmetatable({
+		coins = 100,
+		transferable = 0,
+		failCharge = false,
+		failRefund = false,
+		sex = PLAYERSEX_MALE,
+		mounts = {},
+		outfits = {},
+		blessings = {},
+		storage = {},
+		features = {},
+		slots = {},
+		vocation = 1,
+		inPz = true,
+		names = {},
+	}, { __index = Player })
+	p.slots[CONST_SLOT_STORE_INBOX] = newItem(26052, 1, {})
+	function p:getId() return 1 end
+	function p:getGuid() return 42 end
+	function p:getName() return self.names[#self.names] or "Tester" end
+	function p:getAccountId() return 7 end
+	function p:getClient() return { version = 1530 } end
+	function p:getVocation() local v = self.vocation; return { getId = function() return v end } end
+	function p:getSlotItem(slot) return self.slots[slot] end
+	function p:getStoreInbox() return self.slots[CONST_SLOT_STORE_INBOX] end
+	function p:getFreeCapacity() return 1000 end
+	function p:getItemById() return nil end
+	function p:sendUpdateContainer() end
+	function p:sendCancelMessage(message) self.cancel = message end
+	function p:sendTextMessage() end
+	function p:showInfoModal(title, message) self.modal = message end
+	function p:getPosition() return { sendMagicEffect = function() end } end
+	function p:getTile() local pz = self.inPz; return { hasFlag = function() return pz end } end
+	function p:isPzLocked() return self.pzLocked end
+	function p:getCondition() return nil end
+	function p:getTown() return { getTemplePosition = function() return "temple" end } end
+	function p:teleportTo(pos) self.position = pos end
+	function p:canDoExAction() return not self.exhausted end
+	function p:setNextExAction() end
+	function p:kv()
+		local features = self.features
+		return {
+			get = function(_, key) return features[key] end,
+			set = function(_, key, value) features[key] = value end,
+			scoped = function() return { get = function(_, key) return features[key] end, set = function(_, key, value) features[key] = value end } end,
+		}
+	end
+	-- Coins (C++ bindings)
+	function p:getTibiaCoins() return self.coins end
+	function p:getTransferableCoins() return self.transferable end
+	function p:removeTibiaCoins(amount)
+		if self.failCharge or self.coins < amount then return false end
+		self.coins = self.coins - amount
+		return true
+	end
+	function p:removeTransferableCoins(amount)
+		if self.failCharge or self.transferable < amount then return nil end
+		self.transferable = self.transferable - amount
+		return true
+	end
+	function p:removeTransferableAndTibiaCoins(amount)
+		if self.failCharge or self.transferable + self.coins < amount then return nil end
+		local fromTransferable = math.min(self.transferable, amount)
+		self.transferable = self.transferable - fromTransferable
+		self.coins = self.coins - (amount - fromTransferable)
+		return true
+	end
+	function p:addTibiaCoins(amount)
+		if self.failRefund then return nil end
+		self.coins = self.coins + amount
+		return true
+	end
+	function p:addTransferableCoins(amount)
+		if self.failRefund then return nil end
+		self.transferable = self.transferable + amount
+		return true
+	end
+	-- Character state
+	function p:getSex() return self.sex end
+	function p:setSex(sex) self.sex = sex end
+	function p:getOutfit() return { lookType = 128, lookAddons = 0 } end
+	function p:setOutfit(outfit) self.outfit = outfit end
+	function p:hasMount(id) return self.mounts[id] == true end
+	function p:addMount(id) if self.failMount then return false end self.mounts[id] = true; return true end
+	function p:removeMount(id) self.mounts[id] = nil; return true end
+	function p:hasOutfit(lookType, addon)
+		local owned = self.outfits[lookType]
+		if not owned then return false end
+		return (addon or 0) == 0 or owned[addon] == true
+	end
+	function p:addOutfitAddon(lookType, addon)
+		self.outfits[lookType] = self.outfits[lookType] or {}
+		self.outfits[lookType][addon or 0] = true
+		return true
+	end
+	function p:removeOutfitAddon(lookType, addon)
+		local owned = self.outfits[lookType]
+		if owned then
+			owned[addon or 0] = nil
+			if (addon or 0) == 0 then self.outfits[lookType] = nil end
+		end
+		return true
+	end
+	function p:getBlessingCount(id) return self.blessings[id] or 0 end
+	function p:addBlessing(id, count) self.blessings[id] = (self.blessings[id] or 0) + count end
+	function p:removeBlessing(id, count) self.blessings[id] = (self.blessings[id] or 0) - count end
+	function p:getStorageValue(key) return self.storage[key] or -1 end
+	function p:setStorageValue(key, value) self.storage[key] = value end
+	function p:getXpBoostTime() return self.xpBoostTime or 0 end
+	function p:setXpBoostTime(value) self.xpBoostTime = value end
+	function p:getXpBoostPercent() return self.xpBoostPercent or 0 end
+	function p:setXpBoostPercent(value) self.xpBoostPercent = value end
+	function p:changeName(name)
+		if self.failRename then return false end
+		self.names[#self.names + 1] = name
+		return true
+	end
+	return p
+end
+setmetatable(Player, { __call = function() return player end })
+
+-- Synthetic offers in a test category, so getOfferById finds them
+local nextOfferId = 990000
+local function addOffer(offer)
+	nextOfferId = nextOfferId + 1
+	offer.id = offer.id or nextOfferId
+	offer.name = offer.name or ("Test offer " .. offer.id)
+	offer.price = offer.price or 30
+	GameStore.Categories[#GameStore.Categories + 1] = { name = "Test " .. offer.id, offers = { offer } }
+	return offer
+end
+
+local function message(offerId, productType, name, sex)
+	local bytes = { productType or 0, sex }
+	local index = 0
+	return {
+		getU32 = function() return offerId end,
+		getByte = function() index = index + 1; return bytes[index] end,
+		getString = function() return name or "" end,
+	}
+end
+
+-- Buys an offer and returns the terminal responses that were queued
+local function buy(offer, productType, name, sex, isExhausted)
+	events = {}
+	parseBuyStoreOffer(1, message(offer.id, productType, name, sex), isExhausted)
+	local result = { errors = {}, successes = {}, requests = {}, other = {} }
+	for _, event in ipairs(events) do
+		if event.fn == sendStoreError then
+			result.errors[#result.errors + 1] = { code = event.args[1], message = event.args[2] }
+		elseif event.fn == sendStorePurchaseSuccessful then
+			result.successes[#result.successes + 1] = event.args[1]
+		elseif event.fn == sendRequestPurchaseData then
+			result.requests[#result.requests + 1] = event.args
+		else
+			result.other[#result.other + 1] = event
+		end
+	end
+	return result
+end
+
+local function expectError(result, code, pattern)
+	assert(#result.errors == 1 and #result.successes == 0, "expected exactly one store error, got " .. #result.errors .. " errors and " .. #result.successes .. " successes")
+	assert(result.errors[1].code == code, "expected code " .. code .. ", got " .. tostring(result.errors[1].code) .. ": " .. tostring(result.errors[1].message))
+	if pattern then
+		assert(result.errors[1].message:find(pattern), "unexpected message: " .. result.errors[1].message)
+	end
+end
+
+local function expectSuccess(result)
+	assert(#result.errors == 0, "unexpected error: " .. tostring(result.errors[1] and result.errors[1].message))
+	assert(#result.successes == 1, "expected exactly one success, got " .. #result.successes)
+end
+
+local function refunds()
+	local count = 0
+	for _, sql in ipairs(history) do
+		if sql:find("VALUES %(7, " .. GameStore.HistoryTypes.HISTORY_TYPE_REFUND .. ",") then count = count + 1 end
+	end
+	return count
+end
+
+local function reset()
+	player = newPlayer()
+	history, logs.warn, logs.error = {}, {}, {}
+	failCreation, failHistory = false, false
+	config.STORE_COMBINED_COINS, config.STORE_COIN_TYPE = false, 0
+end
+
+-- S1: typed errors and mandatory codes -------------------------------------
+reset()
+local mountOffer = addOffer({ type = Types.OFFER_TYPE_MOUNT, price = 30 })
+local result = buy(mountOffer, 0, nil, nil, true)
+expectError(result, Codes.STORE_ERROR_INFORMATION, "exhausted")
+
+player.vocation = 0
+local haveCategoryRook = GameStore.haveCategoryRook
+GameStore.haveCategoryRook = function() return false end
+events = {}
+onRecvbyte(player, message(mountOffer.id), GameStore.RecivedPackets.C_BuyStoreOffer)
+assert(#events == 1 and events[1].fn == sendStoreError and events[1].args[1] == Codes.STORE_ERROR_INFORMATION, "Rook refusal must use INFORMATION")
+GameStore.haveCategoryRook = haveCategoryRook
+player.vocation = 1
+
+expectError(buy({ id = 123456789 }), Codes.STORE_ERROR_PURCHASE, "unavailable")
+
+player.coins = 10
+expectError(buy(mountOffer), Codes.STORE_ERROR_PURCHASE, "enough coins")
+assert(player.coins == 10 and not player:hasMount(mountOffer.id))
+
+local brokenOffer = addOffer({ type = Types.OFFER_TYPE_SEXCHANGE, price = 0 })
+local toggleSex = Player.toggleSex
+Player.toggleSex = function() error("boom") end
+reset()
+expectError(buy(brokenOffer), Codes.STORE_ERROR_NETWORK, "Something went wrong")
+assert(#logs.warn == 1, "unhandled script errors must be logged")
+Player.toggleSex = toggleSex
+
+local typed = { pcall(GameStore.reject, "no") }
+assert(not typed[1] and typed[2].storeError == Codes.STORE_ERROR_PURCHASE and typed[2].message == "no")
+typed = { pcall(GameStore.uncertain, "maybe") }
+assert(not typed[1] and typed[2].storeError == Codes.STORE_ERROR_NETWORK)
+print("PASS: S1 typed store errors (exhaust/Rook 4, refusals 0, script crash 1 + log)")
