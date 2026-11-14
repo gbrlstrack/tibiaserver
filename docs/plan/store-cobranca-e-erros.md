@@ -22,8 +22,8 @@ Continuação de [store-hireling-apprentice.md](store-hireling-apprentice.md); c
 | 1 | Decisões de contrato (padrão de compra + códigos de erro) | `[x]` Concluído | 0 |
 | 2 | Infraestrutura no servidor (cobrança, estorno, erros tipados) | `[x]` Concluído | 1 |
 | 3 | Migrar cada tipo de oferta para o novo padrão | `[x]` Concluído | 2 |
-| 4 | Cliente: tratar recusa definitiva × resultado incerto | `[ ]` Pendente | 1 (∥ Fases 2–3) |
-| 5 | Testes automatizados | `[~]` Em progresso (T1 feito) | acompanha 2–4 |
+| 4 | Cliente: tratar recusa definitiva × resultado incerto | `[~]` Em progresso (C1, C3 feitos; C2 aguarda deploy) | 1 (∥ Fases 2–3) |
+| 5 | Testes automatizados | `[x]` Concluído | acompanha 2–4 |
 | 6 | Validação no jogo e publicação | `[ ]` Pendente | 3, 4, 5 |
 
 ```
@@ -179,19 +179,19 @@ Cada item = separar validação de entrega, escrever `undo`, plugar em `runPurch
 - [x] **S9** Remover a compatibilidade de S1 (`code` antigo) quando S4–S8 estiverem prontos. Temple teleport e
       Premium só ganham validação antes da cobrança/ficam como estão.
 
-## Fase 4 — Cliente `[ ]` (trilha C, ∥ com Fases 2–3)
+## Fase 4 — Cliente `[~]` (trilha C, ∥ com Fases 2–3)
 
 Arquivo: `modules/game_store/game_store.lua` (`onParseStoreError`).
 
-- [ ] **C1** Com compra pendente (`buy`/`configure`/`complete`, fora de `transfer`): `0` e `4` → recusa definitiva
+- [x] **C1** Com compra pendente (`buy`/`configure`/`complete`, fora de `transfer`): `0` e `4` → recusa definitiva
       (`finishPurchase("error")`, fecha diálogos, restaura a loja, uma mensagem só); `1` → incerto (como hoje).
       Isso já corrige a espera de 10 s do exhaust/Rook, mesmo antes da Fase 3.
-- [ ] **C2 ∥** Remover o remendo por texto "Please make sure you have enough free capacity…" quando o servidor
+- [~] **C2 ∥** Remover o remendo por texto "Please make sure you have enough free capacity…" quando o servidor
       enviar `0` nesse caso (depende de S4 estar publicado; até lá, manter).
-- [ ] **C3 ∥** Mensagem do caso incerto: "Não foi possível confirmar a compra. Confira o histórico; se foi
+- [x] **C3 ∥** Mensagem do caso incerto: "Não foi possível confirmar a compra. Confira o histórico; se foi
       cobrado e não entregue, contate o suporte." (seguir o idioma da UI via `tr`).
 
-## Fase 5 — Testes automatizados `[~]`
+## Fase 5 — Testes automatizados `[x]`
 
 - [x] **T1** (servidor, junto com cada S) Teste em `tests/lua/` com mocks, no estilo de
       `store_command_access_test.lua`: para cada grupo, (a) validação recusa → nada cobrado, nada entregue,
@@ -199,7 +199,7 @@ Arquivo: `modules/game_store/game_store.lua` (`onParseStoreError`).
       estorno gravado, código `0`; (d) estorno falha → log + código `1`; (e) sucesso → um débito, uma entrega,
       um `0xFE`. *(`tests/lua/store_purchase_flow_test.lua`, carrega o `init.lua` real; também cobre
       exhaust/Rook → `4`.)*
-- [ ] **T2** (cliente) Em `tests/lua/`: `onParseStoreError` com `0`, `1`, `4` em cada estágio deixa a compra em
+- [x] **T2** (cliente) Em `tests/lua/`: `onParseStoreError` com `0`, `1`, `4` em cada estágio deixa a compra em
       `idle`/`unknown` conforme D2 e mostra uma mensagem só.
 
 ## Fase 6 — Validação no jogo e publicação `[ ]`
@@ -230,3 +230,8 @@ Arquivo: `modules/game_store/game_store.lua` (`onParseStoreError`).
 | 2026-11-14 | S9 | `[x]` | Sem `error({ code })` na loja; compatibilidade removida (6fda93b8) |
 | 2026-11-14 | T1 | `[x]` | `tests/lua/store_purchase_flow_test.lua` (junto com cada item S) |
 | 2026-11-14 | Pendência | `[ ]` | Hireling skill/outfit (`OFFER_TYPE_HIRELING_SKILL`/`OUTFIT`) ainda entregam antes de cobrar: fora do escopo de S4–S8 |
+| 2026-11-14 | C1 | `[x]` | CrystalOTC `c36a8b2`: `0` e `4` liberam compra pendente; fim da espera de 10 s |
+| 2026-11-14 | C2 | `[~]` | CrystalOTC `bd3ed7e`: só comentário TODO; remover o remendo após o deploy do servidor com S4 |
+| 2026-11-14 | C3 | `[x]` | CrystalOTC `524f16b`: mensagem do caso incerto cita histórico e suporte |
+| 2026-11-14 | T2 | `[x]` | CrystalOTC `e2c0241`: `tests/lua/store_error_codes_test.lua` |
+| 2026-11-14 | Revisão | `[x]` | Coordenador rodou de novo todos os `tests/lua/store*_test.lua` nos dois repositórios: todos PASS |
