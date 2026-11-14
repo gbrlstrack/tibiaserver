@@ -2266,6 +2266,28 @@ local function getStoreHistoryCoinType(offer)
 	return configManager.getNumber(configKeys.STORE_COIN_TYPE)
 end
 
+-- How many coins of each type a charge of `price` takes, following removeStoreCoinsBalance.
+-- Combined coins use transferable coins first (AccountRepositoryDB::removeCoins), so the split is
+-- computed from the balance read right before the charge.
+local function getStoreChargeSplit(self, price, offerCoinType)
+	if offerCoinType == GameStore.CoinType.Transferable then
+		return 0, price
+	end
+
+	if configManager.getBoolean(configKeys.STORE_COMBINED_COINS) then
+		local fromTransferable = math.min(math.max(self:getTransferableCoins() or 0, 0), price)
+		return price - fromTransferable, fromTransferable
+	end
+
+	if configManager.getNumber(configKeys.STORE_COIN_TYPE) == GameStore.CoinType.Transferable then
+		return 0, price
+	end
+
+	return price, 0
+end
+
+-- Returns true and the charge details ({ price, coins, transferable, coinType, desc }) when the coins
+-- were taken; the details are what refundCoinTransaction needs to give the same coins back.
 function Player.makeCoinTransaction(self, offer, desc)
 	if desc then
 		desc = offer.name .. " (" .. desc .. ")"
@@ -2287,13 +2309,14 @@ function Player.makeCoinTransaction(self, offer, desc)
 	end
 
 	if offer.price <= 0 then
-		return true
+		return true, { price = 0, coins = 0, transferable = 0, coinType = getStoreHistoryCoinType(offer), desc = desc }
 	end
 
 	if not self:canPayForOffer(offer.price, offer.coinType) then
 		return false
 	end
 
+	local fromCoins, fromTransferable = getStoreChargeSplit(self, offer.price, offer.coinType)
 	local op = removeStoreCoinsBalance(self, offer.price, offer.coinType)
 	-- the boost counter only moves forward when the coins were really taken
 	if op and expBoostNextCount then
@@ -2303,9 +2326,36 @@ function Player.makeCoinTransaction(self, offer, desc)
 	-- When the transaction is successful add to the history
 	if op then
 		GameStore.insertHistory(self:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, desc, offer.price * -1, getStoreHistoryCoinType(offer))
+		return op, { price = offer.price, coins = fromCoins, transferable = fromTransferable, coinType = getStoreHistoryCoinType(offer), desc = desc }
 	end
 
 	return op
+end
+
+-- Gives back the coins taken by makeCoinTransaction (same types and amounts, from its charge details)
+-- and records the refund in the store history. Returns true only when every coin was given back.
+function Player.refundCoinTransaction(self, offer, charge)
+	if not charge or (charge.price or 0) <= 0 then
+		return charge ~= nil
+	end
+
+	local refunded = 0
+	if charge.transferable > 0 and self:addTransferableCoins(charge.transferable) == true then
+		refunded = refunded + charge.transferable
+	end
+	if charge.coins > 0 and self:addTibiaCoins(charge.coins) == true then
+		refunded = refunded + charge.coins
+	end
+
+	if refunded > 0 then
+		sendStoreBalanceUpdating(self:getId(), true)
+		local desc = (charge.desc or offer.name) .. " (refund)"
+		if not GameStore.insertHistory(self:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_REFUND, desc, refunded, charge.coinType) then
+			logger.error("[Player.refundCoinTransaction] refunded {} coins to account {} for '{}' but could not record the store history", refunded, self:getAccountId(), offer.name)
+		end
+	end
+
+	return refunded == charge.price
 end
 
 -- Verifies if the player has enough resources to afford a store offer.

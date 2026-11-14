@@ -367,3 +367,34 @@ assert(not typed[1] and typed[2].storeError == Codes.STORE_ERROR_PURCHASE and ty
 typed = { pcall(GameStore.uncertain, "maybe") }
 assert(not typed[1] and typed[2].storeError == Codes.STORE_ERROR_NETWORK)
 print("PASS: S1 typed store errors (exhaust/Rook 4, refusals 0, script crash 1 + log)")
+
+-- S2: refunds give back the same coin types ---------------------------------
+reset()
+local refundOffer = addOffer({ type = Types.OFFER_TYPE_MOUNT, price = 30 })
+local ok, charge = player:makeCoinTransaction(refundOffer)
+assert(ok and player.coins == 70 and charge.coins == 30 and charge.transferable == 0)
+assert(player:refundCoinTransaction(refundOffer, charge) and player.coins == 100 and refunds() == 1)
+
+reset()
+player.coins, player.transferable = 0, 50
+local transferableOffer = addOffer({ type = Types.OFFER_TYPE_MOUNT, price = 30, coinType = GameStore.CoinType.Transferable })
+ok, charge = player:makeCoinTransaction(transferableOffer)
+assert(ok and player.transferable == 20 and charge.transferable == 30 and charge.coins == 0)
+assert(player:refundCoinTransaction(transferableOffer, charge) and player.transferable == 50 and player.coins == 0)
+
+reset()
+config.STORE_COMBINED_COINS = true
+player.coins, player.transferable = 100, 10
+ok, charge = player:makeCoinTransaction(refundOffer)
+assert(ok and player.transferable == 0 and player.coins == 80 and charge.transferable == 10 and charge.coins == 20)
+assert(player:refundCoinTransaction(refundOffer, charge) and player.transferable == 10 and player.coins == 100)
+
+reset()
+ok, charge = player:makeCoinTransaction(refundOffer)
+player.failRefund = true
+assert(ok and not player:refundCoinTransaction(refundOffer, charge) and player.coins == 70 and refunds() == 0)
+
+reset()
+player.failCharge = true
+assert(not player:makeCoinTransaction(refundOffer) and player.coins == 100 and #history == 0)
+print("PASS: S2 refunds by coin type (normal, transferable, combined) and refund failure")
