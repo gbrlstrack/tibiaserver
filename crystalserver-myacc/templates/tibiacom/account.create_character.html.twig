@@ -1,5 +1,5 @@
 {% if config('eclipse_enabled') %}
-    {% embed 'eclipse/components/panel.html.twig' with {heading:'Dados do personagem'} %}
+    {% embed 'eclipse/components/panel.html.twig' with {heading:'Dados do personagem',id:'character-create-panel'} %}
         {% block body %}
             {% import 'eclipse/components/ui.html.twig' as ui %}
             {% set selectedSex = sex is defined and sex is not null ? sex : null %}
