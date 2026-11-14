@@ -536,6 +536,23 @@ function PersistHireling(hireling)
 	end
 end
 
+-- Deletes a hireling record from the database and the in-memory registries (rolls back a delivery)
+function DeleteHireling(hireling)
+	if not hireling or not hireling.id or hireling.id < 0 then
+		return false
+	end
+
+	local deleted = db.query(string.format("DELETE FROM `player_hirelings` WHERE `id` = %d", hireling.id))
+	for _, registry in ipairs({ PLAYER_HIRELINGS[hireling.player_id] or {}, HIRELINGS }) do
+		for i = #registry, 1, -1 do
+			if registry[i] == hireling then
+				table.remove(registry, i)
+			end
+		end
+	end
+	return deleted
+end
+
 function Player:getHirelings()
 	return PLAYER_HIRELINGS[self:getGuid()] or {}
 end
@@ -574,15 +591,17 @@ function Player:addNewHireling(name, sex)
 		return false
 	end
 
-	local saved = PersistHireling(hireling)
-	if not saved then
-		logger.error("[Player:addNewHireling] error to saving Hireling '{}' for player '{}'", name, self:getName())
-		return false
-	end
-
+	-- Lamp first: if persisting fails the lamp is removed, so no orphan hireling record is left behind
 	local lamp = inbox:addItem(HIRELING_LAMP, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
 	if not lamp then
 		logger.error("[Player:addNewHireling] error to add hireling lamp '{}' for player {}", name, self:getName())
+		return false
+	end
+
+	local saved = PersistHireling(hireling)
+	if not saved then
+		logger.error("[Player:addNewHireling] error to saving Hireling '{}' for player '{}'", name, self:getName())
+		lamp:remove()
 		return false
 	end
 
@@ -595,7 +614,7 @@ function Player:addNewHireling(name, sex)
 	lamp:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "This mysterious lamp summons your very own personal hireling.\nThis item cannot be traded.\nThis magic lamp is the home of " .. hireling:getName() .. ".")
 	lamp:setCustomAttribute("Hireling", hireling:getId())
 	hireling.active = 0
-	return hireling
+	return hireling, lamp
 end
 
 function Player:isChangingHirelingOutfit()
