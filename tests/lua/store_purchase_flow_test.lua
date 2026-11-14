@@ -776,3 +776,17 @@ player.coins = coinsBefore
 choose(hireling)
 assert(hireling.sex == HIRELING_SEX.FEMALE and hireling.looktype == HIRELING_OUTFIT_DEFAULT.female and player.coins == coinsBefore - 25)
 print("PASS: S8 hireling name and sex change charge before changing, restore and refund on failure")
+
+-- S9: every handled error is typed; legacy { code } tables are no longer special ---
+reset()
+local premium = addOffer({ type = Types.OFFER_TYPE_PREMIUM, price = 30 })
+player.purchaseStorePremium = function() return false end
+expectError(buy(premium), Codes.STORE_ERROR_PURCHASE, "VIP time were not changed")
+assert(player.coins == 100 and #history == 0)
+player.getClient = function() return { version = 1100 } end
+expectError(buy(addOffer({ type = Types.OFFER_TYPE_HIRELING_SKILL, price = 30 })), Codes.STORE_ERROR_PURCHASE, "client 10")
+reset()
+player.hasMount = function() error({ code = 0, message = "legacy" }) end
+expectError(buy(mountOffer), Codes.STORE_ERROR_NETWORK, "Something went wrong")
+assert(#logs.warn == 1)
+print("PASS: S9 typed errors only (Premium refusal 0, client 10 refusal 0, untyped table 1 + log)")

@@ -586,8 +586,8 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 	end
 
 	-- Use pcall to catch unhandled errors and send an alert to the user because the client expects it at all times; (OTClient will unlock UI)
-	-- Handled errors are thrown to indicate that the purchase has failed;
-	-- Handled errors have a code index and unhandled errors do not
+	-- Handled errors are thrown with GameStore.reject/uncertain to indicate that the purchase has failed;
+	-- they carry the storeError code sent to the client, unhandled errors do not
 	local purchaseHandlers = GameStore.PurchaseHandlers[offer.type]
 	local pcallOk, pcallError = pcall(function()
 		if purchaseHandlers then
@@ -617,7 +617,7 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 			GameStore.processHirelingOutfitPurchase(player, offer)
 		else
 			-- This should never happen by our convention, but just in case the guarding condition is messed up...
-			error({ code = 0, message = "This offer is unavailable [2]" })
+			GameStore.reject("This offer is unavailable [2]")
 		end
 	end)
 
@@ -626,9 +626,6 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 		local storeError = GameStore.StoreErrors.STORE_ERROR_NETWORK
 		if type(pcallError) == "table" and pcallError.storeError then
 			alertMessage, storeError = pcallError.message, pcallError.storeError
-		elseif type(pcallError) == "table" and pcallError.code then
-			-- Legacy handled error ({ code = ... }): a refusal until every offer type uses GameStore.reject/uncertain
-			alertMessage, storeError = pcallError.message, GameStore.StoreErrors.STORE_ERROR_PURCHASE
 		else
 			-- unhandled error: the script may have stopped after charging, so the result is uncertain
 			logger.warn("[parseBuyStoreOffer] - Purchase failed due to an unhandled script error. Stacktrace: {}", pcallError)
@@ -1689,9 +1686,8 @@ end
 
 --
 -- PURCHASE PROCESSOR FUNCTIONS
--- Must throw an error when the purchase has not been made. The error must of
--- take a table {code = ..., message = ...} if the error is handled. When no code
--- index is present the error is assumed to be unhandled.
+-- Must throw an error when the purchase has not been made: GameStore.reject (refused, nothing charged)
+-- or GameStore.uncertain (may have been charged). Any other error is treated as unhandled (NETWORK + log).
 
 --
 -- ITEM PURCHASE HANDLERS (GameStore.runPurchase)
@@ -1859,7 +1855,8 @@ GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_WEEKLYTASKEXPANSION] 
 function GameStore.processPremiumPurchase(player, offer)
 	local days = offer.id - 3000
 	if not player:purchaseStorePremium(days, offer.price, offer.coinType == GameStore.CoinType.Transferable) then
-		error({ code = 1, message = "The VIP purchase could not be completed. Your balance and VIP time were not changed." })
+		-- purchaseStorePremium charges and delivers in one transaction: a failure changed nothing
+		GameStore.reject("The VIP purchase could not be completed. Your balance and VIP time were not changed.")
 	end
 	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
 		player:syncVipStatus(true)
@@ -2273,16 +2270,13 @@ end
 
 function GameStore.processHirelingChangeNamePurchase(player, offer, productType, newHirelingName)
 	if player:getClient().version < 1200 then
-		return error({
-			code = 1,
-			message = "You cannot buy hireling change name on client 10, please relog on client 12 and try again.",
-		})
+		GameStore.reject("You cannot buy hireling change name on client 10, please relog on client 12 and try again.")
 	end
 
 	if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE then
 		local result = GameStore.canUseHirelingName(newHirelingName)
 		if not result.ability then
-			return error({ code = 1, message = result.reason })
+			GameStore.reject(result.reason)
 		end
 
 		newHirelingName = newHirelingName:lower():gsub("(%l)(%w*)", function(a, b)
@@ -2347,10 +2341,7 @@ end
 
 function GameStore.processHirelingChangeSexPurchase(player, offer)
 	if player:getClient().version < 1200 then
-		return error({
-			code = 1,
-			message = "You cannot buy hireling change sex on client 10, please relog on client 12 and try again.",
-		})
+		GameStore.reject("You cannot buy hireling change sex on client 10, please relog on client 12 and try again.")
 	end
 
 	local message = "Close the store window to select which hireling should have the sex changed."
@@ -2361,10 +2352,7 @@ end
 
 function GameStore.processHirelingSkillPurchase(player, offer)
 	if player:getClient().version < 1200 then
-		return error({
-			code = 1,
-			message = "You cannot buy hireling skill on client 10, please relog on client 12 and try again.",
-		})
+		GameStore.reject("You cannot buy hireling skill on client 10, please relog on client 12 and try again.")
 	end
 
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
@@ -2374,10 +2362,7 @@ end
 
 function GameStore.processHirelingOutfitPurchase(player, offer)
 	if player:getClient().version < 1200 then
-		return error({
-			code = 1,
-			message = "You cannot buy hireling outfit on client 10, please relog on client 12 and try again.",
-		})
+		GameStore.reject("You cannot buy hireling outfit on client 10, please relog on client 12 and try again.")
 	end
 
 	local outfitName = GetHirelingOutfitNameById(offer.id)
