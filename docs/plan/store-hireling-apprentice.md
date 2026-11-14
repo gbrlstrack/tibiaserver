@@ -18,8 +18,8 @@ diferentes, sem dependência entre si). Itens sem ∥ dependem dos anteriores da
 | Fase | Objetivo | Status | Depende de |
 |------|----------|--------|------------|
 | 0 | Diagnóstico | `[x]` Concluído | — |
-| 1 | Destravar a loja (cliente) e cobrança segura (servidor) | `[ ]` Pendente | 0 |
-| 2 | Contrato de requisições da loja | `[ ]` Pendente | 1 |
+| 1 | Destravar a loja (cliente) e cobrança segura (servidor) | `[~]` Em progresso (trilha B concluída) | 0 |
+| 2 | Contrato de requisições da loja | `[~]` Em progresso (B3, B4, D1 concluídos) | 1 |
 | 3 | UX do hireling | `[ ]` Pendente | 1 (trilha cliente) |
 | 4 | Validação integrada e publicação | `[ ]` Pendente | 1, 2 (3 opcional) |
 
@@ -83,13 +83,16 @@ Character Name Change e Hireling Name Change usam o mesmo `0xE1` e devem falhar 
 
 ### Trilha B — Servidor (tibiaserver)
 
-- [ ] **B1 ∥** (P3, P4, P6) Em `init.lua`:
-  - [ ] Ler nome/sexo só quando `productType == CLIENT_STORE_OFFER_HIRELING` (idem name change).
-  - [ ] Na etapa 2, revalidar client version, limite de hirelings e saldo.
-  - [ ] Cobrar antes de entregar e abortar com `error({code=1,...})` se a cobrança falhar; se a entrega falhar
+- [x] **B1 ∥** (P3, P4, P6) Em `init.lua`:
+  - [x] Ler nome/sexo só quando `productType == CLIENT_STORE_OFFER_HIRELING` (idem name change).
+  - [x] Na etapa 2, revalidar client version, limite de hirelings e saldo.
+  - [x] Cobrar antes de entregar e abortar com `error({code=1,...})` se a cobrança falhar; se a entrega falhar
         depois, estornar. Definir esse padrão como único da loja.
-  - [ ] Validar `chosenSex ∈ {1, 2}`, com masculino como padrão.
-- [ ] **B2 ∥** (P5) Em `data/libs/systems/hireling.lua`, `addNewHireling`: entregar a lâmpada antes de persistir,
+        Implementado como entregar → `makeCoinTransaction` → desfazer a entrega (lâmpada + registro) e
+        `error({code=1,...})` se a cobrança falhar, porque cobrar antes não pode ser atômico. A versão do cliente já
+        era checada nas duas etapas.
+  - [x] Validar `chosenSex ∈ {1, 2}`, com masculino como padrão.
+- [x] **B2 ∥** (P5) Em `data/libs/systems/hireling.lua`, `addNewHireling`: entregar a lâmpada antes de persistir,
       ou remover o registro se a lâmpada falhar.
 
 **Critério de saída:** compra do hireling abre o diálogo de nome, conclui, debita uma vez e a loja continua utilizável.
@@ -101,9 +104,9 @@ Pode ser testado de forma parcial: A1+A2 com o servidor atual, e B1+B2 com um cl
 
 ### Trilha B — Servidor
 
-- [ ] **B3** (P8) Toda requisição `0xFC` termina com exatamente uma resposta: `0xE0`, `0xE1` ou `0xFE`. Trocar
+- [x] **B3** (P8) Toda requisição `0xFC` termina com exatamente uma resposta: `0xE0`, `0xE1` ou `0xFE`. Trocar
       `return false`/`sendCancelMessage` em `onRecvbyte`/`parseBuyStoreOffer` por `queueSendStoreAlertToUser`.
-- [ ] **B4** (P9, P10) Aplicar o exhaust num lugar só, em `onRecvbyte`, e não aplicá-lo à etapa 2 de uma compra
+- [x] **B4** (P9, P10) Aplicar o exhaust num lugar só, em `onRecvbyte`, e não aplicá-lo à etapa 2 de uma compra
       configurável. Limpar a guarda de `parseBuyStoreOffer`.
 
 ### Trilha A — Cliente
@@ -112,7 +115,7 @@ Pode ser testado de forma parcial: A1+A2 com o servidor atual, e B1+B2 com um cl
 
 ### Documentação (∥ com B3/B4/A3)
 
-- [ ] **D1 ∥** Documentar o contrato (pacotes, etapas, respostas terminais) em `docs/store-protocol.md`.
+- [x] **D1 ∥** Documentar o contrato (pacotes, etapas, respostas terminais) em `docs/store-protocol.md`.
 
 ---
 
@@ -144,3 +147,8 @@ Exige as trilhas A e B juntas (cliente recompilado + servidor atualizado).
 | Data | Item | Status | Nota |
 |------|------|--------|------|
 | 2026-11-14 | Fase 0 | `[x]` | Diagnóstico e plano iniciais |
+| 2026-11-14 | B2 | `[x]` | Lâmpada criada antes de persistir e removida se persistir falhar; `DeleteHireling` para estorno; `addNewHireling` retorna `hireling, lamp` |
+| 2026-11-14 | B1 | `[x]` | Payload lido só na etapa configurada; etapa 2 revalida limite e saldo; sexo inválido vira masculino; estorno da entrega se a cobrança falhar |
+| 2026-11-14 | B3 | `[x]` | `0xE0` para Rook sem loja, exhaust, oferta inexistente e falha de cobrança em `0xFC` |
+| 2026-11-14 | B4 | `[x]` | Exhaust armado só em `onRecvbyte`; etapa 2 (`productType > 0`) não é bloqueada; guarda de `parseBuyStoreOffer` limpa |
+| 2026-11-14 | D1 | `[x]` | `docs/store-protocol.md`. Validação no jogo (Fase 4) pendente |
