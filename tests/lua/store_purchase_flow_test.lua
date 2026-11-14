@@ -714,3 +714,65 @@ player.coins = 50
 expectError(buy(hirelingOffer, HirelingStep, "alfred", HIRELING_SEX.MALE), Codes.STORE_ERROR_PURCHASE, "more than")
 assert(player.coins == 50)
 print("PASS: S7 hireling purchase validates, charges, delivers and refunds a failed delivery")
+
+-- S8: hireling name and sex change (charged when the hireling is chosen) ----------
+local function openSelection(result)
+	assert(#result.errors == 0 and #result.successes == 1, "the 0xFE is the terminal response to the 0xFC")
+	assert(#result.other == 1, "the selection modal is opened after the 0xFE")
+	local callback, data
+	player.sendHirelingSelectionModal = function(_, _, _, cb, d) callback, data = cb, d end
+	result.other[1].fn(1, unpack(result.other[1].args))
+	return function(hireling) player.modal = nil; callback(1, data, hireling) end
+end
+
+reset()
+PLAYER_HIRELINGS, HIRELINGS = {}, {}
+player.coins = 200
+expectSuccess(buy(hirelingOffer, HirelingStep, "alfred", HIRELING_SEX.MALE))
+local hireling = player:getHirelings()[1]
+local hirelingLamp = player:findHirelingLamp(hireling:getId())
+local renameOffer = addOffer({ type = Types.OFFER_TYPE_HIRELING_NAMECHANGE, price = 25 })
+local sexOffer = addOffer({ type = Types.OFFER_TYPE_HIRELING_SEXCHANGE, price = 25 })
+local coinsBefore, historyBefore = player.coins, #history
+
+local choose = openSelection(buy(renameOffer, NameStep, "bertha"))
+assert(player.coins == coinsBefore and #history == historyBefore, "nothing is charged before the selection")
+player.failCharge = true
+choose(hireling)
+assert(hireling.name == "Alfred" and player.coins == coinsBefore and player.modal:find("Nothing was charged"), "charge failure keeps the name")
+player.failCharge = false
+
+local setAttribute = hirelingLamp.setAttribute
+hirelingLamp.setAttribute = function(self, key, value)
+	if value:find("Bertha") then error("lamp crash") end
+	return setAttribute(self, key, value)
+end
+choose(hireling)
+assert(hireling.name == "Alfred" and player.coins == coinsBefore and refunds() == 1 and player.modal:find("Nothing was charged"), "failed rename restored and refunded")
+hirelingLamp.setAttribute = setAttribute
+
+choose(nil)
+assert(player.coins == coinsBefore and player.modal:find("must select"))
+choose(hireling)
+assert(hireling.name == "Bertha" and player.coins == coinsBefore - 25 and not player.modal)
+assert(hirelingLamp.attributes[ITEM_ATTRIBUTE_DESCRIPTION]:find("home of Bertha"))
+
+coinsBefore = player.coins
+choose = openSelection(buy(sexOffer))
+assert(player.coins == coinsBefore)
+player.failCharge = true
+choose(hireling)
+assert(hireling.sex == HIRELING_SEX.MALE and player.coins == coinsBefore)
+player.failCharge = false
+player.failRefund = true
+local restoreSex = hireling.sex
+choose(setmetatable({}, { __index = hireling, __newindex = function(_, key, value)
+	if key == "sex" and value ~= restoreSex then error("sex crash") end
+	rawset(hireling, key, value)
+end }))
+assert(hireling.sex == HIRELING_SEX.MALE and player.coins == coinsBefore - 25 and #logs.error == 1 and player.modal:find("refund failed"), "refund failure is logged")
+player.failRefund = false
+player.coins = coinsBefore
+choose(hireling)
+assert(hireling.sex == HIRELING_SEX.FEMALE and hireling.looktype == HIRELING_OUTFIT_DEFAULT.female and player.coins == coinsBefore - 25)
+print("PASS: S8 hireling name and sex change charge before changing, restore and refund on failure")

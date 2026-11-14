@@ -110,6 +110,11 @@ Cliente                                    Servidor
   etapa 2 valida o nome, responde `0xFE` e abre o modal de escolha do hireling; a cobrança acontece na escolha.
 - **Hireling Sex Change**: uma etapa só; responde `0xFE` e abre o modal de escolha do hireling.
 
+Nas duas trocas de hireling o `0xFE` sai **antes** da cobrança: o cliente espera uma resposta terminal por `0xFC`
+(com timeout) e o modal de escolha só aparece com a loja fechada, então o `0xFE` não pode esperar a escolha. Na
+escolha o servidor cobra primeiro e só então altera o hireling; se a alteração falhar, restaura nome/sexo e
+estorna. O resultado da escolha (erro de cobrança, estorno ou estorno que falhou) é mostrado num info modal.
+
 ### Exhaust
 
 O exhaust de UI (`UI_ACTIONS_DELAY_INTERVAL`) é armado só em `onRecvbyte`, depois de despachar o pacote. Um pacote

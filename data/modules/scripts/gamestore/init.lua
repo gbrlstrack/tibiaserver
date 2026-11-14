@@ -2195,6 +2195,39 @@ function GameStore.processHirelingPurchase(player, offer, productType, hirelingN
 end
 
 -- Hireling Helpers
+
+-- The hireling change offers are charged when the hireling is chosen in the selection modal, after the
+-- store already got its 0xFE (the client waits for one terminal response per 0xFC, and the modal only works
+-- with the store closed). Charge first, then apply; if applying fails, restore and refund. The outcome is
+-- reported with an info modal.
+local function chargeHirelingChange(player, offer, desc, apply, restore)
+	local charged, charge = player:makeCoinTransaction(offer, desc)
+	if not charged then
+		player:showInfoModal("Error", "Transaction error. Nothing was charged.")
+		return false
+	end
+
+	local applied, applyError = pcall(apply)
+	if applied then
+		sendUpdatedStoreBalances(player:getId())
+		return true
+	end
+
+	logger.warn("[GameStore] - Hireling change '{}' failed after the charge. Stacktrace: {}", offer.name, applyError)
+	local restored, restoreError = pcall(restore)
+	if not restored then
+		logger.error("[GameStore] - Could not restore the hireling after '{}' failed for player {} (account {}); the charge was kept. Error: {}", offer.name, player:getName(), player:getAccountId(), restoreError)
+		player:showInfoModal("Error", "The change could not be completed. Please check your transaction history and contact support.")
+	elseif player:refundCoinTransaction(offer, charge) then
+		player:showInfoModal("Error", "The change could not be applied. Nothing was charged.")
+	else
+		logger.error("[GameStore] - Refund of '{}' failed for player {} (account {}, {} coins)", offer.name, player:getName(), player:getAccountId(), charge and charge.price or offer.price)
+		player:showInfoModal("Error", "The change could not be applied and the refund failed. Please check your transaction history and contact support.")
+	end
+	sendUpdatedStoreBalances(player:getId())
+	return false
+end
+
 local function HandleHirelingNameChange(playerId, offer, newHirelingName)
 	local player = Player(playerId)
 	if not player then
@@ -2216,18 +2249,23 @@ local function HandleHirelingNameChange(playerId, offer, newHirelingName)
 		end
 
 		local oldName = hireling.name
-		hireling.name = data.newHirelingName
-
-		if not playerInFunction:makeCoinTransaction(data.offer, oldName .. " to " .. hireling.name) then
-			return playerInFunction:showInfoModal("Error", "Transaction error")
-		end
-
 		local lamp = playerInFunction:findHirelingLamp(hireling:getId())
-		if lamp then
-			lamp:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "This mysterious lamp summons your very own personal hireling.\nThis item cannot be traded.\nThis magic lamp is the home of " .. hireling:getName() .. ".")
+		local function describeLamp(name)
+			if lamp then
+				lamp:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "This mysterious lamp summons your very own personal hireling.\nThis item cannot be traded.\nThis magic lamp is the home of " .. name .. ".")
+			end
 		end
-		logger.debug("{} has been renamed to {}", oldName, hireling.name)
-		sendUpdatedStoreBalances(playerIdInFunction)
+
+		local changed = chargeHirelingChange(playerInFunction, data.offer, oldName .. " to " .. data.newHirelingName, function()
+			hireling.name = data.newHirelingName
+			describeLamp(hireling:getName())
+		end, function()
+			hireling.name = oldName
+			describeLamp(oldName)
+		end)
+		if changed then
+			logger.debug("{} has been renamed to {}", oldName, hireling.name)
+		end
 	end
 
 	player:sendHirelingSelectionModal("Choose a Hireling", "Select a hireling below", functionCallback, { offer = offer, newHirelingName = newHirelingName })
@@ -2280,10 +2318,6 @@ local function HandleHirelingSexChange(playerId, offer)
 			return playerInFunction:showInfoModal("Error", "Your hireling must be inside his/her lamp.")
 		end
 
-		if not playerInFunction:makeCoinTransaction(data.offer, hireling:getName()) then
-			return playerInFunction:showInfoModal("Error", "Transaction error")
-		end
-
 		local changeTo, sexString, lookType
 		if hireling.sex == HIRELING_SEX.FEMALE then
 			changeTo = HIRELING_SEX.MALE
@@ -2295,11 +2329,17 @@ local function HandleHirelingSexChange(playerId, offer)
 			lookType = HIRELING_OUTFIT_DEFAULT.female
 		end
 
-		hireling.sex = changeTo
-		hireling.looktype = lookType
-
-		logger.debug("{} sex was changed to {}", hireling:getName(), sexString)
-		sendUpdatedStoreBalances(playerIdInFunction)
+		local oldSex, oldLookType = hireling.sex, hireling.looktype
+		local changed = chargeHirelingChange(playerInFunction, data.offer, hireling:getName(), function()
+			hireling.sex = changeTo
+			hireling.looktype = lookType
+		end, function()
+			hireling.sex = oldSex
+			hireling.looktype = oldLookType
+		end)
+		if changed then
+			logger.debug("{} sex was changed to {}", hireling:getName(), sexString)
+		end
 	end
 
 	player:sendHirelingSelectionModal("Choose a Hireling", "Select a hireling below", functionCallback, { offer = offer })
