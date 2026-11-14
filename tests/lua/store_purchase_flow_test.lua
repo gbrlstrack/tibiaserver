@@ -790,3 +790,41 @@ player.hasMount = function() error({ code = 0, message = "legacy" }) end
 expectError(buy(mountOffer), Codes.STORE_ERROR_NETWORK, "Something went wrong")
 assert(#logs.warn == 1)
 print("PASS: S9 typed errors only (Premium refusal 0, client 10 refusal 0, untyped table 1 + log)")
+
+-- Hireling skill and outfit unlocks: validate, charge, then unlock; undo on a failed delivery ---
+-- Uses the real catalog offers (their ids are the HIRELING_SKILLS / HIRELING_OUTFITS ids)
+for _, case in ipairs({
+	{ id = HIRELING_SKILLS.BANKER[1], name = HIRELING_SKILLS.BANKER[2], enable = "enableHirelingSkill", owned = "skill is already unlocked" },
+	{ id = HIRELING_OUTFITS.BANKER[1], name = HIRELING_OUTFITS.BANKER[2], enable = "enableHirelingOutfit", owned = "outfit is already unlocked" },
+}) do
+	local unlock = GameStore.getOfferById(case.id)
+	assert(unlock and (unlock.type == Types.OFFER_TYPE_HIRELING_SKILL or unlock.type == Types.OFFER_TYPE_HIRELING_OUTFIT), "catalog offer " .. case.id)
+	-- Enough for two purchases, so the repeat buy reaches the "already unlocked" validation
+	local start = unlock.price * 2 + 100
+	reset()
+	player.coins = start
+	PLAYER_HIRELINGS, HIRELINGS = {}, {}
+	expectError(buy(unlock), Codes.STORE_ERROR_PURCHASE, "need to have a hireling")
+	assert(player.coins == start and not player.features[case.name], "no hireling: refused before the charge")
+
+	PLAYER_HIRELINGS[player:getGuid()] = { {} }
+	player.failCharge = true
+	expectError(buy(unlock), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+	assert(not player.features[case.name], "failed charge: nothing unlocked")
+	player.failCharge = false
+
+	local enable = player[case.enable]
+	player[case.enable] = function(self, name)
+		enable(self, name)
+		error("unlock crash")
+	end
+	expectError(buy(unlock), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+	assert(player.coins == start and refunds() == 1 and player.features[case.name] == false, "failed delivery: unlock undone and refunded")
+	player[case.enable] = enable
+
+	expectSuccess(buy(unlock))
+	assert(player.coins == start - unlock.price and player.features[case.name] == true)
+	expectError(buy(unlock), Codes.STORE_ERROR_PURCHASE, case.owned)
+	assert(player.coins == start - unlock.price, "already unlocked: refused before the charge")
+end
+print("PASS: hireling skill and outfit unlocks charge before unlocking and undo a failed delivery")

@@ -611,10 +611,6 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 			GameStore.processHirelingChangeNamePurchase(player, offer, productType, hirelingName)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HIRELING_SEXCHANGE then
 			GameStore.processHirelingChangeSexPurchase(player, offer)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HIRELING_SKILL then
-			GameStore.processHirelingSkillPurchase(player, offer)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HIRELING_OUTFIT then
-			GameStore.processHirelingOutfitPurchase(player, offer)
 		else
 			-- This should never happen by our convention, but just in case the guarding condition is messed up...
 			GameStore.reject("This offer is unavailable [2]")
@@ -2350,27 +2346,50 @@ function GameStore.processHirelingChangeSexPurchase(player, offer)
 	addPlayerEvent(HandleHirelingSexChange, 550, playerId, offer)
 end
 
-function GameStore.processHirelingSkillPurchase(player, offer)
-	if player:getClient().version < 1200 then
-		GameStore.reject("You cannot buy hireling skill on client 10, please relog on client 12 and try again.")
+-- Hireling skills and outfits are account-wide unlocks kept in the player's KV (hireling-skills / hireling-outfits)
+local function hirelingUnlockPurchaseHandlers(kind)
+	local isSkill = kind == "skill"
+	local scope = isSkill and "hireling-skills" or "hireling-outfits"
+	local function unlockName(offer)
+		return isSkill and GetHirelingSkillNameById(offer.id) or GetHirelingOutfitNameById(offer.id)
 	end
 
-	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
-	player:enableHirelingSkill(GetHirelingSkillNameById(offer.id))
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A new hireling skill has been added to all your hirelings")
+	return {
+		validate = function(player, offer)
+			if player:getClient().version < 1200 then
+				GameStore.reject("You cannot buy hireling " .. kind .. " on client 10, please relog on client 12 and try again.")
+			end
+			if player:getHirelingsCount() <= 0 then
+				GameStore.reject("You need to have a hireling.")
+			end
+			local name = unlockName(offer)
+			if not name then
+				GameStore.reject("This offer is unavailable [2]")
+			end
+			if (isSkill and player:hasHirelingSkill(name)) or (not isSkill and player:hasHirelingOutfit(name)) then
+				GameStore.reject(isSkill and "This hireling skill is already unlocked." or "This hireling outfit is already unlocked.")
+			end
+		end,
+		deliver = function(player, offer, delivered)
+			local name = unlockName(offer)
+			-- Recorded before unlocking: validate guaranteed it was not owned, so undo can always clear it
+			delivered[#delivered + 1] = function()
+				player:kv():scoped(scope):set(name, false)
+			end
+			if isSkill then
+				player:enableHirelingSkill(name)
+			else
+				player:enableHirelingOutfit(name)
+			end
+			player:getPosition():sendMagicEffect(isSkill and CONST_ME_MAGIC_BLUE or CONST_ME_MAGIC_GREEN)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A new hireling " .. kind .. " has been added to all your hirelings")
+		end,
+		undo = undoInReverse,
+	}
 end
 
-function GameStore.processHirelingOutfitPurchase(player, offer)
-	if player:getClient().version < 1200 then
-		GameStore.reject("You cannot buy hireling outfit on client 10, please relog on client 12 and try again.")
-	end
-
-	local outfitName = GetHirelingOutfitNameById(offer.id)
-	logger.debug("Processing hireling outfit purchase name {}", outfitName)
-	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
-	player:enableHirelingOutfit(outfitName)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A new hireling outfit has been added to all your hirelings")
-end
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_HIRELING_SKILL] = hirelingUnlockPurchaseHandlers("skill")
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_HIRELING_OUTFIT] = hirelingUnlockPurchaseHandlers("outfit")
 
 --==Player==--
 -- Character auction coins
