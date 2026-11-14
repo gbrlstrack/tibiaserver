@@ -256,10 +256,10 @@ function onRecvbyte(player, msg, byte)
 		return player:sendCancelMessage("Store don't have offers for rookgaard citizen.")
 	end
 
-	if not player:canDoExAction() then
-		if isBuyRequest then
-			queueSendStoreAlertToUser("You are exhausted.", 250, player:getId(), GameStore.StoreErrors.STORE_ERROR_INFORMATION)
-		end
+	-- The UI exhaust is handled only here; buy requests get it passed along so that step 2 of a
+	-- configurable purchase (name/sex already chosen) is not blocked by the exhaust of step 1
+	local isExhausted = not player:canDoExAction()
+	if isExhausted and not isBuyRequest then
 		player:sendCancelMessage("You are exhausted.")
 		return
 	end
@@ -272,11 +272,15 @@ function onRecvbyte(player, msg, byte)
 	elseif byte == GameStore.RecivedPackets.C_RequestStoreOffers then
 		parseRequestStoreOffers(player:getId(), msg)
 	elseif byte == GameStore.RecivedPackets.C_BuyStoreOffer then
-		parseBuyStoreOffer(player:getId(), msg)
+		parseBuyStoreOffer(player:getId(), msg, isExhausted)
 	elseif byte == GameStore.RecivedPackets.C_OpenTransactionHistory then
 		parseOpenTransactionHistory(player:getId(), msg)
 	elseif byte == GameStore.RecivedPackets.C_RequestTransactionHistory then
 		parseRequestTransactionHistory(player:getId(), msg)
+	end
+
+	if isExhausted then
+		return true
 	end
 
 	local exhausted = configManager.getNumber(configKeys.UI_ACTIONS_DELAY_INTERVAL)
@@ -317,8 +321,6 @@ function parseTransferableCoins(playerId, msg)
 	end
 	addPlayerEvent(sendStorePurchaseSuccessful, 550, playerId, "You have transferred " .. amount .. " coins to " .. reciver .. " successfully")
 	openStore(playerId)
-	local exhausted = configManager.getNumber(configKeys.UI_ACTIONS_DELAY_INTERVAL)
-	player:setNextExAction(exhausted)
 end
 
 function parseOpenStore(playerId, msg)
@@ -413,8 +415,6 @@ function parseRequestStoreOffers(playerId, msg)
 
 		addPlayerEvent(sendShowStoreOffers, 250, playerId, searchResultsCategory)
 	end
-	local exhausted = configManager.getNumber(configKeys.UI_ACTIONS_DELAY_INTERVAL)
-	player:setNextExAction(exhausted)
 end
 
 -- Used on cyclopedia store summary
@@ -441,11 +441,21 @@ function GameStore.getExpBoostPrice(player)
 	return GameStore.ExpBoostValues[count], count
 end
 
-function parseBuyStoreOffer(playerId, msg)
+function parseBuyStoreOffer(playerId, msg, isExhausted)
 	local player = Player(playerId)
+	if not player then
+		return false
+	end
+
 	local id = msg:getU32()
 	local offer = GameStore.getOfferById(id)
 	local productType = msg:getByte()
+	-- Only a fresh request is blocked by the exhaust; step 2 (productType > 0) completes a purchase already started
+	if isExhausted and productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_OTHER then
+		player:sendCancelMessage("You are exhausted.")
+		return queueSendStoreAlertToUser("You are exhausted.", 250, playerId, GameStore.StoreErrors.STORE_ERROR_INFORMATION)
+	end
+
 	if not offer then
 		return queueSendStoreAlertToUser("This offer is unavailable [1]", 350, playerId, GameStore.StoreErrors.STORE_ERROR_INFORMATION)
 	end
@@ -453,9 +463,7 @@ function parseBuyStoreOffer(playerId, msg)
 	-- All guarding conditions under which the offer should not be processed must be included here
 	if
 		not table.contains(GameStore.OfferTypes, offer.type) -- we've got an invalid offer type
-		or not player
 		or (player:getVocation():getId() == 0) and (not GameStore.haveOfferRook(id)) -- we don't have such offer
-		or not offer
 		or (offer.type == GameStore.OfferTypes.OFFER_TYPE_NONE) -- offer is disabled
 		or (
 			offer.type ~= GameStore.OfferTypes.OFFER_TYPE_NAMECHANGE
@@ -594,8 +602,6 @@ function parseBuyStoreOffer(playerId, msg)
 		return addPlayerEvent(sendStorePurchaseSuccessful, 650, playerId, message)
 	end
 
-	local exhausted = configManager.getNumber(configKeys.UI_ACTIONS_DELAY_INTERVAL)
-	player:setNextExAction(exhausted)
 	return true
 end
 
@@ -609,8 +615,6 @@ function parseOpenTransactionHistory(playerId, msg)
 	local page = 1
 	GameStore.DefaultValues.DEFAULT_VALUE_ENTRIES_PER_PAGE = msg:getByte()
 	sendStoreTransactionHistory(playerId, page, GameStore.DefaultValues.DEFAULT_VALUE_ENTRIES_PER_PAGE)
-	local exhausted = configManager.getNumber(configKeys.UI_ACTIONS_DELAY_INTERVAL)
-	player:setNextExAction(exhausted)
 end
 
 function parseRequestTransactionHistory(playerId, msg)
@@ -621,8 +625,6 @@ function parseRequestTransactionHistory(playerId, msg)
 
 	local page = msg:getU32()
 	sendStoreTransactionHistory(playerId, page + 1, GameStore.DefaultValues.DEFAULT_VALUE_ENTRIES_PER_PAGE)
-	local exhausted = configManager.getNumber(configKeys.UI_ACTIONS_DELAY_INTERVAL)
-	player:setNextExAction(exhausted)
 end
 
 local function getCategoriesRook()
