@@ -588,19 +588,11 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 	-- Use pcall to catch unhandled errors and send an alert to the user because the client expects it at all times; (OTClient will unlock UI)
 	-- Handled errors are thrown to indicate that the purchase has failed;
 	-- Handled errors have a code index and unhandled errors do not
-	local bankingLicenseItem
 	local purchaseHandlers = GameStore.PurchaseHandlers[offer.type]
 	local pcallOk, pcallError = pcall(function()
 		if purchaseHandlers then
 			-- Migrated offer types: charge, delivery, refund and the success message happen in runPurchase
 			GameStore.runPurchase(player, offer, purchaseHandlers)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE then
-			GameStore.processItemPurchase(player, offer.itemtype, offer.count or 1, offer.movable, offer.setOwner)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE then
-			if offer.disabled or player:getBankingLicense() then
-				error({ code = 1, message = "Banking License is unavailable or you already carry your certificate." })
-			end
-			bankingLicenseItem = GameStore.prepareBankingLicensePurchase(player)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS then
 			GameStore.processInstantRewardAccess(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARMS then
@@ -611,10 +603,6 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 			GameStore.processAllBlessingsPurchase(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_PREMIUM then
 			GameStore.processPremiumPurchase(player, offer)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_STACKABLE then
-			GameStore.processStackablePurchase(player, offer.itemtype, offer.count, offer.name, offer.movable, offer.setOwner)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HOUSE or offer.type == GameStore.OfferTypes.OFFER_TYPE_ITEM_BED then
-			GameStore.processHouseRelatedPurchase(player, offer)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_OUTFIT or offer.type == GameStore.OfferTypes.OFFER_TYPE_OUTFIT_ADDON then
 			GameStore.processOutfitPurchase(player, offer.sexId, offer.addon)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_MOUNT then
@@ -637,8 +625,6 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 			GameStore.processPreyBonusReroll(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_TEMPLE then
 			GameStore.processTempleTeleportPurchase(player)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARGES then
-			GameStore.processChargesPurchase(player, offer.itemtype, offer.name, offer.charges, offer.movable, offer.setOwner)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HIRELING then
 			local hirelingName, sex = "", nil
 			if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_HIRELING then
@@ -687,15 +673,8 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 	local configure = useOfferConfigure(offer.type)
 	if configure ~= GameStore.ConfigureOffers.SHOW_CONFIGURE then
 		if offer.type ~= GameStore.OfferTypes.OFFER_TYPE_PREMIUM and not player:makeCoinTransaction(offer) then
-			if bankingLicenseItem then
-				bankingLicenseItem:remove()
-			end
 			player:showInfoModal("Error", "Purchase transaction error")
 			return queueSendStoreAlertToUser("Purchase transaction error", 350, playerId, GameStore.StoreErrors.STORE_ERROR_PURCHASE)
-		end
-		if bankingLicenseItem then
-			-- Only paid certificates grant access to banking commands.
-			bankingLicenseItem:setCustomAttribute(BankingLicense.attribute, 1)
 		end
 
 		local message = string.format("You have purchased %s for %d coins.", offer.name, offerPrice)
@@ -1743,46 +1722,94 @@ end
 -- take a table {code = ..., message = ...} if the error is handled. When no code
 -- index is present the error is assumed to be unhandled.
 
-function GameStore.processItemPurchase(player, offerId, offerCount, movable, setOwner)
-	local canReceive, errorMsg = player:canReceiveStoreItems(offerId, offerCount)
-	if not canReceive then
-		return error({ code = 0, message = errorMsg })
-	end
+--
+-- ITEM PURCHASE HANDLERS (GameStore.runPurchase)
+-- deliver records every item added to the Store Inbox in `delivered`; undo removes them all.
 
-	for t = 1, offerCount do
-		player:addItemStoreInbox(offerId, offerCount or 1, movable, setOwner)
+local function rejectUnlessCanReceive(player, itemId, count)
+	local canReceive, errorMsg = player:canReceiveStoreItems(itemId, count)
+	if not canReceive then
+		GameStore.reject(errorMsg)
 	end
 end
 
-function GameStore.prepareBankingLicensePurchase(player)
-	local canReceive, errorMsg = player:canReceiveStoreItems(BankingLicense.itemId, 1)
-	if not canReceive then
-		error({ code = 1, message = errorMsg })
+local function deliverStoreInboxItem(player, delivered, itemId, amount, movable, setOwner)
+	local item, created = player:addItemStoreInbox(itemId, amount, movable, setOwner)
+	for _, createdItem in ipairs(created or {}) do
+		delivered[#delivered + 1] = createdItem
 	end
-	local item = Game.createItem(BankingLicense.itemId, 1)
 	if not item then
-		error({ code = 1, message = "Could not create your Banking License. Your purchase has been cancelled." })
-	end
-	item:setAttribute(ITEM_ATTRIBUTE_NAME, "banking license")
-	item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "Your personal Banking License. Carry it in your backpack or Store Inbox to use !deposit, !withdraw and !transfer. This item cannot be traded.")
-	item:setOwner(player)
-	item:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
-	local inbox = player:getStoreInbox()
-	if not inbox or inbox:addItemEx(item, INDEX_WHEREEVER) ~= RETURNVALUE_NOERROR then
-		item:remove()
-		error({ code = 1, message = "Could not deliver your Banking License to the Store Inbox. Your purchase has been cancelled." })
+		GameStore.reject("Error adding item to store inbox.")
 	end
 	return item
 end
 
-function GameStore.processChargesPurchase(player, offerId, name, charges, movable, setOwner)
-	local canReceive, errorMsg = player:canReceiveStoreItems(offerId, 1)
-	if not canReceive then
-		return error({ code = 0, message = errorMsg })
+local function removeDeliveredItems(player, offer, delivered)
+	for i = #delivered, 1, -1 do
+		if not delivered[i]:remove() then
+			error(string.format("could not remove delivered item %d", delivered[i]:getId()))
+		end
 	end
-
-	player:addItemStoreInbox(offerId, charges, movable, setOwner)
+	local inbox = player:getStoreInbox()
+	if inbox and #delivered > 0 then
+		player:sendUpdateContainer(inbox)
+	end
 end
+
+local itemPurchaseHandlers = {
+	validate = function(player, offer)
+		rejectUnlessCanReceive(player, offer.itemtype, offer.count or 1)
+	end,
+	deliver = function(player, offer, delivered)
+		-- Kept as before: one addItemStoreInbox(itemtype, count) per unit of count. For the non-stackable
+		-- items this offer type is meant for, every call creates a single item, so `count` items are delivered.
+		local offerCount = offer.count or 1
+		for t = 1, offerCount do
+			deliverStoreInboxItem(player, delivered, offer.itemtype, offerCount, offer.movable, offer.setOwner)
+		end
+	end,
+	undo = removeDeliveredItems,
+}
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_ITEM] = itemPurchaseHandlers
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_ITEM_UNIQUE] = itemPurchaseHandlers
+
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_CHARGES] = {
+	validate = function(player, offer)
+		rejectUnlessCanReceive(player, offer.itemtype, 1)
+	end,
+	deliver = function(player, offer, delivered)
+		deliverStoreInboxItem(player, delivered, offer.itemtype, offer.charges, offer.movable, offer.setOwner)
+	end,
+	undo = removeDeliveredItems,
+}
+
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE] = {
+	validate = function(player, offer)
+		if offer.disabled or player:getBankingLicense() then
+			GameStore.reject("Banking License is unavailable or you already carry your certificate.")
+		end
+		rejectUnlessCanReceive(player, BankingLicense.itemId, 1)
+	end,
+	deliver = function(player, offer, delivered)
+		local item = Game.createItem(BankingLicense.itemId, 1)
+		if not item then
+			GameStore.reject("Could not create your Banking License.")
+		end
+		item:setAttribute(ITEM_ATTRIBUTE_NAME, "banking license")
+		item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "Your personal Banking License. Carry it in your backpack or Store Inbox to use !deposit, !withdraw and !transfer. This item cannot be traded.")
+		item:setOwner(player)
+		item:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
+		local inbox = player:getStoreInbox()
+		if not inbox or inbox:addItemEx(item, INDEX_WHEREEVER) ~= RETURNVALUE_NOERROR then
+			item:remove()
+			GameStore.reject("Could not deliver your Banking License to the Store Inbox.")
+		end
+		delivered[#delivered + 1] = item
+		-- Only paid certificates grant access to banking commands; the charge already happened.
+		item:setCustomAttribute(BankingLicense.attribute, 1)
+	end,
+	undo = removeDeliveredItems,
+}
 
 function GameStore.processSingleBlessingPurchase(player, blessId, count)
 	player:addBlessing(blessId, count)
@@ -1821,84 +1848,84 @@ function GameStore.processPremiumPurchase(player, offer)
 	end
 end
 
-function GameStore.processStackablePurchase(player, offerId, offerCount, offerName, movable, setOwner)
-	local canReceive, errorMsg = player:canReceiveStoreItems(offerId, offerCount)
-	if not canReceive then
-		return error({ code = 0, message = errorMsg })
-	end
-
-	local iType = ItemType(offerId)
-	if not iType then
-		return nil
-	end
-
-	local inbox = player:getStoreInbox()
-	if inbox then
-		local stackSize = iType:getStackSize()
-		local remainingCount = offerCount
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_STACKABLE] = {
+	validate = function(player, offer)
+		rejectUnlessCanReceive(player, offer.itemtype, offer.count)
+		if not ItemType(offer.itemtype) then
+			GameStore.reject("This offer is unavailable.")
+		end
+	end,
+	deliver = function(player, offer, delivered)
+		local inbox = player:getStoreInbox()
+		local stackSize = ItemType(offer.itemtype):getStackSize()
+		local remainingCount = offer.count
 		while remainingCount > 0 do
 			local countToAdd = math.min(remainingCount, stackSize)
-			local inboxItem = inbox:addItem(offerId, countToAdd)
-			if inboxItem then
-				if not movable then
-					inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
-				end
-			else
-				return error({ code = 0, message = "Error adding item to store inbox." })
+			local inboxItem = inbox:addItem(offer.itemtype, countToAdd)
+			if not inboxItem then
+				GameStore.reject("Error adding item to store inbox.")
+			end
+			delivered[#delivered + 1] = inboxItem
+			if not offer.movable then
+				inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
 			end
 			remainingCount = remainingCount - countToAdd
 		end
-	end
-end
+	end,
+	undo = removeDeliveredItems,
+}
 
-function GameStore.processHouseRelatedPurchase(player, offer)
-	local function isCaskItem(itemId)
-		return (itemId >= ITEM_HEALTH_CASK_START and itemId <= ITEM_HEALTH_CASK_END) or (itemId >= ITEM_MANA_CASK_START and itemId <= ITEM_MANA_CASK_END) or (itemId >= ITEM_SPIRIT_CASK_START and itemId <= ITEM_SPIRIT_CASK_END)
-	end
-
+local function getHouseOfferItemIds(offer)
 	local itemIds = offer.itemtype
 	if type(itemIds) ~= "table" then
 		itemIds = { itemIds }
 	end
+	return itemIds
+end
 
-	local canReceive, errorMsg = player:canReceiveStoreItems(#itemIds)
-	if not canReceive then
-		return error({ code = 0, message = errorMsg })
-	end
+local houseRelatedPurchaseHandlers = {
+	validate = function(player, offer)
+		local canReceive, errorMsg = player:canReceiveStoreItems(#getHouseOfferItemIds(offer))
+		if not canReceive then
+			GameStore.reject(errorMsg)
+		end
+	end,
+	deliver = function(player, offer, delivered)
+		local function isCaskItem(itemId)
+			return (itemId >= ITEM_HEALTH_CASK_START and itemId <= ITEM_HEALTH_CASK_END) or (itemId >= ITEM_MANA_CASK_START and itemId <= ITEM_MANA_CASK_END) or (itemId >= ITEM_SPIRIT_CASK_START and itemId <= ITEM_SPIRIT_CASK_END)
+		end
 
-	local inbox = player:getStoreInbox()
-	if inbox then
-		for _, itemId in ipairs(itemIds) do
+		local inbox = player:getStoreInbox()
+		local function addDecoKit(itemId)
+			local decoKit = inbox:addItem(ITEM_DECORATION_KIT, 1)
+			if not decoKit then
+				GameStore.reject("Error adding item to store inbox.")
+			end
+			delivered[#delivered + 1] = decoKit
+			decoKit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "You bought this item in the Store.\nUnwrap it in your own house to create a <" .. ItemType(itemId):getName() .. ">.")
+			decoKit:setCustomAttribute("unWrapId", itemId)
+			if not offer.movable then
+				decoKit:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
+				decoKit:setAttribute(ITEM_ATTRIBUTE_OWNER, player:getGuid())
+			end
+			return decoKit
+		end
+
+		for _, itemId in ipairs(getHouseOfferItemIds(offer)) do
 			if isCaskItem(itemId) then
-				local decoKit = inbox:addItem(ITEM_DECORATION_KIT, 1)
-				if decoKit then
-					decoKit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "You bought this item in the Store.\nUnwrap it in your own house to create a <" .. ItemType(itemId):getName() .. ">.")
-					decoKit:setCustomAttribute("unWrapId", itemId)
-					decoKit:setAttribute(ITEM_ATTRIBUTE_DATE, offer.count)
-
-					if not offer.movable then
-						decoKit:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
-						decoKit:setAttribute(ITEM_ATTRIBUTE_OWNER, player:getGuid())
-					end
-				end
+				addDecoKit(itemId):setAttribute(ITEM_ATTRIBUTE_DATE, offer.count)
 			else
 				for i = 1, offer.count do
-					local decoKit = inbox:addItem(ITEM_DECORATION_KIT, 1)
-					if decoKit then
-						decoKit:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "You bought this item in the Store.\nUnwrap it in your own house to create a <" .. ItemType(itemId):getName() .. ">.")
-						decoKit:setCustomAttribute("unWrapId", itemId)
-
-						if not offer.movable then
-							decoKit:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
-							decoKit:setAttribute(ITEM_ATTRIBUTE_OWNER, player:getGuid())
-						end
-					end
+					addDecoKit(itemId)
 				end
 			end
 		end
 		player:sendUpdateContainer(inbox)
-	end
-end
+	end,
+	undo = removeDeliveredItems,
+}
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_HOUSE] = houseRelatedPurchaseHandlers
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_ITEM_BED] = houseRelatedPurchaseHandlers
 
 function GameStore.processOutfitPurchase(player, offerSexIdTable, addon)
 	local looktype

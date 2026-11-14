@@ -84,6 +84,7 @@ local saved = { bankingLicense = true } -- The former virtual entitlement must n
 local inbox = newItem(26052, {})
 local player = setmetatable({ money = 500, coins = 100, slots = { [CONST_SLOT_STORE_INBOX] = inbox } }, { __index = Player })
 function player:getGuid() return 42 end
+function player:getId() return 1 end
 function player:getSlotItem(slot) return self.slots[slot] end
 function player:getStoreInbox() return self.slots[CONST_SLOT_STORE_INBOX] end
 function player:kv()
@@ -144,6 +145,11 @@ function player:makeCoinTransaction(purchase)
 	if self.failPayment then return false end
 	assert(self.coins >= purchase.price)
 	self.coins = self.coins - purchase.price
+	return true
+end
+-- Delivery happens after the charge; a failed delivery is refunded
+function player:refundCoinTransaction(purchase)
+	self.coins = self.coins + purchase.price
 	return true
 end
 function player:showInfoModal() self.paymentError = true end

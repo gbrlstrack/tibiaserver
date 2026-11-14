@@ -47,7 +47,7 @@ function Npc() return nil end
 
 local logs = { warn = {}, error = {} }
 logger = {
-	warn = function(fmt, ...) logs.warn[#logs.warn + 1] = fmt end,
+	warn = function(fmt, ...) logs.warn[#logs.warn + 1] = fmt; if os.getenv("STORE_TEST_DEBUG") then print(fmt, ...) end end,
 	error = function(fmt, ...) logs.error[#logs.error + 1] = fmt end,
 	debug = function() end,
 	info = function() end,
@@ -172,6 +172,7 @@ local function newPlayer()
 	function p:getFreeCapacity() return 1000 end
 	function p:getItemById() return nil end
 	function p:sendUpdateContainer() end
+	function p:createTransactionSummary() self.summaries = (self.summaries or 0) + 1 end
 	function p:sendCancelMessage(message) self.cancel = message end
 	function p:sendTextMessage() end
 	function p:showInfoModal(title, message) self.modal = message end
@@ -452,3 +453,70 @@ expectSuccess(buy(runOffer))
 assert(player.coins == 70 and #history == 1 and #trace == 2, "success: one debit, one delivery")
 GameStore.PurchaseHandlers[Types.OFFER_TYPE_MOUNT] = savedHandlers
 print("PASS: S3 runPurchase refusal, charge failure, partial delivery refund, refund failure and success")
+
+-- S4: item offers -------------------------------------------------------------
+local function inboxItems() return player:getStoreInbox():getItems() end
+
+reset()
+local itemOffer = addOffer({ type = Types.OFFER_TYPE_ITEM, itemtype = 3000, count = 3, price = 30 })
+expectSuccess(buy(itemOffer))
+assert(player.coins == 70 and #inboxItems() == 3 and #history == 1, "non-stackable item offer delivers count items")
+
+reset()
+player:getStoreInbox().failAfter = 2
+expectError(buy(itemOffer), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(player.coins == 100 and #inboxItems() == 0 and refunds() == 1, "partial item delivery must be removed and refunded")
+
+reset()
+player:getStoreInbox().capacity = 2
+expectError(buy(itemOffer), Codes.STORE_ERROR_PURCHASE, "Not enough free slots")
+assert(player.coins == 100 and #history == 0)
+
+reset()
+local stackOffer = addOffer({ type = Types.OFFER_TYPE_STACKABLE, itemtype = 3031, count = 250, price = 30 })
+expectSuccess(buy(stackOffer))
+assert(#inboxItems() == 3 and inboxItems()[3].count == 50 and player.coins == 70)
+
+reset()
+player:getStoreInbox().failAfter = 2
+expectError(buy(stackOffer), Codes.STORE_ERROR_PURCHASE, "store inbox%. Nothing was charged")
+assert(player.coins == 100 and #inboxItems() == 0 and refunds() == 1)
+
+reset()
+local chargesOffer = addOffer({ type = Types.OFFER_TYPE_CHARGES, itemtype = 3001, charges = 500, price = 15 })
+player:getStoreInbox().failAfter = 0
+expectError(buy(chargesOffer), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(player.coins == 100 and #inboxItems() == 0 and refunds() == 1)
+player:getStoreInbox().failAfter = nil
+expectSuccess(buy(chargesOffer))
+assert(player.coins == 85 and #inboxItems() == 1)
+
+reset()
+local houseOffer = addOffer({ type = Types.OFFER_TYPE_HOUSE, itemtype = { 4000, ITEM_HEALTH_CASK_START }, count = 2, price = 30 })
+expectSuccess(buy(houseOffer))
+assert(#inboxItems() == 3 and player.coins == 70, "two kits for the furniture, one for the cask")
+
+reset()
+player:getStoreInbox().failAfter = 2
+expectError(buy(houseOffer), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(player.coins == 100 and #inboxItems() == 0 and refunds() == 1)
+
+reset()
+player:getStoreInbox().failAfter = 0
+player.failRefund = true
+expectError(buy(houseOffer), Codes.STORE_ERROR_NETWORK)
+assert(player.coins == 70 and #logs.error == 1 and #inboxItems() == 0, "refund failure is logged and uncertain")
+
+reset()
+local license = assert(GameStore.getOfferById(65004))
+player.coins = license.price
+player.failCharge = true
+expectError(buy(license), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(not player:getBankingLicense() and #inboxItems() == 0)
+player.failCharge = false
+expectSuccess(buy(license))
+assert(player:getBankingLicense() and player.coins == 0)
+player.coins = license.price
+expectError(buy(license), Codes.STORE_ERROR_PURCHASE, "already carry")
+assert(player.coins == license.price)
+print("PASS: S4 item, stackable, charges, house and Banking License offers")

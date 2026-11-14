@@ -500,34 +500,48 @@ function Player.updateHazard(self)
 	return true
 end
 
+-- Returns the item, or nil when it could not be added to the Store Inbox
 function Player:addItemStoreInboxEx(item, movable, setOwner)
 	local inbox = self:getStoreInbox()
+	if not item or not inbox then
+		return nil
+	end
 	if not movable then
 		item:setOwner(self)
 		item:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
 	elseif setOwner then
 		item:setOwner(self)
 	end
-	inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT)
+	if inbox:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT) ~= RETURNVALUE_NOERROR then
+		item:remove()
+		return nil
+	end
 	return item
 end
 
+-- Returns the last item added (nil on failure) and the list of every item added to the Store Inbox,
+-- including the extra stacks, so a failed store delivery can remove what was already added
 function Player:addItemStoreInbox(itemId, amount, movable, setOwner)
+	local created = {}
 	if not amount then
 		logger.error("[Player:addItemStoreInbox] item '{}' amount is nil.", itemId)
 		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Item amount is wrong, please contact an administrator.")
-		return nil
+		return nil, created
 	end
 
 	local iType = ItemType(itemId)
 	if not iType then
-		return nil
+		return nil, created
 	end
 
 	if iType:isStackable() then
 		local stackSize = iType:getStackSize()
 		while amount > stackSize do
-			self:addItemStoreInboxEx(Game.createItem(itemId, stackSize), movable, setOwner)
+			local stack = self:addItemStoreInboxEx(Game.createItem(itemId, stackSize), movable, setOwner)
+			if not stack then
+				return nil, created
+			end
+			created[#created + 1] = stack
 			amount = amount - stackSize
 		end
 	end
@@ -543,10 +557,14 @@ function Player:addItemStoreInbox(itemId, amount, movable, setOwner)
 	end
 
 	if not item then
-		return nil
+		return nil, created
 	end
 
-	return self:addItemStoreInboxEx(item, movable, setOwner)
+	item = self:addItemStoreInboxEx(item, movable, setOwner)
+	if item then
+		created[#created + 1] = item
+	end
+	return item, created
 end
 
 ---@param monster Monster
