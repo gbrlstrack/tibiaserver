@@ -151,7 +151,7 @@ Arquivo: `data/modules/scripts/gamestore/init.lua`.
       cobrança (normal, transferível ou combinado — o combinado precisa saber quanto saiu de cada tipo; ver
       `removeTransferableAndTibiaCoins`/`AccountRepositoryDB::removeCoins`, que já calculam isso) e grava
       `store_history` com `HISTORY_TYPE_REFUND`. Retorna sucesso/falha.
-- [ ] **S3** `GameStore.runPurchase(player, offer, { validate = fn, deliver = fn, undo = fn })`: executa D1.
+- [x] **S3** `GameStore.runPurchase(player, offer, { validate = fn, deliver = fn, undo = fn })`: executa D1.
       `deliver` registra o que criou (itens, flags) para `undo` desfazer entrega parcial. Mensagem de sucesso,
       `sendUpdatedStoreBalances` e `insertPlayerTransactionSummary` só depois da entrega completa.
       `parseBuyStoreOffer` passa a usar `runPurchase` para ofertas migradas e o caminho antigo para as que ainda
