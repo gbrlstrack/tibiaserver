@@ -18,9 +18,9 @@ diferentes, sem dependência entre si). Itens sem ∥ dependem dos anteriores da
 | Fase | Objetivo | Status | Depende de |
 |------|----------|--------|------------|
 | 0 | Diagnóstico | `[x]` Concluído | — |
-| 1 | Destravar a loja (cliente) e cobrança segura (servidor) | `[~]` Em progresso (trilha B concluída) | 0 |
-| 2 | Contrato de requisições da loja | `[~]` Em progresso (B3, B4, D1 concluídos) | 1 |
-| 3 | UX do hireling | `[ ]` Pendente | 1 (trilha cliente) |
+| 1 | Destravar a loja (cliente) e cobrança segura (servidor) | `[x]` Concluído (código; validação na Fase 4) | 0 |
+| 2 | Contrato de requisições da loja | `[x]` Concluído (código; validação na Fase 4) | 1 |
+| 3 | UX do hireling | `[x]` Concluído (layout não conferido no jogo) | 1 (trilha cliente) |
 | 4 | Validação integrada e publicação | `[ ]` Pendente | 1, 2 (3 opcional) |
 
 ```
@@ -70,14 +70,14 @@ Character Name Change e Hireling Name Change usam o mesmo `0xE1` e devem falhar 
 
 ---
 
-## Fase 1 — Destravar a loja e cobrança segura `[ ]`
+## Fase 1 — Destravar a loja e cobrança segura `[x]`
 
 ### Trilha A — Cliente (CrystalOTC)
 
-- [ ] **A1 ∥** (P1) Em `ProtocolGame::parseRequestPurchaseData`, chamar
+- [x] **A1 ∥** (P1) Em `ProtocolGame::parseRequestPurchaseData`, chamar
       `g_lua.callGlobalField("g_game", "onParseStoreRequestPurchaseData", offerId, productType)`.
       Arquivo: `src/client/protocolgameparse.cpp`. Exige recompilar o cliente.
-- [ ] **A2 ∥** (P2) Em `onPurchaseState`, ao receber `unknown`: fechar o modal, chamar `finishPurchase("unknown")`
+- [x] **A2 ∥** (P2) Em `onPurchaseState`, ao receber `unknown`: fechar o modal, chamar `finishPurchase("unknown")`
       e avisar "Não foi possível confirmar a compra; verifique o histórico". Garantir que `hide()` também libere
       `pending`/`unknown`. Arquivos: `modules/game_store/game_store.lua`, `store_requests.lua`.
 
@@ -100,7 +100,7 @@ Pode ser testado de forma parcial: A1+A2 com o servidor atual, e B1+B2 com um cl
 
 ---
 
-## Fase 2 — Contrato de requisições da loja `[ ]`
+## Fase 2 — Contrato de requisições da loja `[x]`
 
 ### Trilha B — Servidor
 
@@ -111,7 +111,7 @@ Pode ser testado de forma parcial: A1+A2 com o servidor atual, e B1+B2 com um cl
 
 ### Trilha A — Cliente
 
-- [ ] **A3** (após B3) Tratar `0xE0` recebido em estado `configure`/`configuring` fechando diálogos e voltando a `idle`.
+- [x] **A3** (após B3) Tratar `0xE0` recebido em estado `configure`/`configuring` fechando diálogos e voltando a `idle`.
 
 ### Documentação (∥ com B3/B4/A3)
 
@@ -119,12 +119,12 @@ Pode ser testado de forma parcial: A1+A2 com o servidor atual, e B1+B2 com um cl
 
 ---
 
-## Fase 3 — UX do hireling `[ ]` (∥ com a Fase 2)
+## Fase 3 — UX do hireling `[x]` (∥ com a Fase 2)
 
 Só toca a trilha do cliente, então pode andar junto com B3/B4.
 
-- [ ] **A4** (P7) Diálogo próprio de hireling com nome e escolha de sexo, no lugar de `style/changename`.
-- [ ] **A5** Enviar o byte de sexo escolhido (1 = masculino, 2 = feminino) em `sendStorePurchase`; conferir que a
+- [x] **A4** (P7) Diálogo próprio de hireling com nome e escolha de sexo, no lugar de `style/changename`.
+- [x] **A5** Enviar o byte de sexo escolhido (1 = masculino, 2 = feminino) em `sendStorePurchase`; conferir que a
       mensagem de sucesso tira a compra de `pending/complete`.
 
 ---
@@ -152,3 +152,8 @@ Exige as trilhas A e B juntas (cliente recompilado + servidor atualizado).
 | 2026-11-14 | B3 | `[x]` | `0xE0` para Rook sem loja, exhaust, oferta inexistente e falha de cobrança em `0xFC` |
 | 2026-11-14 | B4 | `[x]` | Exhaust armado só em `onRecvbyte`; etapa 2 (`productType > 0`) não é bloqueada; guarda de `parseBuyStoreOffer` limpa |
 | 2026-11-14 | D1 | `[x]` | `docs/store-protocol.md`. Validação no jogo (Fase 4) pendente |
+| 2026-11-14 | A1 | `[x]` | CrystalOTC `ac249a0`: `parseRequestPurchaseData` chama `onParseStoreRequestPurchaseData`. Arquivo compilado isolado (`cl /Zs`); executável não gerado |
+| 2026-11-14 | A2 | `[x]` | CrystalOTC `5dbda59`: `unknown` volta a `idle` com aviso; `hide()` libera `pending`/`unknown`; teste em `store_requests_test.lua` |
+| 2026-11-14 | A3 | `[x]` | CrystalOTC `eaf483b`: qualquer `0xE0` na etapa `configure` libera a compra |
+| 2026-11-14 | A4 | `[x]` | CrystalOTC `03e4662`: `style/hirelingname.otui` com escolha de sexo (padrão masculino) |
+| 2026-11-14 | A5 | `[x]` | CrystalOTC `96544dc`: envia sexo 1/2 na etapa 2 |
