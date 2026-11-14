@@ -240,6 +240,13 @@ local function newPlayer()
 		self.outfits[lookType][addon or 0] = true
 		return true
 	end
+	function p:removeOutfit(lookType) self.outfits[lookType] = nil; return true end
+	function p:getCollectionTokens() return self.tokens or 0 end
+	function p:setCollectionTokens(value) self.tokens = value end
+	function p:getPreyCards() return self.preyCards or 0 end
+	function p:addPreyCards(count) self.preyCards = (self.preyCards or 0) + count; return true end
+	function p:charmExpansion(value) if value == nil then return self.charms == true end self.charms = value; return true end
+	function p:preyThirdSlot(value) if value == nil then return self.preySlot == true end self.preySlot = value; return true end
 	function p:removeOutfitAddon(lookType, addon)
 		local owned = self.outfits[lookType]
 		if owned then
@@ -355,13 +362,11 @@ player.coins = 10
 expectError(buy(mountOffer), Codes.STORE_ERROR_PURCHASE, "enough coins")
 assert(player.coins == 10 and not player:hasMount(mountOffer.id))
 
-local brokenOffer = addOffer({ type = Types.OFFER_TYPE_SEXCHANGE, price = 0 })
-local toggleSex = Player.toggleSex
-Player.toggleSex = function() error("boom") end
+-- A script error outside the delivery (here in validation) has no handled outcome: NETWORK + log
 reset()
-expectError(buy(brokenOffer), Codes.STORE_ERROR_NETWORK, "Something went wrong")
+player.hasMount = function() error("boom") end
+expectError(buy(mountOffer), Codes.STORE_ERROR_NETWORK, "Something went wrong")
 assert(#logs.warn == 1, "unhandled script errors must be logged")
-Player.toggleSex = toggleSex
 
 local typed = { pcall(GameStore.reject, "no") }
 assert(not typed[1] and typed[2].storeError == Codes.STORE_ERROR_PURCHASE and typed[2].message == "no")
@@ -520,3 +525,103 @@ player.coins = license.price
 expectError(buy(license), Codes.STORE_ERROR_PURCHASE, "already carry")
 assert(player.coins == license.price)
 print("PASS: S4 item, stackable, charges, house and Banking License offers")
+
+-- S5: account and character offers ---------------------------------------------
+reset()
+local mount = addOffer({ type = Types.OFFER_TYPE_MOUNT, price = 30 })
+player.mounts[mount.id] = true
+expectError(buy(mount), Codes.STORE_ERROR_PURCHASE, "already own")
+assert(player.coins == 100 and #history == 0)
+player.mounts[mount.id] = nil
+player.failMount = true
+expectError(buy(mount), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(player.coins == 100 and refunds() == 1 and not player:hasMount(mount.id))
+player.failMount = false
+expectSuccess(buy(mount))
+assert(player:hasMount(mount.id) and player.coins == 70)
+
+reset()
+local outfit = addOffer({ type = Types.OFFER_TYPE_OUTFIT, sexId = { male = 500, female = 501 }, price = 30 })
+expectSuccess(buy(outfit))
+assert(player:hasOutfit(500) and player:hasOutfit(501) and player.coins == 70)
+local addonOffer = addOffer({ type = Types.OFFER_TYPE_OUTFIT_ADDON, sexId = { male = 600, female = 601 }, addon = 1, price = 30 })
+expectError(buy(addonOffer), Codes.STORE_ERROR_PURCHASE, "must own the outfit")
+assert(player.coins == 70)
+reset()
+local removeOutfit = player.removeOutfit
+local addOutfitAddon = player.addOutfitAddon
+player.addOutfitAddon = function(self, lookType, addon)
+	if lookType == 501 then error("female outfit crash") end
+	return addOutfitAddon(self, lookType, addon)
+end
+expectError(buy(outfit), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(not player:hasOutfit(500) and player.coins == 100 and refunds() == 1, "outfit partial delivery undone")
+
+reset()
+local allBless = addOffer({ type = Types.OFFER_TYPE_ALLBLESSINGS, count = 1, price = 30 })
+local addBlessing = player.addBlessing
+player.addBlessing = function(self, id, count)
+	if id == 5 then error("bless crash") end
+	return addBlessing(self, id, count)
+end
+expectError(buy(allBless), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+for id = 1, 8 do assert(player:getBlessingCount(id) == 0, "blessing " .. id .. " not undone") end
+assert(player.coins == 100 and refunds() == 1)
+player.addBlessing = addBlessing
+expectSuccess(buy(allBless))
+assert(player:getBlessingCount(8) == 1 and player.summaries == 1, "summary only after delivery")
+
+reset()
+local preySlot = addOffer({ type = Types.OFFER_TYPE_PREYSLOT, price = 30 })
+expectSuccess(buy(preySlot))
+assert(player:preyThirdSlot() and player.coins == 70)
+expectError(buy(preySlot), Codes.STORE_ERROR_PURCHASE, "already have unlocked")
+assert(player.coins == 70 and #history == 1)
+
+reset()
+local charms = addOffer({ type = Types.OFFER_TYPE_CHARMS, price = 30 })
+player.charms = true
+expectError(buy(charms), Codes.STORE_ERROR_PURCHASE, "charm expansion")
+assert(player.coins == 100)
+
+reset()
+local wildcards = addOffer({ type = Types.OFFER_TYPE_PREYBONUS, count = 20, price = 30 })
+player.preyCards = 40
+expectError(buy(wildcards), Codes.STORE_ERROR_PURCHASE, "prey wildcards")
+assert(player.coins == 100 and player.preyCards == 40)
+
+reset()
+local tokens = addOffer({ type = Types.OFFER_TYPE_INSTANT_REWARD_ACCESS, count = 10, price = 30 })
+expectSuccess(buy(tokens))
+assert(player.tokens == 10 and player.summaries == 1)
+
+reset()
+local boost = addOffer({ type = Types.OFFER_TYPE_EXPBOOST, price = 30 })
+local first = buy(boost)
+expectSuccess(first)
+assert(first.successes[1]:find("for 30 coins") and player.coins == 70 and player.xpBoostTime == 3600)
+assert(player:getStorageValue(GameStore.Storages.expBoostCount) == 2 and boost.price == 30)
+local setXpBoostTime = player.setXpBoostTime
+player.setXpBoostTime = function(self, value) if value > 0 then error("boost crash") end self.xpBoostTime = value end
+player.xpBoostTime = 0
+expectError(buy(boost), Codes.STORE_ERROR_PURCHASE, "Nothing was charged")
+assert(player.coins == 70 and player:getStorageValue(GameStore.Storages.expBoostCount) == 2, "failed boost restores counter and coins")
+player.setXpBoostTime = setXpBoostTime
+local second = buy(boost)
+expectSuccess(second)
+assert(second.successes[1]:find("for 45 coins") and player.coins == 25)
+
+reset()
+local sexChange = addOffer({ type = Types.OFFER_TYPE_SEXCHANGE, price = 30 })
+expectSuccess(buy(sexChange))
+assert(player.sex == PLAYERSEX_FEMALE and player.coins == 70)
+
+reset()
+local temple = addOffer({ type = Types.OFFER_TYPE_TEMPLE, price = 30 })
+player.inPz, player.pzLocked = false, true
+expectError(buy(temple), Codes.STORE_ERROR_PURCHASE, "in fight")
+assert(player.coins == 100 and not player.position)
+player.pzLocked = false
+expectSuccess(buy(temple))
+assert(player.position == "temple" and player.coins == 70)
+print("PASS: S5 outfit, mount, blessings, flags, wildcards, reward tokens, XP boost, sex change and temple")

@@ -593,38 +593,12 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 		if purchaseHandlers then
 			-- Migrated offer types: charge, delivery, refund and the success message happen in runPurchase
 			GameStore.runPurchase(player, offer, purchaseHandlers)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS then
-			GameStore.processInstantRewardAccess(player, offer.count)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARMS then
-			GameStore.processCharmsPurchase(player)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_BLESSINGS then
-			GameStore.processSingleBlessingPurchase(player, offer.blessid, offer.count)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS then
-			GameStore.processAllBlessingsPurchase(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_PREMIUM then
 			GameStore.processPremiumPurchase(player, offer)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_OUTFIT or offer.type == GameStore.OfferTypes.OFFER_TYPE_OUTFIT_ADDON then
-			GameStore.processOutfitPurchase(player, offer.sexId, offer.addon)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_MOUNT then
-			GameStore.processMountPurchase(player, offer.id)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_NAMECHANGE then
 			-- The name only comes with the configured step; step 1 carries no payload
 			local newName = productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE and msg:getString() or ""
 			GameStore.processNameChangePurchase(player, offer, productType, newName)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_SEXCHANGE then
-			GameStore.processSexChangePurchase(player)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_EXPBOOST then
-			GameStore.processExpBoostPurchase(player)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HUNTINGSLOT then
-			GameStore.processTaskHuntingThirdSlot(player)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_WEEKLYTASKEXPANSION then
-			GameStore.processWeeklyTaskExpansion(player)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_PREYSLOT then
-			GameStore.processPreyThirdSlot(player)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_PREYBONUS then
-			GameStore.processPreyBonusReroll(player, offer.count)
-		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_TEMPLE then
-			GameStore.processTempleTeleportPurchase(player)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HIRELING then
 			local hirelingName, sex = "", nil
 			if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_HIRELING then
@@ -667,9 +641,6 @@ function parseBuyStoreOffer(playerId, msg, isExhausted)
 		return true
 	end
 
-	if table.contains({ GameStore.OfferTypes.OFFER_TYPE_HOUSE, GameStore.OfferTypes.OFFER_TYPE_EXPBOOST, GameStore.OfferTypes.OFFER_TYPE_PREYBONUS, GameStore.OfferTypes.OFFER_TYPE_BLESSINGS, GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS, GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS }, offer.type) then
-		insertPlayerTransactionSummary(player, offer)
-	end
 	local configure = useOfferConfigure(offer.type)
 	if configure ~= GameStore.ConfigureOffers.SHOW_CONFIGURE then
 		if offer.type ~= GameStore.OfferTypes.OFFER_TYPE_PREMIUM and not player:makeCoinTransaction(offer) then
@@ -1811,32 +1782,79 @@ GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_BANKING_LICENSE] = {
 	undo = removeDeliveredItems,
 }
 
-function GameStore.processSingleBlessingPurchase(player, blessId, count)
-	player:addBlessing(blessId, count)
-end
+--
+-- ACCOUNT AND CHARACTER PURCHASE HANDLERS (GameStore.runPurchase)
+-- deliver records each effect after it was applied; undo reverts only what was recorded.
 
-function GameStore.processAllBlessingsPurchase(player, count)
-	player:addBlessing(1, count)
-	player:addBlessing(2, count)
-	player:addBlessing(3, count)
-	player:addBlessing(4, count)
-	player:addBlessing(5, count)
-	player:addBlessing(6, count)
-	player:addBlessing(7, count)
-	player:addBlessing(8, count)
-end
-
-function GameStore.processInstantRewardAccess(player, offerCount)
-	local limit = GameStore.ItemLimit.INSTANT_REWARD_ACCESS
-	if player:getCollectionTokens() + offerCount >= limit + 1 then
-		return error({ code = 1, message = "You cannot own more than " .. limit .. " reward tokens." })
+local function undoInReverse(player, offer, delivered)
+	for i = #delivered, 1, -1 do
+		delivered[i]()
 	end
-	player:setCollectionTokens(player:getCollectionTokens() + offerCount)
 end
 
-function GameStore.processCharmsPurchase(player)
-	player:charmExpansion(true)
+local function deliverBlessings(player, delivered, blessIds, count)
+	for _, blessId in ipairs(blessIds) do
+		player:addBlessing(blessId, count)
+		delivered[#delivered + 1] = function()
+			player:removeBlessing(blessId, count)
+		end
+	end
 end
+
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_BLESSINGS] = {
+	deliver = function(player, offer, delivered)
+		deliverBlessings(player, delivered, { offer.blessid }, offer.count)
+	end,
+	undo = undoInReverse,
+}
+
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS] = {
+	deliver = function(player, offer, delivered)
+		deliverBlessings(player, delivered, { 1, 2, 3, 4, 5, 6, 7, 8 }, offer.count)
+	end,
+	undo = undoInReverse,
+}
+
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS] = {
+	validate = function(player, offer)
+		local limit = GameStore.ItemLimit.INSTANT_REWARD_ACCESS
+		if player:getCollectionTokens() + offer.count >= limit + 1 then
+			GameStore.reject("You cannot own more than " .. limit .. " reward tokens.")
+		end
+	end,
+	deliver = function(player, offer, delivered)
+		local previous = player:getCollectionTokens()
+		player:setCollectionTokens(previous + offer.count)
+		delivered[#delivered + 1] = function()
+			player:setCollectionTokens(previous)
+		end
+	end,
+	undo = undoInReverse,
+}
+
+-- Flag offers (charm expansion, third prey/task hunting slot, weekly task expansion). The bindings read the
+-- flag when called without an argument and set it otherwise.
+local function flagPurchaseHandlers(method, ownedMessage)
+	return {
+		validate = function(player, offer)
+			if player[method](player) then
+				GameStore.reject(ownedMessage)
+			end
+		end,
+		deliver = function(player, offer, delivered)
+			player[method](player, true)
+			delivered[#delivered + 1] = function()
+				player[method](player, false)
+			end
+		end,
+		undo = undoInReverse,
+	}
+end
+
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_CHARMS] = flagPurchaseHandlers("charmExpansion", "You already have charm expansion.")
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_PREYSLOT] = flagPurchaseHandlers("preyThirdSlot", "You already have unlocked all prey slots.")
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_HUNTINGSLOT] = flagPurchaseHandlers("taskHuntingThirdSlot", "You already have unlocked all task hunting slots.")
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_WEEKLYTASKEXPANSION] = flagPurchaseHandlers("weeklyTaskExpansion", "You already have the Permanent Weekly Task Expansion.")
 
 function GameStore.processPremiumPurchase(player, offer)
 	local days = offer.id - 3000
@@ -1927,39 +1945,68 @@ local houseRelatedPurchaseHandlers = {
 GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_HOUSE] = houseRelatedPurchaseHandlers
 GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_ITEM_BED] = houseRelatedPurchaseHandlers
 
-function GameStore.processOutfitPurchase(player, offerSexIdTable, addon)
-	local looktype
-	local _addon = addon and addon or 0
-
+local function getOfferLookType(player, offer)
 	if player:getSex() == PLAYERSEX_MALE then
-		looktype = offerSexIdTable.male
+		return offer.sexId.male
 	elseif player:getSex() == PLAYERSEX_FEMALE then
-		looktype = offerSexIdTable.female
+		return offer.sexId.female
 	end
+end
 
-	if not looktype then
-		return error({ code = 0, message = "This outfit seems not to suit your sex, we are sorry for that!" })
-	elseif (not player:hasOutfit(looktype, 0)) and (_addon == 1 or _addon == 2) then
-		return error({ code = 0, message = "You must own the outfit before you can buy its addon." })
-	elseif player:hasOutfit(looktype, _addon) then
-		return error({ code = 0, message = "You already own this outfit." })
-	else
-		if not player:addOutfitAddon(looktype, _addon) or not player:hasOutfit(looktype, _addon) then
-			error({ code = 0, message = "There has been an issue with your outfit purchase. Your purchase has been cancelled." })
-		else
-			player:addOutfitAddon(offerSexIdTable.male, _addon)
-			player:addOutfitAddon(offerSexIdTable.female, _addon)
+local outfitPurchaseHandlers = {
+	validate = function(player, offer)
+		local looktype = getOfferLookType(player, offer)
+		local addon = offer.addon or 0
+		if not looktype then
+			GameStore.reject("This outfit seems not to suit your sex, we are sorry for that!")
+		elseif (not player:hasOutfit(looktype, 0)) and (addon == 1 or addon == 2) then
+			GameStore.reject("You must own the outfit before you can buy its addon.")
+		elseif player:hasOutfit(looktype, addon) then
+			GameStore.reject("You already own this outfit.")
 		end
-	end
-end
+	end,
+	deliver = function(player, offer, delivered)
+		local addon = offer.addon or 0
+		-- The player's own looktype first (it must work), then both sexes, as before
+		local lookTypes = { getOfferLookType(player, offer), offer.sexId.male, offer.sexId.female }
+		for index, lookType in ipairs(lookTypes) do
+			if not player:hasOutfit(lookType, addon) then
+				player:addOutfitAddon(lookType, addon)
+				if player:hasOutfit(lookType, addon) then
+					delivered[#delivered + 1] = function()
+						if addon == 0 then
+							player:removeOutfit(lookType)
+						else
+							player:removeOutfitAddon(lookType, addon)
+						end
+					end
+				elseif index == 1 then
+					GameStore.reject("There has been an issue with your outfit purchase.")
+				end
+			end
+		end
+	end,
+	undo = undoInReverse,
+}
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_OUTFIT] = outfitPurchaseHandlers
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_OUTFIT_ADDON] = outfitPurchaseHandlers
 
-function GameStore.processMountPurchase(player, offerId)
-	if player:hasMount(offerId) then
-		return error({ code = 0, message = "You already own this mount." })
-	end
-
-	player:addMount(offerId)
-end
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_MOUNT] = {
+	validate = function(player, offer)
+		if player:hasMount(offer.id) then
+			GameStore.reject("You already own this mount.")
+		end
+	end,
+	deliver = function(player, offer, delivered)
+		if not player:addMount(offer.id) then
+			GameStore.reject("There has been an issue with your mount purchase.")
+		end
+		delivered[#delivered + 1] = function()
+			player:removeMount(offer.id)
+		end
+	end,
+	undo = undoInReverse,
+}
 
 function GameStore.processNameChangePurchase(player, offer, productType, newName)
 	if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE then
@@ -2002,62 +2049,63 @@ function GameStore.processNameChangePurchase(player, offer, productType, newName
 	end
 end
 
-function GameStore.processSexChangePurchase(player)
-	player:toggleSex()
-end
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_SEXCHANGE] = {
+	deliver = function(player, offer, delivered)
+		player:toggleSex()
+		delivered[#delivered + 1] = function()
+			player:toggleSex()
+		end
+	end,
+	undo = undoInReverse,
+}
 
-function GameStore.processExpBoostPurchase(player)
-	local currentXpBoostTime = player:getXpBoostTime()
-	local expBoostCount = player:getStorageValue(GameStore.Storages.expBoostCount)
+-- The price comes from GameStore.getExpBoostPrice and makeCoinTransaction moves the boost counter
+-- forward only when the coins were taken; undo moves it back with the boost itself.
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_EXPBOOST] = {
+	deliver = function(player, offer, delivered)
+		local previousTime, previousPercent = player:getXpBoostTime(), player:getXpBoostPercent()
+		local chargedCount = player:getStorageValue(GameStore.Storages.expBoostCount)
+		delivered[#delivered + 1] = function()
+			player:setXpBoostPercent(previousPercent)
+			player:setXpBoostTime(previousTime)
+			if chargedCount > 1 then
+				player:setStorageValue(GameStore.Storages.expBoostCount, chargedCount - 1)
+			end
+		end
+		player:setXpBoostPercent(50)
+		player:setXpBoostTime(previousTime + 3600)
+	end,
+	undo = undoInReverse,
+}
 
-	player:setXpBoostPercent(50)
-	player:setXpBoostTime(currentXpBoostTime + 3600)
+-- addPreyCards is the only effect and there is no binding to take cards back, so there is nothing to undo
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_PREYBONUS] = {
+	validate = function(player, offer)
+		local limit = GameStore.ItemLimit.PREY_WILDCARD
+		if player:getPreyCards() + offer.count >= limit + 1 then
+			GameStore.reject("You cannot own more than " .. limit .. " prey wildcards.")
+		end
+	end,
+	deliver = function(player, offer, delivered)
+		player:addPreyCards(offer.count)
+	end,
+}
 
-	if expBoostCount == -1 or expBoostCount > 5 then
-		expBoostCount = 1
-	end
-end
-
-function GameStore.processPreyThirdSlot(player)
-	if player:preyThirdSlot() then
-		return error({ code = 1, message = "You already have unlocked all prey slots." })
-	end
-	player:preyThirdSlot(true)
-end
-
-function GameStore.processTaskHuntingThirdSlot(player)
-	if player:taskHuntingThirdSlot() then
-		return error({ code = 1, message = "You already have unlocked all task hunting slots." })
-	end
-	player:taskHuntingThirdSlot(true)
-end
-
-function GameStore.processWeeklyTaskExpansion(player)
-	if player:weeklyTaskExpansion() then
-		return error({ code = 1, message = "You already have the Permanent Weekly Task Expansion." })
-	end
-	player:weeklyTaskExpansion(true)
-end
-
-function GameStore.processPreyBonusReroll(player, offerCount)
-	local limit = GameStore.ItemLimit.PREY_WILDCARD
-	if player:getPreyCards() + offerCount >= limit + 1 then
-		return error({ code = 1, message = "You cannot own more than " .. limit .. " prey wildcards." })
-	end
-	player:addPreyCards(offerCount)
-end
-
-function GameStore.processTempleTeleportPurchase(player)
-	local inPz = player:getTile():hasFlag(TILESTATE_PROTECTIONZONE)
-	local inFight = player:isPzLocked() or player:getCondition(CONDITION_INFIGHT, CONDITIONID_DEFAULT)
-	if not inPz and inFight then
-		return error({ code = 0, message = "You can't use temple teleport in fight!" })
-	end
-
-	player:teleportTo(player:getTown():getTemplePosition())
-	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been teleported to your hometown.")
-end
+-- Validated and charged first; the teleport itself cannot be undone and does not fail
+GameStore.PurchaseHandlers[GameStore.OfferTypes.OFFER_TYPE_TEMPLE] = {
+	validate = function(player, offer)
+		local inPz = player:getTile():hasFlag(TILESTATE_PROTECTIONZONE)
+		local inFight = player:isPzLocked() or player:getCondition(CONDITION_INFIGHT, CONDITIONID_DEFAULT)
+		if not inPz and inFight then
+			GameStore.reject("You can't use temple teleport in fight!")
+		end
+	end,
+	deliver = function(player, offer, delivered)
+		player:teleportTo(player:getTown():getTemplePosition())
+		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been teleported to your hometown.")
+	end,
+}
 
 -- Undoes Player:addNewHireling when the purchase cannot be charged
 local function rollbackHirelingDelivery(hireling, lamp)
