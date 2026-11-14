@@ -625,3 +625,38 @@ player.pzLocked = false
 expectSuccess(buy(temple))
 assert(player.position == "temple" and player.coins == 70)
 print("PASS: S5 outfit, mount, blessings, flags, wildcards, reward tokens, XP boost, sex change and temple")
+
+-- S6: character name change --------------------------------------------------------
+function Tile() return { hasFlag = function() return player.inPz end } end
+local NameChange = Types.OFFER_TYPE_NAMECHANGE
+local NameStep = GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE
+reset()
+local rename = addOffer({ type = NameChange, price = 250 })
+player.coins = 300
+local step1 = buy(rename)
+assert(#step1.requests == 1 and #step1.errors == 0 and player.coins == 300, "step 1 asks for the name and charges nothing")
+
+player.inPz = false
+expectError(buy(rename, NameStep, "brightmoon"), Codes.STORE_ERROR_PURCHASE, "Protection Zone")
+assert(player.coins == 300)
+player.inPz = true
+expectError(buy(rename, NameStep, "x"), Codes.STORE_ERROR_PURCHASE, "length")
+assert(player.coins == 300 and #player.names == 0)
+
+player.failRename = true
+expectError(buy(rename, NameStep, "brightmoon"), Codes.STORE_ERROR_PURCHASE, "could not be renamed%. Nothing was charged")
+assert(player.coins == 300 and refunds() == 1 and #player.names == 0)
+player.failRename = false
+
+local renamed = buy(rename, NameStep, "brightmoon")
+expectSuccess(renamed)
+assert(player:getName() == "Brightmoon" and player.coins == 50 and renamed.successes[1]:find("for 250 coins"))
+
+reset()
+player.coins = 0
+player.features.namelock = "bad name"
+local freeRename = buy(rename, NameStep, "brightmoon")
+expectSuccess(freeRename)
+assert(player.coins == 0 and player:getName() == "Brightmoon" and freeRename.successes[1]:find("renamed successfully"))
+assert(rename.price == 250, "the catalog offer must keep its price")
+print("PASS: S6 name change charges, renames, refunds a failed rename and keeps the free namelock rename")

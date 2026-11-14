@@ -2013,7 +2013,7 @@ function GameStore.processNameChangePurchase(player, offer, productType, newName
 		local tile = Tile(player:getPosition())
 		if tile then
 			if not tile:hasFlag(TILESTATE_PROTECTIONZONE) then
-				return error({ code = 1, message = "You can change name only in Protection Zone." })
+				GameStore.reject("You can change name only in Protection Zone.")
 			end
 		end
 
@@ -2023,27 +2023,40 @@ function GameStore.processNameChangePurchase(player, offer, productType, newName
 
 		local normalizedName = Game.getNormalizedPlayerName(newName, true)
 		if normalizedName then
-			return error({ code = 1, message = "This name is already used, please try again!" })
+			GameStore.reject("This name is already used, please try again!")
 		end
 
 		local result = GameStore.canChangeToName(newName)
 		if not result.ability then
-			return error({ code = 1, message = result.reason })
+			GameStore.reject(result.reason)
 		end
 
-		local message, namelockReason = "", player:kv():get("namelock")
-		if not namelockReason then
-			-- the result was ignored: the name changed even when the payment failed
-			if not player:makeCoinTransaction(offer) then
-				return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
+		-- A namelocked character renames for free: charge a zero-price copy (never write the catalog offer)
+		local purchaseOffer, namelockReason = offer, player:kv():get("namelock")
+		if namelockReason then
+			purchaseOffer = {}
+			for k, v in pairs(offer) do
+				purchaseOffer[k] = v
 			end
-			message = string.format("You have purchased %s for %d coins.", offer.name, offer.price)
-		else
-			message = "Your character has been renamed successfully."
+			purchaseOffer.price = 0
 		end
-		addPlayerEvent(sendStorePurchaseSuccessful, 500, player:getId(), message)
 
-		player:changeName(newName)
+		-- Charge, rename and only then report success; a failed rename is refunded
+		GameStore.runPurchase(player, purchaseOffer, {
+			deliver = function()
+				player:changeName(newName)
+				-- the binding returns nothing useful: the name only changes when it was saved
+				if player:getName() ~= newName then
+					GameStore.reject("Your character could not be renamed.")
+				end
+			end,
+			message = function()
+				if namelockReason then
+					return "Your character has been renamed successfully."
+				end
+				return string.format("You have purchased %s for %d coins.", offer.name, offer.price)
+			end,
+		})
 	else
 		return addPlayerEvent(sendRequestPurchaseData, 250, player:getId(), offer.id, GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE)
 	end
