@@ -77,9 +77,10 @@ try {
     verify((int)$db->query("SELECT COUNT(*) FROM players WHERE name='Failed Adventurer'")->fetchColumn() === 0, 'no partial character');
     verify((int)$db->query('SELECT COUNT(*) FROM myaac_account_actions')->fetchColumn() === 2, 'failed transaction leaves no action logs');
     $db->exec('DROP TRIGGER fail_equipment');
-    $config['character_samples'] = [0 => 'Rook Sample'];
+    $config['character_samples'] = [1 => 'Sorcerer Sample'];
     $result = clientAccountCreationResponse((object)array_replace($missingVocation, ['EMail' => 'rook@example.test', 'CharacterName' => 'Rook Adventurer']));
     verify(($result['Success'] ?? false) === true, 'single-sample client contract');
+    verify((int)$db->query("SELECT vocation FROM players WHERE name='Rook Adventurer'")->fetchColumn() === 1, 'single configured sample keeps its vocation key');
     $config['client_account_creation_enabled'] = false;
     verify(clientAccountCreationResponse((object)$base)['Success'] === false, 'disabled integration respected');
     // Exercise the real recovery controller, without sending email or using real accounts.

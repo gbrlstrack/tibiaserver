@@ -1,10 +1,171 @@
 {% if config('eclipse_enabled') %}
     {% embed 'eclipse/components/panel.html.twig' with {heading:'Dados do personagem'} %}
         {% block body %}
-            {# World filters and name checks target the existing IDs. #}
-            <div class="ec-account-legacy-form ec-account-character">
-                {% include '@legacy/account.create_character.html.twig' %}
-            </div>
+            {% import 'eclipse/components/ui.html.twig' as ui %}
+            {% set selectedSex = sex is defined and sex is not null ? sex : null %}
+            {% set selectedVocation = vocation is defined and vocation is not null ? vocation : null %}
+            {% set selectedTown = town is defined and town is not null ? town : null %}
+            {% set selectedWorld = world is defined and world is not null ? world : (worlds|default([])|length ? worlds[0].id : 1) %}
+            {% set nameError = errors.name|default('')|striptags %}
+            {% set characterLimitReached = account_logged.getPlayersList()|length >= config.characters_per_account %}
+
+            <form class="ec-form ec-account-character-form" action="{{ getLink('account/character/create') }}" method="post">
+                <input type="hidden" name="save" value="1">
+                <p class="ec-help">Escolha o nome, sexo e vocação do personagem. As regras de nomes estão disponíveis nas <a href="{{ getLink('rules') }}" target="_blank" rel="noopener noreferrer">regras do servidor</a>.</p>
+
+                {% if characterLimitReached %}
+                    {{ ui.alert('Sua conta atingiu o limite de personagens. Exclua um personagem antes de criar outro.', 'warning') }}
+                {% endif %}
+
+                <section class="ec-account-character-section" aria-labelledby="character-identity-title">
+                    <h3 id="character-identity-title">Identificação</h3>
+                    <div class="ec-field">
+                        <label for="character_name">Nome do personagem <span aria-hidden="true">*</span></label>
+                        <div class="ec-account-character-name-control">
+                            <input type="text" name="name" id="character_name" value="{{ name|default('') }}" maxlength="{{ config.character_name_max_length }}" autocomplete="off" required aria-describedby="character_error"{% if nameError %} aria-invalid="true"{% endif %}>
+                            <img id="character_indicator" src="{{ template_path }}/images/global/general/nok.gif" alt="" width="16" height="16" style="display:none">
+                        </div>
+                        <p class="ec-help">Use de {{ config.character_name_min_length }} a {{ config.character_name_max_length }} caracteres. O nome será validado enquanto você digita.</p>
+                        <p class="ec-field-error" id="character_error" aria-live="polite">{{ nameError }}</p>
+                        <a class="ec-account-character-suggest" id="SuggestCharacterName" href="#character_name" onclick="return generateNewName()">Sugerir um nome</a>
+                    </div>
+                </section>
+
+                <fieldset class="ec-account-character-section"{% if errors.sex|default('') %} aria-describedby="character-sex-error"{% endif %}>
+                    <legend>Sexo <span aria-hidden="true">*</span></legend>
+                    <div class="ec-account-character-options ec-account-character-options--compact">
+                        {% for id, gender in config.genders|reverse(true) %}
+                            <label class="ec-account-character-option" for="sex{{ loop.index }}">
+                                <input type="radio" name="sex" id="sex{{ loop.index }}" value="{{ id }}"{% if selectedSex is not null and selectedSex == id %} checked{% endif %} required>
+                                <span>{{ gender }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {% if errors.sex|default('') %}<p class="ec-field-error" id="character-sex-error">{{ errors.sex|striptags }}</p>{% endif %}
+                </fieldset>
+
+                {% if config.character_samples|length > 1 %}
+                    <fieldset class="ec-account-character-section"{% if errors.vocation|default('') %} aria-describedby="character-vocation-error"{% endif %}>
+                        <legend>Vocação <span aria-hidden="true">*</span></legend>
+                        <div class="ec-account-character-options">
+                            {% for key, sample in config.character_samples %}
+                                <label class="ec-account-character-option" for="vocation{{ key }}">
+                                    <input type="radio" name="vocation" id="vocation{{ key }}" value="{{ key }}"{% if selectedVocation is not null and selectedVocation == key %} checked{% endif %} required>
+                                    <span>{{ config.vocations[key]|default('Vocação ' ~ key) }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        {% if errors.vocation|default('') %}<p class="ec-field-error" id="character-vocation-error">{{ errors.vocation|striptags }}</p>{% endif %}
+                    </fieldset>
+                {% else %}
+                    {% for key, sample in config.character_samples %}
+                        <p class="ec-help">Vocação padrão: <strong>{{ config.vocations[key]|default('Vocação ' ~ key) }}</strong></p>
+                    {% endfor %}
+                {% endif %}
+
+                {% if config.character_towns|length > 1 %}
+                    <fieldset class="ec-account-character-section"{% if errors.town|default('') %} aria-describedby="character-town-error"{% endif %}>
+                        <legend>Cidade inicial <span aria-hidden="true">*</span></legend>
+                        <div class="ec-account-character-options">
+                            {% for townId in config.character_towns %}
+                                <label class="ec-account-character-option" for="town{{ townId }}">
+                                    <input type="radio" name="town" id="town{{ townId }}" value="{{ townId }}"{% if selectedTown is not null and selectedTown == townId %} checked{% endif %} required>
+                                    <span>{{ config.towns[townId]|default('Cidade ' ~ townId) }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        {% if errors.town|default('') %}<p class="ec-field-error" id="character-town-error">{{ errors.town|striptags }}</p>{% endif %}
+                    </fieldset>
+                {% else %}
+                    {% for townId in config.character_towns %}
+                        <p class="ec-help">Cidade inicial: <strong>{{ config.towns[townId]|default('Cidade ' ~ townId) }}</strong></p>
+                    {% endfor %}
+                {% endif %}
+
+                <fieldset class="ec-account-character-section"{% if errors.world|default('') %} aria-describedby="character-world-error"{% endif %}>
+                    <legend>Mundo <span aria-hidden="true">*</span></legend>
+                    {% if worlds|default([])|length > 1 %}
+                        <div class="ec-account-character-options">
+                            {% for entry in worlds %}
+                                <label class="ec-account-character-option" for="server_{{ entry.id }}">
+                                    <input type="radio" name="world" id="server_{{ entry.id }}" value="{{ entry.id }}"{% if selectedWorld == entry.id %} checked{% endif %} required>
+                                    <span>{{ entry.name }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    {% elseif worlds|default([])|length == 1 %}
+                        <input type="hidden" name="world" value="{{ worlds[0].id }}">
+                        <p class="ec-account-character-world">{{ worlds[0].name }}</p>
+                    {% else %}
+                        <input type="hidden" name="world" value="1">
+                        <p class="ec-account-character-world">{{ config.lua.serverName }}</p>
+                    {% endif %}
+                    {% if errors.world|default('') %}<p class="ec-field-error" id="character-world-error">{{ errors.world|striptags }}</p>{% endif %}
+                </fieldset>
+
+                <div class="ec-actions ec-account-character-actions">
+                    {{ ui.button({label:'Criar personagem',type:'submit',disabled:characterLimitReached}) }}
+                    {{ ui.button({label:'Voltar à conta',href:getLink('account/manage'),variant:'silver'}) }}
+                </div>
+            </form>
+
+            <script>
+                (function ($) {
+                    var characterNameTimer = null;
+                    var nameInput = document.getElementById('character_name');
+                    var nameError = document.getElementById('character_error');
+                    var nameIndicator = document.getElementById('character_indicator');
+
+                    function setNameStatus(message, valid) {
+                        nameError.textContent = message;
+                        nameError.classList.toggle('is-valid', valid === true);
+                        nameError.classList.toggle('is-invalid', valid === false);
+                        nameInput.setAttribute('aria-invalid', valid === false ? 'true' : 'false');
+                        nameIndicator.src = '{{ template_path }}/images/global/general/' + (valid ? 'ok.gif' : 'nok.gif');
+                        nameIndicator.style.display = message ? 'block' : 'none';
+                    }
+
+                    window.performValidation = function () {
+                        window.clearTimeout(characterNameTimer);
+                        var value = nameInput.value.trim();
+                        if (!value) {
+                            setNameStatus('Digite um nome para o personagem.', false);
+                            return;
+                        }
+
+                        characterNameTimer = window.setTimeout(function () {
+                            $.getJSON('tools/validate.php', { name: value, uid: Math.random() })
+                                .done(function (data) {
+                                    if (nameInput.value.trim() !== value) return;
+                                    var message = data.success || data.error || 'Não foi possível validar este nome.';
+                                    message = message.replace(/<br\s*\/?\s*>/gi, ' ').replace(/<\/?b>/gi, '');
+                                    setNameStatus(message, Object.prototype.hasOwnProperty.call(data, 'success'));
+                                })
+                                .fail(function () {
+                                    if (nameInput.value.trim() === value) setNameStatus('Não foi possível validar o nome agora. Tente novamente.', false);
+                                });
+                        }, 350);
+                    };
+
+                    window.checkName = function () {
+                        window.clearTimeout(characterNameTimer);
+                        characterNameTimer = window.setTimeout(window.performValidation, 0);
+                    };
+
+                    window.generateNewName = function () {
+                        var starts = ['Ad', 'Al', 'Ar', 'Ca', 'Da', 'El', 'Fa', 'Ka', 'Ma', 'Ra', 'Sa', 'Va'];
+                        var middles = ['a', 'ar', 'el', 'ia', 'or', 'en', 'ir', 'ae'];
+                        var endings = ['dor', 'lia', 'mir', 'nor', 'ric', 'wen', 'driel', 'thas'];
+                        var pick = function (items) { return items[Math.floor(Math.random() * items.length)]; };
+                        nameInput.value = pick(starts) + pick(middles) + pick(endings);
+                        window.performValidation();
+                        nameInput.focus();
+                        return false;
+                    };
+
+                    $(nameInput).on('input blur', window.performValidation);
+                })(jQuery);
+            </script>
         {% endblock %}
     {% endembed %}
 {% else %}
