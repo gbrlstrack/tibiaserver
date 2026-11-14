@@ -229,9 +229,10 @@ Arquivo: `modules/game_store/game_store.lua` (`onParseStoreError`).
 | 2026-11-14 | S8 | `[~]` | Cobra antes de alterar, restaura e estorna; `0xFE` segue antes do modal (f66d7bdb) |
 | 2026-11-14 | S9 | `[x]` | Sem `error({ code })` na loja; compatibilidade removida (6fda93b8) |
 | 2026-11-14 | T1 | `[x]` | `tests/lua/store_purchase_flow_test.lua` (junto com cada item S) |
-| 2026-11-14 | Pendência | `[ ]` | Hireling skill/outfit (`OFFER_TYPE_HIRELING_SKILL`/`OUTFIT`) ainda entregam antes de cobrar: fora do escopo de S4–S8 |
+| 2026-11-14 | Pendência | `[x]` | Hireling skill/outfit (`OFFER_TYPE_HIRELING_SKILL`/`OUTFIT`) migrados para `runPurchase` em `41c56501` |
 | 2026-11-14 | C1 | `[x]` | CrystalOTC `c36a8b2`: `0` e `4` liberam compra pendente; fim da espera de 10 s |
 | 2026-11-14 | C2 | `[~]` | CrystalOTC `bd3ed7e`: só comentário TODO; remover o remendo após o deploy do servidor com S4 |
 | 2026-11-14 | C3 | `[x]` | CrystalOTC `524f16b`: mensagem do caso incerto cita histórico e suporte |
 | 2026-11-14 | T2 | `[x]` | CrystalOTC `e2c0241`: `tests/lua/store_error_codes_test.lua` |
 | 2026-11-14 | Revisão | `[x]` | Coordenador rodou de novo todos os `tests/lua/store*_test.lua` nos dois repositórios: todos PASS |
+| 2026-11-14 | S10 | `[x]` | Hireling skill/outfit: valida versão, hireling e desbloqueio antes de cobrar; desfaz e estorna falha (`41c56501`, teste em `store_purchase_flow_test.lua`) |
