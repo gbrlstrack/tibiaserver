@@ -512,7 +512,8 @@ function parseBuyStoreOffer(playerId, msg)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_MOUNT then
 			GameStore.processMountPurchase(player, offer.id)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_NAMECHANGE then
-			local newName = msg:getString()
+			-- The name only comes with the configured step; step 1 carries no payload
+			local newName = productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE and msg:getString() or ""
 			GameStore.processNameChangePurchase(player, offer, productType, newName)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_SEXCHANGE then
 			GameStore.processSexChangePurchase(player)
@@ -531,11 +532,14 @@ function parseBuyStoreOffer(playerId, msg)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARGES then
 			GameStore.processChargesPurchase(player, offer.itemtype, offer.name, offer.charges, offer.movable, offer.setOwner)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HIRELING then
-			local hirelingName = msg:getString()
-			local sex = msg:getByte()
+			local hirelingName, sex = "", nil
+			if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_HIRELING then
+				hirelingName = msg:getString()
+				sex = msg:getByte()
+			end
 			GameStore.processHirelingPurchase(player, offer, productType, hirelingName, sex)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HIRELING_NAMECHANGE then
-			local hirelingName = msg:getString()
+			local hirelingName = productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_NAMECHANGE and msg:getString() or ""
 			GameStore.processHirelingChangeNamePurchase(player, offer, productType, hirelingName)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_HIRELING_SEXCHANGE then
 			GameStore.processHirelingChangeSexPurchase(player, offer)
@@ -1916,12 +1920,31 @@ function GameStore.processTempleTeleportPurchase(player)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been teleported to your hometown.")
 end
 
+-- Undoes Player:addNewHireling when the purchase cannot be charged
+local function rollbackHirelingDelivery(hireling, lamp)
+	if lamp then
+		lamp:remove()
+	end
+	if not DeleteHireling(hireling) then
+		logger.error("[GameStore.processHirelingPurchase] failed to roll back hireling '{}' (id {})", hireling.name, hireling.id)
+	end
+end
+
 function GameStore.processHirelingPurchase(player, offer, productType, hirelingName, chosenSex)
 	if player:getClient().version < 1200 then
 		return error({ code = 1, message = "You cannot buy hirelings on client 10, please relog on client 12 and try again." })
 	end
 
 	if productType == GameStore.ClientOfferTypes.CLIENT_STORE_OFFER_HIRELING then
+		-- Step 1 checks may be stale by now: validate again before delivering
+		if player:getHirelingsCount() >= GameStore.ItemLimit.HIRELING then
+			return error({ code = 1, message = "You cannot have more than " .. GameStore.ItemLimit.HIRELING .. " hirelings." })
+		end
+
+		if not player:canPayForOffer(offer.price, offer.coinType) then
+			return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
+		end
+
 		local result = GameStore.canUseHirelingName(hirelingName)
 		if not result.ability then
 			return error({ code = 1, message = result.reason })
@@ -1931,12 +1954,21 @@ function GameStore.processHirelingPurchase(player, offer, productType, hirelingN
 			return string.upper(a) .. b
 		end)
 
-		local hireling = player:addNewHireling(hirelingName, chosenSex)
+		if chosenSex ~= HIRELING_SEX.MALE and chosenSex ~= HIRELING_SEX.FEMALE then
+			chosenSex = HIRELING_SEX.MALE
+		end
+
+		-- Delivery and charge cannot be atomic: deliver, charge, and undo the delivery if the charge fails
+		local hireling, lamp = player:addNewHireling(hirelingName, chosenSex)
 		if not hireling then
 			return error({ code = 1, message = "Error delivering your hireling lamp, try again later." })
 		end
 
-		player:makeCoinTransaction(offer, hirelingName)
+		if not player:makeCoinTransaction(offer, hirelingName) then
+			rollbackHirelingDelivery(hireling, lamp)
+			return error({ code = 1, message = "You don't have enough coins. Your purchase has been cancelled." })
+		end
+
 		local message = "You have successfully bought " .. hirelingName
 		player:createTransactionSummary(offer.type, 1)
 		return addPlayerEvent(sendStorePurchaseSuccessful, 650, player:getId(), message)
