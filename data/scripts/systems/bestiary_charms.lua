@@ -320,7 +320,12 @@ for charmId, charmsTable in ipairs(charms) do
 		charmConfig.effect = charmsTable.effect
 	end
 	if charmsTable.points then
-		charmConfig.points = charmsTable.points
+		-- bestiaryRateCharmShopPrice scales every tier cost; C++ stores points as uint16, so keep them in 1..65535
+		local scaledPoints = {}
+		for tier, points in ipairs(charmsTable.points) do
+			scaledPoints[tier] = math.max(1, math.min(65535, math.floor(points * bestiaryRateCharmShopPrice + 0.5)))
+		end
+		charmConfig.points = scaledPoints
 	end
 
 	-- Create charm and register charmConfig table
