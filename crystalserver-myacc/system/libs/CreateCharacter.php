@@ -73,16 +73,18 @@ class CreateCharacter
     public function check($name, $sex, &$vocation, &$town, &$errors)
     {
         $this->checkName($name, $errors);
+        $characterSamples = (array)config('character_samples');
 
         if (empty($sex) && $sex != "0") {
             $errors['sex'] = 'Please select the sex for your character!';
         }
 
-        if (count(config('character_samples')) > 1) {
+        if (count($characterSamples) > 1) {
             if (!isset($vocation))
                 $errors['vocation'] = 'Please select a vocation for your character.';
-        } else
-            $vocation = config('character_samples')[0];
+        } else {
+            $vocation = array_key_first($characterSamples);
+        }
 
         if (count(config('character_towns')) > 1) {
             if (!isset($town)) {
@@ -97,15 +99,16 @@ class CreateCharacter
                 $errors['sex'] = 'Sex is invalid.';
             if (!in_array($town, config('character_towns'), false))
                 $errors['town'] = 'Please select valid town.';
-            if (count(config('character_samples')) > 1) {
+            if (count($characterSamples) > 1) {
                 $newchar_vocation_check = false;
-                foreach ((array)config('character_samples') as $char_vocation_key => $sample_char)
+                foreach ($characterSamples as $char_vocation_key => $sample_char)
                     if ($vocation === $char_vocation_key)
                         $newchar_vocation_check = true;
                 if (!$newchar_vocation_check)
                     $errors['vocation'] = 'Unknown vocation. Please fill in form again.';
-            } else
-                $vocation = 0;
+            } else {
+                $vocation = array_key_first($characterSamples);
+            }
         }
 
         return empty($errors);

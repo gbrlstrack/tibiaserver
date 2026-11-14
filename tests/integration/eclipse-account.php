@@ -47,6 +47,7 @@ $signupContext['config'] += [
     'account_login_by_email'=>true, 'mail_enabled'=>false, 'account_mail_verify'=>false,
     'account_create_character_create'=>true, 'recaptcha_enabled'=>true,
     'recaptcha_site_key'=>'test-site-key', 'recaptcha_theme'=>'dark',
+    'characters_per_account'=>20, 'character_name_min_length'=>4,
     'character_name_max_length'=>25, 'character_samples'=>[1=>'Knight Sample',2=>'Druid Sample'],
     'vocations'=>[1=>'Knight',2=>'Druid'], 'character_towns'=>[1,2],
     'towns'=>[1=>'Thais',2=>'Carlin'],
@@ -55,6 +56,7 @@ $signupContext += [
     'country'=>'BR', 'sex'=>1, 'vocation'=>1, 'town'=>1, 'world'=>2,
     'worlds'=>[['id'=>1,'name'=>'Test One'],['id'=>2,'name'=>'Test Two']],
     'save'=>false, 'errors'=>['email'=>'Confira o email.'],
+    'account_logged'=>new class { public function getPlayersList() { return []; } },
 ];
 foreach (['account.create','account.create_character','account.lost.form'] as $template) {
     $hookCalls = [];
@@ -65,7 +67,13 @@ foreach (['account.create','account.create_character','account.lost.form'] as $t
     $eclipseFixtureConfig['eclipse_enabled']=false;
     $legacy=$twig->render($template . '.html.twig',$signupContext);
     $component = $template === 'account.create' ? 'ec-account-signup' : 'eclipse-panel';
-    if (contract($modern)!==contract($legacy) || $modernHooks!==$hookCalls || strpos($modern,$component)===false) {
+    $fieldsMatch = contract($modern) === contract($legacy);
+    if ($template === 'account.create_character') {
+        $modernFields = contract($modern);
+        sort($modernFields);
+        $fieldsMatch = $modernFields === ['name','save','sex','town','vocation','world'];
+    }
+    if (!$fieldsMatch || $modernHooks!==$hookCalls || strpos($modern,$component)===false) {
         throw new RuntimeException('Fields, hooks or panel changed: ' . $template);
     }
     if ($template === 'account.create' && (strpos($modern,'data-sitekey="test-site-key"')===false || strpos($modern,'id="account_input"')===false)) {
@@ -74,8 +82,25 @@ foreach (['account.create','account.create_character','account.lost.form'] as $t
     if ($template === 'account.create_character' && strpos($modern,'id="server_2"')===false) {
         throw new RuntimeException('Character world selection missing');
     }
+    if ($template === 'account.create_character' && (strpos($modern,'CreateFilterOption')!==false || strpos($modern,'name="server_type"')!==false || strpos($modern,'ec-account-character-form')===false)) {
+        throw new RuntimeException('Character creation still renders the broken legacy filters');
+    }
     echo "PASS $template: legacy contract and hook sequence\n";
 }
+
+$singleSampleContext = $signupContext;
+$singleSampleContext['config']['character_samples'] = [1=>'Knight Sample'];
+$singleSampleContext['config']['character_towns'] = [1];
+$singleSampleContext['world'] = 1;
+$singleSampleContext['worlds'] = [['id'=>1,'name'=>'Test One']];
+$eclipseFixtureConfig['eclipse_enabled'] = true;
+$singleSampleForm = $twig->render('account.create_character.html.twig', $singleSampleContext);
+$singleSampleFields = contract($singleSampleForm);
+sort($singleSampleFields);
+if ($singleSampleFields !== ['name','save','sex','world'] || strpos($singleSampleForm, 'Vocação padrão:') === false || strpos($singleSampleForm, 'name="world" value="1"') === false) {
+    throw new RuntimeException('Single-sample character creation form is incomplete');
+}
+echo "PASS account.create_character: single sample and single world\n";
 
 $dashboardContext = $signupContext + [
     'account_logged'=>new class {
