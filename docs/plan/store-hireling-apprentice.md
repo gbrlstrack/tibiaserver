@@ -1,100 +1,146 @@
-# Loja: correção do Hireling Apprentice e revisão das requisições
+# Loja: correção do Hireling Apprentice e melhoria das requisições
 
-Data da análise: 2026-11-14. Repositórios: `tibiaserver` (servidor) e `CrystalOTC` (cliente).
+Repositórios: `tibiaserver` (servidor) e `CrystalOTC` (cliente). Análise inicial: 2026-11-14.
 
-## Sintoma
+## Legenda
 
-Ao comprar **Hireling Apprentice** a loja trava: aparece "Processing purchase", nada acontece, e depois
-de ~10 s a janela some, mas nenhum botão Buy/Configure volta a funcionar até relogar.
+| Marca | Status |
+|-------|--------|
+| `[ ]` | Pendente |
+| `[~]` | Em progresso |
+| `[x]` | Concluído |
 
-## Causa raiz
+**∥** = pode ser feito em paralelo com os outros itens marcados com ∥ na mesma fase (repositórios ou arquivos
+diferentes, sem dependência entre si). Itens sem ∥ dependem dos anteriores da mesma trilha.
 
-A compra do hireling é uma oferta "configurável" em duas etapas:
+## Visão geral
+
+| Fase | Objetivo | Status | Depende de |
+|------|----------|--------|------------|
+| 0 | Diagnóstico | `[x]` Concluído | — |
+| 1 | Destravar a loja (cliente) e cobrança segura (servidor) | `[ ]` Pendente | 0 |
+| 2 | Contrato de requisições da loja | `[ ]` Pendente | 1 |
+| 3 | UX do hireling | `[ ]` Pendente | 1 (trilha cliente) |
+| 4 | Validação integrada e publicação | `[ ]` Pendente | 1, 2 (3 opcional) |
+
+```
+Fase 1   Trilha A (CrystalOTC)  A1 ∥ A2 ─┐
+         Trilha B (tibiaserver) B1 ∥ B2 ─┤
+Fase 2   Trilha B: B3 → B4               ├─► Fase 4 (validação + publicação)
+         Trilha A: A3 (após B3)          │
+Fase 3   Trilha A: A4 → A5 (∥ Fase 2) ───┘
+```
+
+As trilhas A e B rodam em paralelo durante as Fases 1–3; só a Fase 4 exige as duas juntas.
+
+---
+
+## Fase 0 — Diagnóstico `[x]`
+
+- [x] Mapear o fluxo de compra em duas etapas (Configure → `0xE1` → nome → `0xFC` action=3).
+- [x] Identificar a causa raiz do travamento (ver abaixo).
+- [x] Levantar os demais problemas do fluxo de compra.
+
+### Causa raiz
 
 | # | Quem | O que acontece | Onde |
 |---|------|----------------|------|
-| 1 | Cliente | Clica em **Configure** → envia `0xFC` (offerId, action=0) e abre o modal de processamento; estado da compra = `pending/configure` | `CrystalOTC/modules/game_store/game_store.lua` (`sendStorePurchase`, botão `btnBuy`) |
-| 2 | Servidor | `parseBuyStoreOffer` → `processHirelingPurchase` com productType 0 → responde `0xE1 S_RequestPurchaseData` (offerId, type=3) pedindo o nome | `tibiaserver/data/modules/scripts/gamestore/init.lua:533`, `:1919`, `:1304` |
-| 3 | Cliente C++ | `ProtocolGame::parseRequestPurchaseData` **lê os 5 bytes e descarta**. Nunca chama `g_game.onParseStoreRequestPurchaseData` | `CrystalOTC/src/client/protocolgameparse.cpp:874` |
-| 4 | Cliente Lua | `onParseStoreRequestPurchaseData` (que abriria `displayHirelingName`) nunca é chamado. Após 10 s o `StoreRequests:tick` marca a compra como `unknown` | `store_requests.lua` (`tick`, `markPurchaseUnknown`) |
-| 5 | Cliente Lua | O estado `unknown` nunca volta a `idle` (só `setSession`, no login). Todo clique em Buy exige `state == "idle"` → **loja travada** | `game_store.lua` (`btnBuy.onClick`), `resetStoreSessionFlags` |
+| 1 | Cliente | **Configure** envia `0xFC` (offerId, action=0) e abre o modal; compra = `pending/configure` | `CrystalOTC/modules/game_store/game_store.lua` (`sendStorePurchase`) |
+| 2 | Servidor | `processHirelingPurchase` com productType 0 responde `0xE1` pedindo o nome | `data/modules/scripts/gamestore/init.lua:1919`, `:1304` |
+| 3 | Cliente C++ | `parseRequestPurchaseData` lê os bytes e **descarta**, sem chamar `onParseStoreRequestPurchaseData` | `CrystalOTC/src/client/protocolgameparse.cpp:874` |
+| 4 | Cliente Lua | Após 10 s, `StoreRequests:tick` marca a compra como `unknown` | `store_requests.lua` |
+| 5 | Cliente Lua | `unknown` só volta a `idle` ao relogar; Buy exige `idle` → **loja travada** | `game_store.lua` (`btnBuy.onClick`) |
 
-O mesmo caminho é usado por **Character Name Change** e **Hireling Name Change** (ambos dependem do `0xE1`),
-então esses produtos devem estar quebrados do mesmo jeito.
+Character Name Change e Hireling Name Change usam o mesmo `0xE1` e devem falhar igual.
 
-## Outros problemas encontrados no fluxo de compra
+### Problemas encontrados
 
-### Servidor (`data/modules/scripts/gamestore/init.lua`, `data/libs/systems/hireling.lua`)
+| ID | Lado | Problema |
+|----|------|----------|
+| P1 | Cliente | `parseRequestPurchaseData` sem callback para Lua (causa raiz) |
+| P2 | Cliente | Estado `unknown` sem saída até relogar |
+| P3 | Servidor | Hireling entregue antes de cobrar; retorno de `makeCoinTransaction` ignorado (hireling de graça) |
+| P4 | Servidor | Limite de 10 hirelings só checado na etapa 1 |
+| P5 | Servidor | `addNewHireling` persiste antes da lâmpada → hireling órfão se a lâmpada falhar |
+| P6 | Servidor | Etapa 1 lê nome/sexo de pacote vazio (erros no log) |
+| P7 | Ambos | Sexo sempre `0`; jogador não escolhe |
+| P8 | Servidor | Requisições sem resposta (exhaust, Rook, oferta inexistente) → cliente cai em `unknown` |
+| P9 | Servidor | Exhaust aplicado duas vezes (`parseBuyStoreOffer` e `onRecvbyte`) |
+| P10 | Servidor | Condições mortas/fora de ordem na guarda de `parseBuyStoreOffer` |
 
-1. **Entrega antes de cobrar, cobrança sem verificação** — `processHirelingPurchase` chama `addNewHireling`
-   (grava no banco e entrega a lâmpada) e só depois `makeCoinTransaction`, ignorando o retorno. Se a transação
-   falhar, o jogador recebe o hireling de graça.
-2. **Limite de 10 hirelings só é checado na etapa 1** — um pacote da etapa 2 (action=3 + nome) enviado direto
-   ignora o limite.
-3. **Hireling órfão** — `addNewHireling` persiste o hireling antes de adicionar a lâmpada; se `inbox:addItem`
-   falhar, fica um registro no banco sem lâmpada.
-4. **Leitura de bytes inexistentes na etapa 1** — o ramo do hireling faz `msg:getString()`/`msg:getByte()` mesmo
-   quando productType = 0 (pacote só tem id + type), gerando `error` no log a cada tentativa. Ler o payload só
-   quando `productType == CLIENT_STORE_OFFER_HIRELING` (idem name change).
-5. **Sexo inválido** — o cliente envia sempre `0`; `HIRELING_SEX` é 1/2. Funciona por cair no `else` (masculino),
-   mas o jogador nunca escolhe. Validar o byte e, no cliente, enviar a escolha.
-6. **Respostas silenciosas** — `onRecvbyte` retorna sem responder à loja quando há exhaust (`"You are exhausted."`
-   como cancel message) ou quando é Rook sem categorias; `parseBuyStoreOffer` retorna `false` quando a oferta não
-   existe. Em todos esses casos o cliente fica esperando até o timeout e entra em `unknown`. Toda requisição
-   `0xFC` precisa terminar com `S_StoreError` (0xE0), `S_RequestPurchaseData` (0xE1) ou `S_CompletePurchase` (0xFE).
-7. **Exhaust aplicado duas vezes** — `setNextExAction` é chamado dentro de `parseBuyStoreOffer` e de novo no fim de
-   `onRecvbyte`. Com `uiActionsDelay = 500` a etapa 2 pode cair no exhaust se o jogador digitar rápido.
-8. **Guarda com condição morta** — `or not offer` dentro do `if` de validação já foi garantido antes; e o
-   `not player` está depois de `player:getVocation()` só por short-circuit. Limpeza de legibilidade.
+---
 
-### Cliente (`CrystalOTC`)
+## Fase 1 — Destravar a loja e cobrança segura `[ ]`
 
-9. **`parseRequestPurchaseData` sem callback** (causa raiz). Também deve ler o payload extra que versões novas
-   enviam para world transfer, se for usado.
-10. **Estado `unknown` sem saída** — depois do timeout a loja deveria voltar a `idle` (ou permitir reabrir a loja
-    para resetar), mostrando "Não foi possível confirmar a compra; verifique o histórico".
-11. **Diálogo de hireling reaproveita `style/changename`** — não oferece escolha de sexo; envia `extra = 0`.
+### Trilha A — Cliente (CrystalOTC)
 
-## Plano de ação
-
-### Fase 1 — Destravar a loja (crítico)
-
-- [ ] **Cliente C++**: em `parseRequestPurchaseData`, chamar
+- [ ] **A1 ∥** (P1) Em `ProtocolGame::parseRequestPurchaseData`, chamar
       `g_lua.callGlobalField("g_game", "onParseStoreRequestPurchaseData", offerId, productType)`.
-      Recompilar o cliente e publicar a atualização.
-- [ ] **Cliente Lua**: em `onPurchaseState`, quando `state == "unknown"`, chamar `finishPurchase("unknown")` após
-      fechar o modal e exibir mensagem; garantir que `hide()` também libere `pending/unknown`.
-- [ ] Validar manualmente: Hireling Apprentice, Character Name Change, Hireling Name Change.
+      Arquivo: `src/client/protocolgameparse.cpp`. Exige recompilar o cliente.
+- [ ] **A2 ∥** (P2) Em `onPurchaseState`, ao receber `unknown`: fechar o modal, chamar `finishPurchase("unknown")`
+      e avisar "Não foi possível confirmar a compra; verifique o histórico". Garantir que `hide()` também libere
+      `pending`/`unknown`. Arquivos: `modules/game_store/game_store.lua`, `store_requests.lua`.
 
-### Fase 2 — Corrigir a compra no servidor (crítico, dinheiro)
+### Trilha B — Servidor (tibiaserver)
 
-- [ ] `processHirelingPurchase` (etapa 2): revalidar limite de hirelings, client version e saldo; cobrar
-      (`makeCoinTransaction`) **antes** de entregar e abortar com `error({code=1,...})` se falhar; se a entrega
-      falhar depois da cobrança, estornar (ou inverter: entregar dentro de uma rotina que desfaz a lâmpada e o
-      registro se a cobrança falhar — escolher um padrão único para a loja).
-- [ ] `addNewHireling`: adicionar a lâmpada antes de persistir, ou remover o registro se a lâmpada falhar.
-- [ ] `parseBuyStoreOffer`: ler nome/sexo só quando `productType` indicar etapa de configuração.
-- [ ] Validar `chosenSex ∈ {1, 2}`; default masculino.
+- [ ] **B1 ∥** (P3, P4, P6) Em `init.lua`:
+  - [ ] Ler nome/sexo só quando `productType == CLIENT_STORE_OFFER_HIRELING` (idem name change).
+  - [ ] Na etapa 2, revalidar client version, limite de hirelings e saldo.
+  - [ ] Cobrar antes de entregar e abortar com `error({code=1,...})` se a cobrança falhar; se a entrega falhar
+        depois, estornar. Definir esse padrão como único da loja.
+  - [ ] Validar `chosenSex ∈ {1, 2}`, com masculino como padrão.
+- [ ] **B2 ∥** (P5) Em `data/libs/systems/hireling.lua`, `addNewHireling`: entregar a lâmpada antes de persistir,
+      ou remover o registro se a lâmpada falhar.
 
-### Fase 3 — Contrato das requisições da loja (robustez)
+**Critério de saída:** compra do hireling abre o diálogo de nome, conclui, debita uma vez e a loja continua utilizável.
+Pode ser testado de forma parcial: A1+A2 com o servidor atual, e B1+B2 com um cliente já corrigido.
 
-- [ ] Regra: toda requisição `0xFC` recebe exatamente uma resposta terminal (`0xE0`, `0xE1` ou `0xFE`).
-      Trocar `return false`/`sendCancelMessage` em `onRecvbyte`/`parseBuyStoreOffer` por `queueSendStoreAlertToUser`.
-- [ ] Centralizar o exhaust em `onRecvbyte` (remover os `setNextExAction` duplicados) e não aplicá-lo à etapa 2
-      de uma compra configurável.
-- [ ] Documentar o contrato em `docs/` (pacotes, etapas, respostas) para servidor e cliente.
+---
 
-### Fase 4 — UX (opcional)
+## Fase 2 — Contrato de requisições da loja `[ ]`
 
-- [ ] Diálogo próprio para hireling com escolha de sexo, enviando o byte correto.
-- [ ] Mensagem de sucesso única: hoje a etapa 2 já envia `sendStorePurchaseSuccessful`; conferir que o cliente sai
-      do estado `pending/complete`.
+### Trilha B — Servidor
 
-## Como validar
+- [ ] **B3** (P8) Toda requisição `0xFC` termina com exatamente uma resposta: `0xE0`, `0xE1` ou `0xFE`. Trocar
+      `return false`/`sendCancelMessage` em `onRecvbyte`/`parseBuyStoreOffer` por `queueSendStoreAlertToUser`.
+- [ ] **B4** (P9, P10) Aplicar o exhaust num lugar só, em `onRecvbyte`, e não aplicá-lo à etapa 2 de uma compra
+      configurável. Limpar a guarda de `parseBuyStoreOffer`.
 
-1. Conta com coins suficientes e casa própria, cliente 13.x/14.x.
-2. Comprar Hireling Apprentice → deve abrir o diálogo de nome → confirmar → mensagem de sucesso, saldo debitado
-   uma vez, lâmpada no Store Inbox.
-3. Repetir com saldo insuficiente, nome inválido, inbox cheio e com 10 hirelings: cada caso deve exibir erro e a
-   loja continuar utilizável sem relogar.
-4. Conferir no log do servidor que não há `not enough data to read` durante a compra.
+### Trilha A — Cliente
+
+- [ ] **A3** (após B3) Tratar `0xE0` recebido em estado `configure`/`configuring` fechando diálogos e voltando a `idle`.
+
+### Documentação (∥ com B3/B4/A3)
+
+- [ ] **D1 ∥** Documentar o contrato (pacotes, etapas, respostas terminais) em `docs/store-protocol.md`.
+
+---
+
+## Fase 3 — UX do hireling `[ ]` (∥ com a Fase 2)
+
+Só toca a trilha do cliente, então pode andar junto com B3/B4.
+
+- [ ] **A4** (P7) Diálogo próprio de hireling com nome e escolha de sexo, no lugar de `style/changename`.
+- [ ] **A5** Enviar o byte de sexo escolhido (1 = masculino, 2 = feminino) em `sendStorePurchase`; conferir que a
+      mensagem de sucesso tira a compra de `pending/complete`.
+
+---
+
+## Fase 4 — Validação integrada e publicação `[ ]`
+
+Exige as trilhas A e B juntas (cliente recompilado + servidor atualizado).
+
+- [ ] **V1** Hireling Apprentice: diálogo de nome → sucesso, saldo debitado uma vez, lâmpada no Store Inbox.
+- [ ] **V2** Casos de erro, um por vez: saldo insuficiente, nome inválido, inbox cheio, 10 hirelings, exhaust.
+      Em todos, a loja deve mostrar erro e continuar utilizável sem relogar.
+- [ ] **V3** Character Name Change e Hireling Name Change funcionando.
+- [ ] **V4** Log do servidor sem `not enough data to read` durante a compra.
+- [ ] **V5** Publicar a atualização do cliente e fazer o deploy do servidor.
+
+---
+
+## Registro de andamento
+
+| Data | Item | Status | Nota |
+|------|------|--------|------|
+| 2026-11-14 | Fase 0 | `[x]` | Diagnóstico e plano iniciais |
