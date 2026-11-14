@@ -247,11 +247,19 @@ local function queueSendStoreAlertToUser(message, delay, playerId, storeErrorCod
 end
 
 function onRecvbyte(player, msg, byte)
+	-- Every buy request must end with a store response, otherwise the client waits forever
+	local isBuyRequest = byte == GameStore.RecivedPackets.C_BuyStoreOffer
 	if player:getVocation():getId() == 0 and not GameStore.haveCategoryRook() then
+		if isBuyRequest then
+			queueSendStoreAlertToUser("Store don't have offers for rookgaard citizen.", 250, player:getId(), GameStore.StoreErrors.STORE_ERROR_INFORMATION)
+		end
 		return player:sendCancelMessage("Store don't have offers for rookgaard citizen.")
 	end
 
 	if not player:canDoExAction() then
+		if isBuyRequest then
+			queueSendStoreAlertToUser("You are exhausted.", 250, player:getId(), GameStore.StoreErrors.STORE_ERROR_INFORMATION)
+		end
 		player:sendCancelMessage("You are exhausted.")
 		return
 	end
@@ -439,7 +447,7 @@ function parseBuyStoreOffer(playerId, msg)
 	local offer = GameStore.getOfferById(id)
 	local productType = msg:getByte()
 	if not offer then
-		return false
+		return queueSendStoreAlertToUser("This offer is unavailable [1]", 350, playerId, GameStore.StoreErrors.STORE_ERROR_INFORMATION)
 	end
 
 	-- All guarding conditions under which the offer should not be processed must be included here
@@ -573,7 +581,8 @@ function parseBuyStoreOffer(playerId, msg)
 			if bankingLicenseItem then
 				bankingLicenseItem:remove()
 			end
-			return player:showInfoModal("Error", "Purchase transaction error")
+			player:showInfoModal("Error", "Purchase transaction error")
+			return queueSendStoreAlertToUser("Purchase transaction error", 350, playerId)
 		end
 		if bankingLicenseItem then
 			-- Only paid certificates grant access to banking commands.
