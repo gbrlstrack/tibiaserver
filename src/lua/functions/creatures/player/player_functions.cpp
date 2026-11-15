@@ -19,6 +19,7 @@
 
 #include "utils/tools.hpp"
 #include "account/account.hpp"
+#include "config/configmanager.hpp"
 #include "creatures/appearance/mounts/mounts.hpp"
 #include "creatures/combat/spells.hpp"
 #include "creatures/creature.hpp"
