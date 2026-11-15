@@ -54,6 +54,16 @@ configure_linking(${PROJECT_NAME}_lib)
 # === UNITY BUILD (compile time reducer) ===
 if(SPEED_UP_BUILD_UNITY)
     set_target_properties(${PROJECT_NAME}_lib PROPERTIES UNITY_BUILD ON)
+    if(LOW_MEMORY_BUILD)
+        # Keep the largest translation units out of Unity batches. One build
+        # job can otherwise exhaust a small host even without parallelism.
+        set_source_files_properties(
+            ${CMAKE_SOURCE_DIR}/src/game/game.cpp
+            ${CMAKE_SOURCE_DIR}/src/creatures/players/player.cpp
+            ${CMAKE_SOURCE_DIR}/src/server/network/protocol/protocolgame.cpp
+            PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON
+        )
+    endif()
     log_option_enabled("Build unity for speed up compilation for taget ${PROJECT_NAME}_lib")
 else()
     log_option_disabled("Build unity")
@@ -143,7 +153,11 @@ endif()
 # === Optimization Flags ===
 if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo" OR CMAKE_BUILD_TYPE STREQUAL "Release")
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(${PROJECT_NAME}_lib PRIVATE -O3 -march=native)
+        if(LOW_MEMORY_BUILD)
+            target_compile_options(${PROJECT_NAME}_lib PRIVATE -O2 -g0 -march=native)
+        else()
+            target_compile_options(${PROJECT_NAME}_lib PRIVATE -O3 -march=native)
+        endif()
     elseif(MSVC)
         target_compile_options(${PROJECT_NAME}_lib PRIVATE /O2)
     endif()

@@ -69,6 +69,7 @@ option(DEBUG_LOG "Enable Debug Log" OFF)
 option(ASAN_ENABLED "Build this target with AddressSanitizer" OFF)
 option(BUILD_STATIC_LIBRARY "Build using static libraries" OFF)
 option(SPEED_UP_BUILD_UNITY "Compile using build unity for speed up build" ON)
+option(LOW_MEMORY_BUILD "Reduce compiler and linker memory use on small servers" OFF)
 option(USE_PRECOMPILED_HEADER "Compile using precompiled header" ON)
 
 # === TOGGLE_BIN_FOLDER ===
@@ -138,7 +139,7 @@ endif()
 
 # === IPO Configuration ===
 function(configure_linking target_name)
-    if(OPTIONS_ENABLE_IPO)
+    if(OPTIONS_ENABLE_IPO AND NOT LOW_MEMORY_BUILD)
         # Check if IPO/LTO is supported
         include(CheckIPOSupported)
         check_ipo_supported(RESULT ipo_supported OUTPUT ipo_output LANGUAGES CXX)
