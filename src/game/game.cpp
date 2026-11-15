@@ -3788,7 +3788,7 @@ void Game::playerMove(uint32_t playerId, Direction direction) {
 	player->cancelPush();
 	player->resetLastLoad();
 
-	player->startAutoWalk(std::vector<Direction> { direction }, false);
+	player->startAutoWalk(std::vector<Direction> { direction }, false, true);
 }
 
 void Game::forcePlayerMove(uint32_t playerId, Direction direction) {
@@ -3966,7 +3966,7 @@ void Game::playerReceivePingBack(uint32_t playerId) {
 	player->sendPingBack();
 }
 
-void Game::playerAutoWalk(uint32_t playerId, const std::vector<Direction> &listDir) {
+void Game::playerAutoWalk(uint32_t playerId, const std::vector<Direction> &listDir, bool fromClient /* = false*/) {
 	const auto &player = getPlayerByID(playerId);
 	if (!player) {
 		return;
@@ -3974,7 +3974,7 @@ void Game::playerAutoWalk(uint32_t playerId, const std::vector<Direction> &listD
 
 	player->resetIdleTime();
 	player->setNextWalkTask(nullptr);
-	player->startAutoWalk(listDir, false);
+	player->startAutoWalk(listDir, false, fromClient);
 }
 
 void Game::forcePlayerAutoWalk(uint32_t playerId, const std::vector<Direction> &listDir) {
@@ -4000,7 +4000,7 @@ void Game::playerStopAutoWalk(uint32_t playerId) {
 		return;
 	}
 
-	player->stopWalk();
+	player->stopClientWalk();
 }
 
 void Game::playerUseItemEx(uint32_t playerId, const Position &fromPos, uint8_t fromStackPos, uint16_t fromItemId, const Position &toPos, uint8_t toStackPos, uint16_t toItemId) {

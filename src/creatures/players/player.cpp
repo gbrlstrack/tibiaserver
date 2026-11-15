@@ -6242,6 +6242,29 @@ void Player::stopWalk() {
 	cancelNextWalk = true;
 }
 
+void Player::stopClientWalk() {
+	if (!walkFromClient) {
+		stopWalk();
+		return;
+	}
+
+	const bool hasPendingSteps = !listWalkDir.empty();
+	listWalkDir.clear();
+	cancelNextWalk = false;
+	walkFromClient = false;
+	stopEventWalk();
+
+	// A walk check may already be queued for the route being stopped.
+	++clientWalkStopSequence;
+	checkingWalkCreature = false;
+
+	if (hasPendingSteps) {
+		onWalkAborted();
+	} else {
+		setNextWalkActionTask(nullptr);
+	}
+}
+
 LightInfo Player::getCreatureLight() const {
 	if (internalLight.level > itemsLight.level) {
 		return internalLight;
