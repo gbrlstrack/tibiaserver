@@ -1,7 +1,7 @@
 # Acessos gratuitos das quests solicitadas
 
 Validacao e implementacao: 2026-11-15, apos merge upstream `dae0508b`.
-Datapack ativo: data-global. FreeQuests revisao 3; com freeQuestStage=3, marcador 3003.
+Datapack ativo: data-global. FreeQuests revisao 4; com freeQuestStage=3, marcador 3004. Ver complemento em [too-hot-within-tides-accesses.md](too-hot-within-tides-accesses.md).
 
 ## Aplicacao
 
@@ -43,8 +43,8 @@ Storages numericos apenas aumentam; cooldowns existentes nao sao reduzidos. Cont
 | Shattered Isles / etapas listadas | Preservados storages existentes. |
 | Travelling Trader / missoes 1–6 | Ja configuradas nos estados finais; Mission07=1 existente preservado para comercio com Rashid. |
 | Threatened Dreams / Troubled Animals | Preservado Mission01.TroubledAnimals=16. |
-| Too Hot to Handle / etapas listadas | Nao encontrada implementacao da quest. Itens chamados crystal splinter nao constituem implementacao de acesso. Exige implementar ou importar o conteudo antes de poder libera-lo. |
-| Within the Tides / quatro etapas | Nao encontrada implementacao pelos nomes da quest/etapas nos scripts, storages ou quest log. Sem storage inventado. |
+| Too Hot to Handle / etapas listadas | Cadeia de missoes ausente. Auditoria posterior do mapa confirmou hub, Warzones 7–9 e passagem para alavanca do Brainstealer com destinos nativos livres; nao precisam de storages adicionais. Tasks/escudo/calor nao implementados. Ver documento complementar. |
+| Within the Tides / quatro etapas | Cadeia de missoes ausente; entrada, templo e Timira ja acessiveis pelos scripts existentes. Implementadas viagens nos quatro barcos de atalho, com permissao concedida no FreeQuests revisao 4. Ver documento complementar. |
 | Wrath of the Emperor / missoes 1–9 | Preservados storages e teleports existentes. |
 
 ## Verificacao

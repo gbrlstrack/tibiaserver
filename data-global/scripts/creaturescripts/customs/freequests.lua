@@ -1,6 +1,6 @@
--- Bump FREE_QUEST_REVISION whenever questTable changes so characters that already
--- received an older table get the new entries on their next login.
-local FREE_QUEST_REVISION = 3
+-- Bump FREE_QUEST_REVISION whenever questTable or applyFreeQuestAccess changes.
+-- Characters with an older revision receive the new access on their next login.
+local FREE_QUEST_REVISION = 4
 local stage = configManager.getNumber(configKeys.FREE_QUEST_STAGE) * 1000 + FREE_QUEST_REVISION
 
 local questTable = {
@@ -504,6 +504,8 @@ local function raiseKV(scope, key, minimum)
 end
 
 local function applyFreeQuestAccess(player)
+	-- The four Marapur boats are present in the map but have no travel action.
+	player:kv():scoped("free-quests"):set("within-the-tides-shortcuts", true)
 	-- Pump permissions are consumed by normal play. Keep free access separate
 	-- from pump progress and eight-hour entry timers.
 	player:kv():scoped("free-quests"):set("dangerous-depths-access", true)

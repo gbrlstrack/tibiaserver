@@ -25,7 +25,7 @@ local function player()
  function p:scoped(name) self.scopes[name] = self.scopes[name] or scope(); return self.scopes[name] end
  function p:soulWarQuestKV() return self:scoped('soul-war') end
  function p:pulsatingEnergyKV() return self:scoped('pulsating-energy') end
- function p:teleportTo(pos) self.position = pos end
+ function p:teleportTo(pos) self.position = pos; return true end
  function p:getPosition() return self.position end
  return p
 end
@@ -52,13 +52,17 @@ local dd = Storage.Quest.U11_50.DangerousDepths.Access
 old.stores[dd.LavaPumpWarzoneIV] = 30
 old.stores[dd.TimerWarzoneIV] = os.time() + 50000
 login(old)
-assert(old:getStorageValue(Storage.FreeQuests) == 3003)
+assert(old:getStorageValue(Storage.FreeQuests) == 3004)
 assert(old:scoped('free-quests'):get('dangerous-depths-access'))
+assert(old:scoped('free-quests'):get('within-the-tides-shortcuts'))
 assert(sw:get('hazardous-phantom-death') == 40 and sw:get('test-apparition') == 99)
 assert(old:getStorageValue(Storage.Quest.U11_80.TheSecretLibrary.MoTA.FinalBasin) == 2)
 assert(old:getStorageValue(dd.LavaPumpWarzoneIV) == 30)
 assert(old:getStorageValue(dd.TimerWarzoneIV) > os.time())
 assert(old:scoped('hazard.gnomprona-gardens'):get('max-level') == nil)
+local previous = player(); previous.stores[Storage.FreeQuests] = 3003; login(previous)
+assert(previous:scoped('free-quests'):get('within-the-tides-shortcuts'))
+assert(previous:getStorageValue(Storage.FreeQuests) == 3004)
 local fresh = player(); login(fresh)
 local expected = {
  {Storage.Kilmaresh.Sixth.Favor, 12},
@@ -111,7 +115,7 @@ assert(fresh.position ~= c[2])
 print('PASS: all three Warzones allow repeated free entry; toggle off retains normal gate')
 -- Execute actual MoTA doors and the three-gem passage using the login output.
 local action
-Action = function() action = {aid=function() end, register=function() end}; return action end
+Action = function() action = {aid=function() end, id=function() end, register=function() end}; return action end
 Tile = function() return {getTopCreature=function() return nil end} end
 local transformCount = 0
 local function door(pos)
@@ -132,3 +136,45 @@ local marker=Position(5,5,5); fresh.position=marker
 assert(movement.onStepIn(fresh,{actionid=4906},marker,Position(6,6,6)))
 assert(fresh.position==marker, 'Three-gem passage rejected free access')
 print('PASS: all five actual MoTA doors and the three-gem passage accept a new player')
+-- Run the new boat action using the permissions granted by the real login.
+RETURNVALUE_NOERROR, RETURNVALUE_NOTPOSSIBLE = 0, 1
+function fresh:sendCancelMessage(value) self.cancel = value end
+local reachable = true
+Tile = function()
+ if reachable == nil then return nil end
+ return {queryAdd=function() return reachable and RETURNVALUE_NOERROR or 2 end}
+end
+dofile('data-global/scripts/quests/within_the_tides/actions_naga_boats.lua')
+local boats = {
+ {Position(33789,32868,7),Position(33634,32770,7)},
+ {Position(33633,32770,7),Position(33778,32661,7)},
+ {Position(33777,32660,7),Position(33904,32760,7)},
+ {Position(33903,32759,7),Position(33790,32868,7)},
+}
+enabled=true
+for _, route in ipairs(boats) do
+ local vessel = {getPosition=function() return route[1] end}
+ fresh.position=Position(route[1].x+1,route[1].y,7)
+ assert(action.onUse(fresh,vessel))
+ assert(fresh.position==route[2], 'Boat must follow the clockwise route')
+end
+local start=Position(33790,32868,7)
+local vessel={getPosition=function() return boats[1][1] end}
+for _, allowed in ipairs({false,true}) do
+ enabled=allowed
+ fresh:scoped('free-quests'):set('within-the-tides-shortcuts', not allowed)
+ fresh.position=start; fresh.cancel=nil
+ assert(action.onUse(fresh,vessel))
+ assert(fresh.position==start and fresh.cancel)
+end
+fresh:scoped('free-quests'):set('within-the-tides-shortcuts',true)
+for _, state in ipairs({false, 'missing'}) do
+ reachable=state
+ if state=='missing' then reachable=nil end
+ fresh.position=start; fresh.cancel=nil
+ assert(action.onUse(fresh,vessel))
+ assert(fresh.position==start and fresh.cancel)
+end
+assert(action.onUse(fresh,{getPosition=function() return Position(65535,0,0) end})==false)
+assert(action.onUse(fresh,{getPosition=function() return Position(33699,32718,7) end})==false)
+print('PASS: four clockwise boats, login permission, toggle, blocked/missing docks and decorative/inventory exclusions')
