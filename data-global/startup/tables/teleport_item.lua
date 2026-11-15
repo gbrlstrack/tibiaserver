@@ -49,6 +49,14 @@ TeleportItemAction = {
 			{ x = 32172, y = 32439, z = 7 },
 		},
 	},
+	-- The Dream Courts - Haunted House / Buried Cathedral vortexes
+	[23103] = {
+		itemId = 22761,
+		itemPos = {
+			{ x = 32720, y = 32270, z = 8 },
+			{ x = 33618, y = 32546, z = 13 },
+		},
+	},
 	-- Forgotten Knowledge Quest - Teleports Thais
 	[24873] = {
 		itemId = 25047,
