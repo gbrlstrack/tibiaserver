@@ -1909,7 +1909,7 @@ void ProtocolGame::parseAutoWalk(NetworkMessage &msg) {
 		return;
 	}
 
-	g_game().playerAutoWalk(player->getID(), path);
+	g_game().playerAutoWalk(player->getID(), path, true);
 }
 
 void ProtocolGame::parseSetOutfit(NetworkMessage &msg) {

@@ -331,7 +331,7 @@ public:
 	std::unordered_set<std::shared_ptr<Zone>> getZones();
 
 	// walk functions
-	void startAutoWalk(const std::vector<Direction> &listDir, bool ignoreConditions = false);
+	void startAutoWalk(const std::vector<Direction> &listDir, bool ignoreConditions = false, bool fromClient = false);
 	void addEventWalk(bool firstStep = false);
 	void stopEventWalk();
 	void resetMovementState();
@@ -774,6 +774,7 @@ protected:
 	uint32_t id = 0;
 	uint32_t scriptEventsBitField = 0;
 	uint32_t eventWalk = 0;
+	uint32_t clientWalkStopSequence = 0;
 	uint32_t walkUpdateTicks = 0;
 	uint32_t lastHitCreatureId = 0;
 	uint32_t blockCount = 0;
@@ -814,6 +815,7 @@ protected:
 	bool skillLoss = true;
 	bool lootDrop = true;
 	bool cancelNextWalk = false;
+	bool walkFromClient = false;
 	bool forceUpdateFollowPath = false;
 	bool hiddenHealth = false;
 	bool floorChange = false;

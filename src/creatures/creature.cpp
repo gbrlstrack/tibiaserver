@@ -180,7 +180,11 @@ void Creature::onCreatureWalk() {
 
 	metrics::method_latency measure(__METRICS_METHOD_NAME__);
 
-	g_dispatcher().addWalkEvent([self = getCreature(), this] {
+	g_dispatcher().addWalkEvent([self = getCreature(), this, stopSequence = clientWalkStopSequence] {
+		if (stopSequence != clientWalkStopSequence) {
+			return;
+		}
+
 		checkingWalkCreature = false;
 		if (isRemoved()) {
 			return;
@@ -194,13 +198,21 @@ void Creature::onCreatureWalk() {
 				if (ret != RETURNVALUE_NOERROR) {
 					if (std::shared_ptr<Player> player = getPlayer()) {
 						player->sendCancelMessage(ret);
-						player->sendCancelWalk();
+						if (walkFromClient) {
+							listWalkDir.clear();
+							walkFromClient = false;
+							stopEventWalk();
+							onWalkAborted();
+						} else {
+							player->sendCancelWalk();
+						}
 					}
 
 					forceUpdateFollowPath = true;
 				}
 			} else {
 				if (listWalkDir.empty()) {
+					walkFromClient = false;
 					onWalkComplete();
 				}
 
@@ -210,12 +222,18 @@ void Creature::onCreatureWalk() {
 
 		if (cancelNextWalk) {
 			listWalkDir.clear();
+			walkFromClient = false;
 			onWalkAborted();
 			cancelNextWalk = false;
 		}
 
 		if (eventWalk != 0) {
-			eventWalk = 0;
+			if (walkFromClient) {
+				// An immediate check can run before its scheduled walk event.
+				stopEventWalk();
+			} else {
+				eventWalk = 0;
+			}
 			addEventWalk();
 		}
 	});
@@ -263,6 +281,7 @@ void Creature::onWalk(Direction &dir) {
 void Creature::resetMovementState() {
 	listWalkDir.clear();
 	cancelNextWalk = false;
+	walkFromClient = false;
 	eventWalk = 0;
 	if (const auto player = getPlayer()) {
 		player->sendCancelWalk();
@@ -283,7 +302,7 @@ bool Creature::getNextStep(Direction &dir, uint32_t &) {
 	return true;
 }
 
-void Creature::startAutoWalk(const std::vector<Direction> &listDir, bool ignoreConditions /* = false*/) {
+void Creature::startAutoWalk(const std::vector<Direction> &listDir, bool ignoreConditions /* = false*/, bool fromClient /* = false*/) {
 	listWalkDir.clear();
 
 	if (!ignoreConditions && (hasCondition(CONDITION_ROOTED) || hasCondition(CONDITION_FEARED))) {
@@ -291,12 +310,18 @@ void Creature::startAutoWalk(const std::vector<Direction> &listDir, bool ignoreC
 	}
 
 	listWalkDir = { listDir.begin(), listDir.end() };
+	walkFromClient = fromClient;
 
 	if (listWalkDir.empty()) {
 		return;
 	}
 
-	addEventWalk(listWalkDir.size() == 1);
+	if (walkFromClient && eventWalk != 0 && getWalkDelay() <= 0) {
+		// The previous route can have a pending event after the cooldown has elapsed.
+		stopEventWalk();
+	}
+
+	addEventWalk(walkFromClient || listWalkDir.size() == 1);
 }
 
 void Creature::addEventWalk(bool firstStep) {

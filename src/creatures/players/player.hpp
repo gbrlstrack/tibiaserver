@@ -812,6 +812,7 @@ public:
 	void onWalkComplete() override;
 
 	void stopWalk();
+	void stopClientWalk();
 	bool openShopWindow(const std::shared_ptr<Npc> &npc, const std::vector<ShopBlock> &shopItems = {});
 	bool closeShopWindow();
 	bool updateSaleShopList(const std::shared_ptr<Item> &item);
