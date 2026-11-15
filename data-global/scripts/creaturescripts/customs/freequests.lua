@@ -1,4 +1,7 @@
-local stage = configManager.getNumber(configKeys.FREE_QUEST_STAGE)
+-- Bump FREE_QUEST_REVISION whenever questTable changes so characters that already
+-- received an older table get the new entries on their next login.
+local FREE_QUEST_REVISION = 2
+local stage = configManager.getNumber(configKeys.FREE_QUEST_STAGE) * 1000 + FREE_QUEST_REVISION
 
 local questTable = {
 	-- { storageName = "AdventurersGuild.QuestLine", storage = Storage.Quest.U9_80.AdventurersGuild.QuestLine, storageValue = 1 },
@@ -6,6 +9,8 @@ local questTable = {
 	{ storageName = "APiratesTail.QuestLine", storage = Storage.Quest.U12_60.APiratesTail.QuestLine, storageValue = 1 },
 	{ storageName = "APiratesTail.TentuglyDoor", storage = Storage.Quest.U12_60.APiratesTail.TentuglyDoor, storageValue = 1 },
 	{ storageName = "APiratesTail.RascacoonShortcut", storage = Storage.Quest.U12_60.APiratesTail.RascacoonShortcut, storageValue = 1 },
+	{ storageName = "APiratesTail.TentuglyKilled", storage = Storage.Quest.U12_60.APiratesTail.TentuglyKilled, storageValue = 1 },
+	{ storageName = "APiratesTail.RatmiralKilled", storage = Storage.Quest.U12_60.APiratesTail.RatmiralKilled, storageValue = 1 },
 	-- { storageName = "BanutaSecretTunnel.DeeperBanutaShortcut", storage = Storage.BanutaSecretTunnel.DeeperBanutaShortcut, storageValue = 1 },
 	-- { storageName = "BarbarianArena.QuestLogGreenhorn", storage = Storage.Quest.U8_0.BarbarianArena.QuestLogGreenhorn, storageValue = 1 },
 	{ storageName = "BarbarianTest.Questline", storage = Storage.Quest.U8_0.BarbarianTest.Questline, storageValue = 8 },
@@ -58,8 +63,8 @@ local questTable = {
 	{ storageName = "CradleOfMonsters.Access.Monster", storage = Storage.Quest.U13_10.CradleOfMonsters.Access.Monster, storageValue = 1 },
 	{ storageName = "CradleOfMonsters.Access.MutatedAbomination", storage = Storage.Quest.U13_10.CradleOfMonsters.Access.MutatedAbomination, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Questline", storage = Storage.Quest.U11_40.CultsOfTibia.Questline, storageValue = 7 },
-	{ storageName = "CultsOfTibia.Minotaurs.JamesfrancisTask", storage = Storage.Quest.U11_40.CultsOfTibia.Minotaurs.JamesfrancisTask, storageValue = 1 },
-	{ storageName = "CultsOfTibia.Minotaurs.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Minotaurs.Mission, storageValue = 1 },
+	{ storageName = "CultsOfTibia.Minotaurs.JamesfrancisTask", storage = Storage.Quest.U11_40.CultsOfTibia.Minotaurs.JamesfrancisTask, storageValue = 50 },
+	{ storageName = "CultsOfTibia.Minotaurs.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Minotaurs.Mission, storageValue = 5 },
 	{ storageName = "CultsOfTibia.Minotaurs.BossTimer", storage = Storage.Quest.U11_40.CultsOfTibia.Minotaurs.BossTimer, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.MotA.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.MotA.Mission, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.MotA.Stone1", storage = Storage.Quest.U11_40.CultsOfTibia.MotA.Stone1, storageValue = 1 },
@@ -67,20 +72,20 @@ local questTable = {
 	-- { storageName = "CultsOfTibia.MotA.Stone3", storage = Storage.Quest.U11_40.CultsOfTibia.MotA.Stone3, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.MotA.Answer", storage = Storage.Quest.U11_40.CultsOfTibia.MotA.Answer, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.MotA.QuestionId", storage = Storage.Quest.U11_40.CultsOfTibia.MotA.QuestionId, storageValue = 1 },
-	{ storageName = "CultsOfTibia.Barkless.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.Mission, storageValue = 1 },
+	{ storageName = "CultsOfTibia.Barkless.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.Mission, storageValue = 7 },
 	{ storageName = "CultsOfTibia.Barkless.Sulphur", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.Sulphur, storageValue = 4 },
 	{ storageName = "CultsOfTibia.Barkless.Tar", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.Tar, storageValue = 3 },
 	{ storageName = "CultsOfTibia.Barkless.Ice", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.Ice, storageValue = 3 },
 	{ storageName = "CultsOfTibia.Barkless.Objects", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.Objects, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Barkless.Temp", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.Temp, storageValue = 1 },
-	{ storageName = "CultsOfTibia.Orcs.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Orcs.Mission, storageValue = 1 },
+	{ storageName = "CultsOfTibia.Orcs.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Orcs.Mission, storageValue = 3 },
 	{ storageName = "CultsOfTibia.Orcs.LookType", storage = Storage.Quest.U11_40.CultsOfTibia.Orcs.LookType, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Orcs.BossTimer", storage = Storage.Quest.U11_40.CultsOfTibia.Orcs.BossTimer, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.Life.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Life.Mission, storageValue = 7 },
 	-- { storageName = "CultsOfTibia.Life.BossTimer", storage = Storage.Quest.U11_40.CultsOfTibia.Life.BossTimer, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.Humans.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Humans.Mission, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.Humans.BossTimer", storage = Storage.Quest.U11_40.CultsOfTibia.Humans.BossTimer, storageValue = 1 },
-	{ storageName = "CultsOfTibia.Misguided.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Misguided.Mission, storageValue = 1 },
+	{ storageName = "CultsOfTibia.Misguided.Mission", storage = Storage.Quest.U11_40.CultsOfTibia.Misguided.Mission, storageValue = 5 },
 	{ storageName = "CultsOfTibia.Misguided.Monsters", storage = Storage.Quest.U11_40.CultsOfTibia.Misguided.Monsters, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Misguided.Time", storage = Storage.Quest.U11_40.CultsOfTibia.Misguided.Time, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Misguided.BossTimer", storage = Storage.Quest.U11_40.CultsOfTibia.Misguided.BossTimer, storageValue = 1 },
@@ -103,7 +108,6 @@ local questTable = {
 	{ storageName = "DangerousDepths.Dwarves.Points", storage = Storage.Quest.U11_50.DangerousDepths.Dwarves.Points, storageValue = 10 },
 	{ storageName = "DangerousDepths.Scouts.Points", storage = Storage.Quest.U11_50.DangerousDepths.Scouts.Points, storageValue = 10 },
 	{ storageName = "DangerousDepths.Gnomes.Points", storage = Storage.Quest.U11_50.DangerousDepths.Gnomes.Points, storageValue = 10 },
-	{ storageName = "DangerousDepths.Questline", storage = Storage.Quest.U11_50.DangerousDepths.Questline, storageValue = 1 },
 	{ storageName = "DangerousDepths.Dwarves.Home", storage = Storage.Quest.U11_50.DangerousDepths.Dwarves.Home, storageValue = 2 },
 	{ storageName = "DangerousDepths.Dwarves.Subterranean", storage = Storage.Quest.U11_50.DangerousDepths.Dwarves.Subterranean, storageValue = 2 },
 	{ storageName = "DangerousDepths.Gnomes.Measurements", storage = Storage.Quest.U11_50.DangerousDepths.Gnomes.Measurements, storageValue = 2 },
@@ -129,7 +133,7 @@ local questTable = {
 	-- { storageName = "DarkTrails.Mission16", storage = Storage.Quest.U10_50.DarkTrails.Mission16, storageValue = 1 },
 	-- { storageName = "DarkTrails.Mission17", storage = Storage.Quest.U10_50.DarkTrails.Mission17, storageValue = 1 },
 	-- { storageName = "DarkTrails.Mission18", storage = Storage.Quest.U10_50.DarkTrails.Mission18, storageValue = 1 },
-	-- { storageName = "DarkTrails.DoorQuandon", storage = Storage.Quest.U10_50.DarkTrails.DoorQuandon, storageValue = 1 },
+	{ storageName = "DarkTrails.DoorQuandon", storage = Storage.Quest.U10_50.DarkTrails.DoorQuandon, storageValue = 1 },
 	{ storageName = "DarkTrails.DoorHideout", storage = Storage.Quest.U10_50.DarkTrails.DoorHideout, storageValue = 1 },
 	-- { storageName = "Dawnport.Questline", storage = Storage.Quest.U10_55.Dawnport.Questline, storageValue = 1 },
 	-- { storageName = "Dawnport.GoMain", storage = Storage.Quest.U10_55.Dawnport.GoMain, storageValue = 1 },
@@ -190,13 +194,13 @@ local questTable = {
 	-- { storageName = "FerumbrasAscension.Shulgrax", storage = Storage.Quest.U10_90.FerumbrasAscension.Shulgrax, storageValue = 1 },
 	-- { storageName = "FerumbrasAscension.Plagirath", storage = Storage.Quest.U10_90.FerumbrasAscension.Plagirath, storageValue = 1 },
 	{ storageName = "ForgottenKnowledge.Tomes", storage = Storage.Quest.U11_02.ForgottenKnowledge.Tomes, storageValue = 1 },
-	{ storageName = "ForgottenKnowledge.LastLoreKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.LastLoreKilled, storageValue = 1 },
-	{ storageName = "ForgottenKnowledge.TimeGuardianKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.TimeGuardianKilled, storageValue = 1 },
-	{ storageName = "ForgottenKnowledge.HorrorKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.HorrorKilled, storageValue = 1 },
-	{ storageName = "ForgottenKnowledge.DragonkingKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.DragonkingKilled, storageValue = 1 },
-	{ storageName = "ForgottenKnowledge.ThornKnightKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.ThornKnightKilled, storageValue = 1 },
-	{ storageName = "ForgottenKnowledge.LloydKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.LloydKilled, storageValue = 1 },
-	{ storageName = "ForgottenKnowledge.LadyTenebrisKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.LadyTenebrisKilled, storageValue = 1 },
+	{ storageName = "ForgottenKnowledge.LastLoreKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.LastLoreKilled, storageValue = 1522018605 },
+	{ storageName = "ForgottenKnowledge.TimeGuardianKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.TimeGuardianKilled, storageValue = 1522018605 },
+	{ storageName = "ForgottenKnowledge.HorrorKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.HorrorKilled, storageValue = 1522018605 },
+	{ storageName = "ForgottenKnowledge.DragonkingKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.DragonkingKilled, storageValue = 1522018605 },
+	{ storageName = "ForgottenKnowledge.ThornKnightKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.ThornKnightKilled, storageValue = 1522018605 },
+	{ storageName = "ForgottenKnowledge.LloydKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.LloydKilled, storageValue = 1522018605 },
+	{ storageName = "ForgottenKnowledge.LadyTenebrisKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.LadyTenebrisKilled, storageValue = 1522018605 },
 	{ storageName = "ForgottenKnowledge.AccessMachine", storage = Storage.Quest.U11_02.ForgottenKnowledge.AccessMachine, storageValue = 1 },
 	{ storageName = "ForgottenKnowledge.AccessLavaTeleport", storage = Storage.Quest.U11_02.ForgottenKnowledge.AccessLavaTeleport, storageValue = 1 },
 	{ storageName = "ForgottenKnowledge.AccessDeath", storage = Storage.Quest.U11_02.ForgottenKnowledge.AccessDeath, storageValue = 1 },
@@ -313,6 +317,8 @@ local questTable = {
 	{ storageName = "TheApeCity.Started", storage = Storage.Quest.U7_6.TheApeCity.Started, storageValue = 1 },
 	{ storageName = "TheApeCity.Questline", storage = Storage.Quest.U7_6.TheApeCity.Questline, storageValue = 18 },
 	{ storageName = "TheDreamCourts.Main.Questline", storage = Storage.Quest.U12_00.TheDreamCourts.Main.Questline, storageValue = 1 },
+	{ storageName = "TheDreamCourts.WardStones.Questline", storage = Storage.Quest.U12_00.TheDreamCourts.WardStones.Questline, storageValue = 3 },
+	{ storageName = "TheDreamCourts.WardStones.Count", storage = Storage.Quest.U12_00.TheDreamCourts.WardStones.Count, storageValue = 8 },
 	{ storageName = "TheDreamCourts.HauntedHouse.Questline", storage = Storage.Quest.U12_00.TheDreamCourts.HauntedHouse.Questline, storageValue = 2 },
 	{ storageName = "TheDreamCourts.HauntedHouse.Cellar", storage = Storage.Quest.U12_00.TheDreamCourts.HauntedHouse.Cellar, storageValue = 1 },
 	{ storageName = "TheDreamCourts.BurriedCatedral.WordCount", storage = Storage.Quest.U12_00.TheDreamCourts.BurriedCatedral.WordCount, storageValue = 4 },
@@ -350,7 +356,8 @@ local questTable = {
 	{ storageName = "TheInquisitionQuest.Mission04", storage = Storage.Quest.U8_2.TheInquisitionQuest.Mission04, storageValue = 3 },
 	{ storageName = "TheInquisitionQuest.Mission05", storage = Storage.Quest.U8_2.TheInquisitionQuest.Mission05, storageValue = 3 },
 	{ storageName = "TheInquisitionQuest.Mission06", storage = Storage.Quest.U8_2.TheInquisitionQuest.Mission06, storageValue = 3 },
-	{ storageName = "TheInquisitionQuest.Mission07", storage = Storage.Quest.U8_2.TheInquisitionQuest.Mission07, storageValue = 1 },
+	{ storageName = "TheInquisitionQuest.Mission07", storage = Storage.Quest.U8_2.TheInquisitionQuest.Mission07, storageValue = 5 },
+	{ storageName = "ThePitsOfInferno.ThroneInfernatil", storage = Storage.Quest.U7_9.ThePitsOfInferno.ThroneInfernatil, storageValue = 1 },
 	{ storageName = "TheInquisitionQuest.GrofGuard", storage = Storage.Quest.U8_2.TheInquisitionQuest.GrofGuard, storageValue = 1 },
 	{ storageName = "TheInquisitionQuest.KulagGuard", storage = Storage.Quest.U8_2.TheInquisitionQuest.KulagGuard, storageValue = 1 },
 	{ storageName = "TheInquisitionQuest.TimGuard", storage = Storage.Quest.U8_2.TheInquisitionQuest.TimGuard, storageValue = 1 },
@@ -385,20 +392,25 @@ local questTable = {
 	{ storageName = "TheOrderOfTheLion.AccessEasternSide", storage = Storage.Quest.U12_40.TheOrderOfTheLion.AccessEasternSide, storageValue = 1 },
 	{ storageName = "TheOrderOfTheLion.AccessSouthernSide", storage = Storage.Quest.U12_40.TheOrderOfTheLion.AccessSouthernSide, storageValue = 1 },
 	{ storageName = "TheOrderOfTheLion.AugustinDoor", storage = Storage.Quest.U12_40.TheOrderOfTheLion.AugustinDoor, storageValue = 1 },
-	{ storageName = "TheOrderOfTheLion.KesarMission", storage = Storage.Quest.U12_40.TheOrderOfTheLion.KesarMission, storageValue = 4 },
+	{ storageName = "TheOrderOfTheLion.KesarMission", storage = Storage.Quest.U12_40.TheOrderOfTheLion.KesarMission, storageValue = 5 },
+	{ storageName = "TheOrderOfTheLion.WesTask", storage = Storage.Quest.U12_40.TheOrderOfTheLion.WesTask, storageValue = 2 },
+	{ storageName = "TheOrderOfTheLion.JehanTask", storage = Storage.Quest.U12_40.TheOrderOfTheLion.JehanTask, storageValue = 1 },
+	{ storageName = "TheOrderOfTheLion.OnfroiKills", storage = Storage.Quest.U12_40.TheOrderOfTheLion.OnfroiKills, storageValue = 20 },
+	{ storageName = "TheOrderOfTheLion.DalKills", storage = Storage.Quest.U12_40.TheOrderOfTheLion.DalKills, storageValue = 20 },
+	{ storageName = "TheOrderOfTheLion.FralTask", storage = Storage.Quest.U12_40.TheOrderOfTheLion.FralTask, storageValue = 1 },
 	-- { storageName = "ThreatenedDreams.QuestLine", storage = Storage.Quest.U11_40.ThreatenedDreams.QuestLine, storageValue = 1 },
 	{ storageName = "ThreatenedDreams.Mission01.TroubledAnimals", storage = Storage.Quest.U11_40.ThreatenedDreams.Mission01.TroubledAnimals, storageValue = 16 },
 	-- { storageName = "ThreatenedDreams.Mission02.KroazurAccess", storage = Storage.Quest.U11_40.ThreatenedDreams.Mission02.KroazurAccess, storageValue = 1 },
 	-- { storageName = "ThreatenedDreams.Mission03.AnUnlikelyCouple", storage = Storage.Quest.U11_40.ThreatenedDreams.Mission03.AnUnlikelyCouple, storageValue = 4 },
 	{ storageName = "TheSecretLibrary.Questlog", storage = Storage.Quest.U11_80.TheSecretLibrary.Questlog, storageValue = 1 },
-	{ storageName = "TheSecretLibrary.Darashia.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Darashia.Questline, storageValue = 1 },
+	{ storageName = "TheSecretLibrary.Darashia.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Darashia.Questline, storageValue = 9 },
 	{ storageName = "TheSecretLibrary.Asuras.FlammingOrchid", storage = Storage.Quest.U11_80.TheSecretLibrary.Asuras.FlammingOrchid, storageValue = 1 },
-	{ storageName = "TheSecretLibrary.Asuras.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Asuras.Questline, storageValue = 1 },
+	{ storageName = "TheSecretLibrary.Asuras.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Asuras.Questline, storageValue = 7 },
 	{ storageName = "TheSecretLibrary.LibraryPermission", storage = Storage.Quest.U11_80.TheSecretLibrary.LibraryPermission, storageValue = 7 },
 	{ storageName = "TheSecretLibrary.Library.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Library.Questline, storageValue = 1 },
-	{ storageName = "TheSecretLibrary.Library.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Library.Questline, storageValue = 1 },
-	{ storageName = "TheSecretLibrary.Library.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.Questline, storageValue = 2 },
-	{ storageName = "TheSecretLibrary.Library.LiquidDeath.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.LiquidDeath.Questline, storageValue = 4 },
+	{ storageName = "TheSecretLibrary.MoTA.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.Questline, storageValue = 8 },
+	{ storageName = "TheSecretLibrary.LiquidDeath.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.LiquidDeath.Questline, storageValue = 8 },
+	{ storageName = "TheSecretLibrary.SmallIslands.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.SmallIslands.Questline, storageValue = 4 },
 	{ storageName = "TheSecretLibrary.FalconBastion.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.FalconBastion.Questline, storageValue = 6 },
 	{ storageName = "TheSecretLibrary.FalconBastion.KillingBosses", storage = Storage.Quest.U11_80.TheSecretLibrary.FalconBastion.KillingBosses, storageValue = 6 },
 	{ storageName = "TheShatteredIsles.DefaultStart", storage = Storage.Quest.U7_8.TheShatteredIsles.DefaultStart, storageValue = 3 },
@@ -428,7 +440,7 @@ local questTable = {
 	{ storageName = "TheTravellingTrader.Mission04", storage = Storage.Quest.U8_1.TheTravellingTrader.Mission04, storageValue = 3 },
 	{ storageName = "TheTravellingTrader.Mission05", storage = Storage.Quest.U8_1.TheTravellingTrader.Mission05, storageValue = 3 },
 	{ storageName = "TheTravellingTrader.Mission06", storage = Storage.Quest.U8_1.TheTravellingTrader.Mission06, storageValue = 2 },
-	-- { storageName = "TheTravellingTrader.Mission07", storage = Storage.Quest.U8_1.TheTravellingTrader.Mission07, storageValue = 1 },
+	{ storageName = "TheTravellingTrader.Mission07", storage = Storage.Quest.U8_1.TheTravellingTrader.Mission07, storageValue = 1 },
 	-- { storageName = "TheWhiteRavenMonastery.QuestLog", storage = Storage.Quest.U7_24.TheWhiteRavenMonastery.QuestLog, storageValue = 1 },
 	-- { storageName = "TheWhiteRavenMonastery.Passage", storage = Storage.Quest.U7_24.TheWhiteRavenMonastery.Passage, storageValue = 2 },
 	-- { storageName = "TheWhiteRavenMonastery.Diary", storage = Storage.Quest.U7_24.TheWhiteRavenMonastery.Diary, storageValue = 2 },
@@ -497,14 +509,11 @@ local function playerFreeQuestStart(playerId, index)
 		end
 
 		local questData = questTable[index]
-		local currentStorageValue = player:getStorageValue(questData.storage)
-
 		if not questData.storage then
 			logger.warn("[Freequest System]: error storage for '" .. questData.storageName .. "' is nil for the index")
-		elseif currentStorageValue ~= questData.storageValue then
+		elseif player:getStorageValue(questData.storage) < questData.storageValue then
+			-- only raise: never undo progress or boss cooldowns the player already has
 			player:setStorageValue(questData.storage, questData.storageValue)
-		elseif currentStorageValue == -1 then
-			logger.warn("[Freequest System]: warning Storage '" .. questData.storageName .. "' currently nil for player ID " .. playerId)
 		end
 	end
 
