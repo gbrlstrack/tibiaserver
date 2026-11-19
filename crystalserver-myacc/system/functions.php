@@ -1323,7 +1323,7 @@ function getTopPlayers($limit = 5)
   $cache = Cache::getInstance();
   if ($cache->enabled()) {
     $tmp = '';
-    if ($cache->fetch('top_' . $limit . '_level', $tmp)) {
+    if ($cache->fetch('top_public_' . $limit . '_level', $tmp)) {
       $players = unserialize($tmp);
     }
   }
@@ -1369,7 +1369,7 @@ function getTopPlayers($limit = 5)
     unset($player);
 
     if ($cache->enabled()) {
-      $cache->set('top_' . $limit . '_level', serialize($players), 120);
+      $cache->set('top_public_' . $limit . '_level', serialize($players), 120);
     }
   }
 

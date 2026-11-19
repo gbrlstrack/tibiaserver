@@ -138,6 +138,10 @@ if (!$player->isLoaded()) {
 }
 
 if ($player->isLoaded() && !$player->isDeleted()) {
+    if (preg_match('/sample|test/i', $player->getName())) {
+        echo generate_search_form(true);
+        return;
+    }
     $title = $player->getName() . ' - ' . $title;
     $account = $player->getAccount();
     $rows = 0;
@@ -548,7 +552,7 @@ WHERE killers.death_id = '" . $death['id'] . "' ORDER BY killers.final_hit DESC,
     if ($db->hasColumn('players', 'deletion'))
         $deleted = 'deletion';
 
-    $query = $db->query('SELECT `name`, `level`, `vocation`' . $promotion . ' FROM `players` WHERE `name` LIKE  ' . $db->quote('%' . $name . '%') . ' AND ' . $deleted . ' != 1 LIMIT ' . (int)config('characters_search_limit') . ';');
+    $query = $db->query('SELECT `name`, `level`, `vocation`' . $promotion . ' FROM `players` WHERE `name` LIKE  ' . $db->quote('%' . $name . '%') . " AND LOWER(`name`) NOT LIKE '%sample%' AND LOWER(`name`) NOT LIKE '%test%' AND " . $deleted . ' != 1 LIMIT ' . (int)config('characters_search_limit') . ';');
     if ($query->rowCount() > 0) {
         echo 'Did you mean:<ul>';
         foreach ($query as $player) {
