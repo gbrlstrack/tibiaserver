@@ -1347,7 +1347,7 @@ function getTopPlayers($limit = 5)
           implode(', ', config('highscores_ids_hidden')) .
           ') AND `' .
           $deleted .
-          '` = 0 AND `account_id` != 1 ORDER BY `experience` DESC LIMIT ' .
+          '` = 0 AND `account_id` != 1 AND LOWER(`name`) NOT LIKE \'%sample%\' AND LOWER(`name`) NOT LIKE \'%test%\' ORDER BY `experience` DESC LIMIT ' .
           (int) $limit
       )
       ->fetchAll();

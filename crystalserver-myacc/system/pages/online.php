@@ -23,6 +23,7 @@ if (!$selectedWorld && count($worlds) > 0) {
 	$selectedWorld = $worlds[0];
 }
 $w_sql = $selectedWorld ? ' AND `players`.`world_id` = ' . (int)$selectedWorld['id'] . ' ' : '';
+$w_sql .= " AND LOWER(`players`.`name`) NOT LIKE '%sample%' AND LOWER(`players`.`name`) NOT LIKE '%test%' ";
 
 if($config['account_country'])
 	require SYSTEM . 'countries.conf.php';
