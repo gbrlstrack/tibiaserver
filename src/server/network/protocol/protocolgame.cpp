@@ -676,17 +676,12 @@ void ProtocolGame::login(const std::string &name, uint32_t accountId, OperatingS
 			return;
 		}
 
-		bool maxClientsByIP = g_configManager().getBoolean(TOGGLE_MAX_CONNECTIONS_BY_IP);
-		if (maxClientsByIP && !player->hasFlag(PlayerFlags_t::CanAlwaysLogin)) {
-			uint32_t ip = player->getIP();
-			std::vector<std::shared_ptr<Player>> playersByIP = g_game().getPlayersByIP(ip);
-			uint32_t maxConnections = static_cast<uint32_t>(g_configManager().getNumber(MAX_IP_CONNECTIONS));
-			if ((playersByIP.size() + 1) > maxConnections) {
-				std::stringstream maxConnectMsg;
-				maxConnectMsg << "You have been disconnected. The maximum number of connections allowed per IP is " << maxConnections << ".";
-				disconnectClient(maxConnectMsg.str().c_str());
-				return;
-			}
+		// This is a game-session limit. Website authentication does not pass through ProtocolGame.
+		uint32_t ip = player->getIP();
+		std::vector<std::shared_ptr<Player>> playersByIP = g_game().getPlayersByIP(ip);
+		if (!playersByIP.empty()) {
+			disconnectClient("Only one game client may be connected from this IP address at a time.");
+			return;
 		}
 
 		if (g_configManager().getBoolean(ONLY_PREMIUM_ACCOUNT) && !player->isPremium() && (player->getGroup()->id < GROUP_TYPE_GAMEMASTER || player->getAccountType() < ACCOUNT_TYPE_GAMEMASTER)) {
@@ -695,9 +690,8 @@ void ProtocolGame::login(const std::string &name, uint32_t accountId, OperatingS
 		}
 
 		auto onlineCount = g_game().getPlayersByAccount(player->getAccount()).size();
-		auto maxOnline = g_configManager().getNumber(MAX_PLAYERS_PER_ACCOUNT);
-		if (player->getAccountType() < ACCOUNT_TYPE_GAMEMASTER && onlineCount >= maxOnline) {
-			disconnectClient(fmt::format("You may only login with {} character{}\nof your account at the same time.", maxOnline, maxOnline > 1 ? "s" : ""));
+		if (onlineCount >= 1) {
+			disconnectClient("You may only login with one character from your account at a time.");
 			return;
 		}
 

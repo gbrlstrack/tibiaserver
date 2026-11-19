@@ -95,8 +95,9 @@ replaceKickOnLogin = true
 maxPacketsPerSecond = 25
 maxPlayersOnlinePerAccount = 1
 maxPlayersOutsidePZPerAccount = 1
-toggleMaxConnectionsByIP = false
-maxIPConnections = 3
+-- Game clients: allow only one active connection per IP. Website logins are unaffected.
+toggleMaxConnectionsByIP = true
+maxIPConnections = 1
 
 -- Player Concurrency Lock
 -- NOTE: togglePlayerLock blocks character logins during web transactions (marketplace, admin changes, character bazaar)
