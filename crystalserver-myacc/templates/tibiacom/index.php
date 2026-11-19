@@ -18,7 +18,7 @@ function getTotalPlayersOnline()
       $players += (int)($item['players'] ?? 0);
     }
   }
-  return $servers == 0 ? 'All Worlds Offline' : ($players > 0 ? "$players Players Online" : "$servers Worlds Online");
+  return $servers == 0 ? 'All Worlds Offline' : "$players Players Online";
 }
 ?>
 <?php if (!empty($config['eclipse_enabled'])) { echo '<!doctype html>'; } ?>
