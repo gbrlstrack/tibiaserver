@@ -677,11 +677,13 @@ void ProtocolGame::login(const std::string &name, uint32_t accountId, OperatingS
 		}
 
 		// This is a game-session limit. Website authentication does not pass through ProtocolGame.
-		uint32_t ip = player->getIP();
-		std::vector<std::shared_ptr<Player>> playersByIP = g_game().getPlayersByIP(ip);
-		if (!playersByIP.empty()) {
-			disconnectClient("Only one game client may be connected from this IP address at a time.");
-			return;
+		if (player->getAccountType() < ACCOUNT_TYPE_GAMEMASTER) {
+			uint32_t ip = player->getIP();
+			std::vector<std::shared_ptr<Player>> playersByIP = g_game().getPlayersByIP(ip);
+			if (!playersByIP.empty()) {
+				disconnectClient("Only one game client may be connected from this IP address at a time.");
+				return;
+			}
 		}
 
 		if (g_configManager().getBoolean(ONLY_PREMIUM_ACCOUNT) && !player->isPremium() && (player->getGroup()->id < GROUP_TYPE_GAMEMASTER || player->getAccountType() < ACCOUNT_TYPE_GAMEMASTER)) {
@@ -690,7 +692,7 @@ void ProtocolGame::login(const std::string &name, uint32_t accountId, OperatingS
 		}
 
 		auto onlineCount = g_game().getPlayersByAccount(player->getAccount()).size();
-		if (onlineCount >= 1) {
+		if (player->getAccountType() < ACCOUNT_TYPE_GAMEMASTER && onlineCount >= 1) {
 			disconnectClient("You may only login with one character from your account at a time.");
 			return;
 		}
