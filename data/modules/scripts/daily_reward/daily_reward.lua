@@ -117,7 +117,7 @@ DailyReward = {
 			items = { 35289, 35290, 35286, 35287, 35285, 35288, 44067, 50295 },
 			freeAccount = 1,
 			premiumAccount = 1,
-			itemCharges = 14400,
+			itemCharges = 15000,
 		},
 		[3] = {
 			type = DAILY_REWARD_TYPE_XP_BOOST,
@@ -137,7 +137,7 @@ DailyReward = {
 			items = { 35289, 35290, 35286, 35287, 35285, 35288, 44067, 50295 },
 			freeAccount = 1,
 			premiumAccount = 1,
-			itemCharges = 14400,
+			itemCharges = 15000,
 		},
 		[6] = {
 			type = DAILY_REWARD_TYPE_XP_BOOST,
