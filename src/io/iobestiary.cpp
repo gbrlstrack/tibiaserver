@@ -613,7 +613,11 @@ void IOBestiary::sendBuyCharmRune(const std::shared_ptr<Player> &player, uint8_t
 		}
 
 		const auto &mType = g_monsters().getMonsterTypeByRaceId(raceId);
-		if (mType && charm->category == CHARM_MAJOR) {
+		if (!mType || mType->isBoss() || mType->info.isRewardBoss) {
+			return;
+		}
+
+		if (charm->category == CHARM_MAJOR) {
 			const uint32_t killedAmount = player->getBestiaryKillCount(raceId);
 			if (killedAmount < mType->info.bestiaryToUnlock) {
 				return;
@@ -751,7 +755,7 @@ std::vector<uint16_t> IOBestiary::getBestiaryStageTwo(const std::shared_ptr<Play
 		const auto &mtype = g_monsters().getMonsterType(monsterTypeName);
 		const uint32_t thisKilled = player->getBestiaryKillCount(monsterTypeRaceId);
 
-		if (mtype && thisKilled >= mtype->info.bestiarySecondUnlock) {
+		if (mtype && !mtype->isBoss() && !mtype->info.isRewardBoss && thisKilled >= mtype->info.bestiarySecondUnlock) {
 			stageTwoMonsters.insert(monsterTypeRaceId);
 		}
 	}
