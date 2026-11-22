@@ -65932,73 +65932,73 @@
 	<item id="35279" article="an" name="durable exercise sword">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="1800" />
+		<attribute key="charges" value="2000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35280" article="an" name="durable exercise axe">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="1800" />
+		<attribute key="charges" value="2000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35281" article="an" name="durable exercise club">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="1800" />
+		<attribute key="charges" value="2000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35282" article="an" name="durable exercise bow">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="1800" />
+		<attribute key="charges" value="2000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35283" article="an" name="durable exercise rod">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="1800" />
+		<attribute key="charges" value="2000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35284" article="an" name="durable exercise wand">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="1800" />
+		<attribute key="charges" value="2000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35285" article="an" name="lasting exercise sword">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="14400" />
+		<attribute key="charges" value="15000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35286" article="an" name="lasting exercise axe">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="14400" />
+		<attribute key="charges" value="15000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35287" article="an" name="lasting exercise club">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="14400" />
+		<attribute key="charges" value="15000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35288" article="an" name="lasting exercise bow">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="14400" />
+		<attribute key="charges" value="15000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35289" article="an" name="lasting exercise rod">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="14400" />
+		<attribute key="charges" value="15000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35290" article="an" name="lasting exercise wand">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="14400" />
+		<attribute key="charges" value="15000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="35291" name="Rita's letter">
@@ -76937,13 +76937,13 @@
 	<item id="44066" article="an" name="durable exercise shield">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="1800" />
+		<attribute key="charges" value="2000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="44067" article="an" name="lasting exercise shield">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="14400" />
+		<attribute key="charges" value="15000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="44073" name="cave bench">
@@ -85986,13 +85986,13 @@
 	<item id="50294" article="an" name="durable exercise wraps">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="1800" />
+		<attribute key="charges" value="2000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="50295" article="an" name="lasting exercise wraps">
 		<attribute key="primarytype" value="exercise weapons" />
 		<attribute key="showCharges" value="1" />
-		<attribute key="charges" value="14400" />
+		<attribute key="charges" value="15000" />
 		<attribute key="weight" value="1000" />
 	</item>
 	<item id="50296" article="a" name="skill trainer">
@@ -90404,5 +90404,197 @@
 		<attribute key="decayTo" value="0" />
 		<attribute key="duration" value="60" />
 		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="55000" article="a" name="daily exercise sword">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="45000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55001" article="a" name="daily exercise axe">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="45000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55002" article="a" name="daily exercise club">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="45000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55003" article="a" name="daily exercise bow">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="45000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55004" article="a" name="daily exercise rod">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="45000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55005" article="a" name="daily exercise wand">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="45000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55006" article="a" name="daily exercise shield">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="45000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55007" article="a" name="daily exercise wraps">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="45000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55008" article="an" name="boosted exercise sword">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="500" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55009" article="an" name="boosted exercise axe">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="500" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55010" article="an" name="boosted exercise club">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="500" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55011" article="an" name="boosted exercise bow">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="500" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55012" article="an" name="boosted exercise rod">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="500" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55013" article="an" name="boosted exercise wand">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="500" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55014" article="an" name="boosted exercise shield">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="500" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55015" article="an" name="boosted exercise wraps">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="500" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55016" article="a" name="durable boosted exercise sword">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="2000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55017" article="a" name="durable boosted exercise axe">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="2000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55018" article="a" name="durable boosted exercise club">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="2000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55019" article="a" name="durable boosted exercise bow">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="2000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55020" article="a" name="durable boosted exercise rod">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="2000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55021" article="a" name="durable boosted exercise wand">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="2000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55022" article="a" name="durable boosted exercise shield">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="2000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55023" article="a" name="durable boosted exercise wraps">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="2000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55024" article="a" name="lasting boosted exercise sword">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="15000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55025" article="a" name="lasting boosted exercise axe">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="15000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55026" article="a" name="lasting boosted exercise club">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="15000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55027" article="a" name="lasting boosted exercise bow">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="15000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55028" article="a" name="lasting boosted exercise rod">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="15000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55029" article="a" name="lasting boosted exercise wand">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="15000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55030" article="a" name="lasting boosted exercise shield">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="15000" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="55031" article="a" name="lasting boosted exercise wraps">
+		<attribute key="primarytype" value="exercise weapons" />
+		<attribute key="showCharges" value="1" />
+		<attribute key="charges" value="15000" />
+		<attribute key="weight" value="1000" />
 	</item>
 </items>
