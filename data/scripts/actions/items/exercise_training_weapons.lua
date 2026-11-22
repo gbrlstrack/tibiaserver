@@ -38,6 +38,42 @@ local exerciseWeaponsTable = {
 	[50293] = { skill = SKILL_FIST, effect = CONST_ANI_WHIRLWINDAXE },
 	[50294] = { skill = SKILL_FIST, effect = CONST_ANI_WHIRLWINDAXE },
 	[50295] = { skill = SKILL_FIST, effect = CONST_ANI_WHIRLWINDAXE },
+	-- DAILY
+	[55000] = { skill = SKILL_SWORD },
+	[55001] = { skill = SKILL_AXE },
+	[55002] = { skill = SKILL_CLUB },
+	[55003] = { skill = SKILL_DISTANCE, effect = CONST_ANI_SIMPLEARROW, allowFarUse = true },
+	[55004] = { skill = SKILL_MAGLEVEL, effect = CONST_ANI_SMALLICE, allowFarUse = true },
+	[55005] = { skill = SKILL_MAGLEVEL, effect = CONST_ANI_FIRE, allowFarUse = true },
+	[55006] = { skill = SKILL_SHIELD },
+	[55007] = { skill = SKILL_FIST, effect = CONST_ANI_WHIRLWINDAXE },
+	-- BOOSTED (500 charges)
+	[55008] = { skill = SKILL_SWORD, speedMultiplier = 2 },
+	[55009] = { skill = SKILL_AXE, speedMultiplier = 2 },
+	[55010] = { skill = SKILL_CLUB, speedMultiplier = 2 },
+	[55011] = { skill = SKILL_DISTANCE, effect = CONST_ANI_SIMPLEARROW, allowFarUse = true, speedMultiplier = 2 },
+	[55012] = { skill = SKILL_MAGLEVEL, effect = CONST_ANI_SMALLICE, allowFarUse = true, speedMultiplier = 2 },
+	[55013] = { skill = SKILL_MAGLEVEL, effect = CONST_ANI_FIRE, allowFarUse = true, speedMultiplier = 2 },
+	[55014] = { skill = SKILL_SHIELD, speedMultiplier = 2 },
+	[55015] = { skill = SKILL_FIST, effect = CONST_ANI_WHIRLWINDAXE, speedMultiplier = 2 },
+	-- DURABLE BOOSTED (2000 charges)
+	[55016] = { skill = SKILL_SWORD, speedMultiplier = 2 },
+	[55017] = { skill = SKILL_AXE, speedMultiplier = 2 },
+	[55018] = { skill = SKILL_CLUB, speedMultiplier = 2 },
+	[55019] = { skill = SKILL_DISTANCE, effect = CONST_ANI_SIMPLEARROW, allowFarUse = true, speedMultiplier = 2 },
+	[55020] = { skill = SKILL_MAGLEVEL, effect = CONST_ANI_SMALLICE, allowFarUse = true, speedMultiplier = 2 },
+	[55021] = { skill = SKILL_MAGLEVEL, effect = CONST_ANI_FIRE, allowFarUse = true, speedMultiplier = 2 },
+	[55022] = { skill = SKILL_SHIELD, speedMultiplier = 2 },
+	[55023] = { skill = SKILL_FIST, effect = CONST_ANI_WHIRLWINDAXE, speedMultiplier = 2 },
+	-- LASTING BOOSTED (15000 charges)
+	[55024] = { skill = SKILL_SWORD, speedMultiplier = 2 },
+	[55025] = { skill = SKILL_AXE, speedMultiplier = 2 },
+	[55026] = { skill = SKILL_CLUB, speedMultiplier = 2 },
+	[55027] = { skill = SKILL_DISTANCE, effect = CONST_ANI_SIMPLEARROW, allowFarUse = true, speedMultiplier = 2 },
+	[55028] = { skill = SKILL_MAGLEVEL, effect = CONST_ANI_SMALLICE, allowFarUse = true, speedMultiplier = 2 },
+	[55029] = { skill = SKILL_MAGLEVEL, effect = CONST_ANI_FIRE, allowFarUse = true, speedMultiplier = 2 },
+	[55030] = { skill = SKILL_SHIELD, speedMultiplier = 2 },
+	[55031] = { skill = SKILL_FIST, effect = CONST_ANI_WHIRLWINDAXE, speedMultiplier = 2 },
 }
 
 local dummies = Game.getDummies()
@@ -138,7 +174,10 @@ local function exerciseTrainingEvent(playerId, tilePosition, weaponId, dummyId)
 	end
 
 	local vocation = player:getVocation()
-	_G.OnExerciseTraining[playerId].event = addEvent(exerciseTrainingEvent, (vocation:getBaseAttackSpeed() / configManager.getFloat(configKeys.RATE_EXERCISE_TRAINING_SPEED)) * eventSpeedMultiplier, playerId, tilePosition, weaponId, dummyId)
+	local weaponSpeedMultiplier = exerciseWeaponsTable[weaponId].speedMultiplier or 1
+	local baseInterval = vocation:getBaseAttackSpeed() / configManager.getFloat(configKeys.RATE_EXERCISE_TRAINING_SPEED)
+	local interval = baseInterval * eventSpeedMultiplier / weaponSpeedMultiplier
+	_G.OnExerciseTraining[playerId].event = addEvent(exerciseTrainingEvent, interval, playerId, tilePosition, weaponId, dummyId)
 	return true
 end
 
