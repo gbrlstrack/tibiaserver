@@ -97,6 +97,12 @@ foreach ($status as $eclipseWorld) {
         </section>
         <?php include __DIR__ . '/../boxes/rank.php'; ?>
         <?php if (!empty($config['discord_link'])) { include __DIR__ . '/../boxes/discord.php'; } ?>
+        <section class="eclipse-panel eclipse-opentibialist">
+            <h2 class="eclipse-heading">OpenTibiaList</h2>
+            <div class="eclipse-panel-body">
+                <iframe src="https://opentibialist.eu/embed/222" width="340" height="148" style="border:0;overflow:hidden;max-width:100%;display:block;" scrolling="no" loading="lazy" title="StrackOT — OpenTibiaList"></iframe>
+            </div>
+        </section>
         <section class="eclipse-panel eclipse-webshop" aria-labelledby="eclipse-webshop-title">
             <h2 id="eclipse-webshop-title" class="eclipse-heading"><span class="eclipse-webshop-mark" aria-hidden="true">✦</span> Webshop <span class="eclipse-webshop-mark" aria-hidden="true">✦</span></h2>
             <div class="eclipse-webshop-body">
