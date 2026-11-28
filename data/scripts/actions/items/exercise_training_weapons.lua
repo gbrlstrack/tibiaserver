@@ -119,13 +119,15 @@ local function exerciseTrainingEvent(playerId, tilePosition, weaponId, dummyId)
 		return false
 	end
 
-	if player:getItemCount(weaponId) <= 0 then
+	local trackedWeaponUid = _G.OnExerciseTraining[playerId].weapon
+	local weapon = trackedWeaponUid and Item(trackedWeaponUid) or player:getItemById(weaponId, true)
+	if not weapon or player:getItemCount(weaponId) <= 0 then
 		player:sendTextMessage(MESSAGE_FAILURE, "You need the training weapon in the backpack, the training has stopped.")
 		leaveExerciseTraining(playerId, targetItem)
 		return false
 	end
 
-	local weapon = player:getItemById(weaponId, true)
+	local trackedWeapon = _G.OnExerciseTraining[playerId].weapon
 	if not weapon:isItem() or not weapon:hasAttribute(ITEM_ATTRIBUTE_CHARGES) then
 		player:sendTextMessage(MESSAGE_FAILURE, "The selected item is not a training weapon, the training has stopped.")
 		leaveExerciseTraining(playerId, targetItem)
@@ -177,6 +179,7 @@ local function exerciseTrainingEvent(playerId, tilePosition, weaponId, dummyId)
 	local weaponSpeedMultiplier = exerciseWeaponsTable[weaponId].speedMultiplier or 1
 	local baseInterval = vocation:getBaseAttackSpeed() / configManager.getFloat(configKeys.RATE_EXERCISE_TRAINING_SPEED)
 	local interval = baseInterval * eventSpeedMultiplier / weaponSpeedMultiplier
+	_G.OnExerciseTraining[playerId].weapon = weapon.uid
 	_G.OnExerciseTraining[playerId].event = addEvent(exerciseTrainingEvent, interval, playerId, tilePosition, weaponId, dummyId)
 	return true
 end

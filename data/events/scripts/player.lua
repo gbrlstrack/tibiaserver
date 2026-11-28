@@ -242,7 +242,35 @@ end
 
 local exhaust = {}
 
+local function containsBoundReward(player, candidate)
+	if not candidate then
+		return false
+	end
+	if candidate:getOwnerId() == player:getGuid() then
+		return true
+	end
+	if candidate:isContainer() then
+		for _, nested in ipairs(candidate:getItems()) do
+			if containsBoundReward(player, nested) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, toCylinder)
+	if containsBoundReward(self, item) then
+		local destinationPlayer = toCylinder and toCylinder.getPlayer and toCylinder:getPlayer()
+		local destinationContainer = toCylinder and toCylinder.getItems and toCylinder
+		local nestedItem = destinationContainer and destinationContainer:getItemById(item:getId(), true)
+		local isSelfMove = nestedItem and nestedItem.uid == item.uid
+		if (destinationPlayer and destinationPlayer:getGuid() ~= self:getGuid()) or (toPosition.x ~= CONTAINER_POSITION and toPosition.x ~= 65535) or (destinationContainer and not isSelfMove) then
+			self:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
+			return false
+		end
+	end
+
 	if item:getActionId() == IMMOVABLE_ACTION_ID then
 		self:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
 		return false
@@ -471,6 +499,10 @@ function Player:onTurn(direction)
 end
 
 function Player:onTradeRequest(target, item)
+	if containsBoundReward(self, item) then
+		return false
+	end
+
 	if item:getActionId() == IMMOVABLE_ACTION_ID then
 		return false
 	end
