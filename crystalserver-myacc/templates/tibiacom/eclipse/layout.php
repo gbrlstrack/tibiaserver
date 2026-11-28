@@ -100,7 +100,9 @@ foreach ($status as $eclipseWorld) {
         <section class="eclipse-panel eclipse-opentibialist">
             <h2 class="eclipse-heading">OpenTibiaList</h2>
             <div class="eclipse-panel-body">
-                <iframe src="https://opentibialist.eu/embed/222" width="340" height="148" style="border:0;overflow:hidden;max-width:100%;display:block;" scrolling="no" loading="lazy" title="StrackOT — OpenTibiaList"></iframe>
+                <div class="eclipse-opentibialist-frame">
+                    <iframe src="https://opentibialist.eu/embed/222" width="340" height="148" scrolling="no" loading="lazy" title="StrackOT — OpenTibiaList"></iframe>
+                </div>
             </div>
         </section>
         <section class="eclipse-panel eclipse-webshop" aria-labelledby="eclipse-webshop-title">
