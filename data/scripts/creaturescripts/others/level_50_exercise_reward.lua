@@ -75,7 +75,6 @@ function modal.onModalWindow(player, id, buttonId, choiceId)
 		sendStatus(player)
 		return true
 	end
-	item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "This exercise weapon is bound to its owner and cannot be traded or sold.")
 	item:setAttribute(ITEM_ATTRIBUTE_CHARGES, charges)
 	item:setOwner(player)
 	local inbox = player:getStoreInbox()
@@ -88,9 +87,7 @@ function modal.onModalWindow(player, id, buttonId, choiceId)
 
 	player:setStorageValue(rewardStorage, 1)
 	if not player:save() then
-		player:setStorageValue(rewardStorage, -1)
-		item:remove()
-		player:sendTextMessage(MESSAGE_FAILURE, "Não foi possível salvar a recompensa. Tente novamente.")
+		player:sendTextMessage(MESSAGE_FAILURE, "Não foi possível confirmar o salvamento. Relogue e confira a Store Inbox antes de tentar novamente.")
 		sendStatus(player)
 		return true
 	end
