@@ -27,14 +27,5 @@
         image.addEventListener('error', hide, { once: true });
         if (image.complete && image.naturalWidth === 0) hide();
     });
-    document.querySelectorAll('.eclipse-opentibialist-frame').forEach(frame => {
-        // Keep the external widget's fixed viewport and scale the whole card to fit.
-        const fit = () => frame.style.setProperty('--embed-scale', Math.min(1, frame.clientWidth / 300));
-        fit();
-        if ('ResizeObserver' in window) {
-            new ResizeObserver(fit).observe(frame);
-        } else {
-            window.addEventListener('resize', fit);
-        }
-    });
+
 })();

@@ -70,6 +70,9 @@ foreach ($status as $eclipseWorld) {
                 <?= template_place_holder('center_top') . $content; ?>
             </div>
         </section>
+        <div class="eclipse-opentibialist-frame">
+            <iframe src="https://opentibialist.eu/embed/222/compact" width="300" height="68" style="display:block;border:0;overflow:hidden;max-width:100%;" scrolling="no" loading="lazy" title="StrackOT — OpenTibiaList"></iframe>
+        </div>
         <footer class="eclipse-footer">
             <?= template_footer(); ?>
             <?php if (!empty($config['template_allow_change'])) { echo template_form(); } ?>
@@ -97,14 +100,6 @@ foreach ($status as $eclipseWorld) {
         </section>
         <?php include __DIR__ . '/../boxes/rank.php'; ?>
         <?php if (!empty($config['discord_link'])) { include __DIR__ . '/../boxes/discord.php'; } ?>
-        <section class="eclipse-panel eclipse-opentibialist">
-            <h2 class="eclipse-heading">OpenTibiaList</h2>
-            <div class="eclipse-panel-body">
-                <div class="eclipse-opentibialist-frame">
-                    <iframe src="https://opentibialist.eu/embed/222/compact" width="300" height="68" scrolling="no" loading="lazy" title="StrackOT — OpenTibiaList"></iframe>
-                </div>
-            </div>
-        </section>
         <section class="eclipse-panel eclipse-webshop" aria-labelledby="eclipse-webshop-title">
             <h2 id="eclipse-webshop-title" class="eclipse-heading"><span class="eclipse-webshop-mark" aria-hidden="true">✦</span> Webshop <span class="eclipse-webshop-mark" aria-hidden="true">✦</span></h2>
             <div class="eclipse-webshop-body">
@@ -122,5 +117,5 @@ foreach ($status as $eclipseWorld) {
 </div>
 <?= template_place_holder('body_end'); ?>
 <div id="HelperDivContainer" role="tooltip"><div class="HelperDivArrow"></div><div id="HelperDivHeadline"></div><div id="HelperDivText"></div></div>
-<script defer src="<?= eclipse_escape($template_path); ?>/js/eclipse.js?v=20261128-compact-embed"></script>
+<script defer src="<?= eclipse_escape($template_path); ?>/js/eclipse.js?v=20261128-footer-embed"></script>
 <script src="<?= eclipse_escape($template_path); ?>/js/generic.js"></script>

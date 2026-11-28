@@ -267,7 +267,7 @@ function getTotalPlayersOnline()
     </script>
     <?php if (!empty($config['eclipse_enabled'])): ?>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse.css?v=20261112-boosted-portraits">
+        <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse.css?v=20261128-footer-embed">
         <link rel="stylesheet" href="<?= $template_path; ?>/css/eclipse-components.css?v=20261110-v1">
         <script defer src="<?= $template_path; ?>/js/eclipse-components.js?v=20261110-v1"></script>
         <?php foreach (['account', 'community', 'content', 'social', 'bazaar', 'commerce'] as $eclipseDomain): ?>
