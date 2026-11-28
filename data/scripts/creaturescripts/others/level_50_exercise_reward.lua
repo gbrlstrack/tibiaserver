@@ -119,14 +119,19 @@ function login.onLogin(player)
 	player:registerEvent("Level50ExerciseRewardOpcode")
 	player:registerEvent("Level50ExerciseRewardModal")
 	player:registerEvent("Level50ExerciseRewardLogout")
-	sendStatus(player)
+	addEvent(function(playerId)
+		local onlinePlayer = Player(playerId)
+		if onlinePlayer then
+			sendStatus(onlinePlayer)
+		end
+	end, 1000, player:getId())
 	return true
 end
 login:register()
 
 local advance = CreatureEvent("Level50ExerciseRewardAdvance")
 function advance.onAdvance(player, skill, oldLevel, newLevel)
-	if skill == SKILL_LEVEL and oldLevel < 50 and newLevel >= 50 then
+		if skill == SKILL_LEVEL and oldLevel < 50 and newLevel >= 50 then
 		sendStatus(player)
 	end
 	return true
