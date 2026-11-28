@@ -20,10 +20,10 @@ local function sendModal(player)
 		return
 	end
 
-	local window = ModalWindow({ title = "Presente de level 50", message = "Escolha uma arma de treino com 15.000 cargas. Ela ficará vinculada a este personagem." })
-	for _, itemId in ipairs(weapons) do
+	local window = ModalWindow(modalId, "Presente de level 50", "Escolha uma arma de treino com 15.000 cargas. Ela ficará vinculada a este personagem.")
+	for choiceId, itemId in ipairs(weapons) do
 		local itemType = ItemType(itemId)
-		window:addChoice(itemType:getName())
+		window:addChoice(choiceId, itemType:getName())
 	end
 	window:addButton(0, "Resgatar")
 	window:addButton(1, "Fechar")
@@ -57,12 +57,12 @@ function modal.onModalWindow(player, id, buttonId, choiceId)
 		return true
 	end
 	pending[guid] = nil
-	if buttonId ~= modalButtonClaim or not canClaim(player) or choiceId < 0 or choiceId >= #weapons then
+	local itemId = weapons[choiceId]
+	if buttonId ~= modalButtonClaim or not canClaim(player) or not itemId then
 		sendStatus(player)
 		return true
 	end
 
-	local itemId = weapons[choiceId + 1]
 	local itemType = ItemType(itemId)
 	if not itemType then
 		sendStatus(player)
@@ -91,34 +91,16 @@ function modal.onModalWindow(player, id, buttonId, choiceId)
 		sendStatus(player)
 		return true
 	end
-	player:sendExtendedOpcode(opcode, "claimed")
-
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Você recebeu uma %s vinculada, com %d cargas.", itemType:getName(), charges))
 	sendStatus(player)
 	return true
 end
 modal:register()
 
-	if item:getOwnerId() == self:getGuid() then
-		local destinationPlayer = toCylinder and toCylinder.getPlayer and toCylinder:getPlayer()
-		if destinationPlayer and destinationPlayer:getGuid() ~= self:getGuid() then
-			self:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
-			return false
-		end
-		if toPosition.x ~= CONTAINER_POSITION and toPosition.x ~= 65535 then
-			self:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
-			return false
-		end
-	end
-	return true
-end
-movement:register()
-
 local login = CreatureEvent("Level50ExerciseRewardLogin")
 function login.onLogin(player)
 	player:registerEvent("Level50ExerciseRewardOpcode")
 	player:registerEvent("Level50ExerciseRewardModal")
-	player:registerEvent("Level50ExerciseRewardLogout")
 	addEvent(function(playerId)
 		local onlinePlayer = Player(playerId)
 		if onlinePlayer then
@@ -131,7 +113,7 @@ login:register()
 
 local advance = CreatureEvent("Level50ExerciseRewardAdvance")
 function advance.onAdvance(player, skill, oldLevel, newLevel)
-		if skill == SKILL_LEVEL and oldLevel < 50 and newLevel >= 50 then
+	if skill == SKILL_LEVEL and oldLevel < 50 and newLevel >= 50 then
 		sendStatus(player)
 	end
 	return true

@@ -186,8 +186,6 @@ function playerLoginGlobal.onLogin(player)
 	player:registerEvent("DropLoot")
 	player:registerEvent("BossParticipation")
 	player:registerEvent("UpdatePlayerOnAdvancedLevel")
-	player:registerEvent("Level50ExerciseRewardLogin")
-	player:registerEvent("Level50ExerciseRewardAdvance")
 	player:registerEvent("RottenTaintGain")
 	player:registerEvent("BakragorePlayerDeath")
 
