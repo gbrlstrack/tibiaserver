@@ -1,0 +1,115 @@
+{
+  "map": "data-global/world/world.otbm",
+  "map_sha256": "c0549a4c94e1706861252a6cd7db7a3545cdd2f96259f405c5481e45d02a3f85",
+  "date": "2026-11-15",
+  "method": "Read-only gzip/OTBM node decoding using src/io/io_definitions.hpp; walkability checked against unpass flag in data/items/appearances.dat (src/protobuf/appearances.proto). No map edits.",
+  "existing_portals": [
+    {
+      "position": "32630,31839,10",
+      "item_id": 34111,
+      "destination": [
+        32660,
+        31829,
+        10
+      ],
+      "action_id": null,
+      "unique_id": null
+    },
+    {
+      "position": "32653,31816,10",
+      "item_id": 34111,
+      "destination": [
+        32676,
+        31787,
+        10
+      ],
+      "action_id": null,
+      "unique_id": null
+    },
+    {
+      "position": "32651,31823,10",
+      "item_id": 34111,
+      "destination": [
+        32143,
+        31448,
+        14
+      ],
+      "action_id": null,
+      "unique_id": null
+    },
+    {
+      "position": "32663,31819,10",
+      "item_id": 34111,
+      "destination": [
+        32089,
+        31453,
+        11
+      ],
+      "action_id": null,
+      "unique_id": null
+    },
+    {
+      "position": "32054,31461,15",
+      "item_id": 37001,
+      "destination": [
+        32537,
+        31122,
+        15
+      ],
+      "action_id": null,
+      "unique_id": null
+    }
+  ],
+  "boats": [
+    {
+      "position": "33789,32868,7",
+      "item_id": 39756,
+      "landing": "33634,32770,7",
+      "landing_tile": {
+        "props": "056202096740",
+        "items": []
+      },
+      "solid_ground_or_items": false
+    },
+    {
+      "position": "33633,32770,7",
+      "item_id": 39756,
+      "landing": "33778,32661,7",
+      "landing_tile": {
+        "props": "05f295096440",
+        "items": [
+          {
+            "id": 1058,
+            "attributes": ""
+          }
+        ]
+      },
+      "solid_ground_or_items": false
+    },
+    {
+      "position": "33777,32660,7",
+      "item_id": 39756,
+      "landing": "33904,32760,7",
+      "landing_tile": {
+        "props": "0570f8096440",
+        "items": [
+          {
+            "id": 1058,
+            "attributes": ""
+          }
+        ]
+      },
+      "solid_ground_or_items": false
+    },
+    {
+      "position": "33903,32759,7",
+      "item_id": 39756,
+      "landing": "33790,32868,7",
+      "landing_tile": {
+        "props": "05fe64096740",
+        "items": []
+      },
+      "solid_ground_or_items": false
+    }
+  ]
+}

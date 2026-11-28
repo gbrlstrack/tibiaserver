@@ -1,9 +1,25 @@
+local freeDestinations = {
+	{ entrance = Position(33829, 32128, 14), destination = Position(33367, 32307, 15) },
+	{ entrance = Position(33777, 32192, 14), destination = Position(33208, 32119, 15) },
+	{ entrance = Position(33827, 32172, 14), destination = Position(33534, 32184, 15) },
+}
+
 local warzoneEntrance = MoveEvent()
 
 function warzoneEntrance.onStepIn(creature, item, position, fromPosition, toPosition)
 	local player = creature:getPlayer()
 	if not player then
 		return true
+	end
+
+	if configManager.getBoolean(configKeys.TOGGLE_FREE_QUEST) and player:kv():scoped("free-quests"):get("dangerous-depths-access") then
+		for _, entry in ipairs(freeDestinations) do
+			if item:getPosition() == entry.entrance then
+				player:teleportTo(entry.destination)
+				player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+				return true
+			end
+		end
 	end
 
 	local warzoneVI = Position(33367, 32307, 15)

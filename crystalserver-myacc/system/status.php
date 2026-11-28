@@ -15,6 +15,7 @@ if (config('status_enabled') === false) {
 // Build a per-world status array indexed by world id.
 $status = [];
 $worlds = $db->query("SELECT `id`, `name`, `port_status` FROM `worlds` ORDER BY `id` ASC")->fetchAll(PDO::FETCH_ASSOC);
+$statusPorts = array_column($worlds, 'port_status', 'id');
 foreach ($worlds as $w) {
   $status[$w['id']] = [
     'online' => false,
@@ -79,6 +80,13 @@ foreach ($status as $worldId => $statusItem) {
       }
     }
   }
+
+  // Connection settings belong to worlds, not to persisted status snapshots.
+  // Refresh immediately when an old database/cache entry uses a previous port.
+  if ((int) $statusItem['port'] !== (int) $statusPorts[$worldId]) {
+    $statusItem['lastCheck'] = 0;
+  }
+  $statusItem['port'] = $statusPorts[$worldId];
 
   if ($statusItem['lastCheck'] + $statusTimeout < time()) {
     updateStatus($statusItem, $statusIp, $worldId);

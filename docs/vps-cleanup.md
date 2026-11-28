@@ -47,3 +47,20 @@ executável atual, as pastas de dados do jogo, logs e o site atual. Não limpa
 Ele recusa alvos versionados ou links inesperados e, antes da exclusão,
 verifica processos comuns de compilação e pontos de montagem. Se o caminho
 do site público deixar de ser o link esperado, cancela a operação para revisão.
+
+## Releases antigas do client
+
+Para liberar espaço em `/srv/strackot-updates/releases/client/`, use
+`docs/remove-old-client-releases.sh`. O script lê `client-latest.json` e
+preserva a pasta e o pacote ZIP apontados pelo manifesto. A prévia lista todas
+as outras pastas de release com nome `ID-versão`; pastas com outros nomes são
+deixadas intactas.
+
+```bash
+sudo bash docs/remove-old-client-releases.sh
+sudo bash docs/remove-old-client-releases.sh --apply
+```
+
+Revise a prévia antes de executar com `--apply`. Se o manifesto não identificar
+uma versão válida ou se o pacote publicado não existir, o script cancela sem
+remover arquivos.

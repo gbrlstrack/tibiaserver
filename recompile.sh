@@ -24,6 +24,7 @@
 #
 # Build parallelism defaults to one job to limit memory use on small servers.
 # Set CMAKE_BUILD_PARALLEL_LEVEL to a positive integer to override it.
+# LOW_MEMORY_BUILD=ON/OFF overrides automatic selection on Linux hosts below 4 GiB.
 #
 # Features:
 #   ✓ Real-time progress bar with percentage
@@ -93,7 +94,19 @@ build_crystalserver() {
 	fi
 	
 	# Run CMake configuration with live output
-	if ! cmake -DCMAKE_TOOLCHAIN_FILE="$VCPKG_PATH" .. --preset "$BUILD_TYPE" 2>&1 | tee cmake_log.txt; then
+	local low_memory=${LOW_MEMORY_BUILD:-auto}
+	if [[ $low_memory == auto ]]; then
+		low_memory=OFF
+		if [[ -r /proc/meminfo ]]; then
+			local memory_kib
+			memory_kib=$(awk '/^MemTotal:/ { print $2; exit }' /proc/meminfo)
+			if [[ $memory_kib =~ ^[0-9]+$ ]] && (( memory_kib < 4194304 )); then
+				low_memory=ON
+			fi
+		fi
+	fi
+	info "Low-memory build: $low_memory"
+	if ! cmake -DCMAKE_TOOLCHAIN_FILE="$VCPKG_PATH" -DLOW_MEMORY_BUILD="$low_memory" .. --preset "$BUILD_TYPE" 2>&1 | tee cmake_log.txt; then
 		echo -e "\033[31m[ERROR]\033[0m CMake configuration failed!"
 		return 1
 	fi

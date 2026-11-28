@@ -1,6 +1,6 @@
--- Bump FREE_QUEST_REVISION whenever questTable changes so characters that already
--- received an older table get the new entries on their next login.
-local FREE_QUEST_REVISION = 2
+-- Bump FREE_QUEST_REVISION whenever questTable or applyFreeQuestAccess changes.
+-- Characters with an older revision receive the new access on their next login.
+local FREE_QUEST_REVISION = 4
 local stage = configManager.getNumber(configKeys.FREE_QUEST_STAGE) * 1000 + FREE_QUEST_REVISION
 
 local questTable = {
@@ -96,15 +96,16 @@ local questTable = {
 	{ storageName = "CultsOfTibia.Misguided.Exorcisms", storage = Storage.Quest.U11_40.CultsOfTibia.Misguided.Exorcisms, storageValue = 5 },
 	{ storageName = "CultsOfTibia.Barkless.AccessDoor", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.AccessDoor, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Barkless.TrialAccessDoor", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.TrialAccessDoor, storageValue = 1 },
+	{ storageName = "CultsOfTibia.Barkless.SulphurAccessDoor", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.SulphurAccessDoor, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Barkless.TarAccessDoor", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.TarAccessDoor, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Barkless.BossAccessDoor", storage = Storage.Quest.U11_40.CultsOfTibia.Barkless.BossAccessDoor, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.Life.AccessDoor", storage = Storage.Quest.U11_40.CultsOfTibia.Life.AccessDoor, storageValue = 1 },
 	{ storageName = "CultsOfTibia.Misguided.AccessDoor", storage = Storage.Quest.U11_40.CultsOfTibia.Misguided.AccessDoor, storageValue = 1 },
 	-- { storageName = "CultsOfTibia.FinalBoss.AccessDoor", storage = Storage.Quest.U11_40.CultsOfTibia.FinalBoss.AccessDoor, storageValue = 1 },
 	{ storageName = "DangerousDepths.Questline", storage = Storage.Quest.U11_50.DangerousDepths.Questline, storageValue = 10 },
-	{ storageName = "DangerousDepths.Access.LavaPumpWarzoneVI", storage = Storage.Quest.U11_50.DangerousDepths.Access.LavaPumpWarzoneVI, storageValue = 10 },
-	{ storageName = "DangerousDepths.Access.LavaPumpWarzoneV", storage = Storage.Quest.U11_50.DangerousDepths.Access.LavaPumpWarzoneV, storageValue = 10 },
-	{ storageName = "DangerousDepths.Access.LavaPumpWarzoneIV", storage = Storage.Quest.U11_50.DangerousDepths.Access.LavaPumpWarzoneIV, storageValue = 30 },
+	{ storageName = "DangerousDepths.Access.LavaPumpWarzoneVI", storage = Storage.Quest.U11_50.DangerousDepths.Access.LavaPumpWarzoneVI, storageValue = 1 },
+	{ storageName = "DangerousDepths.Access.LavaPumpWarzoneV", storage = Storage.Quest.U11_50.DangerousDepths.Access.LavaPumpWarzoneV, storageValue = 1 },
+	{ storageName = "DangerousDepths.Access.LavaPumpWarzoneIV", storage = Storage.Quest.U11_50.DangerousDepths.Access.LavaPumpWarzoneIV, storageValue = 1 },
 	{ storageName = "DangerousDepths.Dwarves.Points", storage = Storage.Quest.U11_50.DangerousDepths.Dwarves.Points, storageValue = 10 },
 	{ storageName = "DangerousDepths.Scouts.Points", storage = Storage.Quest.U11_50.DangerousDepths.Scouts.Points, storageValue = 10 },
 	{ storageName = "DangerousDepths.Gnomes.Points", storage = Storage.Quest.U11_50.DangerousDepths.Gnomes.Points, storageValue = 10 },
@@ -202,6 +203,12 @@ local questTable = {
 	{ storageName = "ForgottenKnowledge.LloydKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.LloydKilled, storageValue = 1522018605 },
 	{ storageName = "ForgottenKnowledge.LadyTenebrisKilled", storage = Storage.Quest.U11_02.ForgottenKnowledge.LadyTenebrisKilled, storageValue = 1522018605 },
 	{ storageName = "ForgottenKnowledge.AccessMachine", storage = Storage.Quest.U11_02.ForgottenKnowledge.AccessMachine, storageValue = 1 },
+	{ storageName = "ForgottenKnowledge.AccessLast", storage = Storage.Quest.U11_02.ForgottenKnowledge.AccessLast, storageValue = 1 },
+	{ storageName = "ForgottenKnowledge.BabyDragon", storage = Storage.Quest.U11_02.ForgottenKnowledge.BabyDragon, storageValue = 1 },
+	{ storageName = "ForgottenKnowledge.PlantCounter", storage = Storage.Quest.U11_02.ForgottenKnowledge.PlantCounter, storageValue = 5 },
+	{ storageName = "ForgottenKnowledge.BirdCounter", storage = Storage.Quest.U11_02.ForgottenKnowledge.BirdCounter, storageValue = 3 },
+	{ storageName = "ForgottenKnowledge.GoldenServantCounter", storage = Storage.Quest.U11_02.ForgottenKnowledge.GoldenServantCounter, storageValue = 5 },
+	{ storageName = "ForgottenKnowledge.DiamondServantCounter", storage = Storage.Quest.U11_02.ForgottenKnowledge.DiamondServantCounter, storageValue = 5 },
 	{ storageName = "ForgottenKnowledge.AccessLavaTeleport", storage = Storage.Quest.U11_02.ForgottenKnowledge.AccessLavaTeleport, storageValue = 1 },
 	{ storageName = "ForgottenKnowledge.AccessDeath", storage = Storage.Quest.U11_02.ForgottenKnowledge.AccessDeath, storageValue = 1 },
 	{ storageName = "ForgottenKnowledge.AccessViolet", storage = Storage.Quest.U11_02.ForgottenKnowledge.AccessViolet, storageValue = 1 },
@@ -288,6 +295,7 @@ local questTable = {
 	{ storageName = "InServiceOfYalahar.SearoutesAroundYalahar.Carlin", storage = Storage.Quest.U8_4.InServiceOfYalahar.SearoutesAroundYalahar.Carlin, storageValue = 1 },
 	-- { storageName = "KillingInTheNameOf.BudrikMinos", storage = Storage.Quest.U8_5.KillingInTheNameOf.BudrikMinos, storageValue = 0 },
 	{ storageName = "Kilmaresh.AccessDoor", storage = Storage.Kilmaresh.AccessDoor, storageValue = 1 },
+	{ storageName = "Kilmaresh.Sixth.Favor", storage = Storage.Kilmaresh.Sixth.Favor, storageValue = 12 },
 	{ storageName = "Kilmaresh.CatacombDoors", storage = Storage.Kilmaresh.CatacombDoors, storageValue = 1 },
 	-- { storageName = "LiquidBlackQuest.Visitor", storage = Storage.Quest.U9_4.LiquidBlackQuest.Visitor, storageValue = 5 },
 	-- { storageName = "LionsRock.Questline", storage = Storage.Quest.U10_70.LionsRock.Questline, storageValue = 5 },
@@ -324,6 +332,9 @@ local questTable = {
 	{ storageName = "TheDreamCourts.BurriedCatedral.WordCount", storage = Storage.Quest.U12_00.TheDreamCourts.BurriedCatedral.WordCount, storageValue = 4 },
 	{ storageName = "TheDreamCourts.UnsafeRelease.Questline", storage = Storage.Quest.U12_00.TheDreamCourts.UnsafeRelease.Questline, storageValue = 1 },
 	{ storageName = "TheDreamCourts.TheSevenKeys.Questline", storage = Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.Questline, storageValue = 2 },
+	{ storageName = "TheDreamCourts.TheSevenKeys.DoorMedusa", storage = Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.DoorMedusa, storageValue = 1 },
+	{ storageName = "TheDreamCourts.TheSevenKeys.MushRoom", storage = Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.MushRoom, storageValue = 2 },
+	{ storageName = "TheDreamCourts.TheSevenKeys.SequenceSkulls", storage = Storage.Quest.U12_00.TheDreamCourts.TheSevenKeys.SequenceSkulls, storageValue = 3 },
 	{ storageName = "TheDreamCourts.DreamScar.Permission", storage = Storage.Quest.U12_00.TheDreamCourts.DreamScar.Permission, storageValue = 1 },
 	{ storageName = "TheDreamCourts.DreamScar.BossCount", storage = Storage.Quest.U12_00.TheDreamCourts.DreamScar.BossCount, storageValue = 5 },
 	-- { storageName = "TheGreatDragonHunt.WarriorSkeleton", storage = Storage.Quest.U10_80.TheGreatDragonHunt.WarriorSkeleton, storageValue = 1 },
@@ -357,6 +368,7 @@ local questTable = {
 	{ storageName = "TheInquisitionQuest.Mission05", storage = Storage.Quest.U8_2.TheInquisitionQuest.Mission05, storageValue = 3 },
 	{ storageName = "TheInquisitionQuest.Mission06", storage = Storage.Quest.U8_2.TheInquisitionQuest.Mission06, storageValue = 3 },
 	{ storageName = "TheInquisitionQuest.Mission07", storage = Storage.Quest.U8_2.TheInquisitionQuest.Mission07, storageValue = 5 },
+	{ storageName = "TheInquisitionQuest.EnterTeleport", storage = Storage.Quest.U8_2.TheInquisitionQuest.EnterTeleport, storageValue = 6 },
 	{ storageName = "ThePitsOfInferno.ThroneInfernatil", storage = Storage.Quest.U7_9.ThePitsOfInferno.ThroneInfernatil, storageValue = 1 },
 	{ storageName = "TheInquisitionQuest.GrofGuard", storage = Storage.Quest.U8_2.TheInquisitionQuest.GrofGuard, storageValue = 1 },
 	{ storageName = "TheInquisitionQuest.KulagGuard", storage = Storage.Quest.U8_2.TheInquisitionQuest.KulagGuard, storageValue = 1 },
@@ -404,13 +416,21 @@ local questTable = {
 	-- { storageName = "ThreatenedDreams.Mission03.AnUnlikelyCouple", storage = Storage.Quest.U11_40.ThreatenedDreams.Mission03.AnUnlikelyCouple, storageValue = 4 },
 	{ storageName = "TheSecretLibrary.Questlog", storage = Storage.Quest.U11_80.TheSecretLibrary.Questlog, storageValue = 1 },
 	{ storageName = "TheSecretLibrary.Darashia.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Darashia.Questline, storageValue = 9 },
+	{ storageName = "TheSecretLibrary.Darashia.ColorPuzzle", storage = Storage.Quest.U11_80.TheSecretLibrary.Darashia.ColorPuzzle, storageValue = 1 },
 	{ storageName = "TheSecretLibrary.Asuras.FlammingOrchid", storage = Storage.Quest.U11_80.TheSecretLibrary.Asuras.FlammingOrchid, storageValue = 1 },
 	{ storageName = "TheSecretLibrary.Asuras.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Asuras.Questline, storageValue = 7 },
 	{ storageName = "TheSecretLibrary.LibraryPermission", storage = Storage.Quest.U11_80.TheSecretLibrary.LibraryPermission, storageValue = 7 },
 	{ storageName = "TheSecretLibrary.Library.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.Library.Questline, storageValue = 1 },
 	{ storageName = "TheSecretLibrary.MoTA.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.Questline, storageValue = 8 },
+	{ storageName = "TheSecretLibrary.MoTA.LeverPermission", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.LeverPermission, storageValue = 1 },
+	{ storageName = "TheSecretLibrary.MoTA.YellowGem", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.YellowGem, storageValue = 1 },
+	{ storageName = "TheSecretLibrary.MoTA.GreenGem", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.GreenGem, storageValue = 1 },
+	{ storageName = "TheSecretLibrary.MoTA.RedGem", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.RedGem, storageValue = 1 },
+	{ storageName = "TheSecretLibrary.MoTA.FinalBasin", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.FinalBasin, storageValue = 1 },
+	{ storageName = "TheSecretLibrary.MoTA.SkullSample", storage = Storage.Quest.U11_80.TheSecretLibrary.MoTA.SkullSample, storageValue = 1 },
 	{ storageName = "TheSecretLibrary.LiquidDeath.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.LiquidDeath.Questline, storageValue = 8 },
 	{ storageName = "TheSecretLibrary.SmallIslands.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.SmallIslands.Questline, storageValue = 4 },
+	{ storageName = "TheSecretLibrary.SmallIslands.BoatStages", storage = Storage.Quest.U11_80.TheSecretLibrary.SmallIslands.BoatStages, storageValue = 3 },
 	{ storageName = "TheSecretLibrary.FalconBastion.Questline", storage = Storage.Quest.U11_80.TheSecretLibrary.FalconBastion.Questline, storageValue = 6 },
 	{ storageName = "TheSecretLibrary.FalconBastion.KillingBosses", storage = Storage.Quest.U11_80.TheSecretLibrary.FalconBastion.KillingBosses, storageValue = 6 },
 	{ storageName = "TheShatteredIsles.DefaultStart", storage = Storage.Quest.U7_8.TheShatteredIsles.DefaultStart, storageValue = 3 },
@@ -477,14 +497,25 @@ local questTable = {
 	-- { storageName = "BloodyTusks.TheWrathOfTheAncestorst", storage = Storage.Quest.U15_10.BloodyTusks.TheWrathOfTheAncestorst, storageValue = 1 },
 }
 
+local function raiseKV(scope, key, minimum)
+	if (scope:get(key) or 0) < minimum then
+		scope:set(key, minimum)
+	end
+end
+
 local function applyFreeQuestAccess(player)
+	-- The four Marapur boats are present in the map but have no travel action.
+	player:kv():scoped("free-quests"):set("within-the-tides-shortcuts", true)
+	-- Pump permissions are consumed by normal play. Keep free access separate
+	-- from pump progress and eight-hour entry timers.
+	player:kv():scoped("free-quests"):set("dangerous-depths-access", true)
 	local soulWarQuest = player:soulWarQuestKV()
 	soulWarQuest:set("teleport-access", true)
-	soulWarQuest:set("hazardous-phantom-death", 20)
-	soulWarQuest:set("rotten-wasterland-activated-shrine-count", 4)
+	raiseKV(soulWarQuest, "hazardous-phantom-death", 20)
+	raiseKV(soulWarQuest, "rotten-wasterland-activated-shrine-count", 4)
 
 	for _, apparitionName in ipairs(SoulWarQuest.apparitionNames) do
-		soulWarQuest:set(apparitionName, SoulWarQuest.requiredCountPerApparition)
+		raiseKV(soulWarQuest, apparitionName, SoulWarQuest.requiredCountPerApparition)
 	end
 
 	local furiousCrater = player:pulsatingEnergyKV()

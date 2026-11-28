@@ -27,4 +27,5 @@
         image.addEventListener('error', hide, { once: true });
         if (image.complete && image.naturalWidth === 0) hide();
     });
+
 })();
