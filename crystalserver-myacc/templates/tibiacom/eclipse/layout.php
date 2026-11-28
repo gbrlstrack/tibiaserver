@@ -101,7 +101,7 @@ foreach ($status as $eclipseWorld) {
             <h2 class="eclipse-heading">OpenTibiaList</h2>
             <div class="eclipse-panel-body">
                 <div class="eclipse-opentibialist-frame">
-                    <iframe src="https://opentibialist.eu/embed/222" width="340" height="148" scrolling="no" loading="lazy" title="StrackOT — OpenTibiaList"></iframe>
+                    <iframe src="https://opentibialist.eu/embed/222/compact" width="300" height="68" scrolling="no" loading="lazy" title="StrackOT — OpenTibiaList"></iframe>
                 </div>
             </div>
         </section>
@@ -122,5 +122,5 @@ foreach ($status as $eclipseWorld) {
 </div>
 <?= template_place_holder('body_end'); ?>
 <div id="HelperDivContainer" role="tooltip"><div class="HelperDivArrow"></div><div id="HelperDivHeadline"></div><div id="HelperDivText"></div></div>
-<script defer src="<?= eclipse_escape($template_path); ?>/js/eclipse.js?v=20261111-sprites"></script>
+<script defer src="<?= eclipse_escape($template_path); ?>/js/eclipse.js?v=20261128-compact-embed"></script>
 <script src="<?= eclipse_escape($template_path); ?>/js/generic.js"></script>
