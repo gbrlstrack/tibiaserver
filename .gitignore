@@ -405,3 +405,4 @@ cmake-build-*
 # Generated CI caches and pinned dependency checkout
 /.cache/
 /.tools/
+/graphify-out/
