@@ -73,12 +73,14 @@ Na home foi preparado o título **StrackOT | Servidor privado de Tibia** e uma a
 ## Fase 4 — Publicação e experiência no celular
 
 - [x] Não iniciado
-- [ ] Em progresso
+- [x] Em progresso
 - [ ] Finalizado
 
 Publicar primeiro as três páginas prioritárias quando os respectivos ajustes das fases 2 e 3 estiverem prontos. Comparar o HTML público com o esperado e percorrer, como visitante no celular, o caminho da home até as rates, o cadastro e o download. Medir o carregamento antes e depois, na mesma configuração móvel. Investigar imagens do tema, fontes e scripts se as medições apontarem atraso ou deslocamento de conteúdo.
 
 **Conclusão.** Registrar por URL a data da publicação, HTTP, título, descrição, canônica, link interno de origem e resultado do teste móvel. Confirmar que o botão de download chega ao instalador vigente. Solicitar a inspeção das páginas alteradas no Search Console.
+
+Validação pública em 29/11/2026 confirmou HTTP 200, título, descrição e canônica para home, Server Info e Download Client. A home exibe a apresentação com links às duas páginas. O menu da home aponta para `?subtopic=serverinfo`; o endereço antigo `?serverInfo` não aparece mais. Ainda falta repetir o fluxo em celular e inspecionar as URLs no Search Console.
 
 ## Fase 5 — Descoberta pela comunidade
 
