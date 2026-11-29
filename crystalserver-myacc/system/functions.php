@@ -116,6 +116,10 @@ function getFullLink($page, $name, $blank = false)
 function getLink($page, $action = null)
 {
   global $config;
+  if (!$config['friendly_urls'] && strtolower($page) === 'serverinfo') {
+    return BASE_URL . '?subtopic=serverinfo';
+  }
+
   return BASE_URL . ($config['friendly_urls'] ? '' : '?') . $page . ($action ? '/' . $action : '');
 }
 
