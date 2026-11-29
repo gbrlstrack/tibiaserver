@@ -6,7 +6,9 @@
 
 Na consulta pública de 29/11/2026, a [home](https://strackot.com.br/) respondeu HTTP 200, declarou `pt-BR` e trouxe o título “Latest News - StrackOT”. A descrição “Tibia is a free massive multiplayer online role playing game (MMORPG).” apresenta o jogo, mas deixa de dizer por que visitar este servidor. O HTML continha links para `?serverInfo` e `?downloadclient`. A amostra da home não continha `rel="canonical"`.
 
-Auditoria ao vivo em 29/11/2026: home, `/?serverInfo` e `/?downloadclient` responderam HTTP 200. As três páginas usam títulos próprios e H1 próprios, mas repetem a descrição global em inglês. Não foi encontrado `rel="canonical"` nem `meta robots`. `/robots.txt` responde 200, permite rastreamento e não anuncia sitemap; `/sitemap.xml` responde 404. O HTML combina `lang="pt-BR"` com `content-language="en"`. Uma URL com parâmetro `utm_source` retornou 404, então parâmetros e canônicas precisam de investigação antes de mudanças. `www.strackot.com.br` não resolveu DNS na consulta.
+Auditoria ao vivo em 29/11/2026: home, Server Info e Download Client respondem HTTP 200. As três páginas usam títulos e H1 próprios. Não foi encontrado `rel="canonical"` nem `meta robots`. `/robots.txt` responde 200, permite rastreamento e não anuncia sitemap; `/sitemap.xml` responde 404. O HTML combina `lang="pt-BR"` com `content-language="en"`. `www.strackot.com.br` não resolveu DNS na consulta.
+
+Após a atualização da descrição global, nova consulta pública confirmou que ela já está servida em produção na home, Server Info, Download Client, notícias, arquivo de notícias e páginas de conta. As rotas `?news` e `?subtopic=news` mostram notícias; `?archive` e `?subtopic=newsarchive` mostram o arquivo; `?subtopic=accountmanagement`, `?subtopic=createaccount` e `?subtopic=lostaccount` respondem 200. A rota pública observada para Server Info é `?subtopic=serverInfo`; a variante curta `?serverInfo` e `?serverInfo&utm_source=seo_audit` retornaram 404, enquanto `?subtopic=serverInfo&utm_source=seo_audit` respondeu 200. Não aplicar redirecionamentos ou parâmetros de campanha antes de tratar essa inconsistência.
 
 No repositório, `crystalserver-myacc/system/functions.php` lê a descrição de uma configuração global. O `robots.txt` versionado permite rastreamento e não anuncia sitemap. A cobertura real do índice, as posições atuais e o sitemap servido em produção precisam ser conferidos na fase 1.
 
@@ -29,9 +31,9 @@ Marcar exatamente um estado por fase. Finalizar cada fase quando seu critério d
 
 Verificar a propriedade de domínio no Google Search Console com o responsável pelo acesso. Exportar os últimos 28 dias completos e os 28 anteriores, quando disponíveis, filtrando Pesquisa na Web e Brasil. Separar buscas de marca (“StrackOT” e variações) das demais. Se a propriedade for nova, registrar a primeira data disponível e iniciar a coleta.
 
-Inventário inicial concluído para home, Server Info e Download Client, além de robots.txt e sitemap. Ainda faltam amostras de notícias, conta e variantes de URL. Não há conector nem evidência local de acesso ao Search Console nesta sessão. A exportação de consultas e a inspeção da URL escolhida pelo Google dependem desse acesso.
+Inventário técnico concluído para home, Server Info, Download Client, notícias, arquivo de notícias, conta, robots.txt e sitemap. O Search Console continua sem acesso nesta sessão. A exportação de consultas e a inspeção da URL escolhida pelo Google dependem desse acesso.
 
-**Conclusão.** Inventário com destino preferido e decisão de indexação por tipo de página, exportação inicial datada ou início de coleta registrado, e lista dos problemas em ordem de impacto. Manter em progresso até completar as amostras restantes e iniciar a coleta no Search Console.
+**Conclusão.** Inventário técnico e lista dos problemas concluídos. Manter em progresso até obter a linha de base ou registrar início de coleta no Search Console, incluindo inspeção das URLs prioritárias.
 
 ## Fase 2 — Rastreamento e metadados do portal
 
