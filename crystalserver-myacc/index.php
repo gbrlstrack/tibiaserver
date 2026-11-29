@@ -326,7 +326,9 @@ if ($config['backward_support']) {
     $topic = $title;
 }
 
-$title_full = (isset($title) ? $title . $config['title_separator'] : '') . $config['lua']['serverName'];
+$title_full = PAGE === 'news'
+    ? $config['lua']['serverName'] . ' | Servidor privado de Tibia'
+    : (isset($title) ? $title . $config['title_separator'] : '') . $config['lua']['serverName'];
 require $template_path . '/' . $template_index;
 
 echo base64_decode('PCEtLSBQb3dlcmVkIGJ5IE9wZW5UaWJpYUJSIE15QUFDIDo6IGh0dHBzOi8vZ2l0aHViLmNvbS9vcGVudGliaWFici9teWFhYyAtLT4=') . PHP_EOL;

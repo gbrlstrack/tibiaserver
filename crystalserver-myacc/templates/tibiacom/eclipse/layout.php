@@ -65,6 +65,9 @@ foreach ($status as $eclipseWorld) {
         <?= tickers(); ?>
         <section id="<?= eclipse_escape(PAGE); ?>" class="eclipse-panel eclipse-page">
             <h1 class="eclipse-heading"><?= eclipse_escape($eclipseTitle); ?></h1>
+            <?php if (PAGE === 'news'): ?>
+                <p class="eclipse-panel-body">O StrackOT é um servidor privado de Tibia com mundo PvP. Consulte as <a href="<?= eclipse_escape(getLink('serverInfo')); ?>">informações do servidor</a> ou <a href="<?= eclipse_escape(getLink('downloadclient')); ?>">baixe o cliente</a> para começar.</p>
+            <?php endif; ?>
             <?php $hooks->trigger(HOOK_TIBIACOM_BORDER_3); ?>
             <div class="eclipse-panel-body eclipse-page-body">
                 <?= template_place_holder('center_top') . $content; ?>

@@ -43,9 +43,9 @@ Inventário técnico concluído para home, Server Info, Download Client, notíci
 
 Usar o inventário da fase 1 para alinhar links internos, canônicas absolutas em HTTPS e sitemap XML. Preservar as rotas MyAAC que já funcionam. A rota confirmada para Server Info é `/?subtopic=serverinfo`. Redirecionar permanentemente apenas variantes cuja equivalência tenha sido verificada. Testar também notícias distintas, parâmetros de campanha e uma página inexistente.
 
-O helper de links foi ajustado para que Server Info gere `?subtopic=serverinfo`, corrigindo o destino inválido `?serverInfo` que apareceu no menu público. Foi preparado `sitemap.xml` com home, Server Info, Download Client e arquivo de notícias, todos endpoints públicos verificados com HTTP 200. O `robots.txt` agora anuncia o sitemap. Esses arquivos ainda precisam ser publicados e validados em produção. O sitemap não inclui páginas de conta, ações com parâmetros, resultados de busca nem páginas que não foram confirmadas como públicas.
+O helper de links foi ajustado para que Server Info gere `?subtopic=serverinfo`, corrigindo o destino inválido `?serverInfo` que apareceu no menu público. Foi publicado `sitemap.xml` com home, Server Info, Download Client e arquivo de notícias. Em 29/11/2026, os quatro endpoints responderam HTTP 200, o sitemap foi servido com XML válido e o `robots.txt` público anunciou seu endereço. O sitemap não inclui páginas de conta, ações com parâmetros, resultados de busca nem páginas que não foram confirmadas como públicas.
 
-O gerador de head agora define canônicas fixas para as quatro páginas do sitemap e `noindex,follow` para gestão, criação e recuperação de conta. A mudança foi verificada por revisão de código. As páginas de pagamentos ainda precisam de avaliação antes de definir indexação.
+O gerador de head define canônicas fixas para as quatro páginas do sitemap e `noindex,follow` para gestão, criação e recuperação de conta. Em consulta pública de 29/11/2026, as quatro páginas entregaram canônicas correspondentes e a página de gestão de conta entregou `noindex,follow`. As páginas de pagamentos ainda precisam de avaliação antes de definir indexação. Enviar sitemap e inspecionar as URLs no Search Console continua pendente por falta de acesso.
 
 Permitir título e descrição por página no gerador de head do MyAAC. Incluir no sitemap somente destinos públicos, canônicos, indexáveis e com HTTP 200. Anunciar o sitemap no robots.txt e enviá-lo ao Search Console. Revisar login, recuperação, resultados de busca interna e etapas de pagamento. Para telas públicas que devem ficar fora da busca, aplicar noindex e permitir a leitura dessa diretiva. Manter controle de acesso nas áreas privadas.
 
@@ -53,8 +53,8 @@ Permitir título e descrição por página no gerador de head do MyAAC. Incluir 
 
 ## Fase 3 — Conteúdo para quem procura onde jogar
 
-- [x] Não iniciado
-- [ ] Em progresso
+- [ ] Não iniciado
+- [x] Em progresso
 - [ ] Finalizado
 
 As buscas abaixo são hipóteses editoriais. Refinar a linguagem com as consultas da fase 1 e com perguntas recorrentes da comunidade. Concentrar sinônimos na mesma página quando a resposta for a mesma.
@@ -66,7 +66,7 @@ As buscas abaixo são hipóteses editoriais. Refinar a linguagem com as consulta
 | Começar a jogar — “como jogar StrackOT”, “baixar cliente StrackOT” | /?downloadclient | Sistemas compatíveis, passos do cadastro ao primeiro login e botão para o instalador atual |
 | Entender um diferencial — buscas sobre uma mecânica ou atualização específica | Guia ou notícia pública com URL permanente | Explicação original com exemplo em jogo, data da atualização e link para a informação relacionada |
 
-Começar pela home. Título proposto para revisão editorial — **StrackOT | Servidor privado de Tibia**. Manter as notícias e acrescentar uma apresentação visível que dê contexto a quem chega pela primeira vez. Reusar Server Info como fonte de taxas para evitar divergências após rebalanceamentos.
+Na home foi preparado o título **StrackOT | Servidor privado de Tibia** e uma apresentação visível que identifica o mundo como PvP, com links às informações do servidor e ao download. O tipo de mundo `pvp` está declarado em `config.lua`. Client 15.24 também está declarado na configuração local. Taxas, localização e outros diferenciais ainda não foram confirmados para texto editorial. Reusar Server Info como fonte de taxas após validá-las.
 
 **Conclusão.** Home, Server Info e download têm título, descrição, heading principal, texto e próxima ação revisados. Cada afirmação sobre PvP, rates ou compatibilidade foi conferida com a fonte do servidor. Há uma pauta de guia ligada a uma dúvida real.
 
