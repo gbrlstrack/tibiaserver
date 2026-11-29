@@ -88,6 +88,28 @@
 // This "getIteration" function will allow us to get the total number of iterations that run within a specific map
 // Very useful to send the total amount in certain bytes in the ProtocolGame class
 namespace {
+	bool isWheelSpellUnlocked(const InstantSpell &spell, const PlayerWheel &wheel) {
+		switch (spell.getSpellId()) {
+			case 260: // Great Death Beam
+				return wheel.getStage("Beam Mastery") > 0;
+			case 262: // Ice Burst
+			case 263: // Terra Burst
+				return wheel.getStage("Twin Burst") > 0;
+			case 258: // Divine Grenade
+			case 261: // Executioner's Throw
+			case 264: // Avatar of Steel
+			case 265: // Avatar of Light
+			case 266: // Avatar of Storm
+			case 267: // Avatar of Nature
+			case 268: // Divine Empowerment
+			case 283: // Avatar of Balance
+			case 295: // Spiritual Outburst
+				return wheel.getStage(spell.getName()) > 0;
+			default:
+				return true;
+		}
+	}
+
 	void writeDailyRewardDay(NetworkMessage &msg, const std::shared_ptr<Player> &player, uint8_t currentDay, DailyRewardAccountStatus_t accountStatus) {
 		const auto &rewards = g_dailyRewards().getRewards();
 		const auto rewardIt = rewards.find(currentDay);
@@ -5450,7 +5472,9 @@ void ProtocolGame::sendBasicData() {
 			continue;
 		}
 
-		if (spell->isLearnable() && !player->hasLearnedInstantSpell(spell->getName())) {
+		if (!isWheelSpellUnlocked(*spell, *player->wheel())) {
+			msg.add<uint16_t>(0);
+		} else if (spell->isLearnable() && !player->hasLearnedInstantSpell(spell->getName())) {
 			msg.add<uint16_t>(0);
 		} else if (spell && spell->isLearnable() && player->hasLearnedInstantSpell(spell->getName())) {
 			// Ignore spell if not have wheel grade (or send if you have)
