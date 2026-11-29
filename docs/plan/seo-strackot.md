@@ -6,6 +6,8 @@
 
 Na consulta pública de 29/11/2026, a [home](https://strackot.com.br/) respondeu HTTP 200, declarou `pt-BR` e trouxe o título “Latest News - StrackOT”. A descrição “Tibia is a free massive multiplayer online role playing game (MMORPG).” apresenta o jogo, mas deixa de dizer por que visitar este servidor. O HTML continha links para `?serverInfo` e `?downloadclient`. A amostra da home não continha `rel="canonical"`.
 
+Auditoria ao vivo em 29/11/2026: home, `/?serverInfo` e `/?downloadclient` responderam HTTP 200. As três páginas usam títulos próprios e H1 próprios, mas repetem a descrição global em inglês. Não foi encontrado `rel="canonical"` nem `meta robots`. `/robots.txt` responde 200, permite rastreamento e não anuncia sitemap; `/sitemap.xml` responde 404. O HTML combina `lang="pt-BR"` com `content-language="en"`. Uma URL com parâmetro `utm_source` retornou 404, então parâmetros e canônicas precisam de investigação antes de mudanças. `www.strackot.com.br` não resolveu DNS na consulta.
+
 No repositório, `crystalserver-myacc/system/functions.php` lê a descrição de uma configuração global. O `robots.txt` versionado permite rastreamento e não anuncia sitemap. A cobertura real do índice, as posições atuais e o sitemap servido em produção precisam ser conferidos na fase 1.
 
 ## Sequência de execução
@@ -21,15 +23,15 @@ Marcar exatamente um estado por fase. Finalizar cada fase quando seu critério d
 
 ## Fase 1 — Diagnóstico e linha de base
 
-- [x] Não iniciado
-- [ ] Em progresso
+- [ ] Não iniciado
+- [x] Em progresso
 - [ ] Finalizado
 
 Verificar a propriedade de domínio no Google Search Console com o responsável pelo acesso. Exportar os últimos 28 dias completos e os 28 anteriores, quando disponíveis, filtrando Pesquisa na Web e Brasil. Separar buscas de marca (“StrackOT” e variações) das demais. Se a propriedade for nova, registrar a primeira data disponível e iniciar a coleta.
 
-Inventariar a home, informações do servidor, download, notícias, páginas de conta e variantes de URL. Para uma amostra de cada tipo, registrar status HTTP, título, descrição, H1, diretiva de indexação e canônica. Inspecionar no Search Console a URL escolhida pelo Google. Conferir o robots.txt e a resposta de /sitemap.xml em produção.
+Inventário inicial concluído para home, Server Info e Download Client, além de robots.txt e sitemap. Ainda faltam amostras de notícias, conta e variantes de URL. Não há conector nem evidência local de acesso ao Search Console nesta sessão. A exportação de consultas e a inspeção da URL escolhida pelo Google dependem desse acesso.
 
-**Conclusão.** Inventário com destino preferido e decisão de indexação por tipo de página, exportação inicial datada ou início de coleta registrado, e lista dos problemas em ordem de impacto.
+**Conclusão.** Inventário com destino preferido e decisão de indexação por tipo de página, exportação inicial datada ou início de coleta registrado, e lista dos problemas em ordem de impacto. Manter em progresso até completar as amostras restantes e iniciar a coleta no Search Console.
 
 ## Fase 2 — Rastreamento e metadados do portal
 

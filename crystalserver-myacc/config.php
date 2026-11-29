@@ -51,7 +51,7 @@ $config = array(
 	'backward_support' => true,
 
 	// head options (html)
-	'meta_description' => 'Tibia is a free massive multiplayer online role playing game (MMORPG).', // description of the site
+	'meta_description' => 'StrackOT é um servidor privado de Tibia. Confira as informações do mundo e baixe o cliente para começar a jogar.', // description of the site
 	'meta_keywords' => 'free online game, free multiplayer game, ots, open tibia server', // keywords list separated by commas
 	'title_separator' => ' - ',
 
