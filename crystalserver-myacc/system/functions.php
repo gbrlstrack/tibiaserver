@@ -628,6 +628,16 @@ function template_header($is_admin = false)
 {
   global $title_full, $config;
   $charset = isset($config['charset']) ? $config['charset'] : 'utf-8';
+  $description = $config['meta_description'];
+  if (!$is_admin) {
+    $page_descriptions = [
+      'news' => 'Conheça o StrackOT, servidor privado de Tibia. Confira as notícias e informações para começar a jogar.',
+      'newsarchive' => 'Consulte o arquivo de notícias e atualizações do StrackOT, servidor privado de Tibia.',
+      'serverinfo' => 'Confira as informações do mundo e as regras do StrackOT, servidor privado de Tibia.',
+      'downloadclient' => 'Baixe o cliente do StrackOT e veja como começar a jogar neste servidor privado de Tibia.',
+    ];
+    $description = $page_descriptions[PAGE] ?? $description;
+  }
 
   $ret =
     '
@@ -654,7 +664,7 @@ function template_header($is_admin = false)
   $ret .=
     '
 	<meta name="description" content="' .
-    $config['meta_description'] .
+	htmlspecialchars($description, ENT_QUOTES, $charset) .
     '" />
 	<meta name="keywords" content="' .
     $config['meta_keywords'] .
