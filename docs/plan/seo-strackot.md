@@ -45,6 +45,8 @@ Usar o inventário da fase 1 para alinhar links internos, canônicas absolutas e
 
 O helper de links foi ajustado para que Server Info gere `?subtopic=serverinfo`, corrigindo o destino inválido `?serverInfo` que apareceu no menu público. Foi preparado `sitemap.xml` com home, Server Info, Download Client e arquivo de notícias, todos endpoints públicos verificados com HTTP 200. O `robots.txt` agora anuncia o sitemap. Esses arquivos ainda precisam ser publicados e validados em produção. O sitemap não inclui páginas de conta, ações com parâmetros, resultados de busca nem páginas que não foram confirmadas como públicas.
 
+O gerador de head agora define canônicas fixas para as quatro páginas do sitemap e `noindex,follow` para gestão, criação e recuperação de conta. A mudança foi verificada por revisão de código. As páginas de pagamentos ainda precisam de avaliação antes de definir indexação.
+
 Permitir título e descrição por página no gerador de head do MyAAC. Incluir no sitemap somente destinos públicos, canônicos, indexáveis e com HTTP 200. Anunciar o sitemap no robots.txt e enviá-lo ao Search Console. Revisar login, recuperação, resultados de busca interna e etapas de pagamento. Para telas públicas que devem ficar fora da busca, aplicar noindex e permitir a leitura dessa diretiva. Manter controle de acesso nas áreas privadas.
 
 **Conclusão.** Na amostra da fase 1, cada destino prioritário entrega metadados próprios e uma única canônica correta. O sitemap é XML válido, suas URLs passam nas verificações e a inspeção ao vivo consegue acessar as páginas prioritárias. [Orientação do Google sobre URLs canônicas](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls?hl=pt-br)

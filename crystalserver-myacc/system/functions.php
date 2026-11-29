@@ -633,6 +633,8 @@ function template_header($is_admin = false)
   global $title_full, $config;
   $charset = isset($config['charset']) ? $config['charset'] : 'utf-8';
   $description = $config['meta_description'];
+  $canonicalUrl = null;
+  $robotsDirective = null;
   if (!$is_admin) {
     $page_descriptions = [
       'news' => 'Conheça o StrackOT, servidor privado de Tibia. Confira as notícias e informações para começar a jogar.',
@@ -641,6 +643,18 @@ function template_header($is_admin = false)
       'downloadclient' => 'Baixe o cliente do StrackOT e veja como começar a jogar neste servidor privado de Tibia.',
     ];
     $description = $page_descriptions[PAGE] ?? $description;
+
+    $canonicalUrls = [
+      'news' => BASE_URL,
+      'newsarchive' => BASE_URL . '?subtopic=newsarchive',
+      'serverinfo' => BASE_URL . '?subtopic=serverinfo',
+      'downloadclient' => BASE_URL . '?subtopic=downloadclient',
+    ];
+    $canonicalUrl = $canonicalUrls[PAGE] ?? null;
+
+    if (in_array(PAGE, ['accountmanagement', 'createaccount', 'lostaccount'], true)) {
+      $robotsDirective = 'noindex,follow';
+    }
   }
 
   $ret =
@@ -685,6 +699,13 @@ function template_header($is_admin = false)
 			Please turn it on, or be aware that some features on this website will not work correctly.</div>
 	</noscript>
 ';
+
+  if ($canonicalUrl !== null) {
+    $ret .= '\n\t<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES, $charset) . '" />';
+  }
+  if ($robotsDirective !== null) {
+    $ret .= '\n\t<meta name="robots" content="' . $robotsDirective . '" />';
+  }
 
   if ($config['recaptcha_enabled']) {
     $ret .= "<script src='https://www.google.com/recaptcha/api.js'></script>";
