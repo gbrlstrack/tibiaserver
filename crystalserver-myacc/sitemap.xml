@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://strackot.com.br/</loc>
+  </url>
+  <url>
+    <loc>https://strackot.com.br/?subtopic=serverinfo</loc>
+  </url>
+  <url>
+    <loc>https://strackot.com.br/?subtopic=downloadclient</loc>
+  </url>
+  <url>
+    <loc>https://strackot.com.br/?subtopic=newsarchive</loc>
+  </url>
+</urlset>

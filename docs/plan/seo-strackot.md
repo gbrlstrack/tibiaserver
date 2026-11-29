@@ -37,11 +37,13 @@ Inventário técnico concluído para home, Server Info, Download Client, notíci
 
 ## Fase 2 — Rastreamento e metadados do portal
 
-- [x] Não iniciado
-- [ ] Em progresso
+- [ ] Não iniciado
+- [x] Em progresso
 - [ ] Finalizado
 
-Usar o inventário da fase 1 para alinhar links internos, canônicas absolutas em HTTPS e sitemap XML. Preservar as rotas MyAAC que já funcionam. Por exemplo, o parâmetro de `/?serverInfo` identifica conteúdo próprio e deve ser preservado na canônica. Redirecionar permanentemente apenas variantes cuja equivalência tenha sido verificada. Testar também notícias distintas, parâmetros de campanha e uma página inexistente.
+Usar o inventário da fase 1 para alinhar links internos, canônicas absolutas em HTTPS e sitemap XML. Preservar as rotas MyAAC que já funcionam. A rota confirmada para Server Info é `/?subtopic=serverinfo`. Redirecionar permanentemente apenas variantes cuja equivalência tenha sido verificada. Testar também notícias distintas, parâmetros de campanha e uma página inexistente.
+
+O helper de links foi ajustado para que Server Info gere `?subtopic=serverinfo`, corrigindo o destino inválido `?serverInfo` que apareceu no menu público. Foi preparado `sitemap.xml` com home, Server Info, Download Client e arquivo de notícias, todos endpoints públicos verificados com HTTP 200. O `robots.txt` agora anuncia o sitemap. Esses arquivos ainda precisam ser publicados e validados em produção. O sitemap não inclui páginas de conta, ações com parâmetros, resultados de busca nem páginas que não foram confirmadas como públicas.
 
 Permitir título e descrição por página no gerador de head do MyAAC. Incluir no sitemap somente destinos públicos, canônicos, indexáveis e com HTTP 200. Anunciar o sitemap no robots.txt e enviá-lo ao Search Console. Revisar login, recuperação, resultados de busca interna e etapas de pagamento. Para telas públicas que devem ficar fora da busca, aplicar noindex e permitir a leitura dessa diretiva. Manter controle de acesso nas áreas privadas.
 
