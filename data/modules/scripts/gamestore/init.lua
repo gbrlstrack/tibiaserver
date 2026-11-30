@@ -247,6 +247,8 @@ local function queueSendStoreAlertToUser(message, delay, playerId, storeErrorCod
 	addPlayerEvent(sendStoreError, delay, playerId, storeErrorCode, message)
 end
 
+local sendStorePreloadBatch
+
 -- Typed purchase errors, thrown inside the parseBuyStoreOffer pcall.
 -- reject: the purchase was refused and nothing was charged (or the charge was refunded).
 function GameStore.reject(message)
@@ -946,7 +948,7 @@ function Player.canReceiveStoreItems(self, offerId, offerCount)
 	return true, ""
 end
 
-function sendShowStoreOffers(playerId, category, redirectId)
+function sendShowStoreOffers(playerId, category, redirectId, suppressIndicators)
 	local player = Player(playerId)
 	if not player then
 		return false
@@ -979,7 +981,7 @@ function sendShowStoreOffers(playerId, category, redirectId)
 		msg:addU16(0) -- Disable reasons
 		msg:addU16(0) -- Offers
 		msg:sendToPlayer(player)
-		return
+		return true
 	end
 
 	local disableReasons = {}
@@ -1137,9 +1139,12 @@ function sendShowStoreOffers(playerId, category, redirectId)
 		msg:addByte(0) -- Too many search results
 	end
 
-	player:sendButtonIndication(haveSaleOffer, 1)
+	if not suppressIndicators then
+		player:sendButtonIndication(haveSaleOffer, 1)
+	end
 	msg:sendToPlayer(player)
 	msg:delete()
+	return true
 end
 
 function sendShowStoreOffersOnOldProtocol(playerId, category)
@@ -2719,7 +2724,7 @@ end
 function sendHomePage(playerId)
 	local player = Player(playerId)
 	if not player then
-		return
+		return false
 	end
 
 	local msg = NetworkMessage()
@@ -2834,6 +2839,93 @@ function sendHomePage(playerId)
 	msg:addByte(banner.delay) -- Delay to swtich images
 
 	msg:sendToPlayer(player)
+	return true
+end
+
+local STORE_CATALOG_PRELOAD_OPCODE = 178
+
+local function encodeStorePreloadCategoryName(name)
+	return (name:gsub(".", function(byte)
+		return string.format("%02X", string.byte(byte))
+	end))
+end
+
+local function getStorePreloadCategories(player)
+	local categories = GameStore.Categories or {}
+	if player:getVocation():getId() == 0 then
+		categories = getCategoriesRook()
+	end
+
+	local result = {}
+	local seen = {}
+	for _, category in ipairs(categories) do
+		if type(category) == "table" and type(category.name) == "string" and type(category.offers) == "table"
+			and GameStore.getCategoryByName(category.name) == category then
+			local key = category.name:lower()
+			if not seen[key] then
+				seen[key] = true
+				result[#result + 1] = category
+			end
+		end
+	end
+	return result
+end
+
+sendStorePreloadBatch = function(playerId)
+	local player = Player(playerId)
+	if not player then
+		return false, false
+	end
+
+	local categories = getStorePreloadCategories(player)
+	local scopeCount = #categories + 1
+	local function sendMarker(payload)
+		local ok, sent = pcall(function()
+			return player:sendExtendedOpcode(STORE_CATALOG_PRELOAD_OPCODE, payload)
+		end)
+		return ok and sent == true
+	end
+
+	if not sendMarker("SB1|B|" .. scopeCount) then
+		logger.warn("[GameStore.preload] outcome=unavailable player={} reason=extended-opcode", playerId)
+		return false, sendMarker("SB1|F|unavailable")
+	end
+
+	local function fail(reason, detail)
+		logger.error("[GameStore.preload] outcome=failed player={} reason={} detail={}", playerId, reason, detail or "none")
+		return false, sendMarker("SB1|F|" .. reason)
+	end
+
+	local ok, err = pcall(function()
+		assert(sendMarker("SB1|S|H"), "home-marker")
+		local homeOk, homeResult = pcall(sendHomePage, playerId)
+		assert(homeOk and homeResult ~= false, "home-send")
+
+		for _, category in ipairs(categories) do
+			local marker = "SB1|S|C|" .. encodeStorePreloadCategoryName(category.name)
+			assert(sendMarker(marker), "category-marker")
+			local categoryOk, categoryResult = pcall(sendShowStoreOffers, playerId, category, nil, true)
+			assert(categoryOk and categoryResult ~= false, "category-send")
+		end
+
+		assert(sendMarker("SB1|E"), "complete-marker")
+	end)
+	if not ok then
+		local reason = tostring(err):find("home%-marker") and "home_send_failed"
+			or tostring(err):find("category%-marker") and "category_send_failed"
+			or tostring(err):find("complete%-marker") and "complete_send_failed"
+			or tostring(err):find("home%-send") and "home_send_failed"
+			or tostring(err):find("category%-send") and "category_send_failed"
+			or "catalog_send_failed"
+		return fail(reason, err)
+	end
+
+	logger.info("[GameStore.preload] outcome=sent player={} scopes={}", playerId, scopeCount)
+	return true
+end
+
+function GameStore.sendCatalogPreloadBatch(playerId)
+	return sendStorePreloadBatch(playerId)
 end
 
 --exporting the method so other scripts can use to open store
